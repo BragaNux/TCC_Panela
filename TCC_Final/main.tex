@@ -1,0 +1,708 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{changepage}
+\usepackage{fancyhdr}
+\usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\usepackage[style=abnt,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlist{noitemsep,topsep=0.25\baselineskip}
+
+\titleformat{\section}
+  {\normalfont\bfseries\MakeUppercase}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{0.75\baselineskip}
+\titlespacing*{\subsection}{0pt}{1.0\baselineskip}{0.5\baselineskip}
+\titlespacing*{\subsubsection}{0pt}{1.0\baselineskip}{0.5\baselineskip}
+
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+\DeclareCaptionLabelSeparator{hifen}{\space-\space}
+\captionsetup{
+  font={small,stretch=1},
+  labelfont=normalfont,
+  labelsep=hifen,
+  justification=raggedright,
+  singlelinecheck=false,
+  skip=4pt
+}
+\captionsetup[figure]{position=above}
+\captionsetup[table]{position=above}
+
+\renewenvironment{quote}
+  {\begin{adjustwidth}{4cm}{0cm}\small\singlespacing\noindent}
+  {\end{adjustwidth}}
+
+\AtBeginBibliography{%
+  \singlespacing
+  \setlength{\bibitemsep}{\baselineskip}
+  \setlength{\bibhang}{0pt}
+}
+
+% ====== Dados do trabalho ======
+\newcommand{\instituicao}{FACULDADE ANTONIO MENEGHETTI}
+\newcommand{\curso}{CURSO DE SISTEMAS DE INFORMAÇÃO}
+\newcommand{\autor}{Brayan Martins de Oliveira}
+\newcommand{\titulo}{Desenvolvimento de um Aplicativo Móvel para Gestão e Divisão de Despesas Compartilhadas}
+\newcommand{\subtitulo}{}
+\newcommand{\tituloestrangeiro}{Development of a Mobile Application for Shared Expense Management and Splitting}
+\newcommand{\grau}{Bacharel em Sistemas de Informação}
+\newcommand{\orientador}{Fernando Emilio Puntel}
+\newcommand{\cidade}{RESTINGA SÊCA}
+\newcommand{\ano}{2026}
+\newcommand{\curriculoautor}{}
+\newcommand{\curriculoorientador}{}
+\newcommand{\datadefesa}{}
+\newcommand{\membrodois}{}
+\newcommand{\instituicaomembrodois}{}
+\newcommand{\membrotres}{}
+\newcommand{\instituicaomembrotres}{}
+
+\newcommand{\imprimirtitulo}{%
+  \titulo%
+  \if\relax\detokenize\expandafter{\subtitulo}\relax
+  \else: \subtitulo\fi
+}
+
+\newcommand{\imprimirautor}{%
+  \autor%
+  \if\relax\detokenize\expandafter{\curriculoautor}\relax
+  \else\footnote{\curriculoautor}\fi
+}
+
+\newcommand{\imprimirorientador}{%
+  \orientador%
+  \if\relax\detokenize\expandafter{\curriculoorientador}\relax
+  \else\footnote{\curriculoorientador}\fi
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% ====== CAPA ======
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\bfseries\MakeUppercase{\instituicao}\par}
+  {\bfseries\MakeUppercase{\curso}\par}
+
+  \vspace{2\baselineskip}
+  {\bfseries\MakeUppercase{\autor}\par}
+
+  \vfill
+  {\bfseries\MakeUppercase{\imprimirtitulo}\par}
+  \vfill
+
+  {\bfseries\MakeUppercase{\cidade}\par}
+  {\bfseries\ano\par}
+\end{titlepage}
+
+% ====== FOLHA DE ROSTO ======
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\bfseries\MakeUppercase{\autor}\par}
+
+  \vspace{8\baselineskip}
+  {\bfseries\MakeUppercase{\imprimirtitulo}\par}
+
+  \vspace{4\baselineskip}
+  \begin{adjustwidth}{7cm}{0cm}
+    \singlespacing
+    \noindent Artigo apresentado como requisito parcial para obtenção do título de
+    \grau, Curso de Graduação em Sistemas de Informação, Faculdade Antonio
+    Meneghetti -- AMF.
+
+    \vspace{\baselineskip}
+    \noindent Orientador(a): \orientador.
+  \end{adjustwidth}
+
+  \vfill
+  {\bfseries\MakeUppercase{\cidade}\par}
+  {\bfseries\ano\par}
+\end{titlepage}
+
+% ====== FOLHA DE APROVAÇÃO ======
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\bfseries\MakeUppercase{\autor}\par}
+
+  \vspace{3\baselineskip}
+  {\bfseries\MakeUppercase{\imprimirtitulo}\par}
+
+  \vspace{3\baselineskip}
+  \begin{adjustwidth}{7cm}{0cm}
+    \singlespacing
+    \noindent Artigo apresentado como requisito parcial para obtenção do título de
+    \grau, Curso de Graduação em Sistemas de Informação, Faculdade Antonio
+    Meneghetti -- AMF.
+
+    \vspace{\baselineskip}
+    \noindent Orientador(a): \orientador.
+  \end{adjustwidth}
+
+  \vspace{2\baselineskip}
+  \raggedright
+  \noindent \cidade%
+  \if\relax\detokenize\expandafter{\datadefesa}\relax
+  .%
+  \else
+  , \datadefesa.%
+  \fi
+
+  \vspace{2\baselineskip}
+  \centering
+  {\bfseries COMISSÃO EXAMINADORA\par}
+
+  \vspace{2\baselineskip}
+  \rule{9cm}{0.4pt}\par
+  \orientador\par
+  Orientador(a) do Trabalho de Conclusão de Curso\par
+  Faculdade Antonio Meneghetti
+
+  \vspace{2\baselineskip}
+  \rule{9cm}{0.4pt}\par
+  \membrodois\par
+  Membro da Banca Examinadora\par
+  \instituicaomembrodois
+
+  \vspace{2\baselineskip}
+  \rule{9cm}{0.4pt}\par
+  \membrotres\par
+  Membro da Banca Examinadora\par
+  \instituicaomembrotres
+\end{titlepage}
+
+% ====== ABERTURA DO ARTIGO ======
+\clearpage
+\setcounter{page}{3}
+\hypersetup{pageanchor=true}
+\thispagestyle{fancy}
+
+\begin{center}
+  \bfseries\MakeUppercase{\imprimirtitulo}
+
+  \vspace{1.5\baselineskip}
+  \MakeUppercase{\tituloestrangeiro}
+
+  \vspace{1.5\baselineskip}
+  \normalfont
+  \imprimirautor
+
+  \imprimirorientador
+\end{center}
+
+\vspace{\baselineskip}
+\noindent\textbf{RESUMO:} Este trabalho apresenta o desenvolvimento do Panela, um aplicativo móvel voltado à gestão e à divisão de despesas compartilhadas em grupos, com foco no planejamento prévio, na transparência e na coordenação entre participantes. Investiga-se como o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas pode contribuir para reduzir conflitos e melhorar a coordenação financeira em grupos, uma vez que soluções consolidadas no mercado, como Splitwise e Tricount, concentram-se predominantemente no acerto de valores após a ocorrência dos gastos. Adotou-se pesquisa aplicada, de abordagem qualitativa com elementos quantitativos descritivos, de caráter exploratório e descritivo, combinando revisão bibliográfica, análise comparativa de soluções correlatas e desenvolvimento incremental de protótipo em arquitetura cliente-servidor, com aplicativo móvel em Flutter, backend em ASP.NET Core e módulo de inteligência artificial para geração de resumos interpretativos do histórico financeiro do grupo. Como resultados parciais, encontram-se implementados os módulos de autenticação, gestão de grupos, registro de despesas, cálculo e simplificação de saldos, sistema de amizades, notificações, relatórios e integração inicial com modelo de linguagem, além de um protótipo de frontend previamente validado. A conclusão do trabalho prevê a migração do frontend para Flutter, a implementação do planejamento prévio de eventos e orçamentos, e a validação por meio de testes funcionais e de usabilidade, incluindo a Escala de Usabilidade do Sistema. Espera-se que a integração entre planejamento prévio, registro colaborativo e síntese por inteligência artificial contribua para reduzir fricções na coordenação financeira de grupos.
+
+\vspace{\baselineskip}
+\noindent\textbf{Palavras-chave:} Divisão de despesas. Planejamento financeiro em grupo. Aplicativo móvel. Inteligência artificial. Sistemas colaborativos.
+
+\vspace{\baselineskip}
+\noindent\textbf{ABSTRACT:} This paper presents the development of Panela, a mobile application aimed at managing and splitting shared expenses within groups, focusing on advance planning, transparency, and coordination among participants. It investigates how integrated support for advance planning and shared expense tracking can help reduce conflicts and improve financial coordination within groups, given that established market solutions, such as Splitwise and Tricount, focus predominantly on settling amounts after expenses occur. An applied research approach was adopted, predominantly qualitative with descriptive quantitative elements, of an exploratory and descriptive nature, combining a literature review, comparative analysis of related solutions, and incremental prototype development in a client-server architecture, with a Flutter mobile application, an ASP.NET Core backend, and an artificial intelligence module for generating interpretive summaries of the group's financial history. Partial results include implemented modules for authentication, group management, expense recording, balance calculation and simplification, a friendship system, notifications, reports, and initial integration with a language model, in addition to a previously validated frontend prototype. The conclusion foresees migrating the frontend to Flutter, implementing advance event and budget planning, and validating the prototype through functional and usability testing, including the System Usability Scale. The integration of advance planning, collaborative recording, and AI-based synthesis is expected to help reduce friction in group financial coordination.
+
+\vspace{\baselineskip}
+\noindent\textbf{Keywords:} Expense splitting. Group financial planning. Mobile application. Artificial intelligence. Collaborative systems.
+
+% ======================================================
+\section{Introdução}
+% ======================================================
+
+A gestão de despesas compartilhadas tornou-se uma prática recorrente no cotidiano de grupos sociais, impulsionada tanto pela intensificação das interações coletivas quanto pela ampla digitalização dos serviços financeiros \parencite{dahlberg2015}. Situações como viagens, eventos sociais, repúblicas estudantis, confraternizações e divisões recorrentes de contas entre amigos demandam organização financeira coletiva que, sem o suporte adequado, frequentemente gera conflitos interpessoais, atrasos em pagamentos e desconfortos sociais \parencite{ellis1991}.
+
+O público-alvo do \textit{Panela} é composto por adultos que compartilham despesas em grupos de forma recorrente ou eventual, como estudantes em repúblicas, amigos em viagens e grupos sociais em geral.
+
+Paralelamente, o crescimento expressivo do uso de dispositivos móveis criou um ambiente favorável para o surgimento de soluções digitais voltadas a esse problema. A literatura sobre pagamentos móveis aponta evolução contínua do campo, destacando fatores como confiança, utilidade percebida e conveniência como elementos centrais para a adoção dessas ferramentas \parencite{dahlberg2008,oliveira2016}. Modelos clássicos de aceitação de tecnologia reforçam que a intenção de uso depende diretamente da facilidade percebida e da utilidade da solução \parencite{davis1989,venkatesh2003}.
+
+Atualmente, existem soluções consolidadas no mercado, como o Splitwise e o Tricount \parencite{splitwiseSite,tricountSite}, reconhecidas pela praticidade no registro de gastos e na visualização de saldos. Entretanto, essas ferramentas concentram-se predominantemente no acerto de valores após a ocorrência dos gastos, oferecendo menor suporte ao planejamento prévio de despesas, à organização coletiva de eventos e à mediação social envolvida na cobrança entre participantes.
+
+Nesse cenário, este trabalho propõe o desenvolvimento do aplicativo \textit{Panela}, uma plataforma móvel voltada à gestão e à divisão de despesas compartilhadas com foco em planejamento, organização e experiência do usuário. A solução vai além do cálculo aritmético de rateio, incorporando funcionalidades de gestão de grupos, planejamento de eventos, notificações, relatórios financeiros e suporte de inteligência artificial para análise e resumo das despesas de um grupo.
+
+\subsection{Problema de pesquisa}
+
+Como o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas pode contribuir para reduzir conflitos, aumentar a transparência e melhorar a coordenação financeira em grupos?
+
+\subsection{Objetivos}
+
+\textbf{Objetivo geral:} Desenvolver um aplicativo móvel para a gestão e divisão de despesas compartilhadas que torne o processo colaborativo mais organizado, transparente e menos conflituoso, integrando funcionalidades de planejamento, organização e comunicação entre os usuários.
+
+\textbf{Objetivos específicos:}
+\begin{enumerate}[label=\Roman*.]
+  \item Implementar funcionalidades de planejamento prévio de despesas para apoiar a organização de eventos, viagens e grupos recorrentes;
+  \item Disponibilizar mecanismos de registro, divisão e acompanhamento de despesas compartilhadas com saldos claros entre participantes;
+  \item Incorporar recursos de comunicação e transparência que reduzam ruídos sociais no processo de cobrança e quitação;
+  \item Integrar recurso de inteligência artificial para gerar resumos interpretativos sobre as despesas de um grupo;
+  \item Validar o protótipo funcional por meio de testes de usabilidade e avaliação da percepção dos usuários quanto à organização, clareza e utilidade da solução.
+\end{enumerate}
+
+\subsection{Justificativa}
+
+A relevância deste trabalho se apoia em três dimensões. Do ponto de vista social, a ausência de ferramentas adequadas para gestão financeira coletiva frequentemente leva indivíduos a assumirem informalmente o papel de organizadores, gerando desgastes nas relações interpessoais. Ao delegar essas funções a um sistema digital estruturado, é possível reduzir tensões e promover relações mais equilibradas.
+
+Do ponto de vista prático, o desenvolvimento de uma aplicação que integre planejamento prévio, registro de despesas, cálculo de rateio, gestão de amizades e relatórios financeiros em uma única plataforma móvel contribui para suprir uma lacuna existente nas soluções atuais de mercado.
+
+Sob a perspectiva acadêmica e tecnológica, o trabalho se justifica ao articular conceitos de desenvolvimento móvel, arquitetura cliente-servidor, modelagem de dados, usabilidade, colaboração digital e inteligência artificial em um problema cotidiano de organização financeira coletiva. A contribuição está na integração desses fundamentos em uma solução que busca apoiar não apenas o cálculo de valores, mas também o planejamento, a transparência e a comunicação entre participantes. Para a área de Sistemas de Informação, a contribuição científica consiste em demonstrar empiricamente que a integração de planejamento prévio, registro colaborativo e síntese por inteligência artificial em uma única plataforma móvel pode reduzir fricções na coordenação financeira de grupos, dimensões que as soluções atuais de mercado tratam de forma fragmentada.
+
+Além desta introdução, o artigo está organizado em quatro seções. A fundamentação teórica apresenta os conceitos que sustentam a pesquisa e os trabalhos correlatos; o método descreve o desenvolvimento e a avaliação da solução; a seção de resultados e discussão reúne os artefatos produzidos e as evidências obtidas; e as considerações finais retomam os objetivos, as contribuições e as limitações do estudo.
+
+% ======================================================
+\section{Fundamentação Teórica}
+% ======================================================
+
+O referencial teórico organiza os fundamentos conceituais necessários para sustentar a proposta de pesquisa, articulando discussões sobre mobilidade, colaboração digital, interoperabilidade entre sistemas, persistência de dados, usabilidade e apoio computacional à tomada de decisão. Em vez de descrever apenas ferramentas específicas, busca-se compreender princípios e abordagens que explicam por que determinadas escolhas técnicas se mostram adequadas em aplicações voltadas à gestão coletiva de despesas.
+
+% ------------------------------------------------------
+\subsection{Aplicações Móveis e Abordagens Multiplataforma}
+% ------------------------------------------------------
+
+O desenvolvimento de aplicações móveis evoluiu significativamente ao longo das últimas décadas, acompanhando a expansão dos smartphones e a maturação dos ecossistemas Android e iOS. Em um primeiro momento, predominou o desenvolvimento nativo, no qual cada plataforma exigia tecnologias, equipes e ciclos de manutenção próprios. Embora essa abordagem ofereça amplo acesso aos recursos do dispositivo, ela também tende a ampliar custo de implementação, esforço de sincronização entre versões e complexidade de evolução do produto \parencite{sommerville2025}.
+
+Diante dessas limitações, ganharam espaço abordagens multiplataforma, que procuram equilibrar reaproveitamento de código, consistência visual e desempenho. Nesse cenário, a literatura e a prática de engenharia de software discutem diferentes estratégias, como renderização baseada em componentes nativos, camadas híbridas e motores próprios de interface. Mais do que a ferramenta em si, o ponto relevante é que a escolha arquitetural da camada de apresentação afeta diretamente portabilidade, previsibilidade da interface, capacidade de manutenção e velocidade de evolução do produto \parencite{pressmanMaxim2020}.
+
+Entre as soluções contemporâneas, o Flutter exemplifica uma abordagem em que a interface é desenhada por um motor gráfico próprio, reduzindo dependências diretas de componentes visuais nativos e favorecendo maior uniformidade entre plataformas. Sua arquitetura é organizada em três camadas principais, conforme ilustrado na Figura~\ref{fig:flutter-arch}: o \textit{Framework}, responsável por widgets, renderização e animações; o \textit{Engine}, que processa composição gráfica, eventos e integração com bibliotecas de baixo nível; e o \textit{Embedder}, específico de cada sistema operacional, que realiza a conexão com a plataforma hospedeira. Em termos conceituais, essa organização reforça princípios importantes para aplicações interativas: separação de responsabilidades, previsibilidade visual e facilidade de composição de interfaces complexas \parencite{flutterArchitecture}.
+
+\begin{figure}[H]
+  \centering
+  \caption{Arquitetura em camadas do Flutter}
+  \label{fig:flutter-arch}
+  \includegraphics[width=0.85\textwidth]{Imagens/flutter_arch.png}
+  \caption*{\textbf{Fonte:} Flutter Documentation \parencite{flutterArchitecture}.}
+\end{figure}
+
+Do ponto de vista da engenharia de software, aplicações móveis apresentam restrições e oportunidades específicas: espaço de tela reduzido, interações rápidas e gestuais, uso em contextos dinâmicos e necessidade de feedback imediato. Isso reforça a importância de decisões de interface que minimizem a carga cognitiva do usuário e tornem os fluxos de criação, acompanhamento e quitação de despesas simples e previsíveis \parencite{norman2013,krug2014}.
+
+% ------------------------------------------------------
+\subsection{Arquitetura Cliente-Servidor e APIs REST}
+% ------------------------------------------------------
+
+Em sistemas cliente-servidor contemporâneos, a comunicação entre aplicações móveis e serviços de backend é normalmente mediada por APIs. Nesse contexto, o estilo arquitetural REST (\textit{Representational State Transfer}) consolidou-se como uma referência para o desenho de serviços web por privilegiar comunicação sem estado (\textit{stateless}), interface uniforme orientada a recursos, uso semântico dos verbos HTTP e intercâmbio de representações padronizadas, como JSON \parencite{sommerville2025}.
+
+Do ponto de vista de engenharia de software, arquiteturas desse tipo são especialmente relevantes quando o domínio envolve múltiplos clientes, regras de negócio compartilhadas e necessidade de evolução incremental. A separação entre camada de apresentação, regras de negócio e persistência favorece reutilização, escalabilidade, testabilidade e manutenção. Além disso, mecanismos como autenticação baseada em token, injeção de dependência e organização modular por domínio contribuem para reduzir acoplamento e facilitar a expansão do sistema ao longo do tempo \parencite{pressmanMaxim2020,sommerville2025}.
+
+Em aplicações financeiras colaborativas, tais princípios são particularmente importantes porque diferentes operações, autenticação, cadastro de grupos, registro de despesas, cálculo de saldos, notificações e geração de relatórios precisam permanecer coerentes sob uma mesma lógica de negócio, ainda que sejam consumidas por interfaces e fluxos distintos.
+
+% ------------------------------------------------------
+\subsection{Modelagem de Dados Relacional e Persistência}
+% ------------------------------------------------------
+
+A persistência de dados é elemento central em sistemas que lidam com histórico financeiro, múltiplos participantes e rastreabilidade de operações. O modelo relacional, formalizado por Codd em 1970, organiza dados em tabelas relacionadas por chaves primárias e estrangeiras, oferecendo integridade referencial e suporte a transações ACID (\textit{Atomicity, Consistency, Isolation, Durability}) \parencite{sommerville2025}.
+
+Em domínios como divisão de despesas, a modelagem relacional mostra-se adequada porque permite representar entidades como usuários, grupos, eventos, despesas e participações de forma consistente, preservando vínculos entre registros e histórico de alterações. Também favorece auditoria, reconciliação de valores e tratamento de cenários em que uma mesma pessoa ocupa papéis distintos em diferentes transações.
+
+Além disso, sistemas gerenciadores relacionais contemporâneos oferecem recursos importantes para esse tipo de aplicação, como controle transacional, tipos apropriados para valores monetários, restrições de integridade, consultas complexas e mecanismos de versionamento de esquema. Tais características são relevantes quando se deseja combinar confiabilidade operacional com evolução incremental da estrutura de dados \parencite{pressmanMaxim2020,sommerville2025}.
+
+Assim, a discussão sobre persistência não se limita à escolha de um banco específico, mas envolve a capacidade de manter consistência entre lançamentos, divisões, saldos e registros históricos em um ambiente colaborativo.
+
+% ------------------------------------------------------
+\subsection{Algoritmos de Rateio e Simplificação de Dívidas}
+% ------------------------------------------------------
+
+O núcleo funcional de qualquer sistema de divisão de despesas é o algoritmo de cálculo de saldos e simplificação de transações. Em um grupo com $n$ participantes e múltiplas despesas, cada membro pode ser tanto credor (pagou mais do que deve) quanto devedor (deve mais do que pagou). O cálculo ingênuo gera até $n(n-1)$ transferências entre pares, o que é impraticável em grupos maiores.
+
+O problema de simplificação de dívidas pode ser modelado como um problema de fluxo em grafos: dado um conjunto de saldos líquidos (positivos para credores, negativos para devedores), encontrar o menor número de transferências que zere todos os saldos. Uma solução eficiente utiliza a abordagem gulosa: ordena credores e devedores por valor absoluto e realiza transferências do maior devedor para o maior credor iterativamente até zerar todos os saldos \parencite{sommerville2025}. Essa abordagem reduz o número de transações necessárias de $O(n^2)$ para $O(n)$ no caso médio.
+
+Em aplicações reais, diferentes critérios de rateio podem coexistir, como divisão igualitária, proporcional ou personalizada. A flexibilidade para representar tais cenários é relevante porque grupos distintos negociam justiça distributiva de maneiras diferentes, e a ferramenta precisa acomodar essas variações sem comprometer clareza e rastreabilidade \parencite{splitwiseSite}.
+
+% ------------------------------------------------------
+\subsection{Sistemas Colaborativos e Coordenação de Grupo}
+% ------------------------------------------------------
+
+No campo de sistemas colaborativos, a literatura aponta que boa parte das dificuldades em produtos digitais de uso coletivo não está apenas na lógica computacional, mas na coordenação entre pessoas, no compartilhamento de contexto e na negociação de responsabilidades \parencite{ellis1991,grudin1994}. Embora esses estudos clássicos tenham estabelecido fundamentos importantes para a área, discussões posteriores reforçam que o trabalho cooperativo mediado por computador depende de mecanismos de articulação, percepção do estado do grupo e visibilidade das ações realizadas \parencite{schmidtBannon2013}.
+
+Esse aspecto é especialmente crítico em despesas compartilhadas, pois as decisões financeiras em grupo combinam elementos técnicos, como cálculo, registro e histórico, com elementos sociais, como acordo, confiança e transparência. Quando a ferramenta apenas apresenta um saldo final, mas não mostra de forma clara como aquele valor foi produzido, podem surgir dúvidas sobre justiça, responsabilidade e momento adequado de cobrança.
+
+Assim, soluções digitais nesse domínio tendem a ser mais robustas quando oferecem não apenas fechamento contábil, mas também mecanismos que apoiem coordenação, visibilidade do histórico, comunicação contextualizada e compreensão compartilhada das responsabilidades. Essa discussão aproxima o tema de sistemas colaborativos do problema investigado neste trabalho, pois a divisão de despesas é tratada como uma atividade social mediada por tecnologia, e não apenas como uma operação matemática.
+
+Estudos de economia comportamental oferecem evidência empírica adicional sobre os riscos específicos de mecanismos de divisão de despesas em grupo. \textcite{gneezyHaruvyYafe2004} conduziram um experimento de campo em um restaurante, comparando o consumo de grupos de comensais sob três regimes de pagamento: individual, divisão igualitária da conta e refeição gratuita. Os resultados mostraram que o gasto médio sob divisão igualitária foi significativamente maior do que sob pagamento individual, fenômeno que os autores denominam o dilema do comensal inescrupuloso: ao dividir o custo entre todos os participantes, cada indivíduo internaliza apenas uma fração do próprio consumo, criando um incentivo a gastar mais do que gastaria pagando sozinho. Curiosamente, quando consultados previamente sobre qual regime de pagamento prefeririam, a maior parte dos participantes optou pelo pagamento individual, mesmo sabendo que, uma vez estabelecida a divisão igualitária, tenderiam a se aproveitar dela \parencite{gneezyHaruvyYafe2004}.
+
+Esse achado reforça a hipótese que sustenta o requisito de planejamento prévio deste trabalho: a divisão igualitária de despesas, praticada por padrão em ferramentas como Splitwise e Tricount, não é neutra do ponto de vista comportamental. A ausência de mecanismos de organização e transparência sobre o consumo individual dentro do grupo pode, na prática, incentivar o próprio comportamento que o aplicativo se propõe a mitigar, o que reforça a relevância de funcionalidades que tornem explícitas, antes da ocorrência do gasto, as responsabilidades e expectativas de cada participante.
+
+% ------------------------------------------------------
+\subsection{Usabilidade e Experiência do Usuário}
+% ------------------------------------------------------
+
+Segundo a \textcite{iso9241_11_2018}, usabilidade é o grau em que um produto pode ser usado por usuários específicos para atingir objetivos específicos com eficácia, eficiência e satisfação em um contexto específico de uso. Essa definição estabelece três dimensões centrais: eficácia, eficiência e satisfação.
+
+A evolução histórica do campo da usabilidade acompanhou o próprio desenvolvimento dos sistemas interativos. Nos anos 1980, o foco estava em interfaces de linha de comando, onde a usabilidade era medida pela memorização de comandos. Com o surgimento das interfaces gráficas (GUIs) popularizadas pelo Macintosh em 1984 e pelo Windows nos anos 1990, o campo evoluiu para avaliar também a descoberta de funcionalidades e a consistência visual. Com a chegada dos dispositivos touch e smartphones nos anos 2000, novos desafios surgiram: tamanho reduzido de tela, interação por gestos, uso em movimento e atenção fragmentada \parencite{cooper2014,norman2013}.
+
+\textcite{norman2013} propõe o conceito de \textit{design centrado no humano}, que coloca as necessidades, capacidades e comportamentos do usuário no centro das decisões de projeto. Seus princípios de affordances (o design deve sugerir seu próprio uso), feedback (o sistema deve responder a cada ação do usuário) e mapeamento natural (os controles devem corresponder intuitivamente ao que controlam) são fundamentais para o desenvolvimento de interfaces móveis de qualidade.
+
+\textcite{krug2014} acrescenta que o principal objetivo de uma interface deve ser não fazer o usuário pensar: cada tela, botão e fluxo deve ser autoexplicativo ao ponto de dispensar instruções. Em aplicativos financeiros colaborativos, essa diretriz é especialmente relevante, pois erros de interpretação de interface podem resultar em lançamentos incorretos, cobranças indevidas e conflitos entre participantes.
+
+Para avaliação de usabilidade, a literatura apresenta métodos consolidados como testes com usuários, inspeções heurísticas e questionários padronizados. A Escala de Usabilidade do Sistema (SUS, \textcite{brooke1996}) é um dos instrumentos mais utilizados: composta por dez afirmações avaliadas em escala Likert de cinco pontos, produz uma pontuação de 0 a 100 que permite classificar a usabilidade do sistema de forma rápida e confiável, mesmo com amostras pequenas de usuários.
+
+% ------------------------------------------------------
+\subsection{Inteligência Artificial Aplicada à Interpretação de Dados}
+% ------------------------------------------------------
+
+A integração de inteligência artificial em aplicações cotidianas tem ampliado as possibilidades de apoio à interpretação de dados e à geração de conteúdo em linguagem natural. Modelos de linguagem de grande escala, também associados à discussão sobre \textit{foundation models}, destacam-se pela capacidade de processar instruções textuais, sintetizar informações e produzir respostas compreensíveis a partir de contextos estruturados \parencite{bommasani2021,zhao2023}.
+
+Em sistemas colaborativos, esse apoio pode assumir formas como sumarização automática de informações, identificação de padrões recorrentes, classificação de registros e produção de explicações textuais que reduzam o esforço cognitivo dos usuários diante de conjuntos extensos de dados. No domínio financeiro colaborativo, esse tipo de recurso se mostra promissor sobretudo quando o desafio não é apenas calcular valores, mas também apresentar sínteses compreensíveis sobre quem gastou, em que contexto e como se distribuem responsabilidades entre os participantes.
+
+A aplicação de IA nesse cenário deve ser tratada como apoio à interpretação, e não como substituição das regras de negócio do sistema. O cálculo de saldos e a divisão de valores precisam permanecer determinísticos, auditáveis e verificáveis; já a IA pode atuar na camada de explicação, resumindo o histórico do grupo, destacando padrões de consumo e facilitando a leitura das informações. Essa separação é importante para reduzir riscos de erro em decisões financeiras e preservar transparência sobre os valores calculados.
+
+Desse modo, a IA se relaciona ao objetivo do trabalho como um recurso complementar de comunicação e compreensão, capaz de transformar registros financeiros em narrativas mais claras para o usuário final. A contribuição esperada não está em automatizar decisões de pagamento, mas em tornar a informação mais acessível, especialmente em grupos com muitas despesas, participantes e categorias.
+
+% ------------------------------------------------------
+\subsection{Proteção de Dados Pessoais e a LGPD}
+% ------------------------------------------------------
+
+A incorporação de sistemas de inteligência artificial em aplicações que processam dados pessoais impõe a observância da Lei Geral de Proteção de Dados Pessoais (LGPD -- Lei nº 13.709/2018), que disciplina o tratamento de dados pessoais por pessoa natural ou jurídica, de direito público ou privado, no território nacional \parencite{limaSa2020}. A lei define tratamento de forma ampla, abrangendo praticamente qualquer operação realizada sobre um dado pessoal, como coleta, classificação, uso, armazenamento e transmissão, de modo que a geração de um resumo interpretativo a partir do histórico financeiro de um grupo, ainda que por meio de uma API externa de modelo de linguagem, configura tratamento de dados pessoais sujeito à legislação \parencite{limaSa2020}.
+
+Entre os princípios estabelecidos no art. 6º da LGPD, destacam-se, para o contexto deste trabalho, os princípios da finalidade, da necessidade e da transparência: o tratamento deve se limitar a propósitos legítimos e informados ao titular, restringir-se ao mínimo necessário para cumprir essa finalidade e garantir ao usuário informações claras sobre como seus dados são processados \parencite{limaSa2020}. A lei prevê ainda, em seu art. 20, o direito do titular à revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses, o chamado direito à explicação; embora dirigido primariamente a decisões automatizadas com efeitos jurídicos ou de definição de perfil, esse dispositivo reforça a exigência de transparência sobre os critérios empregados por qualquer sistema de IA que produza inferências sobre o comportamento do titular \parencite{limaSa2020}.
+
+Para o \textit{Panela}, essas exigências se traduzem em restrições de projeto que orientam o desenvolvimento do requisito de resumo interpretativo: os dados enviados à API externa de modelo de linguagem devem se limitar ao necessário para a geração do resumo (princípio da necessidade), o usuário deve ser informado de que o histórico de despesas do grupo é processado por um serviço externo (princípio da transparência), e o cálculo de saldos e a divisão de valores devem permanecer determinísticos e auditáveis pela camada de negócio, sem depender de decisão automatizada da IA, preservando ao usuário a possibilidade de conferir e contestar qualquer valor apresentado.
+
+% ------------------------------------------------------
+\subsection{Soluções Correlatas e Oportunidades de Contribuição}
+% ------------------------------------------------------
+
+A análise de soluções correlatas para gestão de despesas compartilhadas evidencia um conjunto de funcionalidades consolidadas e algumas oportunidades de contribuição. A Tabela~\ref{tab:comparativo-correlatos} apresenta uma comparação preliminar baseada em análise realizada pelo autor mediante uso direto dos aplicativos Splitwise e Tricount, além da observação de recursos P2P genéricos e planilhas compartilhadas como alternativas recorrentes nesse domínio.
+
+No uso direto do Splitwise e do Tricount, observou-se que ambas as ferramentas direcionam o usuário imediatamente ao registro de despesas, sem oferecer suporte específico ao planejamento ou à organização prévia do grupo. No caso do Tricount, também se verifica o incentivo à adoção de seu próprio cartão de crédito como forma de pagamento, deslocando parte da experiência para a transação financeira. Nenhuma das ferramentas analisadas apresenta recursos voltados à organização de eventos, à definição de orçamentos prévios ou à atribuição de responsabilidades antes da ocorrência dos gastos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparação preliminar de soluções correlatas}
+  \label{tab:comparativo-correlatos}
+  \small
+  \begin{tabular}{p{0.16\linewidth} p{0.20\linewidth} p{0.23\linewidth} p{0.25\linewidth}}
+    \toprule
+    \textbf{Solução} & \textbf{Pontos fortes} & \textbf{Limitações observadas} & \textbf{Possível oportunidade de avanço} \\
+    \midrule
+    Splitwise & Interface difundida; cálculo automático de saldos & Menor ênfase em planejamento prévio e orçamento coletivo & Explorar suporte mais forte ao pré-planejamento por evento \\
+    Tricount & Simplicidade para grupos ocasionais & Recursos reduzidos para organização detalhada de responsabilidades & Investigar atribuição de responsáveis e notificações contextualizadas \\
+    Recursos P2P genéricos & Facilidade no pagamento entre pessoas & Foco transacional; pouco suporte à coordenação social & Integrar planejamento, registro e relatórios em uma jornada única \\
+    Planilhas compartilhadas & Flexibilidade de customização & Alta dependência de manutenção manual; maior risco de erro & Automatizar regras de rateio e histórico de decisões do grupo \\
+    \bottomrule
+  \end{tabular}
+  \caption*{\small\textbf{Fonte:} Análise realizada pelo autor mediante uso direto dos aplicativos Splitwise e Tricount.}
+\end{table}
+
+Essa análise sugere uma oportunidade de investigação em torno da combinação de dimensões frequentemente tratadas de forma separada nas ferramentas atuais: controle financeiro, organização operacional do grupo, planejamento prévio e suporte à comunicação entre participantes. As soluções observadas oferecem contribuições relevantes, mas a articulação dessas dimensões em uma jornada única ainda representa um espaço pertinente para exploração no contexto deste TCC.
+
+% ======================================================
+
+\section{Método}
+% ======================================================
+
+Esta seção descreve os materiais, métodos e procedimentos adotados para transformar o problema de pesquisa em um produto tecnológico validável, com foco em clareza procedimental e reprodutibilidade.
+
+% ------------------------------------------------------
+\subsection{Classificação da Pesquisa}
+% ------------------------------------------------------
+
+O presente estudo classifica-se, quanto à sua natureza, como \textbf{pesquisa aplicada}, pois visa resolver um problema concreto de organização financeira coletiva por meio do desenvolvimento de um artefato computacional, gerando conhecimento orientado ao uso prático \parencite{gil2019}. Conforme \textcite{lakatosMarconi2017}, pesquisas aplicadas partem de demandas reais e constroem soluções sustentadas em fundamentos teóricos consolidados.
+
+Quanto à abordagem do problema, o estudo é predominantemente \textbf{qualitativo}, com elementos quantitativos descritivos nas etapas de avaliação de usabilidade \parencite{severino2016}. A etapa qualitativa concentra-se na compreensão das necessidades dos usuários, nas decisões arquiteturais e na análise das limitações das soluções existentes. A etapa quantitativa traduz os testes de usabilidade em métricas objetivas, como pontuação SUS, taxa de conclusão de tarefas e tempo médio por fluxo \parencite{brooke1996}.
+
+Quanto ao objetivo, a pesquisa é \textbf{exploratória e descritiva} \parencite{gil2019}: exploratória ao investigar lacunas nas soluções de rateio disponíveis e ao propor uma abordagem que integra planejamento, registro e IA; descritiva ao documentar a arquitetura da solução proposta, as decisões técnicas e os resultados da avaliação.
+
+Quanto ao procedimento técnico, adota-se a combinação de \textbf{revisão bibliográfica}, \textbf{análise comparativa de ferramentas} e \textbf{desenvolvimento de protótipo} \parencite{lakatosMarconi2017}, estratégia comum em pesquisas da área de Sistemas de Informação que resultam em artefatos computacionais.
+
+% ------------------------------------------------------
+\subsection{Procedimento de Desenvolvimento do Protótipo}
+% ------------------------------------------------------
+
+O desenvolvimento do protótipo será conduzido de forma incremental, com ciclos curtos de implementação, verificação e ajuste. A estratégia técnica parte de um backend já funcional em ASP.NET Core com PostgreSQL e concentra a nova etapa na consolidação do aplicativo móvel em Flutter, preservando regras de negócio já validadas e reorganizando a camada de apresentação para a versão do TCC.
+
+A escolha por desenvolvimento incremental se justifica porque o sistema envolve módulos interdependentes: autenticação, grupos, despesas, participantes, rateio, relatórios e IA. Em vez de construir todas as funcionalidades antes de qualquer validação, cada módulo será implementado e testado de forma progressiva, reduzindo risco técnico e permitindo ajustes a partir dos resultados parciais \parencite{pressmanMaxim2020,sommerville2025}.
+
+O Scrum será utilizado apenas como apoio ao gerenciamento do trabalho, e não como metodologia científica nem como método técnico de programação. Na prática, seus conceitos serão adaptados para organizar backlog, prioridades, ciclos de entrega e acompanhamento do progresso. Essa distinção evita tratar Scrum como técnica de desenvolvimento em si; ele atua como estrutura de gestão das atividades necessárias à construção e validação do protótipo.
+
+% ------------------------------------------------------
+\subsection{Stack Tecnológica Prevista}
+% ------------------------------------------------------
+
+A solução será desenvolvida com uma stack organizada em camadas, separando interface móvel, serviços de backend, persistência de dados e integração externa de IA. Essa divisão permite responder de forma objetiva como o sistema será implementado e quais tecnologias sustentam cada parte da solução. A Tabela~\ref{tab:stack-tecnologica} sintetiza as tecnologias previstas e suas finalidades.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Stack tecnológica prevista para o desenvolvimento do Panela}
+  \label{tab:stack-tecnologica}
+  \small
+  \begin{tabular}{p{0.24\linewidth} p{0.28\linewidth} p{0.38\linewidth}}
+    \toprule
+    \textbf{Camada} & \textbf{Tecnologia} & \textbf{Finalidade no projeto} \\
+    \midrule
+    Aplicativo móvel & Flutter e Dart & Construção das telas, navegação, validações iniciais e consumo da API REST \\
+    Backend & ASP.NET Core e C\# & Implementação dos endpoints, regras de negócio, autenticação, rateio e relatórios \\
+    Persistência & PostgreSQL & Armazenamento relacional de usuários, grupos, despesas, divisões e histórico \\
+    ORM & Entity Framework Core & Mapeamento objeto-relacional e controle de migrações do banco de dados \\
+    Segurança & JWT & Proteção de rotas autenticadas e identificação do usuário nas requisições \\
+    Inteligência artificial & API externa de modelo de linguagem & Geração de resumo interpretativo das despesas do grupo \\
+    Validação & Testes funcionais e SUS & Verificação dos fluxos críticos e avaliação de usabilidade com usuários \\
+    \bottomrule
+  \end{tabular}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{table}
+
+% ------------------------------------------------------
+\subsection{Requisitos e Priorização}
+% ------------------------------------------------------
+
+Os requisitos serão organizados em funcionais (RF), relacionados às ações que o sistema deve executar, e não funcionais (RNF), relacionados a atributos de qualidade, segurança, usabilidade e desempenho. A priorização utilizará a técnica \textbf{MoSCoW}, originalmente difundida por Clegg e Barker \parencite{cleggBarker1994}, com as categorias \textit{Must Have}, \textit{Should Have}, \textit{Could Have} e \textit{Won't Have}. No contexto deste TCC, os requisitos classificados como \textit{Must Have} compõem o MVP a ser implementado e validado. A Tabela~\ref{tab:requisitos-moscow} apresenta a priorização preliminar.
+Opta-se por classificar o resumo interpretativo com IA como requisito \textit{Must Have}, pois essa funcionalidade aparece nos objetivos e na justificativa como um dos diferenciais da proposta. Desse modo, a IA não será tratada apenas como extensão opcional, mas como parte do MVP a ser validado, mantendo coerência entre problema, objetivos, requisitos e resultados esperados.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Priorização preliminar de requisitos pelo método MoSCoW}
+  \label{tab:requisitos-moscow}
+  \small
+  \begin{tabular}{p{0.12\linewidth} p{0.50\linewidth} p{0.22\linewidth}}
+    \toprule
+    \textbf{Código} & \textbf{Requisito} & \textbf{Prioridade} \\
+    \midrule
+    RF01 & Permitir cadastro, autenticação e recuperação de acesso do usuário & Must Have \\
+    RF02 & Permitir criação de grupos e inclusão de participantes & Must Have \\
+    RF03 & Planejar eventos, definir orçamento prévio e atribuir responsabilidades & Must Have \\
+    RF04 & Registrar despesas e dividir valores entre participantes & Must Have \\
+    RF05 & Calcular saldos e sugerir simplificação de pagamentos & Must Have \\
+    RF06 & Exibir resumo financeiro do grupo & Must Have \\
+    RF07 & Gerar resumo interpretativo das despesas com apoio de IA & Must Have \\
+    RF08 & Emitir relatórios exportáveis por grupo & Should Have \\
+    RNF01 & Proteger rotas e dados sensíveis por autenticação & Must Have \\
+    RNF02 & Apresentar interface simples e adequada a dispositivos móveis & Must Have \\
+    RNF03 & Manter histórico das operações para rastreabilidade & Should Have \\
+    \bottomrule
+  \end{tabular}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{table}
+
+% ------------------------------------------------------
+\subsection{Arquitetura da Solução}
+% ------------------------------------------------------
+
+A arquitetura do \textit{Panela} segue o modelo \textbf{cliente-servidor em três camadas}: o aplicativo móvel comunica-se com uma API REST, que concentra regras de negócio e realiza operações de leitura e escrita em um banco de dados relacional. Essa organização favorece separação de responsabilidades, manutenção incremental e possibilidade de evolução futura do sistema.
+
+A Figura~\ref{fig:arquitetura-panela} apresenta a comunicação entre o aplicativo móvel, a API REST, o banco de dados relacional e o serviço externo de inteligência artificial. O diagrama demonstra como as camadas da solução se relacionam, quais componentes concentram regras de negócio e como os dados trafegam entre frontend, backend, persistência e IA.
+\begin{figure}[H]
+  \centering
+  \caption{Diagrama de arquitetura da solução}
+  \label{fig:arquitetura-panela}
+  \includegraphics[width=0.92\textwidth]{Imagens/arquitetura.png}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{figure}
+
+\textbf{Camada de apresentação:} responsável pela interface do usuário, navegação entre telas, validações iniciais e comunicação com a API via requisições HTTP. A migração do protótipo anterior para Flutter busca maior uniformidade visual entre plataformas, melhor previsibilidade do comportamento da interface e uma base de código mais coesa para evolução incremental.
+
+\textbf{Camada de negócio:} responsável pelas regras de autenticação, grupos, despesas, cálculos de rateio, relatórios e integração com IA. A centralização dessas regras no backend evita duplicação de lógica no aplicativo móvel e favorece maior consistência entre operações.
+
+\textbf{Camada de dados:} responsável pela persistência de usuários, grupos, membros, despesas, divisões, amizades, notificações e histórico financeiro. O uso de banco relacional é adequado ao domínio por preservar integridade referencial e rastreabilidade das operações.
+
+% ------------------------------------------------------
+\subsection{Modelagem Inicial do Banco de Dados}
+% ------------------------------------------------------
+
+A modelagem de dados parte das entidades necessárias para representar usuários, grupos, participação em grupos, despesas e divisões de valores. O modelo relacional foi escolhido porque o domínio exige integridade entre registros, rastreabilidade de lançamentos e consistência no cálculo de saldos. A Figura~\ref{fig:modelagem-dados} apresenta a versão atual do diagrama entidade-relacionamento do MVP.
+
+O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizades e notificações, indicando seus relacionamentos principais. Para representar integralmente o planejamento prévio definido nos requisitos, a modelagem ainda deverá incorporar entidades relacionadas a eventos, orçamentos e responsabilidades.
+\begin{figure}[H]
+  \centering
+  \caption{Diagrama entidade-relacionamento do Panela}
+  \label{fig:modelagem-dados}
+  \includegraphics[width=0.95\textwidth]{Imagens/er_panela.png}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{figure}
+
+No nível lógico, a tabela de usuários armazenará dados de identificação e autenticação; a tabela de grupos representará os ambientes de divisão; a tabela de membros indicará quais usuários pertencem a cada grupo; a tabela de despesas armazenará valor, descrição, pagador e data; e a tabela de divisões registrará quanto cada participante deve em cada despesa. Essa estrutura permite calcular saldos por grupo, identificar credores e devedores e manter histórico auditável das operações.
+
+% ------------------------------------------------------
+\subsection{Fluxo de Navegação do MVP}
+% ------------------------------------------------------
+
+Além da arquitetura e da modelagem de dados, o MVP é organizado a partir de fluxos de navegação que representam a jornada principal do usuário. Essa jornada inicia pela autenticação, passa pela criação ou seleção de um grupo e chega ao registro, acompanhamento e interpretação das despesas.
+
+A Figura~\ref{fig:fluxo-navegacao} representa a sequência de telas e ações do usuário no MVP: login ou cadastro, tela inicial, listagem de grupos, detalhes do grupo, cadastro de despesa, visualização de saldos, relatórios e resumo com IA. O diagrama mostra como o usuário percorre a aplicação e como as principais funcionalidades se conectam dentro da experiência móvel.
+\begin{figure}[H]
+  \centering
+  \caption{Fluxo de navegação do MVP}
+  \label{fig:fluxo-navegacao}
+  \includegraphics[width=0.95\textwidth]{Imagens/fluxo_navegacao.png}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{figure}
+
+Esse fluxo evidencia que o aplicativo não será estruturado apenas em torno do lançamento de uma despesa isolada. A navegação privilegia o grupo como unidade central de organização, permitindo que o usuário acompanhe histórico, saldos, relatórios e resumos contextuais. Dessa forma, a interface reforça o objetivo de apoiar planejamento e transparência antes, durante e depois dos gastos.
+
+% ------------------------------------------------------
+\subsection{Método de Validação do Sistema}
+% ------------------------------------------------------
+
+A validação será realizada em duas frentes. A primeira será técnica, por meio de testes funcionais dos fluxos críticos: autenticação, criação de grupo, inclusão de participantes, cadastro de despesa, cálculo de divisão, visualização de saldo, geração de relatório e resumo por IA. Cada fluxo será considerado válido quando produzir a saída esperada sem inconsistência de dados.
+
+A segunda frente será de usabilidade, com aplicação de tarefas orientadas a usuários representativos do público-alvo. Serão observadas métricas como taxa de conclusão, tempo aproximado por tarefa, erros cometidos e dúvidas recorrentes. Ao final, será aplicado o questionário SUS para obter uma medida padronizada de percepção de usabilidade \parencite{brooke1996}. Essa combinação permite avaliar tanto o funcionamento técnico quanto a clareza da experiência de uso.
+
+Para avaliar a relação entre a solução e o problema de pesquisa, também serão coletadas percepções dos participantes sobre transparência dos valores, facilidade de coordenação, clareza das responsabilidades e desconforto associado às cobranças. Essas dimensões serão registradas por questões em escala de concordância e perguntas abertas após a execução das tarefas.
+
+Os participantes da avaliação de usabilidade serão jovens adultos e estudantes que já tenham vivenciado situações de compartilhamento de despesas em viagens, eventos, moradia, grupos de amigos ou atividades acadêmicas. Pretende-se recrutar, no mínimo, cinco participantes como recorte inicial para a avaliação exploratória. O recrutamento será realizado por conveniência, a partir da rede de contatos do autor, buscando participantes com experiência prática em divisão de despesas coletivas. Antes da participação, serão apresentados os objetivos e procedimentos da avaliação, com registro do consentimento e tratamento anônimo das respostas.
+
+A Tabela~\ref{tab:plano-validacao} sintetiza os fluxos, critérios e evidências previstos para a validação.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Plano preliminar de validação funcional e de usabilidade}
+  \label{tab:plano-validacao}
+  \small
+  \begin{tabular}{p{0.24\linewidth} p{0.42\linewidth} p{0.24\linewidth}}
+    \toprule
+    \textbf{Fluxo avaliado} & \textbf{Critério de verificação} & \textbf{Evidência esperada} \\
+    \midrule
+    Autenticação & Usuário consegue cadastrar-se, autenticar-se e acessar área protegida & Login realizado com token válido \\
+    Criação de grupo & Usuário cria grupo e visualiza participantes associados & Grupo persistido e listado no app \\
+    Planejamento prévio & Usuário define evento, orçamento e responsabilidades & Planejamento registrado e acessível ao grupo \\
+    Cadastro de despesa & Usuário registra valor, descrição, pagador e participantes & Despesa salva e vinculada ao grupo \\
+    Cálculo de saldos & Sistema apresenta credores, devedores e valores finais coerentes & Saldos conferidos com casos de teste \\
+    Resumo por IA & Sistema gera síntese textual a partir do histórico do grupo & Resumo compreensível e contextualizado \\
+    Usabilidade & Usuário conclui tarefas principais com baixo número de dúvidas & Pontuação SUS e observações qualitativas \\
+    Coordenação financeira & Participante avalia transparência, responsabilidades e cobrança & Respostas em escala e comentários abertos \\
+    \bottomrule
+  \end{tabular}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{table}
+
+% ------------------------------------------------------
+\subsection{Etapas Metodológicas}
+% ------------------------------------------------------
+
+O desenvolvimento será organizado nas seguintes etapas sequenciais:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Revisão bibliográfica e análise de soluções correlatas:} aprofundamento do referencial sobre aplicações móveis, colaboração digital, usabilidade, rateio de despesas e IA aplicada à interpretação de dados;
+  \item \textbf{Especificação de requisitos:} organização dos requisitos funcionais e não funcionais, com priorização pela técnica MoSCoW e definição do escopo do MVP;
+  \item \textbf{Modelagem da solução:} construção de diagramas de arquitetura, entidade-relacionamento, fluxos de navegação e casos de uso para apoiar a implementação e a discussão técnica;
+  \item \textbf{Migração e desenvolvimento do frontend:} reescrita do frontend em Flutter, aproveitando a lógica de negócio validada no protótipo anterior em Expo/React Native;
+  \item \textbf{Testes funcionais:} validação dos fluxos críticos do sistema, incluindo autenticação, criação de grupo, cadastro de despesa, cálculo de rateio e geração de resumo;
+  \item \textbf{Avaliação de usabilidade:} aplicação de tarefas orientadas e questionário SUS com usuários representativos, registrando taxa de conclusão, tempo por tarefa, erros observados e percepção de clareza;
+  \item \textbf{Análise dos resultados:} consolidação das evidências, discussão das limitações, avaliação dos objetivos e indicação de melhorias para continuidade do produto.
+\end{enumerate}
+
+% ------------------------------------------------------
+\subsection{Artefatos Esperados para Apoio à Discussão}
+% ------------------------------------------------------
+
+Como forma de enriquecer a análise técnica do TCC, serão produzidos artefatos visuais e documentais ao longo do desenvolvimento. Entre eles estão: diagrama de arquitetura, diagrama entidade-relacionamento, fluxos de navegação, matriz de requisitos, prints ou protótipos de telas do MVP e registros dos testes de usabilidade. Esses materiais terão a função de evidenciar as decisões de projeto e facilitar a relação entre problema, objetivos, implementação e avaliação.
+
+% ======================================================
+
+\section{Resultados e Discussão}
+% ======================================================
+
+Até o momento, o trabalho apresenta resultados parciais significativos. O backend do \textit{Panela} foi desenvolvido em ASP.NET Core com C\# e PostgreSQL, com módulos funcionais de autenticação com JWT e recuperação de senha por e-mail, gestão de grupos e membros, registro de despesas com divisão igualitária e personalizada, cálculo de saldos, simplificação de transações, sistema de amizades, notificações, geração de relatórios em PDF e integração inicial com modelo de linguagem para resumo de despesas por grupo.
+
+Também foi desenvolvido um protótipo funcional anterior do frontend em Expo/React Native, utilizado para validar a lógica dos fluxos e as principais interações. Esse protótipo serviu como prova inicial de conceito, permitindo compreender melhor as telas necessárias, os dados trafegados entre interface e backend e os pontos de melhoria para a versão em Flutter. Para o TCC, o frontend será reestruturado em Flutter, mantendo a lógica validada e buscando maior uniformidade visual, melhor organização da camada de apresentação e maior controle sobre a experiência móvel.
+
+Como entrega tangível já existente, o MVP conta com uma base backend operacional e com fluxos de produto já experimentados no protótipo anterior. A entrega esperada ao final do TCC será um aplicativo móvel funcional capaz de permitir que o usuário crie grupos, convide ou vincule participantes, planeje eventos e orçamentos, atribua responsabilidades, registre despesas, defina divisões, acompanhe saldos, visualize relatórios e gere um resumo interpretativo das despesas do grupo com apoio de IA. A Tabela~\ref{tab:situacao-mvp} apresenta a situação atual dos módulos.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Situação atual dos principais módulos do MVP}
+  \label{tab:situacao-mvp}
+  \small
+  \begin{tabular}{p{0.30\linewidth} p{0.24\linewidth} p{0.36\linewidth}}
+    \toprule
+    \textbf{Módulo} & \textbf{Situação atual} & \textbf{Próxima etapa} \\
+    \midrule
+    Autenticação e usuários & Backend funcional & Integrar e validar telas em Flutter \\
+    Grupos e participantes & Backend funcional & Ajustar fluxos móveis de criação e convite \\
+    Cadastro de despesas & Backend funcional & Implementar telas de registro e edição \\
+    Cálculo de saldos e rateio & Backend funcional & Validar casos de borda e exibição ao usuário \\
+    Relatórios financeiros & Implementação inicial & Ajustar apresentação e exportação no app \\
+    Resumo com IA & Integração inicial & Refinar prompt, contexto enviado e retorno textual \\
+    Frontend móvel & Protótipo anterior validado & Migrar para Flutter e consolidar MVP final \\
+    \bottomrule
+  \end{tabular}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor.}
+\end{table}
+
+Para a conclusão do TCC, esperam-se os seguintes resultados técnicos e acadêmicos:
+
+\begin{itemize}
+  \item especificação formal de requisitos funcionais e não funcionais, com priorização pelo método MoSCoW;
+  \item diagramas de arquitetura, entidade-relacionamento e fluxos de navegação do MVP;
+  \item aplicativo \textit{Panela} funcional em Flutter, integrado ao backend já existente;
+  \item telas ou protótipos visuais do MVP para apoiar a compreensão da experiência do usuário;
+  \item validação de usabilidade por meio da pontuação SUS, métricas de execução e observações qualitativas;
+  \item documentação técnica e analítica para sustentação do TCC final.
+\end{itemize}
+
+% ======================================================
+\section{Considerações Finais}
+% ======================================================
+
+% Seção a ser redigida após a consolidação dos resultados da pesquisa.
+
+\printbibliography[title={REFERÊNCIAS}]
+
+% ============================================================================
+% PÁGINA TEMPORÁRIA DE CONTEXTO PARA ASSISTENTES DE IA
+% Remover integralmente antes da entrega oficial do artigo.
+% ============================================================================
+\clearpage
+\thispagestyle{empty}
+\begingroup
+\footnotesize
+\singlespacing
+\setlength{\parindent}{0pt}
+
+\begin{center}
+  \textbf{PÁGINA AUXILIAR TEMPORÁRIA PARA ASSISTENTES DE INTELIGÊNCIA ARTIFICIAL}
+\end{center}
+
+\textbf{Finalidade.} Esta página não integra o TCC e deverá ser removida antes da entrega. Ela reúne o contexto necessário para revisar e desenvolver este arquivo sem inventar dados, resultados, referências ou informações pessoais.
+
+\textbf{Identificação e escopo.} Autor: Brayan Martins de Oliveira. Curso: Sistemas de Informação da Faculdade Antonio Meneghetti. Orientador: Fernando Emilio Puntel. Título: ``Desenvolvimento de um Aplicativo Móvel para Gestão e Divisão de Despesas Compartilhadas''. Produto pesquisado: aplicativo móvel \textit{Panela}. Trabalhar somente na pasta \texttt{TCC Final}; preservar o projeto original e o arquivo \texttt{conteudo\_pre\_projeto.tex}.
+
+\textbf{Normas institucionais.} O documento segue o Manual para Elaboração de Trabalhos Acadêmicos da AMF, 3ª edição revisada de 2025, e o Modelo do Artigo fornecido pela instituição. O artigo final deve possuir entre 25 e 50 páginas. Utilizar fonte da família Times, tamanho 12, espaçamento 1,5, recuo de parágrafo de 1,25~cm e margens superior/esquerda de 3~cm e inferior/direita de 2~cm. A paginação aparece no canto superior direito e inicia na abertura do artigo com o número 3. Artigos não possuem sumário. Legendas e fontes de figuras e tabelas usam tamanho 10 e espaço simples. Toda figura ou tabela deve ser citada anteriormente no texto. Citações e referências seguem ABNT e são gerenciadas por \texttt{biblatex-abnt} e Biber.
+
+\textbf{Estrutura obrigatória.} Capa; folha de rosto; folha de aprovação; título em português e inglês; autor e orientador; resumo e palavras-chave; abstract e keywords; Introdução; Fundamentação Teórica; Método; Resultados e Discussão; Considerações Finais; Referências. A introdução deve delimitar tema, público-alvo, problema, objetivos, justificativas e organização do artigo. O método final deve relatar o que foi efetivamente realizado, preferencialmente no passado. Resultados e discussão devem apresentar evidências reais e relacioná-las aos objetivos e à literatura.
+
+\textbf{Problema e contribuição.} A pesquisa investiga como o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas pode reduzir conflitos, aumentar a transparência e melhorar a coordenação financeira em grupos. O público-alvo são adultos que dividem despesas de forma recorrente ou eventual. A contribuição proposta é integrar planejamento prévio, registro colaborativo, rateio, comunicação e síntese por IA, dimensões tratadas de forma fragmentada por soluções correlatas.
+
+\textbf{Solução tecnológica conhecida.} Backend em ASP.NET Core/C\#, PostgreSQL, Entity Framework Core, autenticação JWT, API REST, grupos, participantes, despesas, divisões, saldos, simplificação de pagamentos, amizades, notificações, relatórios e integração inicial com modelo de linguagem. Existe protótipo anterior em Expo/React Native; a versão final móvel será consolidada em Flutter/Dart. A IA deve apenas explicar e resumir dados; cálculos financeiros permanecem determinísticos e auditáveis.
+
+\textbf{Coerência obrigatória.} Planejamento de eventos, orçamento prévio e atribuição de responsabilidades devem aparecer de forma consistente nos objetivos, requisitos, modelo de dados, arquitetura, navegação, testes e resultados. O diagrama entidade-relacionamento atual ainda não contém essas entidades e precisa ser atualizado. Não afirmar que algo foi implementado ou validado sem evidência real.
+
+\textbf{Validação prevista.} Pesquisa aplicada, exploratória e descritiva, predominantemente qualitativa, com métricas quantitativas descritivas. Avaliação inicial com no mínimo cinco participantes do público-alvo, recrutados por conveniência. Registrar tarefas concluídas, tempo, erros, dúvidas, SUS e percepções sobre transparência, responsabilidades, coordenação e desconforto de cobrança. Prever consentimento e anonimização. Brooke (1996) fundamenta o instrumento SUS, mas não deve ser usado isoladamente para justificar cinco participantes ou o limiar 68.
+
+\textbf{Informações ainda desconhecidas:} currículo e e-mail do autor; currículo e e-mail do orientador; data da defesa; demais membros e instituições da banca; resultados definitivos dos testes; considerações finais. Manter esses campos vazios até que o autor forneça os dados.
+
+\textbf{Itens já resolvidos nesta versão.} Resumo, Palavras-chave, Abstract e Keywords já estão redigidos (resumo com 235 palavras, dentro do limite de 250 exigido pela seção 5.1 do Manual AMF para Artigos). A Fundamentação Teórica já contém a subseção 2.6 ``Proteção de Dados Pessoais e a LGPD'' (fonte: LIMA; SÁ, 2020) e um trecho sobre comportamento financeiro em grupo citando \textcite{gneezyHaruvyYafe2004} dentro da seção de Sistemas Colaborativos -- ambos atendem pontos cobrados pela banca no pré-projeto. Não remover essas duas partes sem confirmação explícita do autor.
+
+\textbf{Regras para alterações.} Não fabricar autores, citações, dados, testes, telas ou conclusões. Ao acrescentar fonte, criar ou atualizar a entrada correspondente em \texttt{referencias.bib}. Preservar linguagem acadêmica impessoal e coerência entre problema, objetivos, método, resultados e conclusão. Após alterações, compilar com \texttt{latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex} e corrigir referências indefinidas ou conteúdo fora das margens.
+
+\endgroup
+
+\end{document}

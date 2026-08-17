@@ -1,0 +1,341 @@
+\documentclass[12pt,a4paper]{article}
+
+% Modelo de TCC final em formato de artigo.
+% Elaborado com base no "Modelo do Artigo" e no Manual para Elaboração de
+% Trabalhos Acadêmicos da Faculdade Antonio Meneghetti (3. ed., 2025).
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{newtxtext,newtxmath} % Fonte da família Times
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{changepage}
+\usepackage{fancyhdr}
+\usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+% Citações e referências no sistema autor-data e no padrão ABNT.
+\usepackage[style=abnt,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+
+% ====== Dados do trabalho: preencha somente este bloco ======
+\newcommand{\instituicao}{FACULDADE ANTONIO MENEGHETTI}
+\newcommand{\curso}{CURSO DE SISTEMAS DE INFORMAÇÃO}
+\newcommand{\autor}{NOME COMPLETO DO AUTOR}
+\newcommand{\titulo}{TÍTULO DO ARTIGO}
+\newcommand{\subtitulo}{SUBTÍTULO DO ARTIGO} % Deixe vazio: \newcommand{\subtitulo}{}
+\newcommand{\tituloestrangeiro}{ARTICLE TITLE: SUBTITLE}
+\newcommand{\grau}{Bacharel em Sistemas de Informação}
+\newcommand{\orientador}{Prof. Dr. Nome completo do orientador}
+\newcommand{\cidade}{RESTINGA SÊCA}
+\newcommand{\ano}{2026}
+
+% Informações exibidas em notas de rodapé na abertura do artigo.
+\newcommand{\curriculoautor}{Acadêmico do Curso de Sistemas de Informação da Faculdade Antonio Meneghetti. E-mail: autor@email.com.}
+\newcommand{\curriculoorientador}{Professor orientador da Faculdade Antonio Meneghetti. E-mail: orientador@email.com.}
+
+% Dados da folha de aprovação.
+\newcommand{\datadefesa}{dia de mês de ano}
+\newcommand{\membrodois}{Prof. Dr. Nome completo do membro}
+\newcommand{\instituicaomembrodois}{Instituição do membro}
+\newcommand{\membrotres}{Prof. Dr. Nome completo do membro}
+\newcommand{\instituicaomembrotres}{Instituição do membro}
+
+% ====== Configuração geral definida pelo manual ======
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlist{noitemsep,topsep=0.25\baselineskip}
+
+% Títulos das seções: fonte 12, alinhados à esquerda e sem ponto após o número.
+\titleformat{\section}
+  {\normalfont\bfseries\MakeUppercase}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries}
+  {\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.5\baselineskip}{0.75\baselineskip}
+\titlespacing*{\subsection}{0pt}{1.0\baselineskip}{0.5\baselineskip}
+\titlespacing*{\subsubsection}{0pt}{1.0\baselineskip}{0.5\baselineskip}
+
+% Número de página no canto superior direito. As páginas pré-textuais não o exibem.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% Legendas e fontes de ilustrações/tabelas: tamanho 10 e espaço simples.
+% O título segue o padrão institucional: "Figura 1 - Título" e "Tabela 1 - Título".
+\DeclareCaptionLabelSeparator{hifen}{\space-\space}
+\captionsetup{
+  font={small,stretch=1},
+  labelfont=normalfont,
+  labelsep=hifen,
+  justification=raggedright,
+  singlelinecheck=false,
+  skip=4pt
+}
+\captionsetup[figure]{position=above}
+\captionsetup[table]{position=above}
+
+% Citação direta com mais de três linhas: tamanho 10, espaço simples e recuo de 4 cm.
+\renewenvironment{quote}
+  {\begin{adjustwidth}{4cm}{0cm}\small\singlespacing\noindent}
+  {\end{adjustwidth}}
+
+% Referências: espaço simples dentro de cada entrada e separação entre entradas.
+\AtBeginBibliography{%
+  \singlespacing
+  \setlength{\bibitemsep}{\baselineskip}
+  \setlength{\bibhang}{0pt}
+}
+
+% Imprime título e subtítulo, omitindo automaticamente o subtítulo se estiver vazio.
+\newcommand{\imprimirtitulo}{%
+  \titulo%
+  \if\relax\detokenize\expandafter{\subtitulo}\relax
+  \else: \subtitulo\fi
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% ====== CAPA (obrigatória para TCC em formato de artigo) ======
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\bfseries\MakeUppercase{\instituicao}\par}
+  {\bfseries\MakeUppercase{\curso}\par}
+
+  \vspace{2\baselineskip}
+  {\bfseries\MakeUppercase{\autor}\par}
+
+  \vfill
+  {\bfseries\MakeUppercase{\imprimirtitulo}\par}
+  \vfill
+
+  {\bfseries\MakeUppercase{\cidade}\par}
+  {\bfseries\ano\par}
+\end{titlepage}
+
+% ====== FOLHA DE ROSTO (obrigatória) ======
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\bfseries\MakeUppercase{\autor}\par}
+
+  \vspace{8\baselineskip}
+  {\bfseries\MakeUppercase{\imprimirtitulo}\par}
+
+  \vspace{4\baselineskip}
+  \begin{adjustwidth}{7cm}{0cm}
+    \singlespacing
+    \noindent Artigo apresentado como requisito parcial para obtenção do título de
+    \grau, Curso de Graduação em Sistemas de Informação, Faculdade Antonio
+    Meneghetti -- AMF.
+
+    \vspace{\baselineskip}
+    \noindent Orientador(a): \orientador.
+  \end{adjustwidth}
+
+  \vfill
+  {\bfseries\MakeUppercase{\cidade}\par}
+  {\bfseries\ano\par}
+\end{titlepage}
+
+% ====== FOLHA DE APROVAÇÃO (obrigatória) ======
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\bfseries\MakeUppercase{\autor}\par}
+
+  \vspace{3\baselineskip}
+  {\bfseries\MakeUppercase{\imprimirtitulo}\par}
+
+  \vspace{3\baselineskip}
+  \begin{adjustwidth}{7cm}{0cm}
+    \singlespacing
+    \noindent Artigo apresentado como requisito parcial para obtenção do título de
+    \grau, Curso de Graduação em Sistemas de Informação, Faculdade Antonio
+    Meneghetti -- AMF.
+
+    \vspace{\baselineskip}
+    \noindent Orientador(a): \orientador.
+  \end{adjustwidth}
+
+  \vspace{2\baselineskip}
+  \raggedright
+  \noindent \cidade, \datadefesa.
+
+  \vspace{2\baselineskip}
+  \centering
+  {\bfseries COMISSÃO EXAMINADORA\par}
+
+  \vspace{2\baselineskip}
+  \rule{9cm}{0.4pt}\par
+  \orientador\par
+  Orientador(a) do Trabalho de Conclusão de Curso\par
+  Faculdade Antonio Meneghetti
+
+  \vspace{2\baselineskip}
+  \rule{9cm}{0.4pt}\par
+  \membrodois\par
+  Membro da Banca Examinadora\par
+  \instituicaomembrodois
+
+  \vspace{2\baselineskip}
+  \rule{9cm}{0.4pt}\par
+  \membrotres\par
+  Membro da Banca Examinadora\par
+  \instituicaomembrotres
+\end{titlepage}
+
+% ====== ABERTURA DO ARTIGO ======
+% O modelo institucional inicia a exibição da paginação nesta página, com o número 3.
+\clearpage
+\setcounter{page}{3}
+\hypersetup{pageanchor=true}
+\thispagestyle{fancy}
+
+\begin{center}
+  \bfseries\MakeUppercase{\imprimirtitulo}
+
+  \vspace{1.5\baselineskip}
+  \MakeUppercase{\tituloestrangeiro}
+
+  \vspace{1.5\baselineskip}
+  \normalfont
+  \autor\footnote{\curriculoautor}
+
+  \orientador\footnote{\curriculoorientador}
+\end{center}
+
+\vspace{\baselineskip}
+\noindent\textbf{RESUMO:} Escreva o resumo em um único parágrafo, sem citações, listas
+ou recuo na primeira linha e com no máximo 250 palavras. Apresente, de forma concisa,
+o contexto e o problema investigado, o objetivo do artigo, o método empregado, os
+principais resultados obtidos e a conclusão do estudo. Use preferencialmente verbos na
+terceira pessoa e mantenha o texto fiel ao conteúdo efetivamente desenvolvido no artigo.
+
+\vspace{\baselineskip}
+\noindent\textbf{Palavras-chave:} primeira palavra; segunda palavra; terceira palavra.
+
+\vspace{\baselineskip}
+\noindent\textbf{ABSTRACT:} Insert the English version of the abstract in a single
+paragraph, without citations, lists or first-line indentation, and limited to 250 words.
+It must present the research context and problem, objective, method, main results and
+conclusion, faithfully reproducing the information provided in the Portuguese abstract.
+
+\vspace{\baselineskip}
+\noindent\textbf{Keywords:} first keyword; second keyword; third keyword.
+
+% Artigos não possuem sumário.
+
+\section{Introdução}
+
+Apresente o tema e sua delimitação, contextualize o problema de pesquisa e exponha o
+ponto de vista adotado. Inclua os trabalhos anteriores mais relevantes, a justificativa,
+a questão de pesquisa ou hipótese, o objetivo geral e os objetivos específicos. 
+
+Finalize a introdução com um parágrafo que explique a organização do artigo. Conforme
+o modelo institucional, recomenda-se que esta seção tenha de uma a duas páginas, os objetivos podem ser destacados como uma sesção da  introdução
+
+\section{Fundamentação teórica}
+
+Desenvolva os conceitos e as categorias teóricas que sustentam a pesquisa, articulando
+autores relevantes e estudos correlatos. Não apenas reúna citações: compare perspectivas,
+discuta convergências e divergências e explicite como a literatura fundamenta a análise.
+
+Uma citação indireta apresenta a ideia da fonte com redação própria e indicação de
+autoria, como neste exemplo sobre metodologia científica \parencite{gil2019}. Uma
+citação direta curta permanece no parágrafo, entre aspas, e deve informar a página.
+
+Quando uma citação direta ocupar mais de três linhas, utilize o ambiente configurado
+abaixo, com fonte tamanho 10, espaço simples e recuo de 4~cm:
+
+\begin{quote}
+Substitua este texto pela transcrição literal da fonte consultada. Não utilize aspas no
+bloco e informe autor, ano e página ao final da citação \parencite[p.~00]{severino2016}.
+\end{quote}
+
+\subsection{Trabalhos correlatos}
+
+Apresente pesquisas que abordam o mesmo problema ou temas próximos. Compare seus
+objetivos, métodos, tecnologias, resultados e limitações, destacando ao final a lacuna
+que o presente artigo procura preencher.
+
+\section{Método}
+
+Descreva como a pesquisa foi efetivamente realizada, em detalhe suficiente para que o
+procedimento possa ser compreendido ou reproduzido. Informe a abordagem (qualitativa,
+quantitativa ou mista), a natureza e o tipo de pesquisa, o contexto, os participantes ou
+fontes de dados, os critérios de seleção, os instrumentos e procedimentos de coleta, as
+etapas de desenvolvimento e o método de análise. Quando aplicável, registre os aspectos
+éticos e as limitações metodológicas. 
+
+Em trabalhos de desenvolvimento de software, descreva também o processo adotado, o
+levantamento de requisitos, a arquitetura, as tecnologias, a implementação e o plano de
+testes ou avaliação. Evite escrever no futuro: esta seção relata procedimentos já
+realizados na versão final do TCC.
+
+\section{Resultados e discussão}
+
+Apresente os dados, artefatos e resultados obtidos e analise-os à luz dos objetivos e
+da fundamentação teórica. Explique o significado dos achados, compare-os com trabalhos
+correlatos e discuta suas contribuições e limitações. 
+
+Toda figura ou tabela deve ser mencionada previamente no texto. A
+Figura~\ref{fig:exemplo} ilustra a formatação institucional de título e fonte.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Exemplo de apresentação de uma figura}
+  \label{fig:exemplo}
+  \includegraphics[width=0.75\linewidth]{diagram.jpg}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
+\end{figure}
+
+A Tabela~\ref{tab:exemplo} exemplifica a apresentação de dados tabulares. Substitua
+seu conteúdo pelos resultados reais da pesquisa.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exemplo de apresentação de resultados}
+  \label{tab:exemplo}
+  \begin{tabular}{p{0.22\linewidth} p{0.28\linewidth} p{0.35\linewidth}}
+    \toprule
+    \textbf{Indicador} & \textbf{Resultado} & \textbf{Interpretação} \\
+    \midrule
+    Indicador 1 & Valor obtido & Síntese da análise do resultado \\
+    Indicador 2 & Valor obtido & Síntese da análise do resultado \\
+    \bottomrule
+  \end{tabular}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
+\end{table}
+
+\section{Considerações finais}
+
+Retome o problema e os objetivos do estudo e apresente as conclusões sustentadas pelos
+resultados, sem introduzir dados ou referências novas. Explicite as contribuições
+sociais, práticas e científicas, as limitações da pesquisa e, quando pertinente,
+recomendações para trabalhos futuros.
+
+% Inclua na bibliografia apenas as obras efetivamente citadas no texto.
+\printbibliography[title={REFERÊNCIAS}]
+
+% Elementos pós-textuais opcionais podem ser inseridos após as referências:
+% glossário, apêndices (produzidos pelo autor) e anexos (não produzidos pelo autor).
+
+\end{document}
