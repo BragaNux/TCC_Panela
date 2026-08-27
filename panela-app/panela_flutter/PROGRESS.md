@@ -118,9 +118,12 @@ ainda não iniciado — é um projeto à parte, não bloqueia o Flutter.
 
 ## Como continuar em outra máquina
 
-1. `git clone` (ou `pull`) `BragaNux/TCC_Panela`, pasta
+1. Ver **`SETUP.md`** (mesma pasta) pra instalar o que falta — Flutter
+   SDK, Android Studio/emulador, e opcionalmente .NET/Docker se for mexer
+   no backend.
+2. `git clone` (ou `pull`) `BragaNux/TCC_Panela`, pasta
    `panela-app/panela_flutter` deste repo.
-2. `flutter pub get`.
-3. Ler este arquivo (`PROGRESS.md`) e o
+3. `flutter pub get`.
+4. Ler este arquivo (`PROGRESS.md`) e o
    `design_handoff_panela_redesign/README.md` pra retomar o contexto.
-4. Seguir a partir de "Onde paramos" acima.
+5. Seguir a partir de "Onde paramos" acima.
