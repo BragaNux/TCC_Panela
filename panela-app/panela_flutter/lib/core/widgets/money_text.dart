@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_typography.dart';
+
+/// Tom semântico de um valor monetário.
+enum MoneyTone {
+  /// Deriva a cor do sinal do valor: positivo → [MoneyTone.receber],
+  /// negativo → [MoneyTone.pagar], zero → [MoneyTone.neutral].
+  auto,
+  neutral,
+  receber,
+  pagar,
+}
+
+/// Todo valor monetário do app passa por aqui — é o único lugar que sabe
+/// formatar `R$`, aplicar Space Grotesk com `tabularFigures` e escolher a
+/// cor semântica certa (verde = receber, terracota = pagar).
+class MoneyText extends StatelessWidget {
+  const MoneyText(
+    this.value, {
+    super.key,
+    this.size = 15,
+    this.tone = MoneyTone.auto,
+    this.signed = false,
+    this.style,
+  });
+
+  /// Valor em reais (não em centavos).
+  final double value;
+
+  /// Tamanho da fonte. Use os tamanhos do handoff conforme o contexto:
+  /// 13.5 lista · 15–17 cartão · 19–26 destaque · 40–46 herói.
+  final double size;
+
+  final MoneyTone tone;
+
+  /// Se `true`, prefixa `+` para valores positivos (além do `−` padrão
+  /// para negativos).
+  final bool signed;
+
+  /// Sobrescreve o `TextStyle` base (tamanho e cor continuam controlados
+  /// por [size]/[tone] a menos que também sejam definidos aqui).
+  final TextStyle? style;
+
+  static final _formatter = NumberFormat.currency(
+    locale: 'pt_BR',
+    symbol: 'R\$',
+    decimalDigits: 2,
+  );
+
+  Color _resolveColor(AppColors colors) {
+    switch (tone) {
+      case MoneyTone.receber:
+        return colors.receber;
+      case MoneyTone.pagar:
+        return colors.pagar;
+      case MoneyTone.neutral:
+        return colors.text;
+      case MoneyTone.auto:
+        if (value > 0) return colors.receber;
+        if (value < 0) return colors.pagar;
+        return colors.text;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final prefix = signed && value > 0 ? '+' : '';
+    final formatted = '$prefix${_formatter.format(value)}';
+
+    return Text(
+      formatted,
+      style: AppTypography.moneyCard
+          .copyWith(fontSize: size, color: _resolveColor(colors))
+          .merge(style),
+    );
+  }
+}
