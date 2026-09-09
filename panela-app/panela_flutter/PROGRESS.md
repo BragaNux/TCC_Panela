@@ -89,6 +89,19 @@ visualmente rodando num emulador Android (`flutter run -d <device>`).
   `usersRound`) — sempre `grep` o `lucide_icons.dart` do pacote instalado
   em `%LOCALAPPDATA%\Pub\Cache\hosted\pub.dev\` antes de assumir que um
   nome existe.
+- **`AppTabBar` zerava a altura da tela inteira** (`Scaffold.body` recebia
+  `BoxConstraints` com `h=0.0`, então só a barra de abas aparecia,
+  esticada, com os ícones "flutuando" no meio da tela): o `Center` dentro
+  do FAB central (`_fab()`) recebe da `Scaffold` uma altura *solta* (0 até
+  a altura toda disponível) quando é medido como `bottomNavigationBar`, e
+  `Center`/`Align` **preenchem o espaço disponível** nesse caso em vez de
+  ficarem do tamanho do conteúdo — isso "infla" a `Row` inteira pro
+  tamanho da tela. Corrigido envolvendo a `Row` do `AppTabBar` num
+  `IntrinsicHeight`, que força a altura pelo conteúdo real. Reproduzido
+  igual no emulador Android e no Chrome (não é bug de emulador/GPU) —
+  isolado com `debugPrint` de `BoxConstraints` em cada camada até achar o
+  `h=0.0` exato, depois um `Scaffold` mínimo sem nenhum widget do projeto
+  pra confirmar que não era bug do Flutter em si.
 
 ## Onde paramos
 
@@ -102,15 +115,22 @@ visualmente rodando num emulador Android (`flutter run -d <device>`).
    rota modal (não é mais uma aba, corrigindo o bug do app RN antigo onde
    o ícone ficava "selecionado" pra sempre).
 
-**Próximo passo (etapa 4)**: endpoint de saldo consolidado no backend
-C# — `GET /api/reports/me/summary` (ver seção "Lacunas de backend" do
-handoff README) — **antes** de implementar a tela de Início (1a) de
-verdade, porque ela depende desse dado agregado.
+**Concluído (etapa 4, parcial)**: `GET /api/reports/me/summary` (saldo
+consolidado do usuário — `saldoLiquido`, `totalDevo`, `totalReceber`,
+`pendencias[]` com `userId`/`nome`/`chavePix`/`valor`/`direcao`/
+`grupoNome`) implementado em `CalculationService.ObterSaldoConsolidadoUsuarioAsync`
++ `ReportsController`. Ainda faltam os outros 2 itens da seção "Lacunas
+de backend" do handoff README (saldo por amigo em `GET /api/friends/list`,
+e `valor`/`grupoNome` na notificação) — fazer quando a tela que precisa
+deles chegar (Amigos 1e / Notificações).
 
-Alternativa se quiser adiantar frontend sem mexer no backend ainda: as
-telas sem dependência de endpoint novo — Login/Registro (1g), Nova panela
-(1h), Amigos (1e, sem o campo `saldo` por amigo ainda), Perfil (1f) —
-podem ser feitas antes.
+**Próximo passo**: fluxo de autenticação real no Flutter, começando pela
+tela de Login (1g) — ainda não existe `lib/features/auth/data/` nem
+nenhum client HTTP no projeto. Rodando o backend via Docker Compose
+(`docker-compose.yml` na raiz do repo) pra testar contra a API de
+verdade em vez de mockar. Conforme as próximas telas forem entrando, o
+fluxo de auth (token, guarda de rota antes do `RootShell`) vai sendo
+construído junto — não é uma etapa isolada.
 
 **Reorganização do backend C#** (Controllers/Services/Models por
 domínio, sem Clean Architecture formal): pedido separado do usuário,

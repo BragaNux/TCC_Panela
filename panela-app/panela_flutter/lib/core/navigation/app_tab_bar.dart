@@ -50,14 +50,21 @@ class AppTabBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: 8),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-          child: Row(
-            children: [
-              _tabItem(context, 0),
-              _tabItem(context, 1),
-              _fab(context),
-              _tabItem(context, 2),
-              _tabItem(context, 3),
-            ],
+          // Sem isto, o `Center` do FAB (abaixo) recebe a altura "solta"
+          // que o Scaffold dá ao bottomNavigationBar (0 até a altura toda
+          // da tela) e tenta preencher todo esse espaço, fazendo a Row
+          // inteira "pensar" que precisa da tela inteira — e sobra altura
+          // zero pro body do Scaffold.
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                _tabItem(context, 0),
+                _tabItem(context, 1),
+                _fab(context),
+                _tabItem(context, 2),
+                _tabItem(context, 3),
+              ],
+            ),
           ),
         ),
       ),

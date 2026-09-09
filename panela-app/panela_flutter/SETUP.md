@@ -47,6 +47,25 @@ app RN legado só se for mexer neles).
 web) e Visual Studio 2022 (pra build Windows desktop) — nenhum dos dois é
 obrigatório, o Android é o alvo real do app.
 
+### Pegadinha: Android Studio recente + Gradle 8.14 = build falha só com "25.0.2"
+
+Se `flutter run -d <emulador ou chrome>` falhar com `FAILURE: Build
+failed with an exception` e a única linha em "What went wrong" for **só
+um número de versão** (tipo `25.0.2`, sem mensagem nenhuma), é o Gradle
+8.14 (versão usada por este projeto, ver
+`android/gradle/wrapper/gradle-wrapper.properties`) não suportando o JDK
+25 que vem embutido em instalações recentes do Android Studio
+(`...\Android Studio\jbr`, verificável com `flutter doctor -v` → "Java
+binary at"). Confirmado numa máquina nova em 2026-09 (JBR 25.0.2).
+
+Solução: instalar um JDK 21 (LTS) à parte — ex. Eclipse Temurin,
+https://adoptium.net — e apontar o Flutter pra ele (não precisa mexer no
+Gradle/AGP do projeto):
+
+```
+flutter config --jdk-dir="C:\caminho\pro\jdk-21"
+```
+
 ## 2. Só se for mexer no backend C# (`panela_backend`)
 
 | Ferramenta | Versão usada nesta máquina | Onde baixar |
@@ -71,8 +90,9 @@ Não é o foco agora (a migração é pra Flutter), mas se precisar tocar nele:
 
 ## 4. Acesso ao GitHub
 
-O repositório é `BragaNux/TCC_Panela` (público — dá pra `git clone` sem
-autenticação). Pra `git push`, a máquina precisa estar autenticada:
+O repositório é `BragaNux/TCC_Panela` (**privado** — precisa de conta com
+acesso pra `git clone`/`gh repo clone`, não só pra `git push`). Pra
+autenticar:
 - No Windows, o **Git Credential Manager** (já vem com o Git for
   Windows) abre um popup de login do GitHub no primeiro `git push` — não
   precisa configurar nada antes.

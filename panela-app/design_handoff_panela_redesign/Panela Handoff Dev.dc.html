@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#e6e3da;font-family:Archivo,system-ui,sans-serif}*{box-sizing:border-box}a{color:#0e6b4d}a:hover{color:#0a4f39}pre{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.65em;color:#e8e6dd;background:#1b1d18;border-radius:12px;padding:16px 18px;overflow-x:auto;white-space:pre}code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:#efece3;padding:1px 5px;border-radius:4px}h2{font-weight:700;font-size:19px;line-height:1.25em;letter-spacing:-.02em;color:#1b1d18;margin:0}h3{font-weight:600;font-size:14px;line-height:1.3em;color:#1b1d18;margin:0}p{margin:0;font-weight:400;font-size:13.5px;line-height:1.65em;color:#4b4e46;text-wrap:pretty}li{font-weight:400;font-size:13.5px;line-height:1.7em;color:#4b4e46;text-wrap:pretty}</style></helmet>
+
+<div style="max-width:860px;margin:0 auto;padding:56px 32px 90px;display:flex;flex-direction:column;gap:34px">
+
+<div>
+<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:14px"><span style="font-weight:600;font-size:10px;line-height:1.4em;font-family:ui-monospace,Menlo,monospace;background:#1b1d18;color:#fff;padding:4px 8px;border-radius:5px">HANDOFF</span><h2 style="font-size:26px">Implementando o redesenho no panela_mobile</h2></div>
+<p>Tudo abaixo é copiável direto para o repo. A ordem sugerida é a dos blocos: tokens → componentes base → telas → o que falta no backend. Nada aqui muda regra de negócio: o rateio, o Pix e os endpoints continuam os mesmos, o que muda é o que aparece primeiro e como.</p>
+</div>
+
+<div style="background:#fffefb;border:1px solid #cfe0d6;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px">
+<h3 style="color:#0e6b4d">Leia isto antes de escrever a primeira linha</h3>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
+<li><b>Três telas novas precisam de dado que a API ainda não devolve</b> (saldo do usuário somado, saldo por amigo, valor na notificação). Está detalhado no último bloco — resolva isso primeiro ou o Início nasce com número falso.</li>
+<li>O verde deixou de ser decoração: <code>#0e6b4d</code> só aparece em <b>dinheiro a receber</b>, marca e ação primária. Valor a pagar é <code>#b0472a</code>. Se você usar verde num header, a semântica quebra inteira.</li>
+<li>Não existe mais gradiente. <code>expo-linear-gradient</code> pode sair do <code>package.json</code> depois que <code>Button.tsx</code> e os headers virarem cor sólida.</li>
+</ul>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2>1 · Tokens</h2>
+<p>Substitui o <code>src/constants/colors.ts</code> inteiro. Apague também <code>colors-emerald.ts</code> e <code>colors-professional.ts</code> — são paletas mortas que só confundem o autocomplete.</p>
+<pre>// src/constants/colors.ts
+export const colors = {
+  // superfícies
+  paper:     '#f4f1ea',  // fundo de tela
+  surface:   '#fffefb',  // cartão
+  surfaceAlt:'#f0ede3',  // chip, avatar neutro, aba inativa
+  ink:       '#1b1d18',  // header, texto forte, botão escuro
+  line:      '#e2ded3',  // borda de cartão
+  lineStrong:'#d8d4c8',  // borda de input / botão secundário
+  divider:   '#f0ede3',  // separador dentro de cartão
+
+  // texto
+  text:      '#1b1d18',
+  textBody:  '#4b4e46',
+  textMuted: '#85887d',
+  textOnInk: '#f4f1ea',
+  mutedOnInk:'#8e9186',
+
+  // dinheiro (semântico — não usar para mais nada)
+  receber:   '#0e6b4d',  // a receber, marca, ação primária
+  receberBg: '#dfeee4',
+  pagar:     '#b0472a',  // a pagar
+  pagarBg:   '#f7e4dc',
+  ia:        '#5c4bb5',  // IA, uso raro
+  iaBg:      '#e9e5f8',
+
+  // escala de participação (barras de quem pagou quanto)
+  share: ['#0e6b4d', '#3f8f6d', '#79b39a', '#a9cdba', '#cfe0d6', '#e6ede8'],
+
+  // tema escuro
+  dark: {
+    paper: '#191a15', surface: '#22241d', ink: '#0f100c',
+    line: '#33362c', lineStrong: '#3d4036',
+    text: '#f0eee6', textMuted: '#82857a',
+    receber: '#4ec294', receberBg: '#14251d',
+    pagar: '#e98b64', pagarBg: '#3a2419',
+    ia: '#a795f0', iaBg: '#241f38',
+  },
+};
+
+export const radius = { chip: 11, input: 14, card: 16, sheet: 32, pill: 999 };
+export const space  = { xs: 6, sm: 10, md: 14, lg: 20, xl: 28 };
+export const hit    = 44; // altura mínima de qualquer coisa tocável</pre>
+<div style="background:#fffefb;border:1px solid #e2ded3;border-radius:14px;padding:16px 18px"><h3 style="margin-bottom:6px">Sombra</h3><p>Uma só, quase invisível: <code>shadowColor:'#1b1d18', shadowOpacity:.05, shadowRadius:6, shadowOffset:{width:0,height:2}, elevation:2</code>. As sombras verdes de hoje (<code>shadowColor: colors.shadow</code>) somem — elas é que davam o aspecto "tudo brilhando".</p></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2>2 · Fontes</h2>
+<p>O app hoje usa a fonte do sistema. Duas famílias entram: <b>Archivo</b> na interface e <b>Space Grotesk</b> só em número/dinheiro. Instale e carregue antes de renderizar:</p>
+<pre>npx expo install expo-font @expo-google-fonts/archivo @expo-google-fonts/space-grotesk
+
+// App.tsx
+import { useFonts, Archivo_400Regular, Archivo_500Medium,
+         Archivo_600SemiBold, Archivo_700Bold } from '@expo-google-fonts/archivo';
+import { SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+
+const [loaded] = useFonts({ Archivo_400Regular, Archivo_500Medium, Archivo_600SemiBold,
+  Archivo_700Bold, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold });
+if (!loaded) return null; // ou o PanelaLoader</pre>
+<p><b>Cuidado clássico do RN:</b> <code>fontWeight</code> não funciona com fonte customizada no Android — o peso vem no nome da família. Use <code>fontFamily:'Archivo_600SemiBold'</code>, não <code>fontFamily:'Archivo', fontWeight:'600'</code>.</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2>3 · Os quatro helpers que vão te poupar mais tempo</h2>
+<p>Escreva estes primeiro; 80% das telas viram composição deles.</p>
+
+<h3>3.1 <code>Money</code> — todo valor do app passa por aqui</h3>
+<pre>// src/components/Money.tsx
+import React from 'react';
+import { Text, TextStyle } from 'react-native';
+import { colors } from '../constants/colors';
+import { formatCurrency } from '../utils/formatters';
+
+type Props = {
+  value: number;
+  size?: number;                       // 13 lista · 17 cartão · 26 título · 44 herói
+  tone?: 'auto' | 'neutral' | 'receber' | 'pagar';
+  signed?: boolean;                    // mostra + / −
+  style?: TextStyle;
+};
+
+export default function Money({ value, size = 15, tone = 'auto', signed, style }: Props) {
+  const t = tone === 'auto' ? (value &gt; 0 ? 'receber' : value &lt; 0 ? 'pagar' : 'neutral') : tone;
+  const color = t === 'receber' ? colors.receber : t === 'pagar' ? colors.pagar : colors.text;
+  const prefix = signed ? (value &gt; 0 ? '+' : value &lt; 0 ? '−' : '') : '';
+  return (
+    &lt;Text
+      allowFontScaling={false}
+      style={[{
+        fontFamily: 'SpaceGrotesk_700Bold',
+        fontVariant: ['tabular-nums'],   // alinha as colunas de R$
+        letterSpacing: -0.3,
+        fontSize: size,
+        color,
+      }, style]}
+    &gt;
+      {prefix}{formatCurrency(Math.abs(value))}
+    &lt;/Text&gt;
+  );
+}</pre>
+<p><code>fontVariant: ['tabular-nums']</code> é o detalhe que faz as colunas de valor pararem de dançar entre linhas. Sem ele, todo o alinhamento à direita fica torto.</p>
+
+<h3>3.2 <code>ScreenHeader</code> — a faixa de tinta</h3>
+<pre>// src/components/ScreenHeader.tsx — substitui os 7 LinearGradient de header
+import React from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArrowLeft } from 'lucide-react-native';
+import { colors, radius, hit } from '../constants/colors';
+
+export default function ScreenHeader({ title, subtitle, onBack, right, children }: any) {
+  const insets = useSafeAreaInsets();
+  return (
+    &lt;View style={{ backgroundColor: colors.ink, paddingTop: insets.top + 12,
+                   paddingHorizontal: 20, paddingBottom: 22 }}&gt;
+      &lt;View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 }}&gt;
+        {onBack &amp;&amp; (
+          &lt;TouchableOpacity onPress={onBack} style={{ width: 40, height: 40, borderRadius: 13,
+            backgroundColor: '#26281f', alignItems: 'center', justifyContent: 'center' }}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}&gt;
+            &lt;ArrowLeft size={19} color="#d9d6cb" /&gt;
+          &lt;/TouchableOpacity&gt;
+        )}
+        &lt;View style={{ flex: 1, minWidth: 0 }}&gt;
+          &lt;Text numberOfLines={2} style={{ fontFamily: 'Archivo_700Bold', fontSize: 21,
+            lineHeight: 26, letterSpacing: -0.4, color: '#fff' }}&gt;{title}&lt;/Text&gt;
+          {!!subtitle &amp;&amp; &lt;Text numberOfLines={1} style={{ fontFamily: 'Archivo_400Regular',
+            fontSize: 12.5, color: colors.mutedOnInk, marginTop: 2 }}&gt;{subtitle}&lt;/Text&gt;}
+        &lt;/View&gt;
+        {right}
+      &lt;/View&gt;
+      {children}
+    &lt;/View&gt;
+  );
+}</pre>
+
+<h3>3.3 <code>ListRow</code> — a linha que resolve o texto cortado</h3>
+<pre>// src/components/ListRow.tsx
+// Regra: avatar e valor com flex:0 (nunca encolhem), miolo com flex:1 + minWidth:0,
+// nome em 2 linhas. É isso que impede o "Leonardo Nasciment…" de hoje.
+&lt;View style={{ flexDirection: 'row', alignItems: 'center', gap: 12,
+               minHeight: hit, paddingVertical: 13 }}&gt;
+  &lt;View style={{ width: 42, height: 42, borderRadius: 13, flexShrink: 0, /* avatar */ }} /&gt;
+  &lt;View style={{ flex: 1, minWidth: 0 }}&gt;
+    &lt;Text numberOfLines={2} style={{ fontFamily: 'Archivo_600SemiBold', fontSize: 14.5,
+      lineHeight: 19, color: colors.text }}&gt;{nome}&lt;/Text&gt;
+    &lt;Text numberOfLines={1} style={{ fontFamily: 'Archivo_400Regular', fontSize: 11.5,
+      lineHeight: 17, color: colors.textMuted, marginTop: 2 }}&gt;{sub}&lt;/Text&gt;
+  &lt;/View&gt;
+  &lt;View style={{ alignItems: 'flex-end', flexShrink: 0 }}&gt;
+    &lt;Money value={saldo} size={15} signed /&gt;
+    &lt;Text style={{ fontFamily: 'Archivo_500Medium', fontSize: 11,
+      color: colors.textMuted, marginTop: 2 }}&gt;{legenda}&lt;/Text&gt;
+  &lt;/View&gt;
+&lt;/View&gt;</pre>
+
+<h3>3.4 <code>ShareBar</code> — a barra de participação</h3>
+<pre>// Aparece em 3 telas (grupo, nova despesa, acerto). 6px de altura, gap 2.
+export const ShareBar = ({ parts }: { parts: number[] }) =&gt; (
+  &lt;View style={{ flexDirection: 'row', height: 6, borderRadius: 4, overflow: 'hidden', gap: 2 }}&gt;
+    {parts.map((p, i) =&gt; (
+      &lt;View key={i} style={{ flex: Math.max(p, 0.001),
+        backgroundColor: colors.share[i % colors.share.length] }} /&gt;
+    ))}
+  &lt;/View&gt;
+);</pre>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2>4 · Mapa de arquivo por arquivo</h2>
+<p>O que muda em cada tela existente. Nenhum arquivo novo de tela é necessário — só um (o modal de nova panela pode reaproveitar <code>CreateGroupScreen</code>).</p>
+<div style="background:#fffefb;border:1px solid #e2ded3;border-radius:16px;overflow:hidden">
+<div style="display:flex;gap:12px;padding:12px 16px;background:#f0ede3"><div style="flex:1.1;font-weight:600;font-size:11px;line-height:1.4em;letter-spacing:.06em;color:#4b4e46">ARQUIVO</div><div style="flex:2;font-weight:600;font-size:11px;line-height:1.4em;letter-spacing:.06em;color:#4b4e46">O QUE FAZER</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>DashboardScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Reescrever. Herói passa a ser o saldo líquido do usuário; sai o grid de 4 atalhos, entra a lista "Resolver agora" com botão de Pix; grupos viram lista compacta com <code>ShareBar</code>. Tela <a href="Panela Redesenho.dc.html">1a</a>.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>GroupDetailScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">De 6 abas para 3 (Resumo · Despesas · Pessoas) — o <code>ScrollView</code> horizontal com <code>pagingEnabled</code> continua, só com 3 páginas. Config e Resumo/PDF vão para um menu <code>⋯</code> no header. Despesas ganham divisor por data. O bloco de Pagamentos migra para o Início e para a tela de acerto.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>AddExpenseScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Valor sobe para o header (fonte 46, Space Grotesk). Os inputs de split saem do <code>width:100</code> para linha inteira com <code>minWidth:84, height:44</code>; adicione o indicador de restante (<code>faltam R$ 50,00</code>) — hoje o usuário só descobre o erro ao salvar.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>FriendsScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">A grade <code>friendsGrid</code> de <code>width:'48%'</code> sai inteira; entra lista agrupada em "Contas abertas" / "Em dia" com <code>ListRow</code>. Convites recebidos vão para o topo. Botões de aceitar/recusar de 36px passam a 44px.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>ProfileScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Chave Pix sai do formulário e vira o primeiro cartão com estado próprio. Formulário inline vira lista com telas/sheets separados. "Membro desde: Novembro de 2024" está <b>hardcoded</b> hoje — ou traz do backend ou remove.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>LoginScreen.tsx</code><br><code>RegisterScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Fundir numa tela com segmented. O logo de <code>240×160</code> cai para 56px. Mantém <code>ForgotPasswordScreen</code> como rota.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>RootNavigator.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Abas: Saldo · Panelas · [+] · Amigos · Perfil. A aba <b>Rateio</b> sai (o acerto vive dentro da panela e no Início) e <b>Perfil</b> entra na barra. O <code>+</code> central deixa de ser <code>Tabs.Screen</code> e passa a abrir a rota modal de nova panela — hoje ele é uma aba, o que faz o ícone ficar "selecionado" e a animação de pulso rodar infinita.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>NotificationsScreen.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Agrupar por Hoje / Esta semana / Antes. Ponto de não lida no lugar do "Marcar como lida" por item. Ícone por tipo já existe em <code>TYPE_LABELS</code>, só troque as cores pelas novas.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>Button.tsx</code> · <code>Input.tsx</code><br><code>Card.tsx</code> · <code>StatusBadge.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">Button: tira o <code>LinearGradient</code>, fica <code>backgroundColor: colors.receber</code>, altura 52, radius 15. Input: altura 52, radius 14, borda <code>lineStrong</code>, foco com anel <code>rgba(14,107,77,.1)</code> — pode tirar a animação de <code>shadowRadius</code>. Card: radius 16, borda <code>line</code>, sombra nova. StatusBadge: <code>textTransform:'uppercase'</code> só com <code>letterSpacing</code> em 11px — em 10px fica ilegível.</div></div>
+<div style="display:flex;gap:12px;padding:13px 16px;border-top:1px solid #f0ede3"><div style="flex:1.1"><code>GroupCard.tsx</code><br><code>ExpenseCard.tsx</code><br><code>MemberAvatar.tsx</code></div><div style="flex:2;font-weight:400;font-size:12.5px;line-height:1.6em;color:#4b4e46">GroupCard e ExpenseCard estão órfãos (as telas montam os cartões inline) — ou você os adota como fonte única, ou apaga. Recomendo adotar: é onde a regra do texto cortado deve morar. Avatar: quadrado com radius 13, não círculo.</div></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2>5 · O que o backend ainda não entrega</h2>
+<p>Aqui está o risco real do redesenho. Três telas pedem agregação que hoje só existe por grupo (<code>GET /api/reports/group/{id}/summary</code>). Dá para fazer no app somando N chamadas, mas com 5 grupos são 5 requisições a cada foco de tela — e o <code>DashboardScreen</code> já refaz <code>fetchGroups</code> a cada 5 segundos num <code>setInterval</code>.</p>
+<div style="background:#fffefb;border:1px solid #e2ded3;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+<div><h3 style="color:#b0472a;margin-bottom:5px">Falta: saldo consolidado do usuário</h3><p>Para o herói do Início (<code>−R$ 157,50</code>) e os dois cartões "Você deve" / "Vão te pagar". Sugestão de endpoint:</p><pre style="margin-top:8px">GET /api/reports/me/summary
+{ "saldoLiquido": -157.50, "totalDevo": 247.50, "totalReceber": 90.00,
+  "pendencias": [ { "userId":"…", "nome":"Marina Alcântara", "chavePix":"…",
+                    "valor":157.50, "direcao":"pagar", "grupoNome":"Aniversário da Bia" } ] }</pre></div>
+<div><h3 style="color:#b0472a;margin-bottom:5px">Falta: saldo por amigo</h3><p>A tela de Amigos agrupa em "Contas abertas" e "Em dia" — precisa do acumulado entre você e cada amigo somando todas as panelas. Ideal: incluir <code>saldo</code> em <code>GET /api/friends/list</code>, evita N+1.</p></div>
+<div><h3 style="color:#b0472a;margin-bottom:5px">Falta: impacto financeiro na notificação</h3><p>Hoje <code>Notifications</code> carrega só <code>message</code> (string) e <code>groupId</code>. Para escrever "sua parte aumentou R$ 26,67" a notificação precisa de <code>valor</code> e <code>grupoNome</code> como campos. Sem isso, corte essa linha do design em vez de montar a frase no app com regex.</p></div>
+<div><h3 style="margin-bottom:5px">Já existe e é só reusar</h3><p><code>src/utils/pix.ts</code> gera o Copia e Cola do BR Code — o botão "Copiar código Pix" do Início é uma chamada de <code>gerarPixCopiaECola({ chave, nomeRecebedor, valor, identificador })</code> + <code>Clipboard.setStringAsync</code>, igual ao que <code>GroupDetailScreen</code> já faz. O feedback deixa de ser <code>Alert.alert</code> e passa a ser a faixa verde inline (menos interrupção).</p></div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<h2>6 · Armadilhas do RN neste projeto</h2>
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
+<li><b><code>gap</code></b> funciona (RN 0.81), mas não em <code>Text</code>. Nos rótulos com ícone use <code>flexDirection:'row'</code> num <code>View</code>.</li>
+<li><b>Sombra no Android</b> só sai com <code>elevation</code>, e <code>elevation</code> ignora <code>shadowColor</code> abaixo do Android 9 — não conte com a sombra para separar cartão do fundo; a borda <code>line</code> é que faz esse trabalho.</li>
+<li><b><code>overflow:'hidden'</code> + <code>elevation</code></b> no mesmo <code>View</code> corta a sombra no Android. Como no card de grupo você quer a faixa colorida no topo, ponha a borda arredondada num wrapper e a sombra no pai.</li>
+<li><b><code>numberOfLines</code> sem <code>flex:1</code> + <code>minWidth:0</code></b> não trunca, ele empurra o irmão para fora da tela. É a causa dos cortes de hoje.</li>
+<li><b><code>letterSpacing</code> negativo</b> nos números fica bom no iOS e apertado demais no Android — teste em device físico, considere <code>-0.2</code> em vez de <code>-0.4</code>.</li>
+<li><b>Textos em maiúsculas</b> (<code>ATIVO</code>, <code>SEU SALDO</code>): mínimo 11px com <code>letterSpacing: 0.6</code>. Hoje há rótulos de 10px, que é o menor legível em tela densa.</li>
+<li><b>Modo escuro:</b> use um <code>ThemeContext</code> simples devolvendo <code>colors</code> ou <code>colors.dark</code> — não tente <code>useColorScheme</code> direto nos <code>StyleSheet.create</code>, eles são avaliados uma vez no import.</li>
+<li><b>Os <code>setInterval</code> de 5s</b> em Dashboard, GroupsList e Friends vão brigar com a nova tela cheia de dado agregado. Troque por <code>useFocusEffect</code> sem polling + refresh no pull-to-refresh, ou o consumo de bateria vai aparecer na banca.</li>
+</ul>
+</div>
+
+<div style="background:#1b1d18;border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;gap:12px">
+<h3 style="color:#fff;font-size:15px">Ordem que eu seguiria</h3>
+<div style="font-weight:400;font-size:13.5px;line-height:1.8em;color:#c9ccc0">
+<b style="color:#4ec294">1.</b> <code style="background:#26281f;color:#e8e6dd">colors.ts</code> + fontes + <code style="background:#26281f;color:#e8e6dd">Money</code>, <code style="background:#26281f;color:#e8e6dd">ScreenHeader</code>, <code style="background:#26281f;color:#e8e6dd">ListRow</code>, <code style="background:#26281f;color:#e8e6dd">ShareBar</code> — meio dia, e desbloqueia todo o resto.<br>
+<b style="color:#4ec294">2.</b> <code style="background:#26281f;color:#e8e6dd">Button</code>, <code style="background:#26281f;color:#e8e6dd">Input</code>, <code style="background:#26281f;color:#e8e6dd">Card</code>, <code style="background:#26281f;color:#e8e6dd">StatusBadge</code> — as telas antigas já melhoram sozinhas.<br>
+<b style="color:#4ec294">3.</b> <code style="background:#26281f;color:#e8e6dd">RootNavigator</code> (abas novas + <code style="background:#26281f;color:#e8e6dd">+</code> como modal).<br>
+<b style="color:#4ec294">4.</b> Endpoint de saldo consolidado, e só então o Início.<br>
+<b style="color:#4ec294">5.</b> Panela (3 abas) → Nova despesa → Amigos → Perfil → Login → Notificações.<br>
+<b style="color:#4ec294">6.</b> Tema escuro por último: com os tokens centralizados vira um dia de trabalho, não uma semana.
+</div>
+</div>
+
+<p style="text-align:center;color:#85887d;font-size:12.5px">Telas de referência: <a href="Panela Redesenho.dc.html">Panela Redesenho</a> · retrato do estado atual: <a href="Panela Telas Atuais.dc.html">Panela Telas Atuais</a></p>
+
+</div>
+</x-dc>
+</body>
+</html>
