@@ -41,7 +41,7 @@ public class AuthController : ControllerBase
             return StatusCode(500, new { message = "Erro interno do servidor" });
         }
     }
-    
+
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto dto)
     {
@@ -59,7 +59,7 @@ public class AuthController : ControllerBase
             return StatusCode(500, new { message = "Erro interno do servidor" });
         }
     }
-    
+
     [HttpPut("profile")]
     [Authorize]
     public async Task<ActionResult<AuthResponseDto>> UpdateProfile([FromBody] UpdateProfileDto dto)

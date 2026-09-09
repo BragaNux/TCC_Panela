@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: panela-postgres-dev
+    environment:
+      POSTGRES_DB: panela_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - panela_postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./panela_backend
+      dockerfile: Dockerfile
+    container_name: panela-api-dev
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:80
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/panela_db
+      # HS256 exige uma chave de pelo menos 256 bits (32+ caracteres) — o
+      # fallback "dev_secret_change_me" do código (AuthService.cs) tem só
+      # 160 bits e faz o login/registro falhar com 500 (IDX10720).
+      JWT_SECRET: local-dev-only-secret-please-change-32chars-min
+    ports:
+      - "8080:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  panela_postgres_dev_data:

@@ -105,8 +105,8 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-var jwtKey = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me";
-if (builder.Environment.IsProduction() && jwtKey == "dev_secret_change_me")
+var jwtKey = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me_INSECURE_DEFAULT_DO_NOT_USE_IN_PRODUCTION";
+if (builder.Environment.IsProduction() && jwtKey == "dev_secret_change_me_INSECURE_DEFAULT_DO_NOT_USE_IN_PRODUCTION")
     throw new Exception("JWT_SECRET não definido em produção");
 var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

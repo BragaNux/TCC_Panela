@@ -10,7 +10,7 @@ public class TokenService
     private readonly string _key;
     public TokenService()
     {
-        _key = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me";
+        _key = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me_INSECURE_DEFAULT_DO_NOT_USE_IN_PRODUCTION";
     }
     public string GerarToken(User u)
     {

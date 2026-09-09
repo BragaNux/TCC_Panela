@@ -89,7 +89,7 @@ public class AuthService : IAuthService
     
     public string GenerateJwtToken(Guid userId, string email)
     {
-        var secret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me";
+        var secret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me_INSECURE_DEFAULT_DO_NOT_USE_IN_PRODUCTION";
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
