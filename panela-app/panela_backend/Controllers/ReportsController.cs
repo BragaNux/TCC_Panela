@@ -21,6 +21,20 @@ public class ReportsController : ControllerBase
 
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
 
+    [HttpGet("me/summary")]
+    public async Task<ActionResult> ObterResumoConsolidado()
+    {
+        try
+        {
+            var resumo = await _calculationService.ObterSaldoConsolidadoUsuarioAsync(UserId);
+            return Ok(resumo);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
     [HttpGet("group/{groupId}/summary")]
     public async Task<ActionResult> ObterResumoFinanceiro([FromRoute] Guid groupId)
     {

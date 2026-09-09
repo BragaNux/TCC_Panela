@@ -1,0 +1,17 @@
+namespace Panela.Api.DTOs;
+
+public record PendenciaDto(
+    Guid UserId,
+    string Nome,
+    string? ChavePix,
+    decimal Valor,
+    string Direcao,
+    string GrupoNome
+);
+
+public record SaldoConsolidadoDto(
+    decimal SaldoLiquido,
+    decimal TotalDevo,
+    decimal TotalReceber,
+    List<PendenciaDto> Pendencias
+);

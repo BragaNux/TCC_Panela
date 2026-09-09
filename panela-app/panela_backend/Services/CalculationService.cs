@@ -129,6 +129,59 @@ public class CalculationService
 
         return new ResumoFinanceiroDto(saldosComNomes, transacoesComNomes);
     }
+
+    public async Task<SaldoConsolidadoDto> ObterSaldoConsolidadoUsuarioAsync(Guid userId)
+    {
+        var groupIds = await _db.Members
+            .Where(m => m.UserId == userId && m.Status == MemberStatus.Active && !m.Group.Finalizado)
+            .Select(m => m.GroupId)
+            .ToListAsync();
+
+        var pendencias = new List<PendenciaDto>();
+        decimal totalDevo = 0;
+        decimal totalReceber = 0;
+
+        foreach (var groupId in groupIds)
+        {
+            var saldos = await CalcularSaldosAsync(groupId);
+            var transacoes = SimplificarTransacoes(saldos)
+                .Where(t => t.DevedorId == userId || t.CredorId == userId)
+                .ToList();
+
+            if (transacoes.Count == 0) continue;
+
+            var group = await _db.Groups.FindAsync(groupId);
+
+            var contraparteIds = transacoes
+                .Select(t => t.DevedorId == userId ? t.CredorId : t.DevedorId)
+                .Distinct()
+                .ToList();
+            var contrapartes = await _db.Users
+                .Where(u => contraparteIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u);
+
+            foreach (var t in transacoes)
+            {
+                var souDevedor = t.DevedorId == userId;
+                var contraparteId = souDevedor ? t.CredorId : t.DevedorId;
+                var contraparte = contrapartes.GetValueOrDefault(contraparteId);
+
+                pendencias.Add(new PendenciaDto(
+                    contraparteId,
+                    contraparte?.Nome ?? "Desconhecido",
+                    contraparte?.ChavePix,
+                    t.Valor,
+                    souDevedor ? "pagar" : "receber",
+                    group?.Nome ?? ""
+                ));
+
+                if (souDevedor) totalDevo += t.Valor;
+                else totalReceber += t.Valor;
+            }
+        }
+
+        return new SaldoConsolidadoDto(totalReceber - totalDevo, totalDevo, totalReceber, pendencias);
+    }
 }
 
 public class TransacaoSimplificada
