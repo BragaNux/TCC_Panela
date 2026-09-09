@@ -28,11 +28,25 @@ antigo fica intocado como referência/legado).
 - **Arquitetura**: feature-first, MVVM por feature. Pastas em
   `lib/features/{auth,dashboard,groups,expenses,friends,profile,notifications}/`
   com `data/`, `presentation/viewmodels/`, `presentation/screens/`,
-  `presentation/widgets/` — hoje só as 4 telas placeholder existem
-  (dashboard, groups, friends, profile), os `data/`/`viewmodels/` ainda não
-  foram criados (esperando a etapa de integrar com a API).
-- **Gerenciamento de estado**: `provider` (ChangeNotifier como ViewModel).
-  Ainda não usado de fato — nenhum ViewModel foi escrito ainda.
+  `presentation/widgets/` — `auth` já tem os três (`data/` com
+  `auth_repository.dart`/`token_storage.dart`/`auth_models.dart`,
+  `presentation/viewmodels/auth_viewmodel.dart`,
+  `presentation/screens/login_screen.dart`); dashboard/groups/friends
+  ainda são só placeholder.
+- **Gerenciamento de estado**: `provider` (ChangeNotifier como ViewModel) —
+  `AuthViewModel` é o primeiro de verdade, injetado em `PanelaApp` via
+  `ChangeNotifierProvider`.
+- **Cliente HTTP**: pacote `http` puro (sem Dio/Retrofit) +
+  `ApiConfig.baseUrl` (`lib/core/config/api_config.dart`) resolvendo o
+  host certo por plataforma — emulador Android não enxerga `localhost` da
+  máquina host, precisa do alias `10.0.2.2`; Chrome/desktop/iOS simulator
+  usam `localhost` direto. Porta fixa em 8080 (a do
+  `docker-compose.dev.yml`).
+- **Sessão**: `shared_preferences` guarda o token JWT + usuário
+  (`TokenStorage`). `AuthGate` (`lib/core/navigation/auth_gate.dart`) é
+  quem decide `LoginScreen` vs `RootShell` a partir de
+  `AuthViewModel.status` — nenhuma das duas é mais `MaterialApp.home`
+  direto.
 - **Ícones**: `lucide_icons_flutter` (pacote `lucide_icons` simples está
   parado desde 2023 e não tem ícones novos do handoff como `cooking-pot`,
   `wallet-minimal`, `users-round` — trocamos pelo `lucide_icons_flutter`,
@@ -61,15 +75,23 @@ antigo fica intocado como referência/legado).
   tokens/componentes (**não é uma das 9 telas reais**), acessível a partir
   de um botão "Style Guide (dev)" na aba Perfil placeholder. Útil pra
   comparar contra `Panela Redesenho.dc.html` sempre que mexer em tokens.
-- `lib/features/*/presentation/screens/` — só placeholders por enquanto
-  (`DashboardScreen`, `GroupsListScreen`, `CreateGroupScreen` [rota modal
-  do "+"], `FriendsScreen`, `ProfileScreen`).
-- Testes em `test/`: `widget_test.dart` (RootShell, troca de aba, modal do
-  "+", link pro style guide) e `share_bar_test.dart` (regressão do bug de
-  altura zero no `ShareBar` — ver "Armadilhas" abaixo).
+- `lib/features/auth/` — fluxo de login/registro completo e funcional
+  contra o backend real (`LoginScreen`, tela 1g do handoff: hero `ink` +
+  segmented Entrar/Criar conta + campos + "Esqueci a senha" [placeholder]
+  + botão + rodapé). `AuthViewModel` cuida de bootstrap de sessão salva,
+  login, registro e logout (botão "Sair" temporário na aba Perfil).
+- `lib/features/*/presentation/screens/` — dashboard/groups/friends/profile
+  ainda são só placeholders (`DashboardScreen`, `GroupsListScreen`,
+  `CreateGroupScreen` [rota modal do "+"], `FriendsScreen`, `ProfileScreen`).
+- Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
+  modal do "+", link pro style guide), `auth_flow_test.dart` (AuthGate +
+  LoginScreen com um `AuthRepository` fake, sem rede) e `share_bar_test.dart`
+  (regressão do bug de altura zero no `ShareBar` — ver "Armadilhas" abaixo).
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test`. Validado
-visualmente rodando num emulador Android (`flutter run -d <device>`).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (8 testes).
+Validado visualmente no emulador Android e no Chrome — login testado de
+ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
+(registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
 
 ## Armadilhas encontradas (não repetir)
 
@@ -102,6 +124,22 @@ visualmente rodando num emulador Android (`flutter run -d <device>`).
   isolado com `debugPrint` de `BoxConstraints` em cada camada até achar o
   `h=0.0` exato, depois um `Scaffold` mínimo sem nenhum widget do projeto
   pra confirmar que não era bug do Flutter em si.
+- **Login/registro sempre 500 com `JWT_SECRET` curto**: o fallback
+  `"dev_secret_change_me"` (usado quando a env var não está setada) tem só
+  160 bits — HS256 exige 256+. Sem isso o backend derruba `register`/
+  `login` com `IDX10720` (`ArgumentOutOfRangeException`), e o
+  `catch (Exception)` do `AuthController` engole o erro sem logar nada, só
+  devolve 500 genérico. Corrigido alargando o fallback (e o
+  `docker-compose.dev.yml`) pra 32+ bytes. Se voltar a acontecer: o
+  catch-all silencioso é o motivo de não aparecer nada nos logs — precisa
+  logar a exception temporariamente pra ver a causa real.
+- **Docker Desktop não estava no `PATH`/local padrão** nesta máquina: o
+  executável fica em
+  `%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`, não em
+  `C:\Program Files\Docker\`. `docker`/`docker compose` funcionam via CLI
+  mesmo com o Desktop fechado, mas falham com erro de pipe
+  (`dockerDesktopLinuxEngine`) até o Desktop ser aberto manualmente (ou
+  via `Start-Process`) e o engine terminar de subir.
 
 ## Onde paramos
 
@@ -124,13 +162,23 @@ de backend" do handoff README (saldo por amigo em `GET /api/friends/list`,
 e `valor`/`grupoNome` na notificação) — fazer quando a tela que precisa
 deles chegar (Amigos 1e / Notificações).
 
-**Próximo passo**: fluxo de autenticação real no Flutter, começando pela
-tela de Login (1g) — ainda não existe `lib/features/auth/data/` nem
-nenhum client HTTP no projeto. Rodando o backend via Docker Compose
-(`docker-compose.yml` na raiz do repo) pra testar contra a API de
-verdade em vez de mockar. Conforme as próximas telas forem entrando, o
-fluxo de auth (token, guarda de rota antes do `RootShell`) vai sendo
-construído junto — não é uma etapa isolada.
+**Concluído**: tela de Login/Registro (1g) — `LoginScreen` + `AuthViewModel`
++ `AuthRepository`/`TokenStorage` + `AuthGate`. Testado de ponta a ponta
+contra o backend real (Docker): registro e login retornam JWT, sessão
+persiste via `shared_preferences`, `AuthGate` decide `LoginScreen` vs
+`RootShell`. Botão "Sair" na aba Perfil (temporário, até essa tela ser
+implementada de verdade) pra poder retestar o fluxo.
+
+**Próximo passo**: qualquer uma das telas restantes da "ordem sugerida"
+(README) — Panela (1b) → Nova despesa (1c) → Amigos (1e) → Perfil (1f) →
+Nova panela (1h) → Novidades (1i) → Início (1a) por último (o endpoint já
+existe, mas as outras telas testam mais coisa nova cada uma). Cada tela
+nova que precisar de dado autenticado já pode usar o token salvo em
+`TokenStorage` — falta só um jeito comum de anexar
+`Authorization: Bearer <token>` nas chamadas (hoje só `AuthRepository`
+chama a API; a próxima tela que precisar de dado autenticado deve decidir
+se cria um `ApiClient` genérico compartilhado em vez de repetir o padrão
+do `AuthRepository` em cada feature).
 
 **Reorganização do backend C#** (Controllers/Services/Models por
 domínio, sem Clean Architecture formal): pedido separado do usuário,

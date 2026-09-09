@@ -1,0 +1,89 @@
+import 'package:flutter/foundation.dart';
+
+import '../../data/auth_models.dart';
+import '../../data/auth_repository.dart';
+import '../../data/token_storage.dart';
+
+enum AuthStatus {
+  /// Ainda checando se existe uma sessão salva.
+  bootstrapping,
+  authenticated,
+  unauthenticated,
+}
+
+/// ViewModel do fluxo de auth (login/registro/logout + sessão persistida).
+/// `RootShell` só aparece quando [status] é [AuthStatus.authenticated].
+class AuthViewModel extends ChangeNotifier {
+  AuthViewModel({AuthRepository? repository, TokenStorage? storage})
+      : _repository = repository ?? AuthRepository(),
+        _storage = storage ?? TokenStorage() {
+    _bootstrap();
+  }
+
+  final AuthRepository _repository;
+  final TokenStorage _storage;
+
+  AuthStatus _status = AuthStatus.bootstrapping;
+  AuthStatus get status => _status;
+
+  AppUser? _user;
+  AppUser? get user => _user;
+
+  bool _submitting = false;
+  bool get submitting => _submitting;
+
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
+
+  Future<void> _bootstrap() async {
+    final saved = await _storage.read();
+    _user = saved?.user;
+    _status = saved != null ? AuthStatus.authenticated : AuthStatus.unauthenticated;
+    notifyListeners();
+  }
+
+  Future<bool> login({required String email, required String password}) {
+    return _submit(() => _repository.login(email: email, password: password));
+  }
+
+  Future<bool> register({
+    required String nome,
+    required String email,
+    required String password,
+    String? chavePix,
+  }) {
+    return _submit(() => _repository.register(
+          nome: nome,
+          email: email,
+          password: password,
+          chavePix: chavePix,
+        ));
+  }
+
+  Future<bool> _submit(Future<AuthResult> Function() action) async {
+    _submitting = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final result = await action();
+      await _storage.save(result);
+      _user = result.user;
+      _status = AuthStatus.authenticated;
+      return true;
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } finally {
+      _submitting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> logout() async {
+    await _storage.clear();
+    _user = null;
+    _status = AuthStatus.unauthenticated;
+    notifyListeners();
+  }
+}

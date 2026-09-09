@@ -74,10 +74,37 @@ flutter config --jdk-dir="C:\caminho\pro\jdk-21"
 | **Docker Desktop** (se for rodar via `docker-compose.yml`) | — | https://www.docker.com/products/docker-desktop |
 | **PostgreSQL** (se for rodar sem Docker) | — | https://www.postgresql.org/download |
 
-Esta máquina tem SDKs 9.0.312 e 10.0.400 instalados (mais novos que o
-alvo `net8.0` do projeto) — funcionam pra build/rodar localmente, mas o
-Dockerfile de produção usa a imagem 8.0, então pra bater exatamente com
-produção instale o SDK 8 também.
+Uma máquina anterior tinha SDKs 9.0.312 e 10.0.400 instalados (mais
+novos que o alvo `net8.0` do projeto) — funcionam pra build/rodar
+localmente, mas o Dockerfile de produção usa a imagem 8.0, então pra
+bater exatamente com produção instale o SDK 8 também.
+
+Numa máquina nova em 2026-09, o backend foi rodado **só via Docker**
+(`docker-compose.dev.yml`, ver abaixo) sem precisar instalar nenhum SDK
+.NET local — o Dockerfile builda tudo dentro do container. Nessa mesma
+máquina o Docker Desktop tinha sido instalado em
+`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe` (não em
+`C:\Program Files\Docker\`, onde a instalação "padrão" costuma ficar) —
+o `docker`/`docker compose` da CLI funcionam normalmente, mas dão erro
+de pipe (`dockerDesktopLinuxEngine`) até o Desktop ser aberto e o engine
+terminar de subir.
+
+### `docker-compose.dev.yml` — rodar o backend local sem afetar produção
+
+O `docker-compose.yml` da raiz é o de **produção** (espera um `.env` com
+segredos reais, roda Caddy com TLS pra um domínio de verdade, não sobe
+Postgres nenhum — conecta num banco externo). Pra testar localmente sem
+mexer nisso, existe `docker-compose.dev.yml` (mesma pasta): sobe um
+`postgres:16` + o backend, self-contido, sem precisar de `.env`.
+
+```
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+API fica em `http://localhost:8080` (mesma porta que o app RN antigo já
+usava em dev, ver `panela_mobile/src/config/api.ts`), Postgres em
+`localhost:5432` (`panela_db` / `postgres` / `postgres`). O backend roda
+as migrations/scripts de init sozinho na primeira subida.
 
 ## 3. Só se for mexer no app RN legado (`panela_mobile`)
 
