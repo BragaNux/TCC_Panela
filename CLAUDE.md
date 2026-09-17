@@ -44,7 +44,10 @@ auxiliar dentro de `TCC_Final/main.tex`, seção "Onde encontrar o quê").
   API, self-contido — ver `panela_flutter/SETUP.md`).
 
 ## Regras fixas (não pedir confirmação para isto)
-- Nunca commitar/dar push direto em `main` sem o usuário revisar o diff.
+- Pode commitar localmente sem perguntar, contanto que o commit seja
+  coeso e a mensagem explique o porquê. **Nunca dar `git push` sem
+  confirmar antes com o usuário** — commit é reversível e local, push
+  não é.
 - Nunca mexer em `TCC_Final/main.tex` a partir de trabalho de código
   (Flutter/backend), e vice-versa — são domínios separados.
 - Seguir os tokens de design em

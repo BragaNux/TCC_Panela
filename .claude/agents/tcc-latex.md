@@ -32,3 +32,13 @@ warning de compilação.
 
 A "página auxiliar" é temporária e deve ser removida integralmente
 antes da entrega oficial — não é parte do artigo.
+
+**Considerações Finais está bloqueada de propósito.** O usuário decidiu
+rodar o teste de usabilidade (mínimo 5 participantes, ver Método) só
+depois que o app estiver 100% migrado pro Flutter e rodando sem erros —
+sem esse resultado real, não há o que escrever ali. Não tente redigir
+essa seção, não sugira um rascunho "provisório", e não pergunte de novo
+se o teste já rodou — se ainda não tiver resultado registrado em algum
+lugar do repo, a resposta é não. Se o usuário pedir trabalho de TCC sem
+pedir essa seção especificamente, foque em outra coisa (revisão de
+texto existente, ajuste de formatação, bibliografia).

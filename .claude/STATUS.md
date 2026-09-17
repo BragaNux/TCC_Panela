@@ -18,22 +18,29 @@ contra a API de verdade. Registrado em detalhe em
 `panela-app/panela_flutter/PROGRESS.md`.
 
 ## Bloqueios
-Nenhum real. Duas coisas pra lembrar ao começar a próxima sessão:
-- 6 commits locais na branch `main` ainda não enviados pro GitHub
-  (aguardando o usuário decidir dar push).
-- Docker Desktop não fica rodando entre sessões — se for mexer no
-  backend ou testar Flutter contra API real, abrir o Docker Desktop
-  primeiro (`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`)
-  e esperar o engine subir antes de `docker compose up`.
+Nenhum. `main` está sincronizado com `origin/main` (push feito
+2026-09-17). Docker Desktop configurado pra iniciar sozinho no login do
+Windows (registro `HKCU\...\Run`); se a máquina não tiver sido
+reiniciada desde então, ainda pode ser preciso abrir manualmente uma
+vez (`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`) e
+esperar o engine subir antes de `docker compose up`.
 
 ## Próximo passo sugerido
-Pegar a próxima tela da "ordem sugerida" em
-`design_handoff_panela_redesign/README.md` — Panela (1b), Nova despesa
-(1c), Amigos (1e), Perfil (1f), Nova panela (1h) ou Novidades (1i); ver
-`panela_flutter/PROGRESS.md` → "Onde paramos" pro detalhe de cada uma.
-Se for uma tela que precisa de dado autenticado, decidir se vale criar
-um `ApiClient` genérico compartilhado (com o token de `TokenStorage`) em
-vez de repetir o padrão do `AuthRepository` em cada feature.
+**Panela aberta (1b)** — é a próxima da "ordem sugerida" em
+`design_handoff_panela_redesign/README.md` depois do Login. Não
+pergunte ao usuário qual tela fazer — a ordem já está decidida (ver
+`.claude/agents/mobile-flutter.md`): 1b → Nova despesa (1c) → Amigos
+(1e) → Perfil (1f) → Nova panela (1h) → Novidades (1i) → Início (1a) →
+tema escuro por último. Se uma tela precisar de dado autenticado, vale
+criar um `ApiClient` genérico compartilhado (reusando o token de
+`TokenStorage`) em vez de repetir o padrão do `AuthRepository` em cada
+feature — decisão do agente, não precisa perguntar.
+
+**TCC pausado por decisão do usuário**: só rodar o teste de usabilidade
+(e portanto só escrever Considerações Finais) depois que a migração
+Flutter estiver 100% completa e rodando sem erros. Até lá, não puxar
+trabalho de TCC a menos que o usuário peça algo específico (revisão de
+texto já escrito, formatação, bibliografia).
 
 ## TCC — página atual
 Lido o conteúdo completo (via `tcc_brayan.pdf`, mesmo texto do
