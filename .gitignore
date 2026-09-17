@@ -1,0 +1,14 @@
+# LaTeX build artifacts (TCC_Final/, Modelo_Antigo_TCC/, Modelos_Regras_TCC/)
+*.aux
+*.bbl
+*.bbl-SAVE-ERROR
+*.bcf
+*.bcf-SAVE-ERROR
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
