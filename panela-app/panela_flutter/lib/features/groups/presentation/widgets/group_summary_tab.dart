@@ -8,16 +8,30 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/status_badge.dart';
+import '../../../planning/data/plan_models.dart';
+import '../../../planning/presentation/widgets/plan_format.dart';
+import '../../../planning/presentation/widgets/plan_progress_bar.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 
-/// Aba "Resumo" de `GroupDetailScreen` (1b): quem pagou o quê, acerto
-/// sugerido e o bloco de IA.
+/// Aba "Resumo" de `GroupDetailScreen` (1b): orçamento (RF03), quem pagou o
+/// quê, acerto sugerido e o bloco de IA.
 class GroupSummaryTab extends StatelessWidget {
-  const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenAiPlaceholder});
+  const GroupSummaryTab({
+    super.key,
+    required this.viewModel,
+    required this.onOpenPlan,
+    required this.onPlanWithAi,
+  });
 
   final GroupDetailViewModel viewModel;
-  final VoidCallback onOpenAiPlaceholder;
+
+  /// Abre a `PlanScreen` (card "Orçamento" / CTA "Planejar esta panela").
+  final VoidCallback onOpenPlan;
+
+  /// Abre a `PlanScreen` já pedindo sugestões pra IA (card "Planejar com IA").
+  final VoidCallback onPlanWithAi;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +43,8 @@ class GroupSummaryTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
+        _BudgetCard(plan: viewModel.plan, onTap: onOpenPlan),
+        const SizedBox(height: 12),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +83,7 @@ class GroupSummaryTab extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.card),
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.card),
-              onTap: onOpenAiPlaceholder,
+              onTap: onPlanWithAi,
               child: Padding(
                 padding: const EdgeInsets.all(15),
                 child: Row(
@@ -93,7 +109,9 @@ class GroupSummaryTab extends StatelessWidget {
                           Text(
                             members.isEmpty
                                 ? 'Quantas carnes, quanto de bebida e custo por pessoa.'
-                                : 'Quantas carnes, quanto de bebida e custo por pessoa para ${members.length} pessoas.',
+                                : members.length == 1
+                                    ? 'Quantas carnes, quanto de bebida e custo por pessoa para 1 pessoa.'
+                                    : 'Quantas carnes, quanto de bebida e custo por pessoa para ${members.length} pessoas.',
                             style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                           ),
                         ],
@@ -110,6 +128,135 @@ class GroupSummaryTab extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Card "Orçamento" (RF03) no topo do Resumo: com plano/envelopes mostra
+/// "realizado de planejado" + barra + resumo dos envelopes; sem nada
+/// planejado vira o CTA tracejado "Planejar esta panela". Os dois abrem a
+/// `PlanScreen`.
+class _BudgetCard extends StatelessWidget {
+  const _BudgetCard({required this.plan, required this.onTap});
+
+  final PlanSnapshot? plan;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final p = plan;
+
+    if (p == null || !p.hasContent) {
+      return DashedBorder(
+        color: colors.lineStrong,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(11)),
+                    child: Icon(LucideIcons.clipboardList, size: 17, color: colors.textBody),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Planejar esta panela',
+                          style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Data, local, orçamento e envelopes por categoria — antes de gastar.',
+                          style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Icon(LucideIcons.chevronRight, size: 17, color: colors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final over = p.estourou;
+    final count = p.itens.length;
+    final worst = p.categoriaMaisEstourada;
+    final String detail;
+    if (count == 0) {
+      detail = 'Sem envelopes ainda — toque pra adicionar';
+    } else {
+      final envelopes = count == 1 ? '1 envelope' : '$count envelopes';
+      if (worst != null) {
+        detail = '$envelopes · estourou em ${planCategoryFor(worst).label.toLowerCase()}';
+      } else if (over) {
+        // Nenhuma categoria passou do previsto, mas o total da panela passou
+        // do teto — o excesso veio de despesas sem envelope.
+        detail = '$envelopes · passou do teto';
+      } else {
+        detail = '$envelopes · dentro do previsto';
+      }
+    }
+
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Orçamento', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
+              const Spacer(),
+              if (over) const StatusBadge(label: 'Estourou', tone: StatusBadgeTone.pagar),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              MoneyText(p.realizadoTotal, size: 20, tone: over ? MoneyTone.pagar : MoneyTone.receber),
+              Text(' de ', style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted)),
+              MoneyText(p.planejadoTotal, size: 14, tone: MoneyTone.neutral),
+            ],
+          ),
+          const SizedBox(height: 10),
+          PlanProgressBar(fraction: p.fraction, over: over, height: 6),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.body.copyWith(fontSize: 12, height: 1.2, color: colors.textMuted),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(LucideIcons.chevronRight, size: 16, color: colors.textMuted),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

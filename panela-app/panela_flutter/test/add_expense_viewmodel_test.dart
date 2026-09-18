@@ -4,14 +4,20 @@
 // `submit()` sempre manda `shareValue` já convertido pra reais, nunca a
 // porcentagem crua (ver `ExpenseService.CriarAsync` no backend: `mode` é só
 // um rótulo, `shareValue` é usado cru no cálculo de saldo).
+//
+// RF03: também cobre o vínculo opcional com um envelope do planejamento
+// (`itemPlanejadoId` no payload, com e sem item escolhido).
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:panela_flutter/core/network/api_client.dart';
 import 'package:panela_flutter/features/expenses/data/expense_models.dart';
 import 'package:panela_flutter/features/expenses/data/expense_repository.dart';
 import 'package:panela_flutter/features/expenses/presentation/viewmodels/add_expense_viewmodel.dart';
 import 'package:panela_flutter/features/groups/data/group_models.dart';
 import 'package:panela_flutter/features/groups/data/group_repository.dart';
+import 'package:panela_flutter/features/planning/data/plan_models.dart';
+import 'package:panela_flutter/features/planning/data/plan_repository.dart';
 
 class _FakeGroupRepository extends GroupRepository {
   _FakeGroupRepository(this._members);
@@ -24,6 +30,8 @@ class _FakeGroupRepository extends GroupRepository {
 class _FakeExpenseRepository extends ExpenseRepository {
   List<ExpenseSplitInput>? lastSplits;
   double? lastValor;
+  String? lastItemPlanejadoId;
+  int calls = 0;
 
   @override
   Future<void> createExpense({
@@ -33,9 +41,24 @@ class _FakeExpenseRepository extends ExpenseRepository {
     required String pagadorNome,
     DateTime? data,
     List<ExpenseSplitInput>? splits,
+    String? itemPlanejadoId,
   }) async {
+    calls++;
     lastValor = valor;
     lastSplits = splits;
+    lastItemPlanejadoId = itemPlanejadoId;
+  }
+}
+
+class _FakePlanRepository extends PlanRepository {
+  _FakePlanRepository(this._items, {this.failWith});
+  final List<PlanItem> _items;
+  final String? failWith;
+
+  @override
+  Future<PlanSnapshot> fetchPlan(String groupId) async {
+    if (failWith != null) throw ApiException(failWith!);
+    return PlanSnapshot(itens: _items, progresso: PlanProgress.empty);
   }
 }
 
@@ -45,9 +68,32 @@ const _members = [
   GroupMember(userId: 'u3', nome: 'Gabriel', email: 'gabriel@example.com', status: 1),
 ];
 
+const _planItems = [
+  PlanItem(
+    id: 'item-carne',
+    descricao: 'Carne',
+    categoria: 'comida',
+    valorPrevisto: 400,
+    valorRealizado: 0,
+    despesasVinculadas: 0,
+    ordem: 0,
+  ),
+  PlanItem(
+    id: 'item-bebida',
+    descricao: 'Bebidas',
+    categoria: 'bebida',
+    valorPrevisto: 300,
+    valorRealizado: 120,
+    despesasVinculadas: 1,
+    ordem: 1,
+  ),
+];
+
 Future<AddExpenseViewModel> _buildViewModel({
   List<GroupMember> members = _members,
   _FakeExpenseRepository? expenseRepository,
+  List<PlanItem> planItems = const [],
+  String? planFailWith,
 }) async {
   final vm = AddExpenseViewModel(
     groupId: 'g1',
@@ -55,6 +101,7 @@ Future<AddExpenseViewModel> _buildViewModel({
     currentUserName: 'Você',
     groupRepository: _FakeGroupRepository(members),
     expenseRepository: expenseRepository ?? _FakeExpenseRepository(),
+    planRepository: _FakePlanRepository(planItems, failWith: planFailWith),
   );
   // load() já roda no construtor; espera resolver.
   await Future<void>.delayed(Duration.zero);
@@ -170,5 +217,60 @@ void main() {
     expect(vm.canSubmit, isFalse);
     vm.setDescricao('Gelo');
     expect(vm.canSubmit, isTrue);
+  });
+
+  group('envelope do planejamento (RF03)', () {
+    test('sem itens planejados a seção não existe e o payload vai sem itemPlanejadoId', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      expect(vm.hasPlanItems, isFalse);
+
+      vm.setTotalValue(50);
+      vm.setDescricao('Gelo');
+      await vm.submit();
+
+      expect(fakeRepo.calls, 1);
+      expect(fakeRepo.lastItemPlanejadoId, isNull);
+    });
+
+    test('com envelope escolhido, submit() manda o itemPlanejadoId', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo, planItems: _planItems);
+      expect(vm.hasPlanItems, isTrue);
+      expect(vm.planItems.length, 2);
+
+      vm.selectItem('item-carne');
+      expect(vm.selectedItem?.descricao, 'Carne');
+
+      vm.setTotalValue(380);
+      vm.setDescricao('Carne');
+      final ok = await vm.submit();
+
+      expect(ok, isTrue);
+      expect(fakeRepo.lastItemPlanejadoId, 'item-carne');
+    });
+
+    test('tocar o chip ativo desmarca (vínculo é opcional)', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo, planItems: _planItems);
+
+      vm.selectItem('item-bebida');
+      expect(vm.selectedItemId, 'item-bebida');
+      vm.selectItem('item-bebida');
+      expect(vm.selectedItemId, isNull);
+      expect(vm.selectedItem, isNull);
+
+      vm.setTotalValue(10);
+      vm.setDescricao('Gelo');
+      await vm.submit();
+      expect(fakeRepo.lastItemPlanejadoId, isNull);
+    });
+
+    test('falha ao buscar o plano não bloqueia a tela (só esconde a seção)', () async {
+      final vm = await _buildViewModel(planFailWith: 'Sem rede');
+      expect(vm.errorMessage, isNull);
+      expect(vm.members.length, 3);
+      expect(vm.hasPlanItems, isFalse);
+    });
   });
 }

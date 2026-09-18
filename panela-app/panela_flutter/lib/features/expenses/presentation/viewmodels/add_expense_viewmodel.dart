@@ -5,6 +5,8 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../groups/data/group_models.dart';
 import '../../../groups/data/group_repository.dart';
+import '../../../planning/data/plan_models.dart';
+import '../../../planning/data/plan_repository.dart';
 import '../../data/expense_models.dart';
 import '../../data/expense_repository.dart';
 
@@ -38,8 +40,10 @@ class AddExpenseViewModel extends ChangeNotifier {
     required this.currentUserName,
     ExpenseRepository? expenseRepository,
     GroupRepository? groupRepository,
+    PlanRepository? planRepository,
   })  : _expenseRepository = expenseRepository ?? ExpenseRepository(),
-        _groupRepository = groupRepository ?? GroupRepository() {
+        _groupRepository = groupRepository ?? GroupRepository(),
+        _planRepository = planRepository ?? PlanRepository() {
     load();
   }
 
@@ -48,6 +52,7 @@ class AddExpenseViewModel extends ChangeNotifier {
   final String currentUserName;
   final ExpenseRepository _expenseRepository;
   final GroupRepository _groupRepository;
+  final PlanRepository _planRepository;
 
   static final _moneyFormatter = NumberFormat.currency(
     locale: 'pt_BR',
@@ -58,6 +63,12 @@ class AddExpenseViewModel extends ChangeNotifier {
   LoadStatus status = LoadStatus.loading;
   String? errorMessage;
   List<GroupMember> members = [];
+
+  /// Envelopes do planejamento (RF03) — a seção "Vincular a um envelope" só
+  /// aparece se a panela tiver algum. Falha ao buscar o plano não bloqueia a
+  /// tela (vira lista vazia).
+  List<PlanItem> planItems = [];
+  String? selectedItemId;
 
   double totalValue = 0;
   String descricao = '';
@@ -77,13 +88,46 @@ class AddExpenseViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final all = await _groupRepository.fetchMembers(groupId);
+      final results = await Future.wait([
+        _groupRepository.fetchMembers(groupId),
+        _loadPlanItemsSafely(),
+      ]);
+      final all = results[0] as List<GroupMember>;
       members = all.where((m) => m.isActive).toList();
+      planItems = results[1] as List<PlanItem>;
+      if (selectedItemId != null && planItems.every((i) => i.id != selectedItemId)) {
+        selectedItemId = null;
+      }
       status = LoadStatus.loaded;
     } catch (e) {
       errorMessage = e is ApiException ? e.message : 'Não foi possível carregar os membros da panela.';
       status = LoadStatus.error;
     }
+    notifyListeners();
+  }
+
+  Future<List<PlanItem>> _loadPlanItemsSafely() async {
+    try {
+      return (await _planRepository.fetchPlan(groupId)).itens;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  // ---- Envelope (RF03) ---------------------------------------------------
+
+  bool get hasPlanItems => planItems.isNotEmpty;
+
+  PlanItem? get selectedItem {
+    for (final i in planItems) {
+      if (i.id == selectedItemId) return i;
+    }
+    return null;
+  }
+
+  /// Tocar o chip já selecionado desmarca (o vínculo é opcional).
+  void selectItem(String? itemId) {
+    selectedItemId = selectedItemId == itemId ? null : itemId;
     notifyListeners();
   }
 
@@ -243,6 +287,7 @@ class AddExpenseViewModel extends ChangeNotifier {
         valor: totalValue,
         pagadorNome: currentUserName,
         splits: _buildSplits(),
+        itemPlanejadoId: selectedItemId,
       );
       return true;
     } on ApiException catch (e) {

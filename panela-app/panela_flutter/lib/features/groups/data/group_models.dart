@@ -81,6 +81,7 @@ class GroupExpense {
     required this.payerId,
     required this.pagadorNome,
     required this.participantesCount,
+    this.itemPlanejadoId,
   });
 
   final String id;
@@ -91,6 +92,10 @@ class GroupExpense {
   final String pagadorNome;
   final int participantesCount;
 
+  /// Envelope do planejamento (RF03) ao qual a despesa foi vinculada, se
+  /// algum — o nome vem de `GroupDetailViewModel.planItemName`.
+  final String? itemPlanejadoId;
+
   factory GroupExpense.fromJson(Map<String, dynamic> json) => GroupExpense(
         id: json['id'] as String,
         descricao: json['descricao'] as String,
@@ -99,6 +104,7 @@ class GroupExpense {
         payerId: json['payerId'] as String,
         pagadorNome: json['pagadorNome'] as String,
         participantesCount: json['participantesCount'] as int? ?? 0,
+        itemPlanejadoId: json['itemPlanejadoId'] as String?,
       );
 }
 

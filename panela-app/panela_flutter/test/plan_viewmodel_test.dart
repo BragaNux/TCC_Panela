@@ -1,0 +1,346 @@
+// Cobre o planejamento prévio (RF03) sem bater na rede: o parse do shape
+// real de `GET /api/groups/{id}/plan` (fixture copiada da API), os
+// derivados de progresso/estouro (`PlanSnapshot`/`PlanItem`), o bloqueio de
+// escrita em panela finalizada, e o fluxo "sugerir com IA → editar/desmarcar
+// → aceitar em lote" do `PlanViewModel`.
+
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:panela_flutter/features/groups/data/group_models.dart';
+import 'package:panela_flutter/features/groups/data/group_repository.dart';
+import 'package:panela_flutter/features/planning/data/plan_models.dart';
+import 'package:panela_flutter/features/planning/data/plan_repository.dart';
+import 'package:panela_flutter/features/planning/presentation/viewmodels/plan_viewmodel.dart';
+import 'package:panela_flutter/features/planning/presentation/widgets/plan_format.dart';
+
+// Resposta real de `GET /api/groups/7e6cc98a-.../plan` no backend dev
+// (2026-09-18) — se o contrato mudar, este teste é o primeiro a quebrar.
+const _planJson = '''
+{"plano":{"dataPrevista":"2026-10-10T18:00:00Z","local":"Chácara do Vini","orcamentoTotal":1200.00,"atualizadoEm":"2026-09-18T05:42:05.359282Z"},
+ "itens":[{"id":"29e4d5a6-4f06-499d-9f89-e7494a0d5538","descricao":"Bebidas (editado)","categoria":"bebida","valorPrevisto":300.00,"responsavelUserId":"78efc00d-5a18-48df-bee7-b5fee244a120","responsavelNome":"Gabriel Braga","valorRealizado":0,"despesasVinculadas":0,"ordem":1}],
+ "progresso":{"planejadoTotal":1200.00,"somaItens":300.00,"realizadoVinculado":0,"realizadoTotal":1290.00,"porCategoria":[{"categoria":"bebida","previsto":300.00,"realizado":0}]}}
+''';
+
+class _FakeGroupRepository extends GroupRepository {
+  _FakeGroupRepository({required this.finalizado});
+  final bool finalizado;
+
+  @override
+  Future<Group> fetchGroup(String groupId) async => Group(
+        id: groupId,
+        nome: 'Churrasco de formatura',
+        descricao: 'Formatura da turma, sábado no sítio',
+        creatorId: 'u1',
+        finalizado: finalizado,
+        criadoEm: DateTime(2026, 9, 17),
+      );
+
+  @override
+  Future<List<GroupMember>> fetchMembers(String groupId) async => const [
+        GroupMember(userId: 'u1', nome: 'Gabriel Braga', email: 'g@example.com', status: 1),
+        GroupMember(userId: 'u2', nome: 'Marina Alcantara', email: 'm@example.com', status: 1),
+        GroupMember(userId: 'u3', nome: 'Pendente', email: 'p@example.com', status: 0),
+      ];
+}
+
+class _FakePlanRepository extends PlanRepository {
+  _FakePlanRepository({PlanSnapshot? initial, this.suggestion})
+      : snapshot = initial ?? PlanSnapshot.empty;
+
+  PlanSnapshot snapshot;
+  PlanSuggestionResult? suggestion;
+
+  int fetchCalls = 0;
+  int createItemCalls = 0;
+  List<PlanItemInput>? lastBulk;
+  String? lastDescricaoEvento;
+  String? lastContexto;
+
+  @override
+  Future<PlanSnapshot> fetchPlan(String groupId) async {
+    fetchCalls++;
+    return snapshot;
+  }
+
+  @override
+  Future<PlanItem> createItem(String groupId, PlanItemInput input) async {
+    createItemCalls++;
+    final item = PlanItem(
+      id: 'new-$createItemCalls',
+      descricao: input.descricao,
+      categoria: input.categoria,
+      valorPrevisto: input.valorPrevisto,
+      responsavelUserId: input.responsavelUserId,
+      valorRealizado: 0,
+      despesasVinculadas: 0,
+      ordem: snapshot.itens.length,
+    );
+    snapshot = PlanSnapshot(plano: snapshot.plano, itens: [...snapshot.itens, item], progresso: snapshot.progresso);
+    return item;
+  }
+
+  @override
+  Future<List<PlanItem>> createItemsBulk(String groupId, List<PlanItemInput> itens) async {
+    lastBulk = itens;
+    final created = [
+      for (var i = 0; i < itens.length; i++)
+        PlanItem(
+          id: 'bulk-$i',
+          descricao: itens[i].descricao,
+          categoria: itens[i].categoria,
+          valorPrevisto: itens[i].valorPrevisto,
+          valorRealizado: 0,
+          despesasVinculadas: 0,
+          ordem: snapshot.itens.length + i,
+        ),
+    ];
+    snapshot = PlanSnapshot(plano: snapshot.plano, itens: [...snapshot.itens, ...created], progresso: snapshot.progresso);
+    return created;
+  }
+
+  @override
+  Future<PlanSuggestionResult> suggestItems(
+    String groupId, {
+    required String descricaoEvento,
+    int? numeroPessoas,
+    String? contextoAdicional,
+  }) async {
+    lastDescricaoEvento = descricaoEvento;
+    lastContexto = contextoAdicional;
+    return suggestion ?? const PlanSuggestionResult(itens: [], fonte: 'fallback');
+  }
+}
+
+const _fallbackSuggestion = PlanSuggestionResult(
+  fonte: 'fallback',
+  itens: [
+    PlanSuggestion(descricao: 'Comida e ingredientes principais', categoria: 'comida', valorPrevisto: 90, justificativa: 'x'),
+    PlanSuggestion(descricao: 'Bebidas', categoria: 'bebida', valorPrevisto: 50, justificativa: 'x'),
+    PlanSuggestion(descricao: 'Descartáveis, gelo e itens de mercado', categoria: 'mercado', valorPrevisto: 16, justificativa: 'x'),
+    PlanSuggestion(descricao: 'Transporte e combustível', categoria: 'transporte', valorPrevisto: 30, justificativa: 'x'),
+    PlanSuggestion(descricao: 'Reserva para imprevistos', categoria: 'outros', valorPrevisto: 10, justificativa: 'x'),
+  ],
+);
+
+Future<PlanViewModel> _buildViewModel({
+  bool finalizado = false,
+  _FakePlanRepository? planRepository,
+  bool autoSuggest = false,
+  String currentUserId = 'u1',
+}) async {
+  final vm = PlanViewModel(
+    groupId: 'g1',
+    currentUserId: currentUserId,
+    autoSuggest: autoSuggest,
+    groupRepository: _FakeGroupRepository(finalizado: finalizado),
+    planRepository: planRepository ?? _FakePlanRepository(),
+  );
+  // load() já roda no construtor; espera resolver (e o autoSuggest, se houver).
+  await Future<void>.delayed(Duration.zero);
+  await Future<void>.delayed(Duration.zero);
+  return vm;
+}
+
+void main() {
+  group('PlanSnapshot (shape real da API + derivados)', () {
+    test('parse do GET /plan bate campo a campo', () {
+      final snapshot = PlanSnapshot.fromJson(jsonDecode(_planJson) as Map<String, dynamic>);
+
+      expect(snapshot.plano?.local, 'Chácara do Vini');
+      expect(snapshot.plano?.orcamentoTotal, 1200.0);
+      expect(snapshot.plano?.dataPrevista, DateTime.utc(2026, 10, 10, 18));
+      expect(snapshot.itens.single.descricao, 'Bebidas (editado)');
+      expect(snapshot.itens.single.responsavelNome, 'Gabriel Braga');
+      expect(snapshot.progresso.planejadoTotal, 1200.0);
+      expect(snapshot.progresso.realizadoTotal, 1290.0);
+      expect(snapshot.progresso.porCategoria.single.categoria, 'bebida');
+      expect(snapshot.hasContent, isTrue);
+    });
+
+    test('estourou quando o realizado passa do planejado; fração corta em 1', () {
+      final snapshot = PlanSnapshot.fromJson(jsonDecode(_planJson) as Map<String, dynamic>);
+      expect(snapshot.estourou, isTrue); // 1290 > 1200
+      expect(snapshot.fraction, 1.0);
+
+      const dentro = PlanSnapshot(
+        itens: [],
+        progresso: PlanProgress(planejadoTotal: 1000, somaItens: 0, realizadoVinculado: 0, realizadoTotal: 250, porCategoria: []),
+      );
+      expect(dentro.estourou, isFalse);
+      expect(dentro.fraction, 0.25);
+    });
+
+    test('sem nada planejado não existe estouro nem conteúdo', () {
+      expect(PlanSnapshot.empty.hasContent, isFalse);
+      expect(PlanSnapshot.empty.estourou, isFalse);
+      expect(PlanSnapshot.empty.categoriaMaisEstourada, isNull);
+    });
+
+    test('categoria mais estourada é a de maior diferença positiva', () {
+      const snapshot = PlanSnapshot(
+        itens: [],
+        progresso: PlanProgress(
+          planejadoTotal: 0,
+          somaItens: 0,
+          realizadoVinculado: 0,
+          realizadoTotal: 0,
+          porCategoria: [
+            PlanCategoryProgress(categoria: 'comida', previsto: 400, realizado: 450), // +50
+            PlanCategoryProgress(categoria: 'bebida', previsto: 300, realizado: 420), // +120
+            PlanCategoryProgress(categoria: 'mercado', previsto: 100, realizado: 80), // dentro
+          ],
+        ),
+      );
+      expect(snapshot.categoriaMaisEstourada, 'bebida');
+      expect(planCategoryFor('bebida').label, 'Bebida');
+      expect(planCategoryFor('inexistente').key, 'outros');
+    });
+
+    test('PlanItem: estouro por item e fração da barra', () {
+      const ok = PlanItem(id: 'a', descricao: 'Carne', categoria: 'comida', valorPrevisto: 400, valorRealizado: 350, despesasVinculadas: 1, ordem: 0);
+      const over = PlanItem(id: 'b', descricao: 'Gelo', categoria: 'mercado', valorPrevisto: 50, valorRealizado: 65, despesasVinculadas: 2, ordem: 1);
+      const semPrevisto = PlanItem(id: 'c', descricao: 'Extra', categoria: 'outros', valorPrevisto: 0, valorRealizado: 10, despesasVinculadas: 1, ordem: 2);
+
+      expect(ok.estourou, isFalse);
+      expect(ok.fraction, closeTo(0.875, 0.0001));
+      expect(over.estourou, isTrue);
+      expect(over.fraction, 1.0);
+      expect(semPrevisto.fraction, 1.0);
+    });
+  });
+
+  group('parsePlanDateInput', () {
+    test('aceita dd/mm/aaaa com e sem hora, rejeita data impossível', () {
+      expect(parsePlanDateInput('10/10/2026', '18:30'), DateTime(2026, 10, 10, 18, 30));
+      expect(parsePlanDateInput('1/2/2026'), DateTime(2026, 2, 1));
+      expect(parsePlanDateInput('31/02/2026'), isNull);
+      expect(parsePlanDateInput('2026-10-10'), isNull);
+      // Hora inválida é ignorada (fica meia-noite), não invalida a data.
+      expect(parsePlanDateInput('10/10/2026', '25:99'), DateTime(2026, 10, 10));
+    });
+  });
+
+  group('PlanViewModel', () {
+    test('carrega grupo, só membros ativos e o plano; sem sugestões por padrão', () async {
+      final repo = _FakePlanRepository(initial: PlanSnapshot.fromJson(jsonDecode(_planJson) as Map<String, dynamic>));
+      final vm = await _buildViewModel(planRepository: repo);
+
+      expect(vm.group?.nome, 'Churrasco de formatura');
+      expect(vm.members.map((m) => m.userId), ['u1', 'u2']);
+      expect(vm.items.length, 1);
+      expect(vm.planejadoTotal, 1200);
+      expect(vm.realizadoTotal, 1290);
+      expect(vm.estourou, isTrue);
+      expect(vm.readOnly, isFalse);
+      expect(vm.suggestions, isNull);
+      expect(vm.changed, isFalse);
+      // Responsável é outra pessoa → nome que a API devolve junto do item.
+      expect(vm.responsavelLabel(vm.items.single), 'Gabriel Braga');
+    });
+
+    test('responsável igual ao usuário logado vira "Você"', () async {
+      final repo = _FakePlanRepository(initial: PlanSnapshot.fromJson(jsonDecode(_planJson) as Map<String, dynamic>));
+      final vm = await _buildViewModel(planRepository: repo, currentUserId: '78efc00d-5a18-48df-bee7-b5fee244a120');
+
+      expect(vm.responsavelLabel(vm.items.single), 'Você');
+    });
+
+    test('panela finalizada bloqueia escrita sem chamar a API', () async {
+      final repo = _FakePlanRepository();
+      final vm = await _buildViewModel(finalizado: true, planRepository: repo);
+
+      expect(vm.readOnly, isTrue);
+      expect(vm.readOnlyReason, isNotNull);
+
+      final error = await vm.addItem(const PlanItemInput(descricao: 'Carne', categoria: 'comida', valorPrevisto: 100));
+      expect(error, vm.readOnlyReason);
+      expect(repo.createItemCalls, 0);
+      expect(vm.changed, isFalse);
+
+      await vm.suggest();
+      expect(vm.suggestions, isNull);
+    });
+
+    test('addItem recarrega o plano e marca changed', () async {
+      final repo = _FakePlanRepository();
+      final vm = await _buildViewModel(planRepository: repo);
+      final fetchesBefore = repo.fetchCalls;
+
+      final error = await vm.addItem(
+        const PlanItemInput(descricao: 'Carne', categoria: 'comida', valorPrevisto: 400, responsavelUserId: 'u2'),
+      );
+
+      expect(error, isNull);
+      expect(repo.createItemCalls, 1);
+      expect(repo.fetchCalls, fetchesBefore + 1);
+      expect(vm.items.single.descricao, 'Carne');
+      expect(vm.responsavelLabel(vm.items.single), 'Marina Alcantara');
+      expect(vm.changed, isTrue);
+    });
+
+    test('suggest() usa nome/descrição da panela e marca todas as sugestões', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo);
+
+      await vm.suggest();
+
+      expect(repo.lastDescricaoEvento, 'Churrasco de formatura');
+      expect(repo.lastContexto, 'Formatura da turma, sábado no sítio');
+      expect(vm.suggestions!.length, 5);
+      expect(vm.suggestions!.every((s) => s.selected), isTrue);
+      expect(vm.suggestionIsFallback, isTrue);
+      expect(vm.selectedSuggestionCount, 5);
+      expect(vm.selectedSuggestionTotal, 196);
+    });
+
+    test('aceitar sugestões manda só as marcadas, com o valor editado, em lote', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo);
+      await vm.suggest();
+
+      vm.toggleSuggestion(3); // desmarca "Transporte"
+      vm.setSuggestionValue(0, 250); // edita "Comida"
+      expect(vm.selectedSuggestionCount, 4);
+
+      final error = await vm.acceptSuggestions();
+
+      expect(error, isNull);
+      final bulk = repo.lastBulk!;
+      expect(bulk.length, 4);
+      expect(bulk.map((i) => i.descricao), isNot(contains('Transporte e combustível')));
+      expect(bulk.first.descricao, 'Comida e ingredientes principais');
+      expect(bulk.first.valorPrevisto, 250);
+      expect(bulk.first.categoria, 'comida');
+      expect(bulk.every((i) => i.responsavelUserId == null), isTrue);
+      // Lista de sugestões some e o plano recarregado já tem os 4 itens.
+      expect(vm.suggestions, isNull);
+      expect(vm.items.length, 4);
+      expect(vm.changed, isTrue);
+    });
+
+    test('aceitar sem nenhuma marcada não chama a API', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo);
+      await vm.suggest();
+      for (var i = 0; i < 5; i++) {
+        vm.toggleSuggestion(i);
+      }
+
+      final error = await vm.acceptSuggestions();
+
+      expect(error, isNotNull);
+      expect(repo.lastBulk, isNull);
+      expect(vm.suggestions, isNotNull);
+    });
+
+    test('autoSuggest dispara a sugestão logo depois de carregar', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo, autoSuggest: true);
+
+      expect(vm.suggestions, isNotNull);
+      expect(vm.suggestions!.length, 5);
+    });
+  });
+}

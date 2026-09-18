@@ -1,0 +1,310 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/dashed_border.dart';
+import '../../../../core/widgets/money_input_formatter.dart';
+import '../viewmodels/plan_viewmodel.dart';
+import 'plan_format.dart';
+
+/// Bloco de IA da `PlanScreen` (borda tracejada + ícone em `iaBg`, como o
+/// "Planejar com IA" da 1b): "Sugerir itens com IA" → lista de sugestões com
+/// checkbox (todas marcadas) e valor editável → "Adicionar N itens" (bulk).
+/// Com `fonte == "fallback"` mostra o aviso discreto "sugestão padrão".
+class PlanAiBlock extends StatelessWidget {
+  const PlanAiBlock({
+    super.key,
+    required this.viewModel,
+    required this.onSuggest,
+    required this.onAccept,
+  });
+
+  final PlanViewModel viewModel;
+
+  /// Nulos quando a panela está finalizada (escrita bloqueada).
+  final VoidCallback? onSuggest;
+  final VoidCallback? onAccept;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final suggestions = viewModel.suggestions;
+    final selectedCount = viewModel.selectedSuggestionCount;
+
+    return DashedBorder(
+      color: colors.lineStrong,
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: colors.iaBg, borderRadius: BorderRadius.circular(11)),
+                  child: Icon(LucideIcons.sparkles, size: 17, color: colors.ia),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Sugerir itens com IA',
+                        style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'A IA monta os envelopes a partir do nome e da descrição da panela — '
+                        'você revisa os valores antes de adicionar.',
+                        style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (suggestions == null) ...[
+              const SizedBox(height: 12),
+              AppButton(
+                label: 'Sugerir itens com IA',
+                icon: LucideIcons.sparkles,
+                variant: AppButtonVariant.outline,
+                height: 44,
+                loading: viewModel.suggesting,
+                onPressed: onSuggest,
+              ),
+            ] else ...[
+              const SizedBox(height: 12),
+              if (viewModel.suggestionIsFallback)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.info, size: 13, color: colors.textMuted),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'sugestão padrão (IA indisponível)',
+                          style: AppTypography.listRowSub.on(colors.textMuted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              for (var i = 0; i < suggestions.length; i++)
+                _SuggestionRow(
+                  key: ValueKey('suggestion-$i-${suggestions[i].descricao}'),
+                  draft: suggestions[i],
+                  onToggle: () => viewModel.toggleSuggestion(i),
+                  onValueChanged: (v) => viewModel.setSuggestionValue(i, v),
+                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: 'Descartar',
+                      variant: AppButtonVariant.outline,
+                      height: 44,
+                      onPressed: viewModel.saving ? null : viewModel.clearSuggestions,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: AppButton(
+                      label: selectedCount == 1 ? 'Adicionar 1 item' : 'Adicionar $selectedCount itens',
+                      icon: LucideIcons.plus,
+                      height: 44,
+                      loading: viewModel.saving,
+                      onPressed: selectedCount == 0 ? null : onAccept,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (viewModel.suggestError != null) ...[
+              const SizedBox(height: 10),
+              Text(viewModel.suggestError!, style: AppTypography.listRowSub.on(colors.pagar)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SuggestionRow extends StatelessWidget {
+  const _SuggestionRow({
+    super.key,
+    required this.draft,
+    required this.onToggle,
+    required this.onValueChanged,
+  });
+
+  final SuggestionDraft draft;
+  final VoidCallback onToggle;
+  final ValueChanged<double> onValueChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final category = planCategoryFor(draft.categoria);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Opacity(
+        opacity: draft.selected ? 1 : 0.55,
+        child: Row(
+          children: [
+            _Checkbox(checked: draft.selected, onTap: onToggle),
+            const SizedBox(width: 10),
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(9)),
+              child: Icon(category.icon, size: 15, color: colors.textBody),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onToggle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      draft.descricao,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.listRowName.copyWith(fontSize: 13.5, height: 1.3).on(colors.text),
+                    ),
+                    if (draft.justificativa.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        draft.justificativa,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.body.copyWith(fontSize: 11.5, height: 1.25, color: colors.textMuted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // `IntrinsicWidth`: um `TextField` dentro de `Row` sem `Expanded`
+            // precisa de largura finita (ver "Armadilhas" no PROGRESS.md) —
+            // mesmo truque das cotas por membro da 1c.
+            IntrinsicWidth(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 84),
+                child: Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  alignment: Alignment.centerRight,
+                  decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+                  child: _SuggestionValueField(initial: draft.valorPrevisto, onChanged: onValueChanged),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: 26,
+              child: Center(
+                child: Text('R\$', style: AppTypography.meta.copyWith(fontSize: 12).on(colors.textMuted)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Campo de valor de uma sugestão — controller próprio (o valor canônico mora
+/// no `SuggestionDraft` do viewmodel), dígitos tratados como centavos.
+class _SuggestionValueField extends StatefulWidget {
+  const _SuggestionValueField({required this.initial, required this.onChanged});
+
+  final double initial;
+  final ValueChanged<double> onChanged;
+
+  @override
+  State<_SuggestionValueField> createState() => _SuggestionValueFieldState();
+}
+
+class _SuggestionValueFieldState extends State<_SuggestionValueField> {
+  late final TextEditingController _controller =
+      TextEditingController(text: formatCentsDigits(digitsFromValue(widget.initial)));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return TextField(
+      controller: _controller,
+      keyboardType: TextInputType.number,
+      inputFormatters: const [CentsInputFormatter()],
+      textAlign: TextAlign.right,
+      style: AppTypography.moneyList.copyWith(fontSize: 14).on(colors.text),
+      cursorColor: colors.receber,
+      decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
+      onChanged: (text) {
+        final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+        widget.onChanged(centsDigitsToValue(digits));
+      },
+    );
+  }
+}
+
+/// Checkbox 24 radius 8 do design system (o `Checkbox` do Material não bate
+/// com o handoff — mesmo raciocínio do `_Checkbox` de "Nova panela" 1h).
+class _Checkbox extends StatelessWidget {
+  const _Checkbox({required this.checked, required this.onTap});
+
+  final bool checked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return SizedBox(
+      width: AppSpacing.minTouchTarget - 12,
+      height: AppSpacing.minTouchTarget - 12,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: onTap,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: checked ? colors.receber : colors.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: checked ? colors.receber : colors.lineStrong, width: 1.5),
+              ),
+              child: checked ? const Icon(LucideIcons.check, size: 15, color: Colors.white) : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -86,7 +86,21 @@ class ApiClient {
       return decoded;
     }
 
-    final message = decoded is Map<String, dynamic> ? decoded['message'] as String? : null;
+    // Erros de negócio normalmente vêm como `{ "message": "..." }`, mas alguns
+    // endpoints devolvem `BadRequest("texto puro")` (ex: escrita no
+    // planejamento de uma panela finalizada, `PlanController`) — nesse caso
+    // o corpo é `text/plain` e o `jsonDecode` acima falha. Aproveita o texto
+    // cru como mensagem em vez de cair no "Erro inesperado" genérico.
+    String? message;
+    if (decoded is Map<String, dynamic>) {
+      message = decoded['message'] as String?;
+    } else if (decoded is String) {
+      message = decoded;
+    } else if (decoded == null) {
+      final raw = response.body.trim();
+      final isPlainText = raw.isNotEmpty && raw.length <= 300 && !raw.startsWith('<') && !raw.startsWith('{');
+      if (isPlainText) message = raw;
+    }
     throw ApiException(
       message ?? 'Erro inesperado (${response.statusCode})',
       statusCode: response.statusCode,

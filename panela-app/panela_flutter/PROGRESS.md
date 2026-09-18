@@ -299,6 +299,89 @@ antigo fica intocado como referência/legado).
     viewmodel, 1h passa `CreateGroupViewModel.sendFriendInvite` com um texto
     que deixa explícito que é convite de amizade e que a pessoa só entra na
     lista depois de aceitar. O diálogo cuida do próprio estado de loading.
+- `lib/features/planning/` — feature do **RF03 "planejamento prévio:
+  evento, orçamento e responsabilidades"** (`PlanScreen`, rota normal aberta
+  a partir do Resumo da panela; **não tem frame no handoff** — derivada dos
+  tokens e dos padrões das telas já feitas):
+  - `data/plan_models.dart` (`PlanInfo`, `PlanItem`, `PlanCategoryProgress`,
+    `PlanProgress`, `PlanSnapshot` — espelham `PlanoCompletoDto` e cia. de
+    `DTOs/Groups/PlanDtos.cs`; `PlanItemInput`, `PlanSuggestion`,
+    `PlanSuggestionResult` — `ItemPlanejadoInputDto`/`SugestaoItensDto`).
+    Os derivados puros moram no modelo (`PlanSnapshot.hasContent`/
+    `estourou`/`fraction`/`categoriaMaisEstourada`/`itemById`,
+    `PlanItem.estourou`/`fraction`) pra `GroupDetailViewModel` e
+    `PlanViewModel` lerem a mesma regra sem duplicar. `planCategoryKeys` =
+    as 7 categorias fixas do backend (`PlanService.CategoriasValidas`).
+  - `data/plan_repository.dart` (`PlanRepository`): `fetchPlan`/`updatePlan`
+    (`GET`/`PUT .../plan`, os dois devolvem o shape completo), `createItem`/
+    `updateItem`/`deleteItem`/`createItemsBulk` (`.../plan/items*`) e
+    `suggestItems` (`POST /api/ai/group/{id}/plan/items`, só sugere).
+  - `presentation/viewmodels/plan_viewmodel.dart` (`PlanViewModel`): carrega
+    grupo + membros ativos + plano em paralelo; `readOnly` =
+    `group.finalizado` (toda escrita devolve `readOnlyReason` sem bater na
+    API); `_write()` centraliza escrita → recarrega `GET .../plan` (só ele
+    traz o `progresso` recalculado) → `changed = true` (a tela fecha com
+    `pop(changed)`, mesmo gancho da Nova despesa). Sugestão de IA:
+    `suggest()` manda `descricaoEvento` = nome da panela e
+    `contextoAdicional` = descrição da panela (sem pedir texto ao usuário),
+    vira lista de `SuggestionDraft` (todas marcadas, valor editável);
+    `acceptSuggestions()` manda só as marcadas em `POST .../items/bulk`.
+    `autoSuggest: true` dispara `suggest()` logo após carregar (é assim que
+    o card "Planejar com IA" do Resumo abre a tela).
+  - `presentation/widgets/`: `plan_format.dart` (`planCategories` — 7
+    categorias → rótulo/ícone, as 3 primeiras com os **mesmos** ícones dos
+    chips da 1c/`iconForExpense`, pra não existir segunda taxonomia;
+    `formatPlanDate` "10 de outubro de 2026, 18:00" à mão no fuso local;
+    `parsePlanDateInput` "dd/mm/aaaa" + "hh:mm"), `plan_progress_bar.dart`
+    (`PlanProgressBar`, trilho `surfaceAlt` + preenchimento `receber`/`pagar`
+    — também usado pelo card "Orçamento" da 1b), `plan_header.dart` (herói
+    "PLANEJADO · REALIZADO" via `ScreenHeader.bottom`, realizado em verde/
+    terracota fixos do tema escuro sobre `ink`, neutro quando não há nada
+    planejado), `plan_event_card.dart`, `plan_items_card.dart` (linha =
+    ícone 38/12 `surfaceAlt`, descrição, "responsável: X"/"sem responsável",
+    previsto 14.5 + "realizado R$ X" 11.5 + `PlanProgressBar`; tocar →
+    editar/excluir), `plan_ai_block.dart` (tracejado + `iaBg`; lista de
+    sugestões com checkbox 24/8 próprio, valor com `CentsInputFormatter`
+    dentro de `IntrinsicWidth` — ver "Armadilhas" —, aviso "sugestão padrão
+    (IA indisponível)" quando `fonte == "fallback"`, "Descartar"/"Adicionar
+    N itens"), `plan_category_card.dart`, `plan_dialogs.dart` (diálogo
+    "Evento" — local, data/hora como campos de texto porque o projeto não
+    tem `flutter_localizations` e o `showDatePicker` sairia em inglês —,
+    orçamento com `CentsInputFormatter`; diálogo "Envelope" — descrição,
+    chips de categoria, valor previsto, responsável = chips com
+    `MemberAvatar` dos membros ativos + "Sem responsável", e "Excluir
+    envelope" com confirmação inline no modo edição).
+  - `presentation/screens/plan_screen.dart` — `PlanScreen({groupId,
+    autoSuggest})`, `PopScope` pra devolver `changed` também no voltar do
+    sistema; banner "Panela encerrada — o planejamento fica só pra consulta"
+    + todos os botões desabilitados quando `readOnly`.
+  - Integração na **1b** (`groups/`): `GroupExpense.itemPlanejadoId`
+    (aditivo, `GET /api/expenses/group/{id}` já devolvia);
+    `GroupDetailViewModel` carrega `GET .../plan` no mesmo `Future.wait`
+    (via `_loadPlanSafely` — falha vira `null`, não derruba a tela) e expõe
+    `planItemName(id)`; `GroupSummaryTab` ganhou o card **"Orçamento"** no
+    topo (`_BudgetCard`: "R$ realizado de R$ planejado" + `PlanProgressBar`
+    + "N envelopes · estourou em X / passou do teto / dentro do previsto" +
+    badge "ESTOUROU"; sem nada planejado vira o CTA tracejado "Planejar esta
+    panela") e o card "Planejar com IA" deixou de ser placeholder (abre
+    `PlanScreen(autoSuggest: true)`); `GroupExpensesTab` mostra a tag
+    "envelope: {descrição}" 11 `textMuted` na linha da despesa vinculada;
+    `GroupDetailScreen._openPlan` recarrega ao receber `pop(true)`.
+  - Integração na **1c** (`expenses/`): `ExpenseRepository.createExpense`
+    aceita `itemPlanejadoId` (omitido do corpo quando nulo);
+    `AddExpenseViewModel` carrega os envelopes junto dos membros
+    (`_loadPlanItemsSafely`, falha = lista vazia) e guarda `selectedItemId`
+    (`selectItem` faz toggle); `expense_envelope_card.dart` (novo, "Vincular
+    a um envelope" + badge `StatusBadge` "opcional", um chip por item com
+    descrição + "previsto R$ X") só é montado se `hasPlanItems`; ao escolher
+    um envelope com a descrição vazia a tela preenche com a descrição do
+    envelope (o chip de categoria da 1c é inferido da descrição, então
+    acompanha sozinho).
+  - `core/`: `ApiClient` passou a usar o corpo `text/plain` como mensagem
+    de erro (o `PlanController` devolve `BadRequest("texto puro")` em panela
+    finalizada — antes virava "Erro inesperado (400)"); `AppInput` ganhou
+    `inputFormatters` (aditivo, primeiro uso: campos de dinheiro nos
+    diálogos do planejamento).
 - `lib/features/dashboard/` — ainda só placeholder (`DashboardScreen`,
   tela 1a, "Início/Saldo"); `notifications` (1i) ainda não existe.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
@@ -311,9 +394,15 @@ antigo fica intocado como referência/legado).
   no `ShareBar` — ver "Armadilhas" abaixo), `add_expense_viewmodel_test.dart`
   (os 3 modos de divisão da 1c, sem rede) e `create_group_viewmodel_test.dart`
   (contadores/resumo, toggle, gate do botão e payload do `POST /api/groups`
-  da 1h, com `FriendRepository`/`GroupRepository` fakes por subclasse).
+  da 1h, com `FriendRepository`/`GroupRepository` fakes por subclasse),
+  `plan_viewmodel_test.dart` (RF03: parse do shape real de `GET .../plan`
+  — fixture copiada da API —, derivados de progresso/estouro, bloqueio de
+  escrita em panela finalizada, sugerir → desmarcar/editar → aceitar em
+  lote, `autoSuggest`, `parsePlanDateInput`) e os 4 casos novos de
+  `add_expense_viewmodel_test.dart` (payload com e sem `itemPlanejadoId`,
+  toggle do chip, plano falhando sem bloquear a tela).
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test` (23 testes).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (41 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
@@ -488,6 +577,38 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   vale a pena `backend-dotnet` fazer antes de qualquer deploy com frontend
   e API em origens diferentes (bem provável). Não mexi em
   `panela_backend/` pra corrigir, só documentei.
+
+- **Chip com `Container(alignment: …)` dentro de `Wrap` estica pra largura
+  toda**: o `_CategoryChip` da 1c tem `Container(height: 34, alignment:
+  Alignment.center, child: Row(mainAxisSize: min))` e fica compacto porque
+  mora numa `Row`, que dá largura **ilimitada** aos filhos sem `Expanded` —
+  e `Container` com `alignment` só "abraça" o filho quando a constraint é
+  ilimitada. Copiado pra dentro de um `Wrap` (constraints limitadas à
+  largura do `Wrap`), o mesmo `Container` se expande até a largura inteira
+  e cada chip vira uma linha. Só apareceu no Chrome real (o diálogo de
+  envelope do RF03 abriu com 7 "chips" empilhados de ponta a ponta), não no
+  `analyze`/`test`. Correção: tirar o `alignment` (o `Container` sem
+  `alignment` e com filho dimensiona pelo filho). Regra: **chip pra `Wrap`
+  nunca leva `alignment` no `Container`**.
+- **`BadRequest("texto puro")` vira "Erro inesperado (400)" no
+  `ApiClient`**: `PlanController.ChecarAcessoAsync` devolve a mensagem de
+  panela finalizada como string crua (`text/plain`), não `{ "message" }`
+  como o resto da API — `jsonDecode` falha, `decoded` fica `null` e a
+  mensagem de negócio se perdia. `ApiClient` agora usa o corpo cru (curto,
+  não-HTML, não-JSON) como mensagem nesse caso. Confirmado com `PUT
+  .../plan` numa panela finalizada via PowerShell antes de codar.
+- **Automação visual no Flutter Web: roda do mouse (`mouse_event`
+  `MOUSEEVENTF_WHEEL`) e `{PGDN}` não rolam o `ListView`** — o canvas do
+  Flutter não recebeu o scroll sintético nem com hover prévio, então
+  conteúdo abaixo da dobra ficava inalcançável pelo script. Saída que
+  funcionou: **`Ctrl+-` (zoom do Chrome, 2–3 vezes)** pra caber tudo na
+  janela — a tela continua sendo a mesma árvore de widgets, só menor, e
+  os cliques por coordenada seguem funcionando. Também: quando há **mais
+  de uma janela "Panela - Google Chrome"** aberta (outra sessão/agente
+  rodando o app ao mesmo tempo), filtrar por título pega a errada —
+  escolher a de `StartTime` mais recente (a que o `flutter run` desta
+  sessão abriu) antes de clicar em qualquer coisa, senão o script
+  interage com o app de outra pessoa.
 
 ## Onde paramos
 
@@ -743,13 +864,86 @@ telas anteriores; desta vez precisou de `ShowWindow(SW_RESTORE)` antes do
 `MoveWindow`, porque janela maximizada ignora o redimensionamento).
 `flutter analyze` limpo, `flutter test` com 23 testes (8 novos).
 
+**Concluído**: **RF03 — planejamento prévio (evento, orçamento e
+responsabilidades), ponta a ponta** (backend já estava em `main`; esta
+sessão fez a parte Flutter): feature `lib/features/planning/`
+(`PlanScreen` + `PlanViewModel` + `PlanRepository`/`plan_models.dart` + 8
+widgets), card "Orçamento" e "Planejar com IA" de verdade no Resumo da 1b,
+"Vincular a um envelope" na 1c e a tag "envelope: X" na aba Despesas. Ver
+"O que já existe" pra o detalhe arquivo a arquivo. Decisões de layout (a
+tela não tem frame no handoff):
+
+- Header = `ScreenHeader` ("Planejamento" + nome da panela) com o herói
+  "PLANEJADO · REALIZADO" em `bottom`, mesmo desenho do "TOTAL NA PANELA ·
+  SUA PARTE" da 1b; REALIZADO em verde fixo do tema escuro sobre `ink` se
+  ≤ planejado, terracota se estourou, neutro quando não há nada planejado
+  (não faz sentido "estourar" R$ 0).
+- Corpo = 4 blocos em `AppCard`/`DashedBorder` na ordem Evento → Envelopes
+  → IA → Por categoria; o estado vazio de "Envelopes" aponta pro bloco de
+  IA logo abaixo. Barras de progresso são um `PlanProgressBar` novo
+  (trilho + preenchimento realizado/previsto, `receber`/`pagar`), não o
+  `ShareBar` (que é participação relativa entre partes, semântica
+  diferente).
+- Edição por diálogo (padrão `profile_dialogs.dart`), não por tela cheia.
+  Data/hora do evento são campos de texto `dd/mm/aaaa` + `hh:mm` (o
+  projeto não tem `flutter_localizations`; o `showDatePicker` do Material
+  sairia em inglês). Valor sempre com `CentsInputFormatter` via o novo
+  `AppInput.inputFormatters`.
+- Categoria é fixa (7 chaves do backend); os ícones das 3 primeiras são os
+  mesmos dos chips da 1c/`iconForExpense`. "Sem responsável" é um chip ao
+  lado dos membros ativos (`GroupRepository.fetchMembers` filtrado por
+  `isActive`), e `PUT .../items/{id}` com `responsavelUserId: null` remove.
+- IA: `descricaoEvento` = nome da panela, `contextoAdicional` = descrição
+  da panela — sem pedir texto extra. Sugestões chegam todas marcadas, com
+  valor editável; "Adicionar N itens" faz um único `POST .../items/bulk`
+  só com as marcadas; `fonte == "fallback"` mostra "sugestão padrão (IA
+  indisponível)" discreto (no dev não há chave de IA, então é sempre esse
+  caminho).
+- Card "Orçamento" do Resumo: linha de detalhe "N envelopes · estourou em
+  {categoria}" quando alguma categoria passou do previsto; "· passou do
+  teto" quando só o total passou do `orcamentoTotal` (o excesso veio de
+  despesas sem envelope); "· dentro do previsto" caso contrário. Sem plano
+  nem itens vira o CTA tracejado "Planejar esta panela".
+- Na 1c, escolher um envelope com a descrição vazia preenche a descrição
+  com a do envelope (decisão local; o usuário pode sobrescrever). Sem
+  envelopes na panela a seção nem é montada.
+- Panela finalizada: `PlanViewModel.readOnly` desabilita todos os botões e
+  a tela mostra um banner com o motivo; qualquer escrita devolve o motivo
+  sem bater na API (o backend também rejeitaria, com 400 `text/plain` —
+  ver "Armadilhas").
+
+Validado de ponta a ponta contra o backend real (container
+`panela-api-dev`, usuário `gabriel_test1@example.com`), com screenshots
+reais da janela do Chrome (`flutter run -d chrome --web-port=9877` +
+automação PowerShell, ver "Armadilhas" sobre zoom e janela certa) e
+conferindo a API depois de cada escrita: Resumo da "Churrasco de
+formatura" com o card Orçamento ("ESTOUROU", R$ 1.290 de R$ 1.200 do
+plano semeado pelo teste do backend) → `PlanScreen` populada (evento,
+"Bebidas (editado)" com responsável "Você") → editar evento (local, hora
+18:00, teto 1.500 → `PUT` confirmado, REALIZADO virou verde) → "Adicionar
+item" com responsável Marina (`POST .../items`, "2 itens · R$ 750,00") →
+"Sugerir itens com IA" (fallback, 5 itens, aviso discreto) → desmarcar
+"Transporte", editar "Comida" pra 250 → "Adicionar 4 itens" (`bulk`; API
+listou os 6 itens) → voltar: card Orçamento recarregou sozinho ("R$ 1.290
+de R$ 1.500 · 6 envelopes · dentro do previsto") → Nova despesa: seção de
+envelopes com 6 chips, escolher "Carne e carvao" preencheu a descrição e
+ativou o chip "Carne", R$ 380 → salvar (`itemPlanejadoId` confirmado no
+`GET /api/expenses/group/{id}`) → aba Despesas com a tag "envelope: Carne
+e carvao" → `GET .../plan` com `valorRealizado` 380/450 no envelope. A
+panela "Viagem" (finalizada) foi validada no modo somente leitura, e
+"Sitio do Leo" (vazia) no CTA "Planejar esta panela" + IA. Dois bugs
+reais só apareceram no Chrome e foram corrigidos (chips esticados no
+`Wrap`, `text/plain` 400 — ver "Armadilhas"). `flutter analyze` limpo,
+`flutter test` com 41 testes (18 novos).
+
 **Próximo passo**: Novidades (1i) → Início (1a) por último (o endpoint
 já existe, mas as outras telas testam mais coisa nova cada uma). A 1i
 vai precisar da lacuna de backend nº 3 do handoff README (`valor` e
 `grupoNome` na notificação) — ou cortar a linha de impacto financeiro do
 design, como o próprio README autoriza. `ApiClient`,
 `GroupRepository`/`GroupDetailViewModel`, `AddExpenseViewModel`,
-`FriendsViewModel`, `ProfileViewModel` e agora `CreateGroupViewModel` já
+`FriendsViewModel`, `ProfileViewModel`, `CreateGroupViewModel` e agora
+`PlanViewModel` já
 dão o padrão a seguir pra qualquer feature nova que precise de dado
 autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
 "Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.

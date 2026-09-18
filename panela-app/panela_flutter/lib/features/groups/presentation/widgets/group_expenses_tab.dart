@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -95,6 +96,10 @@ class _ExpenseRow extends StatelessWidget {
                 '$payerLabel pagou · dividido entre ${expense.participantesCount}',
                 style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
               ),
+              if (expense.itemPlanejadoId != null) ...[
+                const SizedBox(height: 5),
+                _EnvelopeTag(name: viewModel.planItemName(expense.itemPlanejadoId)),
+              ],
             ],
           ),
         ),
@@ -113,6 +118,45 @@ class _ExpenseRow extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Tag "envelope: {descrição}" (RF03) — a despesa foi vinculada a um item do
+/// planejamento. [name] nulo = plano não carregou (ou o item sumiu): mostra
+/// só "envelope" em vez de esconder o vínculo.
+class _EnvelopeTag extends StatelessWidget {
+  const _EnvelopeTag({required this.name});
+
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      children: [
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(6)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.clipboardList, size: 11, color: colors.textMuted),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    name == null ? 'envelope' : 'envelope: $name',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.body.copyWith(fontSize: 11, height: 1.2, color: colors.textMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

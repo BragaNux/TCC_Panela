@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
@@ -21,6 +22,7 @@ class AppInput extends StatefulWidget {
     this.helperText,
     this.onChanged,
     this.enabled = true,
+    this.inputFormatters,
   });
 
   final String label;
@@ -37,6 +39,11 @@ class AppInput extends StatefulWidget {
   /// e-mail" — "o e-mail não pode ser alterado"): sem cursor/foco, texto em
   /// `textMuted`, sem alterar o layout dos outros campos.
   final bool enabled;
+
+  /// Formatadores do `TextField` interno (ex: `CentsInputFormatter` num campo
+  /// de dinheiro dentro de um diálogo — primeiro uso: valor previsto e
+  /// orçamento total do planejamento).
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -113,6 +120,7 @@ class _AppInputState extends State<AppInput> {
                   enabled: widget.enabled,
                   obscureText: widget.obscureText && _obscured,
                   keyboardType: widget.keyboardType,
+                  inputFormatters: widget.inputFormatters,
                   onChanged: widget.onChanged,
                   style: AppTypography.input.on(widget.enabled ? colors.text : colors.textMuted),
                   cursorColor: colors.receber,

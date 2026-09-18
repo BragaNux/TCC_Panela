@@ -11,6 +11,7 @@ import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
 import '../widgets/expense_description_card.dart';
+import '../widgets/expense_envelope_card.dart';
 import '../widgets/expense_header.dart';
 import '../widgets/expense_split_card.dart';
 
@@ -146,6 +147,26 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
             viewModel.setDescricao(fillText);
           },
         ),
+        if (viewModel.hasPlanItems) ...[
+          const SizedBox(height: 14),
+          ExpenseEnvelopeCard(
+            items: viewModel.planItems,
+            selectedId: viewModel.selectedItemId,
+            onSelect: (itemId) {
+              viewModel.selectItem(itemId);
+              // Envelope escolhido com a descrição ainda vazia: preenche com
+              // a descrição do envelope (o chip de categoria da 1c é inferido
+              // da descrição, então ele acompanha sozinho). Decisão local —
+              // o usuário pode sobrescrever à vontade.
+              final item = viewModel.selectedItem;
+              if (item != null && _descricaoController.text.trim().isEmpty) {
+                _descricaoController.text = item.descricao;
+                _descricaoController.selection = TextSelection.collapsed(offset: item.descricao.length);
+                viewModel.setDescricao(item.descricao);
+              }
+            },
+          ),
+        ],
         const SizedBox(height: 14),
         ExpenseSplitCard(viewModel: viewModel),
         if (viewModel.submitError != null) ...[

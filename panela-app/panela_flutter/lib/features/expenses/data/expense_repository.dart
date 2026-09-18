@@ -18,6 +18,10 @@ class ExpenseRepository {
   /// garantir que a divisão persistida bate exatamente com o que foi
   /// mostrado na tela (a divisão automática da API conta todos os membros
   /// do grupo, não só os ativos).
+  ///
+  /// [itemPlanejadoId] vincula a despesa a um envelope do planejamento
+  /// (RF03) — precisa ser um item da mesma panela (400 caso contrário).
+  /// Omitido do corpo quando nulo.
   Future<void> createExpense({
     required String groupId,
     required String descricao,
@@ -25,6 +29,7 @@ class ExpenseRepository {
     required String pagadorNome,
     DateTime? data,
     List<ExpenseSplitInput>? splits,
+    String? itemPlanejadoId,
   }) {
     return _client.post('/api/expenses', {
       'groupId': groupId,
@@ -33,6 +38,7 @@ class ExpenseRepository {
       if (data != null) 'data': data.toIso8601String(),
       'pagadorNome': pagadorNome,
       'splits': splits?.map((s) => s.toJson()).toList(),
+      'itemPlanejadoId': ?itemPlanejadoId,
     });
   }
 }

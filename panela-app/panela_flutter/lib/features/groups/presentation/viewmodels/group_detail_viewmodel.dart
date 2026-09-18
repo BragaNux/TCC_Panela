@@ -2,25 +2,30 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
+import '../../../planning/data/plan_models.dart';
+import '../../../planning/data/plan_repository.dart';
 import '../../data/group_models.dart';
 import '../../data/group_repository.dart';
 
 /// Estado + lógica da tela "Panela aberta" (1b). Carrega grupo, membros,
-/// despesas, saldos e transações simplificadas em paralelo e expõe os
-/// valores já derivados que a tela precisa (total, sua parte, quem pagou o
-/// quê...) — a `GroupDetailScreen` só formata e desenha.
+/// despesas, saldos, transações simplificadas e o planejamento (RF03) em
+/// paralelo e expõe os valores já derivados que a tela precisa (total, sua
+/// parte, quem pagou o quê...) — a `GroupDetailScreen` só formata e desenha.
 class GroupDetailViewModel extends ChangeNotifier {
   GroupDetailViewModel({
     required this.groupId,
     required this.currentUserId,
     GroupRepository? repository,
-  }) : _repository = repository ?? GroupRepository() {
+    PlanRepository? planRepository,
+  })  : _repository = repository ?? GroupRepository(),
+        _planRepository = planRepository ?? PlanRepository() {
     load();
   }
 
   final String groupId;
   final String currentUserId;
   final GroupRepository _repository;
+  final PlanRepository _planRepository;
 
   LoadStatus status = LoadStatus.loading;
   String? errorMessage;
@@ -30,6 +35,11 @@ class GroupDetailViewModel extends ChangeNotifier {
   List<GroupExpense> expenses = [];
   Map<String, double> balances = {};
   List<SimplifiedTransaction> transactions = [];
+
+  /// Planejamento da panela (card "Orçamento" do Resumo + tag de envelope na
+  /// aba Despesas). `null` se `GET .../plan` falhou — a tela continua
+  /// funcionando sem ele (mostra o CTA "Planejar esta panela").
+  PlanSnapshot? plan;
 
   Future<void> load() async {
     status = LoadStatus.loading;
@@ -43,6 +53,7 @@ class GroupDetailViewModel extends ChangeNotifier {
         _repository.fetchExpenses(groupId),
         _repository.fetchBalances(groupId),
         _repository.fetchSimplifiedTransactions(groupId),
+        _loadPlanSafely(),
       ]);
 
       group = results[0] as Group;
@@ -50,6 +61,7 @@ class GroupDetailViewModel extends ChangeNotifier {
       expenses = (results[2] as List<GroupExpense>)..sort((a, b) => b.date.compareTo(a.date));
       balances = results[3] as Map<String, double>;
       transactions = results[4] as List<SimplifiedTransaction>;
+      plan = results[5] as PlanSnapshot?;
       status = LoadStatus.loaded;
     } catch (e) {
       errorMessage = e is ApiException ? e.message : 'Não foi possível carregar a panela.';
@@ -58,7 +70,22 @@ class GroupDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// O planejamento não pode derrubar a tela inteira (é um complemento da
+  /// 1b, não o núcleo dela) — falhou, vira `null`.
+  Future<PlanSnapshot?> _loadPlanSafely() async {
+    try {
+      return await _planRepository.fetchPlan(groupId);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> refresh() => load();
+
+  /// Descrição do envelope de uma despesa (`GroupExpense.itemPlanejadoId`),
+  /// resolvida na lista de itens já carregada — `null` se não vinculada ou
+  /// se o plano não carregou.
+  String? planItemName(String? itemPlanejadoId) => plan?.itemById(itemPlanejadoId)?.descricao;
 
   // ---- Derivados -----------------------------------------------------
 

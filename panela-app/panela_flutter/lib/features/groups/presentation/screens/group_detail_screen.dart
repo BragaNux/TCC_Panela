@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/placeholder_screen.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../expenses/presentation/screens/add_expense_screen.dart';
+import '../../../planning/presentation/screens/plan_screen.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 import '../widgets/group_expenses_tab.dart';
 import '../widgets/group_header.dart';
@@ -111,7 +112,8 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
                 children: [
                   GroupSummaryTab(
                     viewModel: viewModel,
-                    onOpenAiPlaceholder: () => _openPlaceholder(context, 'Planejar com IA', LucideIcons.sparkles),
+                    onOpenPlan: () => _openPlan(context, viewModel, autoSuggest: false),
+                    onPlanWithAi: () => _openPlan(context, viewModel, autoSuggest: true),
                   ),
                   GroupExpensesTab(viewModel: viewModel),
                   GroupPeopleTab(
@@ -141,6 +143,21 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
       MaterialPageRoute(builder: (_) => AddExpenseScreen(groupId: groupId, groupName: groupName)),
     );
     if (saved == true) {
+      viewModel.refresh();
+    }
+  }
+
+  /// `PlanScreen` (RF03) fecha com `pop(true)` se alguma escrita no
+  /// planejamento teve sucesso — mesmo gancho da "Nova despesa" acima.
+  Future<void> _openPlan(
+    BuildContext context,
+    GroupDetailViewModel viewModel, {
+    required bool autoSuggest,
+  }) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => PlanScreen(groupId: viewModel.groupId, autoSuggest: autoSuggest)),
+    );
+    if (changed == true) {
       viewModel.refresh();
     }
   }
