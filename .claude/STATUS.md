@@ -1,81 +1,90 @@
-# Status — 2026-09-17
+# Status — 2026-09-18
 
 ## Onde parei
-Migração Flutter em andamento. Feito: design system (cores/tipografia/
-componentes), `RootShell`+`AppTabBar` (com um bug de altura zero já
-corrigido), endpoint de saldo consolidado no backend, e o fluxo de login/
-registro completo no Flutter (`AuthGate` → `LoginScreen`/`RootShell`),
-testado de ponta a ponta contra o backend real rodando em Docker local.
-As outras 8 telas do redesenho (Panela, Nova despesa, Amigos, Perfil,
-Nova panela, Novidades, Início de verdade) ainda são placeholder.
+Migração Flutter com 5 das 9 telas do redesenho prontas e validadas
+contra o backend real (Login 1g, Panela aberta 1b, Nova despesa 1c,
+Amigos 1e, Perfil 1f). Backend reorganizado por domínio (`Auth/`,
+`Groups/`, `Expenses/`, `Friends/`, `Reports/`, `Notifications/`, `Ai/`,
+`Diagnostics/`, `Services/Shared/`) sem mudança de comportamento, já em
+`main`. Três lacunas de backend fechadas nesta rodada: saldo/chavePix/
+panelasJuntas em `GET /api/friends/list`, `createdAt`/`passwordChangedAt`
+no `UserDto` + `GET /api/reports/me/profile-summary`, e ordem
+`UseCors` → `UseStaticFiles` (avatar não renderizava no Flutter Web).
+Dois artifacts publicados pra revisão do autor: "Protocolo Panela"
+(instrumento SUS + Likert + roteiro de tarefas + TCLE) e "Diferenciais
+Panela" (pesquisa competitiva Splitwise/Tricount/outros + 2 citações
+acadêmicas novas verificadas: Lee & Bellini CHI 2025; Alenazi & Sas BCS
+HCI 2023). `main` está 8 commits à frente de `origin/main` — **nada foi
+pushado** (regra: push só com confirmação do usuário).
 
 ## Última decisão importante
-Continuar a migração feature-first pro Flutter telas por tela, testando
-cada uma contra o backend real (via `docker-compose.dev.yml`) em vez de
-mockar — decidido depois que o fluxo de login expôs um bug real no
-backend (segredo JWT curto demais pra HS256) que só apareceu testando
-contra a API de verdade. Registrado em detalhe em
-`panela-app/panela_flutter/PROGRESS.md`.
+Usar o modelo Fable 5.1 (crédito promocional que expira 2026-09-19) só
+em tarefas que justificam raciocínio de fronteira — reorganização do
+backend e pesquisa competitiva — e Sonnet no que é compilação/execução
+bem especificada. O crédito só é consumido depois que os limites de
+sessão/semana batem 100% (ambos reiniciam até sábado 6h), então uso
+pesado hoje não tem custo real. Também decidido: o `PasswordChangedAt`
+em `AuthController`/`AuthService` foi aprovado explicitamente pelo
+usuário (única mudança em auth desta rodada).
 
 ## Bloqueios
-Nenhum. `main` está sincronizado com `origin/main` (push feito
-2026-09-17). Docker Desktop configurado pra iniciar sozinho no login do
-Windows (registro `HKCU\...\Run`); se a máquina não tiver sido
-reiniciada desde então, ainda pode ser preciso abrir manualmente uma
-vez (`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`) e
-esperar o engine subir antes de `docker compose up`.
+Nenhum técnico. Atenção: a sessão do host (VSCode) caiu duas vezes
+hoje derrubando agentes em background — o transcript deles sobrevive e
+dá pra retomar via SendMessage, mas conferir `git status` antes de
+assumir que algo se perdeu. Docker Desktop precisa estar aberto pra
+`docker compose -f panela-app/docker-compose.dev.yml up -d --build`
+(Postgres dev tem dados seed: `gabriel_test1@example.com` /
+`marina_test1@example.com` / `convite_test1@example.com`, senha
+`senha123`, panelas "Churrasco de formatura" e "Viagem"). Bug
+pré-existente conhecido e não corrigido: `GET /api/rateio/group/{id}`
+lança `NullReferenceException` (falta `.Include(s => s.Member)` em
+`RateioService`) — endpoint legado superado por `/api/reports`.
+`panela_backend/` não tem `.gitignore`; `bin/`/`obj/` aparecem como
+untracked — nunca commitar esses.
 
 ## Próximo passo sugerido
-**Panela aberta (1b)** — é a próxima da "ordem sugerida" em
-`design_handoff_panela_redesign/README.md` depois do Login. Não
-pergunte ao usuário qual tela fazer — a ordem já está decidida (ver
-`.claude/agents/mobile-flutter.md`): 1b → Nova despesa (1c) → Amigos
-(1e) → Perfil (1f) → Nova panela (1h) → Novidades (1i) → Início (1a) →
-tema escuro por último. Se uma tela precisar de dado autenticado, vale
-criar um `ApiClient` genérico compartilhado (reusando o token de
-`TokenStorage`) em vez de repetir o padrão do `AuthRepository` em cada
-feature — decisão do agente, não precisa perguntar.
+1. **Nova panela (1h)** — próxima da ordem; sem ela o roteiro de teste
+   de usabilidade (Tarefa 2) não roda. Depois: Novidades (1i) → Início
+   (1a) → tema escuro.
+2. **RF03 (planejamento prévio: evento, orçamento, responsabilidades)**
+   é "Must Have" no MoSCoW do TCC mas **não existe em nenhuma camada**
+   (nem model, nem endpoint, nem tela). É o maior risco de banca
+   identificado — o diferencial mais citado no texto não roda. Precisa
+   de decisão de produto do autor antes de implementar (não inventar
+   regra de negócio); ver "Diferenciais Panela" #1 e #4 pra o desenho
+   sugerido (orçamento por categoria estilo "envelope", mental
+   accounting).
+3. Ligar o card "Planejar com IA" da aba Resumo (1b) ao endpoint
+   `/api/ai/group/{id}/summary` que já existe — hoje é placeholder.
+4. Quando o usuário pedir: `git push` dos 8 commits locais.
 
-**TCC pausado por decisão do usuário**: só rodar o teste de usabilidade
-(e portanto só escrever Considerações Finais) depois que a migração
-Flutter estiver 100% completa e rodando sem erros. Até lá, não puxar
-trabalho de TCC a menos que o usuário peça algo específico (revisão de
-texto já escrito, formatação, bibliografia).
+**TCC pausado por decisão do usuário**: teste de usabilidade e
+Considerações Finais só depois da migração 100% completa. O
+instrumento já está pronto (artifact "Protocolo Panela"); a pesquisa
+competitiva sugere um ajuste de redação em "soluções atuais tratam de
+forma fragmentada" (contraexemplo real: Split Circle) — decisão de
+redação é do autor via `tcc-latex`, ainda não aplicada.
 
 ## TCC — página atual
-Lido o conteúdo completo (via `tcc_brayan.pdf`, mesmo texto do
-`main.tex`, 707 linhas). Escritas com conteúdo real (não rascunho):
-Resumo/Abstract, Introdução (problema, objetivos, justificativa),
-Fundamentação Teórica completa (9 subseções, incluindo LGPD e o estudo
-de Gneezy/Haruvy/Yafe sobre divisão igualitária — não remover sem
-confirmação), Método completo (classificação, stack, requisitos MoSCoW,
-arquitetura, modelagem ER, fluxo de navegação, plano de validação) e
-Resultados e Discussão (situação atual dos módulos do backend, o que
-falta pro MVP). **Única seção vazia: Considerações Finais** — só o
-título, sem texto (linha 662 de `main.tex`).
-
-O próprio `main.tex` tem uma página auxiliar pra IA no final (depois de
-`\printbibliography`) listando o que ainda é desconhecido: data de
-defesa, banca completa, currículo autor/orientador, resultados
-definitivos dos testes de usabilidade, e a própria Considerações Finais.
-Nunca inventar esses dados. Essa página agora está dentro de
-`\iffalse...\fi` (não renderiza no PDF final, mas continua legível como
-fonte).
-
-**Ambiente LaTeX resolvido nesta sessão**: MiKTeX instalado em
-`C:\Users\braya\AppData\Local\Programs\MiKTeX\miktex\bin\x64` — já no
-PATH persistente do usuário (o próprio instalador cuidou disso), então
-`pdflatex`/`latexmk`/`biber` já devem funcionar direto num terminal
-novo, sem precisar setar PATH manualmente. Confirmados funcionando,
-`main.tex` compila limpo (`latexmk -pdf -interaction=nonstopmode
--halt-on-error main.tex`) gerando `main.pdf` de 25 páginas. Precisou
-rodar `initexmf --mkmaps` uma vez pra corrigir um erro de expansão de
-fonte do `newtx`+`microtype` — não deve precisar de novo.
+Sem alteração em `main.tex` nesta rodada. Estado: Resumo/Abstract,
+Introdução, Fundamentação Teórica (9 subseções, inclui LGPD e
+Gneezy/Haruvy/Yafe 2004 — reverificada, correta), Método completo
+(MoSCoW, arquitetura, ER, navegação, plano de validação com SUS) e
+Resultados parciais escritos. **Única seção vazia: Considerações
+Finais.** Compila limpo com MiKTeX (`latexmk -pdf
+-interaction=nonstopmode -halt-on-error main.tex`). Pendências mapeadas
+que ainda não estão no `.tex`: tradução validada do SUS (Lourenço,
+Carmona & Lopes 2022) e as 2 citações novas de HCI — todas precisam de
+entrada em `referencias.bib` antes de citar. Página auxiliar de IA no
+fim do arquivo continua dentro de `\iffalse...\fi`.
 
 ## Mobile — telas migradas para Flutter
 1. ✅ Design system (cores, tipografia, `Button`/`Input`/`Card`/`StatusBadge`)
 2. ✅ `RootShell` + `AppTabBar` (Saldo · Panelas · + modal · Amigos · Perfil)
-3. ✅ Login / Criar conta (1g) — fluxo de auth completo e funcional
-4. ⬜ Panela aberta (1b), Nova despesa (1c), Amigos (1e), Perfil (1f),
-   Nova panela (1h), Novidades (1i), Início/Saldo de verdade (1a) — todas
-   ainda placeholder ("Tela ainda não implementada")
+3. ✅ Login / Criar conta (1g)
+4. ✅ Panela aberta (1b) — 3 abas; card de IA e menu "⋯" ainda placeholder
+5. ✅ Nova despesa (1c) — 3 modos de divisão, `shareValue` sempre em reais
+6. ✅ Amigos (1e) — saldo agregado, convites, enviar convite, copiar Pix
+7. ✅ Perfil (1f) — Pix, stats, editar nome/Pix/senha, foto via image_picker
+8. ⬜ Nova panela (1h), Novidades (1i), Início/Saldo real (1a) — placeholder
+9. ⬜ Tema escuro (tokens existem, switch no Perfil é inerte)
