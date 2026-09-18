@@ -382,8 +382,74 @@ antigo fica intocado como referência/legado).
     finalizada — antes virava "Erro inesperado (400)"); `AppInput` ganhou
     `inputFormatters` (aditivo, primeiro uso: campos de dinheiro nos
     diálogos do planejamento).
-- `lib/features/dashboard/` — ainda só placeholder (`DashboardScreen`,
-  tela 1a, "Início/Saldo"); `notifications` (1i) ainda não existe.
+- `lib/features/dashboard/` — feature completa da tela 1a ("Início/Saldo",
+  `DashboardScreen`, aba "Saldo" do `RootShell`, substituiu o placeholder):
+  - `data/dashboard_models.dart` (`BalanceSummary`/`Pendencia` — espelham
+    `SaldoConsolidadoDto`/`PendenciaDto` de `GET /api/reports/me/summary`,
+    conferidos contra a API real; `Pendencia.key` = `userId|grupoNome|direcao`
+    porque a mesma pessoa pode aparecer em mais de uma panela e nas duas
+    direções; `OpenGroupSummary` — agregado client-side de uma panela aberta
+    pro cartão "Panelas abertas") e `data/dashboard_repository.dart`
+    (`DashboardRepository`: `fetchSummary`, `fetchUnreadCount` →
+    `GET /api/notifications/unread-count` devolve `{ count }`).
+  - `presentation/viewmodels/dashboard_viewmodel.dart` (`DashboardViewModel`)
+    — carrega resumo + `GET /api/groups` + contador de não lidas em paralelo,
+    depois membros/despesas/saldos das **3 panelas abertas mais recentes**
+    (limite fixo `maxOpenGroups` pra conter o N+1; falha individual vira
+    cartão zerado, falha do sino vira 0 — nenhum dos dois derruba a tela).
+    Expõe `saldoPhrase`, `pendenciasCountLabel`, `resolveGroupFor(pendencia)`
+    (`found|ambiguous|notFound`), `pixCodeFor(pendencia)` (BR Code, ver
+    abaixo), `markCopied`/`copiedFor` (faixa "Código copiado"),
+    `markAsPaid(pendencia, pagadorNome)` e `refresh()` **silencioso** (não
+    volta pra `loading` quando já há dado — pull-to-refresh, volta de
+    navegação e troca de aba não piscam a tela; erro num refresh silencioso
+    mantém o dado antigo e só mostra a mensagem em vermelho no topo da lista).
+  - `presentation/widgets/`: `dashboard_header.dart` (faixa `ink`: avatar 42
+    `receber` + saudação por hora + nome + sino 44 `inkAlt` com ponto
+    `#e0603c` quando há não lidas; herói "SEU SALDO ENTRE AMIGOS" 44px Space
+    Grotesk branco com sinal via `MoneyText(signed: true)`; os dois cartões
+    "Você deve"/"Vão te pagar" com as cores **fixas** do herói escuro do
+    handoff, iguais nos dois temas, mesmo raciocínio de `StatusBadge.onDark`;
+    mostra "—" enquanto o primeiro carregamento não terminou, pra não piscar
+    "R$ 0,00 · Tudo em dia"), `pending_settlement_card.dart`
+    (`PendingSettlementCard`: avatar 40 tingido por direção, "Pagar X"/
+    "Receber de X", sub "{panela} · chave Pix cadastrada" ou "Sem chave Pix —
+    cobre no grupo" em `pagar`; ações: "Copiar código Pix" primário + `check`
+    44×44 quando você deve com Pix, "Pedir a chave" outline + `check` sem Pix
+    (como no frame), "Lembrar" outline quando te devem; faixa `receberBg`
+    "Código copiado — marque como pago quando enviar"; `check` esmaecido com
+    `Tooltip` quando a panela é ambígua; e `NothingToSettleCard`, o estado
+    vazio tracejado "Nada pra resolver — tudo em dia"), `open_group_card.dart`
+    (`OpenGroupCard`: nome, "N pessoas · M despesas" contando **só membros
+    ativos** — `GET .../members` agora inclui pendentes com `status: 0` —,
+    total 16/700, linha "sobra R$ X pra você"/"você deve R$ X"/"em dia" e
+    `ShareBar` de 6px com a fatia paga por pagador), `confirm_settlement_dialog.dart`
+    (diálogo "Marcar como pago", padrão de `profile_dialogs.dart`),
+    `dashboard_format.dart` (`greetingFor`, `formatBrl` pra texto corrido,
+    `formatGroupMeta`).
+  - `presentation/screens/dashboard_screen.dart` — recebe `onViewAllGroups`
+    (o link "ver todas" troca pra aba Panelas; o `RootShell` é quem sabe
+    trocar de aba, então passa um callback — sem `GlobalKey`/singleton);
+    abrir uma panela faz `await push` + `refresh()` ao voltar; o sino abre
+    um `PlaceholderScreen` "Novidades" (1i ainda não existe).
+  - `core/utils/pix_brcode.dart` — `buildPixBrCode(chave, nome, valor,
+    cidade, txid)` gera o **"Pix Copia e Cola" estático** (BR Code EMV:
+    `000201` + `26` com GUI `br.gov.bcb.pix` + chave, `52040000`, `5303986`,
+    `54` valor, `5802BR`, `59` nome ≤25 sem acento, `60` cidade ≤15 —
+    "BRASIL" por padrão, a API não tem cidade —, `62070503***`, `6304` +
+    CRC16-CCITT-FALSE) + `crc16CcittFalse` + `isValidPixBrCode`. É o que o
+    botão "Copiar código Pix" põe na área de transferência — colável direto
+    no app do banco.
+  - `RootShell` cria e provê o `DashboardViewModel` (via `MultiProvider`
+    junto do `GroupsListViewModel`), chama `refresh()` nele quando a rota
+    modal do "+" devolve `true` **e** sempre que a aba Saldo volta a ganhar
+    foco (`_selectTab`) — o Início agrega dado de todas as panelas, então
+    qualquer despesa/acerto feito por outra aba pode tê-lo mudado.
+  - `features/groups/data/expense_aggregates.dart` (novo, helper puro):
+    `sumExpenses`, `paidByPayer`, `paidSharesDesc` — `GroupsListViewModel`
+    (total por panela) e `GroupDetailViewModel` (`totalNaPanela`/
+    `paidByMember`) passaram a usar em vez de repetir o `fold`.
+- `notifications` (1i) ainda não existe.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
   modal do "+", link pro style guide; agora envolve o harness num
   `ChangeNotifierProvider<AuthViewModel>` porque a aba Perfil passou a
@@ -400,9 +466,20 @@ antigo fica intocado como referência/legado).
   escrita em panela finalizada, sugerir → desmarcar/editar → aceitar em
   lote, `autoSuggest`, `parsePlanDateInput`) e os 4 casos novos de
   `add_expense_viewmodel_test.dart` (payload com e sem `itemPlanejadoId`,
-  toggle do chip, plano falhando sem bloquear a tela).
+  toggle do chip, plano falhando sem bloquear a tela),
+  `dashboard_viewmodel_test.dart` (1a: agregação das panelas abertas — só
+  não finalizadas, 3 mais recentes, membros ativos, total/saldo/fatias —,
+  estado vazio e frases, sino, erro/refresh silencioso, `resolveGroupFor`
+  única/ambígua/inexistente, `pixCodeFor`, `markCopied`, e o payload de
+  `markAsPaid` — `groupId` resolvido, `descricao`, split `FixedAmount` — com
+  fakes de `DashboardRepository`/`GroupRepository`/`ExpenseRepository`) e
+  `pix_brcode_test.dart` (CRC16-CCITT-FALSE: vetor `123456789 → 29B1` e o
+  exemplo canônico do manual do BCB `→ 1D3D`; estrutura EMV campo a campo,
+  omissão do `54` sem valor, acento/truncamento de nome e cidade, fallback,
+  `isValidPixBrCode`). `widget_test.dart` passou a esperar o herói "SEU
+  SALDO ENTRE AMIGOS" na aba Saldo em vez do placeholder.
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test` (41 testes).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (66 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
@@ -609,6 +686,39 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   escolher a de `StartTime` mais recente (a que o `flutter run` desta
   sessão abriu) antes de clicar em qualquer coisa, senão o script
   interage com o app de outra pessoa.
+
+- **`PendenciaDto` não traz `groupId`, e não existe endpoint de acerto**
+  (tela 1a). O "marcar como pago" do Início precisa gravar *em alguma
+  panela*, mas a pendência só tem `grupoNome`. Solução client-side:
+  `DashboardViewModel.resolveGroupFor` casa o nome com as panelas
+  **abertas** de `GET /api/groups` (o resumo ignora finalizadas, então elas
+  não entram na disputa); nome repetido entre panelas abertas = `ambiguous`
+  → `check` esmaecido com tooltip e `SnackBar` "panela ambígua", sem gravar
+  nada. O acerto em si é uma **despesa-transferência** via `POST
+  /api/expenses` (pagador = você, `descricao` "Acerto Pix → {nome}", `valor`
+  = pendência, um único split `FixedAmount` inteiro pro credor) — no
+  `CalculationService` isso soma `+valor` pra você e `-valor` pro credor e
+  zera o par (confirmado na API real: `/balances` foi a `0.00/0.00` e o
+  resumo a zero). **Efeito colateral documentado**: a transferência conta
+  como despesa da panela — "N despesas" e o "TOTAL NA PANELA" sobem pelo
+  valor do acerto (o Churrasco foi de 7/R$ 1.670 pra 8/R$ 2.180 durante o
+  teste). É lacuna de backend, não de tela: o ideal é `PendenciaDto` expor
+  `groupId` **e/ou** um endpoint de acerto (`POST /api/groups/{id}/settle`)
+  que não polua a lista de despesas. Fica pra `backend-dotnet`.
+- **`[byte] -shl 8` em PowerShell 5.1 dá `0`** (o resultado é truncado pro
+  tipo do operando esquerdo) — um CRC16 "independente" escrito em PowerShell
+  pra conferir o BR Code copiado deu `4D66` em vez de `3664` por causa disso,
+  não por erro no Dart (o vetor `123456789 → 29B1` e o exemplo do BCB já
+  passavam). Com `[int]$b` os dois batem. Lição: ao usar um segundo
+  implementador como árbitro, rodar o vetor clássico nele **antes** de
+  desconfiar do código sob teste.
+- **Automação visual: `MoveWindow`/`GetWindowRect` só ficam coerentes com
+  `SetProcessDPIAware()`** no processo PowerShell (tela 1920×1080 com 125%
+  de escala): sem isso o primeiro `MoveWindow(430×900)` virou uma janela de
+  516×1100 (maior que a tela, tab bar escondida atrás da barra de tarefas) e
+  o segundo redimensionamento foi ignorado. Chamar `SetProcessDPIAware()`
+  logo no início do script resolve — coordenadas de clique e screenshots
+  passam a ser em pixels físicos, e 520×980 em `y=0` cabe inteiro.
 
 ## Onde paramos
 
@@ -936,17 +1046,88 @@ reais só apareceram no Chrome e foram corrigidos (chips esticados no
 `Wrap`, `text/plain` 400 — ver "Armadilhas"). `flutter analyze` limpo,
 `flutter test` com 41 testes (18 novos).
 
-**Próximo passo**: Novidades (1i) → Início (1a) por último (o endpoint
-já existe, mas as outras telas testam mais coisa nova cada uma). A 1i
-vai precisar da lacuna de backend nº 3 do handoff README (`valor` e
-`grupoNome` na notificação) — ou cortar a linha de impacto financeiro do
-design, como o próprio README autoriza. `ApiClient`,
+**Concluído**: tela "Início / Saldo" (1a) — `DashboardScreen` +
+`DashboardViewModel` + `DashboardRepository`/`dashboard_models.dart` +
+`DashboardHeader`/`PendingSettlementCard`/`OpenGroupCard`/
+`showConfirmSettlementDialog` + `core/utils/pix_brcode.dart`. Substituiu o
+placeholder da aba Saldo; `RootShell` passou a hospedar o viewmodel (como
+já fazia com a aba Panelas) e a expor a troca de aba pro link "ver todas".
+Não precisou de lacuna de backend nova: `GET /api/reports/me/summary`
+(fechada em sessão anterior), `GET /api/groups*`, `GET /api/expenses/group/*`,
+`GET /api/reports/group/*/balances` e `GET /api/notifications/unread-count`
+já existiam. Decisões tomadas:
+
+- **"Marcar como pago" = despesa-transferência** (`POST /api/expenses`,
+  split `FixedAmount` único pro credor) com diálogo de confirmação antes de
+  gravar; **`groupId` resolvido por `grupoNome`** entre as panelas abertas,
+  ambiguidade desabilita o `check`. Ver "Armadilhas" — é a lacuna de backend
+  que esta tela deixa registrada (expor `groupId` na pendência e/ou endpoint
+  de acerto que não vire despesa).
+- **"Copiar código Pix" copia um BR Code estático de verdade** ("Pix Copia
+  e Cola", `core/utils/pix_brcode.dart`), não só a chave — cidade fixa
+  "BRASIL" (a API não guarda cidade), txid `***`, valor da pendência já
+  preenchido. Testado contra o exemplo canônico do manual do BCB e conferido
+  no Chrome real (texto copiado começa com `000201` e termina em `6304` +
+  CRC, recomputado por um segundo implementador).
+- Sem chave Pix cadastrada, o botão primário vira "Pedir a chave" outline
+  (como no frame) + `check`, ambos `SnackBar`/acerto; "Lembrar" (te devem) e
+  "Pedir a chave" são só `SnackBar`, como "Cobrar" na 1e — não existe
+  endpoint de lembrete.
+- **Panelas abertas limitadas a 3** (não finalizadas, mais recentes) pra
+  conter o N+1 de membros/despesas/saldos; "ver todas" leva pra aba Panelas.
+  "N pessoas" conta só `status == 1` (a lista de membros agora traz
+  pendentes).
+- `refresh()` é silencioso quando já há dado (sem voltar a `loading`): é o
+  que roda no pull-to-refresh, ao voltar de qualquer `push` da tela, quando
+  o "+" cria uma panela e **sempre que a aba Saldo ganha foco** — o Início
+  agrega tudo, então é a aba que mais fica desatualizada por ação alheia.
+- O sino abre um `PlaceholderScreen` "Novidades" até a 1i existir; o ponto
+  vermelho já é real (`unread-count`).
+
+Validado de ponta a ponta contra o backend real (container
+`panela-api-dev`, sem `docker compose up`), com screenshots reais da janela
+do Chrome (`flutter run -d chrome --web-port=9878` + automação PowerShell,
+ver "Armadilhas" sobre `SetProcessDPIAware`): como `gabriel_test1@example.com`
+(saldo +R$ 510 com a Marina no "Churrasco de formatura" — o seed evoluiu
+desde a spec, que citava 320) — herói, cartões, "Receber de Marina Alcantara"
++ "Lembrar" (`SnackBar`), 3 panelas abertas com "1 pessoa" onde só há
+convidado pendente e "2 pessoas · 7 despesas · R$ 1.670,00 · sobra R$ 510,00
+pra você" no Churrasco (bate com `GET /api/expenses/group/{id}`), "ver
+todas" → aba Panelas, tocar o cartão → `GroupDetailScreen` (acerto sugerido
+Marina → Você R$ 510) → voltar, sino → Novidades placeholder → voltar. Como
+`marina_test1@example.com` (deve 510): "Pagar Gabriel Braga · Churrasco de
+formatura · chave Pix cadastrada", "Copiar código Pix" → faixa "Código
+copiado" + clipboard com o BR Code válido, `check` → diálogo de confirmação
+→ Confirmar → herói `R$ 0,00 · Tudo em dia`, cartões zerados, "Nada pra
+resolver — tudo em dia", Churrasco "8 despesas · R$ 2.180,00 · em dia";
+API confirmou (`/me/summary` zerado, `/balances` `0.00/0.00`, despesa
+"Acerto Pix → Gabriel Braga" com `participantesCount: 1`). Depois
+`DELETE /api/expenses/{id}` (204) devolveu o seed (`-510` + pendência, 7
+despesas) e a troca de aba Panelas → Saldo recarregou a tela sozinha pra
+`-R$ 510,00` sem reload manual (prova do refresh por foco). Nenhuma
+exception no log do `flutter run`. `flutter analyze` limpo, `flutter test`
+com 66 testes (25 novos).
+
+**Próximo passo**: Novidades (1i) — a lacuna de backend nº 3 do handoff
+README já está fechada (`GET /api/notifications` devolve `valor` e
+`grupoNome`, ver `NotificationsController.List`), então a tela pode mostrar
+a linha de impacto financeiro do design sem cortar nada. Quando a 1i
+existir, trocar o `PlaceholderScreen` que o sino do `DashboardScreen`
+(`_openNotifications`) abre pela tela real — o `refresh()` ao voltar já
+está lá (pra apagar o ponto do sino depois de `POST /api/notifications/
+mark-read`). Depois da 1i, o último item da ordem sugerida é o **tema
+escuro** (`AppColors.dark` já existe; falta a alternância em runtime e ligar
+o switch da tela Perfil). `ApiClient`,
 `GroupRepository`/`GroupDetailViewModel`, `AddExpenseViewModel`,
-`FriendsViewModel`, `ProfileViewModel`, `CreateGroupViewModel` e agora
-`PlanViewModel` já
+`FriendsViewModel`, `ProfileViewModel`, `CreateGroupViewModel`,
+`PlanViewModel` e agora `DashboardViewModel` já
 dão o padrão a seguir pra qualquer feature nova que precise de dado
 autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
 "Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.
+**Lacuna de backend deixada por esta tela** (não mexi em
+`panela_backend/`): `groupId` em `PendenciaDto` e/ou um endpoint de acerto
+— ver "Armadilhas" sobre o efeito colateral de modelar o acerto como
+despesa.
 Se uma tela futura precisar de agregação nova que o backend não tem
 (como aconteceu com "saldo por amigo"), fechar a lacuna de backend
 primeiro (`backend-dotnet`) e só depois construir a tela em cima —

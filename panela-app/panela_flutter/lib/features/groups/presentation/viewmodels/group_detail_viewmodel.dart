@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/data/plan_repository.dart';
+import '../../data/expense_aggregates.dart';
 import '../../data/group_models.dart';
 import '../../data/group_repository.dart';
 
@@ -90,7 +91,7 @@ class GroupDetailViewModel extends ChangeNotifier {
   // ---- Derivados -----------------------------------------------------
 
   /// Soma de todas as despesas da panela.
-  double get totalNaPanela => expenses.fold(0, (sum, e) => sum + e.amount);
+  double get totalNaPanela => sumExpenses(expenses);
 
   /// Quanto o usuário logado já pagou nesta panela (soma das despesas em
   /// que ele é `payerId`).
@@ -108,13 +109,7 @@ class GroupDetailViewModel extends ChangeNotifier {
 
   /// Total pago por membro (chave = `userId`), usado no cartão "Quem pagou
   /// o quê" e na pilha de avatares do header.
-  Map<String, double> get paidByMember {
-    final map = <String, double>{};
-    for (final e in expenses) {
-      map[e.payerId] = (map[e.payerId] ?? 0) + e.amount;
-    }
-    return map;
-  }
+  Map<String, double> get paidByMember => paidByPayer(expenses);
 
   /// Membros ordenados por quanto pagaram (maior primeiro) — mesma ordem do
   /// cartão "Quem pagou o quê" e da pilha de avatares do header.

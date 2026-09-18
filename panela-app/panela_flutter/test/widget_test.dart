@@ -42,8 +42,12 @@ void main() {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
-    expect(find.text('Saldo'), findsWidgets); // título da tela + rótulo da aba
-    expect(find.text('Tela ainda não implementada'), findsOneWidget);
+    // A aba Saldo (`DashboardScreen`) é real agora: o herói da faixa `ink`
+    // aparece sempre (mesmo sem sessão, quando a API responde 400 e o corpo
+    // cai no estado de erro tratado, como as outras abas).
+    expect(find.text('Saldo'), findsOneWidget); // rótulo da aba
+    expect(find.text('SEU SALDO ENTRE AMIGOS'), findsOneWidget);
+    expect(find.text('Tentar de novo'), findsOneWidget);
 
     await tester.tap(find.text('Amigos'));
     await tester.pumpAndSettle();

@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/member_avatar.dart';
+import '../../../../core/widgets/money_text.dart';
+import '../../data/dashboard_models.dart';
+import 'dashboard_format.dart';
+
+// Cores fixas do herói escuro (handoff 1a): a faixa `ink` não muda com
+// light/dark, então estes valores também não — mesmo raciocínio de
+// `StatusBadge.onDark` e do `_SearchBar` de Amigos.
+const _heroWhite = Color(0xFFFFFFFF);
+const _heroPhrase = Color(0xFFA8AB9F);
+const _bellIcon = Color(0xFFD9D6CB);
+const _bellDot = Color(0xFFE0603C);
+const _deveBg = Color(0xFF2A1D18);
+const _deveBorder = Color(0xFF4A2C20);
+const _deveLabel = Color(0xFFD8A08B);
+const _deveValue = Color(0xFFE98B64);
+const _receberBg = Color(0xFF14251D);
+const _receberBorder = Color(0xFF1F4534);
+const _receberLabel = Color(0xFF8FBFA6);
+const _receberValue = Color(0xFF4EC294);
+
+/// Faixa `ink` do Início (1a): avatar + saudação + sino, o herói "SEU SALDO
+/// ENTRE AMIGOS" e os dois cartões "Você deve" / "Vão te pagar". Não usa
+/// `ScreenHeader` porque a linha de cima não é um título — é avatar +
+/// saudação em duas linhas, e o herói é sempre parte da faixa.
+class DashboardHeader extends StatelessWidget {
+  const DashboardHeader({
+    super.key,
+    required this.userName,
+    required this.summary,
+    required this.hasUnread,
+    required this.onBell,
+    required this.saldoPhrase,
+  });
+
+  final String userName;
+
+  /// `null` enquanto o primeiro carregamento não terminou — o herói mostra
+  /// um traço em vez de "R$ 0,00 · Tudo em dia" por engano.
+  final BalanceSummary? summary;
+  final bool hasUnread;
+  final VoidCallback onBell;
+  final String saldoPhrase;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final topInset = MediaQuery.of(context).padding.top;
+
+    return Container(
+      width: double.infinity,
+      color: colors.ink,
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, topInset + 12, AppSpacing.lg, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              MemberAvatar(
+                name: userName,
+                size: 42,
+                radius: 13,
+                fontSize: 15,
+                backgroundColor: colors.receber,
+                foregroundColor: _heroWhite,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      greetingFor(DateTime.now()),
+                      style: AppTypography.listRowSub.on(colors.mutedOnInk),
+                    ),
+                    Text(
+                      userName.isEmpty ? 'Você' : userName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.textOnInk),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _BellButton(hasUnread: hasUnread, onTap: onBell, colors: colors),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Text('SEU SALDO ENTRE AMIGOS', style: AppTypography.overline.on(colors.mutedOnInk)),
+          const SizedBox(height: 8),
+          if (summary == null)
+            Text('—', style: AppTypography.moneyHero.on(_heroWhite))
+          else
+            MoneyText(
+              summary!.saldoLiquido,
+              size: 44,
+              signed: true,
+              style: AppTypography.moneyHero.on(_heroWhite),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            summary == null ? 'Carregando seu saldo…' : saldoPhrase,
+            style: AppTypography.meta.copyWith(height: 1.5).on(_heroPhrase),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: _HeroCard(
+                  label: 'Você deve',
+                  value: summary?.totalDevo,
+                  background: _deveBg,
+                  border: _deveBorder,
+                  labelColor: _deveLabel,
+                  valueColor: _deveValue,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _HeroCard(
+                  label: 'Vão te pagar',
+                  value: summary?.totalReceber,
+                  background: _receberBg,
+                  border: _receberBorder,
+                  labelColor: _receberLabel,
+                  valueColor: _receberValue,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BellButton extends StatelessWidget {
+  const _BellButton({required this.hasUnread, required this.onTap, required this.colors});
+
+  final bool hasUnread;
+  final VoidCallback onTap;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: Material(
+        color: colors.inkAlt,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Stack(
+            children: [
+              const Center(child: Icon(LucideIcons.bell, size: 19, color: _bellIcon)),
+              if (hasUnread)
+                Positioned(
+                  top: 8,
+                  right: 9,
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: _bellDot,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colors.inkAlt, width: 1.5),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({
+    required this.label,
+    required this.value,
+    required this.background,
+    required this.border,
+    required this.labelColor,
+    required this.valueColor,
+  });
+
+  final String label;
+  final double? value;
+  final Color background;
+  final Color border;
+  final Color labelColor;
+  final Color valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w500).on(labelColor)),
+          const SizedBox(height: 5),
+          if (value == null)
+            Text('—', style: AppTypography.moneyCard.copyWith(fontSize: 19).on(valueColor))
+          else
+            MoneyText(value!, size: 19, style: TextStyle(color: valueColor)),
+        ],
+      ),
+    );
+  }
+}

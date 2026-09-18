@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
+import '../../data/expense_aggregates.dart';
 import '../../data/group_models.dart';
 import '../../data/group_repository.dart';
 
@@ -33,7 +34,7 @@ class GroupsListViewModel extends ChangeNotifier {
       final totalsEntries = await Future.wait(fetched.map((g) async {
         try {
           final expenses = await _repository.fetchExpenses(g.id);
-          return MapEntry(g.id, expenses.fold<double>(0, (sum, e) => sum + e.amount));
+          return MapEntry(g.id, sumExpenses(expenses));
         } catch (_) {
           return MapEntry(g.id, 0.0);
         }

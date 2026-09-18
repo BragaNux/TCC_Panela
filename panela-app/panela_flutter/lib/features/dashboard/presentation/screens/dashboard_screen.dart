@@ -1,19 +1,278 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../core/network/load_status.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/placeholder_screen.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../groups/presentation/screens/group_detail_screen.dart';
+import '../../data/dashboard_models.dart';
+import '../viewmodels/dashboard_viewmodel.dart';
+import '../widgets/confirm_settlement_dialog.dart';
+import '../widgets/dashboard_header.dart';
+import '../widgets/open_group_card.dart';
+import '../widgets/pending_settlement_card.dart';
 
-/// Aba "Saldo" (etapa 1a do handoff — herói de saldo pessoal, "resolver
-/// agora", panelas abertas). Ainda não implementada.
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+/// Aba "Saldo" / Início (1a): responder em 1 segundo "quanto eu devo e o que
+/// faço agora" — herói do saldo consolidado, "Resolver agora" (uma ação por
+/// pendência) e as panelas abertas mais recentes.
+///
+/// Espera um `DashboardViewModel` provido acima (é `RootShell` quem cria e
+/// mantém, como faz com `GroupsListViewModel`) — assim a rota modal "Nova
+/// panela" e a troca de aba conseguem pedir `refresh()`.
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key, required this.onViewAllGroups});
+
+  /// "ver todas" → troca pra aba Panelas (o shell é quem sabe trocar de aba).
+  final VoidCallback onViewAllGroups;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  void _snack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _openNotifications(DashboardViewModel viewModel) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PlaceholderScreen(
+          title: 'Novidades',
+          subtitle: 'O que mudou nas suas panelas',
+          icon: LucideIcons.bell,
+          onBack: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+    );
+    if (mounted) viewModel.refresh();
+  }
+
+  Future<void> _openGroup(DashboardViewModel viewModel, String groupId) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: groupId)),
+    );
+    // Qualquer coisa pode ter mudado lá dentro (despesa nova, acerto,
+    // panela encerrada) — recarrega sem piscar.
+    if (mounted) viewModel.refresh();
+  }
+
+  Future<void> _copyPix(DashboardViewModel viewModel, Pendencia pendencia) async {
+    final code = viewModel.pixCodeFor(pendencia);
+    if (code == null) {
+      _snack('${pendencia.nome} ainda não cadastrou uma chave Pix.');
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!mounted) return;
+    viewModel.markCopied(pendencia);
+    _snack('Código Pix copiado — cole no app do seu banco.');
+  }
+
+  void _askPixKey(Pendencia pendencia) {
+    _snack('${pendencia.nome} foi lembrado(a) de cadastrar a chave Pix.');
+  }
+
+  void _remind(Pendencia pendencia) {
+    _snack('${pendencia.nome} foi lembrado(a) da conta em aberto.');
+  }
+
+  Future<void> _markPaid(DashboardViewModel viewModel, Pendencia pendencia) async {
+    final resolution = viewModel.resolveGroupFor(pendencia);
+    switch (resolution.status) {
+      case GroupResolutionStatus.ambiguous:
+        _snack('Panela ambígua: você tem mais de uma "${pendencia.grupoNome}". Registre o acerto por dentro da panela certa.');
+        return;
+      case GroupResolutionStatus.notFound:
+        _snack('Não achei a panela "${pendencia.grupoNome}" na sua lista.');
+        return;
+      case GroupResolutionStatus.found:
+        break;
+    }
+
+    final confirmed = await showConfirmSettlementDialog(
+      context,
+      pendencia: pendencia,
+      grupoNome: resolution.group!.nome,
+    );
+    if (confirmed != true || !mounted) return;
+
+    final pagadorNome = context.read<AuthViewModel>().user?.nome ?? 'Você';
+    final error = await viewModel.markAsPaid(pendencia, pagadorNome: pagadorNome);
+    if (!mounted) return;
+    _snack(error ?? 'Pagamento registrado — ${pendencia.nome} já vê o acerto na panela.');
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const PlaceholderScreen(
-      title: 'Saldo',
-      subtitle: 'Quanto eu devo e o que fazer agora',
-      icon: LucideIcons.walletMinimal,
+    final colors = context.colors;
+    final viewModel = context.watch<DashboardViewModel>();
+    final user = context.watch<AuthViewModel>().user;
+    final loaded = viewModel.status == LoadStatus.loaded;
+
+    return Scaffold(
+      backgroundColor: colors.paper,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            DashboardHeader(
+              userName: user?.nome ?? '',
+              summary: loaded ? viewModel.summary : null,
+              saldoPhrase: viewModel.saldoPhrase,
+              hasUnread: viewModel.hasUnread,
+              onBell: () => _openNotifications(viewModel),
+            ),
+            Expanded(child: _buildBody(context, viewModel)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, DashboardViewModel viewModel) {
+    final colors = context.colors;
+
+    if (viewModel.status == LoadStatus.loading) {
+      return Center(child: CircularProgressIndicator(color: colors.receber));
+    }
+
+    if (viewModel.status == LoadStatus.error) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.walletMinimal, size: 28, color: colors.textMuted),
+              const SizedBox(height: 10),
+              Text(
+                viewModel.errorMessage ?? 'Não foi possível carregar seu saldo.',
+                textAlign: TextAlign.center,
+                style: AppTypography.body.on(colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppButton(
+                label: 'Tentar de novo',
+                variant: AppButtonVariant.outline,
+                expand: false,
+                height: 44,
+                onPressed: viewModel.refresh,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final pendencias = viewModel.pendencias;
+    final open = viewModel.openGroups;
+
+    return RefreshIndicator(
+      color: colors.receber,
+      onRefresh: viewModel.refresh,
+      child: ListView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        children: [
+          if (viewModel.errorMessage != null) ...[
+            // Erro de um refresh silencioso: mantém o dado antigo na tela e
+            // só avisa (o erro "cheio" acima é pra quando não há nada).
+            Text(viewModel.errorMessage!, style: AppTypography.listRowSub.on(colors.pagar)),
+            const SizedBox(height: 12),
+          ],
+          _SectionTitle(
+            title: 'Resolver agora',
+            trailing: Text(
+              viewModel.pendenciasCountLabel,
+              style: AppTypography.metaSmall.copyWith(fontSize: 12, fontWeight: FontWeight.w500).on(colors.textMuted),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (pendencias.isEmpty)
+            const NothingToSettleCard()
+          else
+            for (var i = 0; i < pendencias.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              PendingSettlementCard(
+                pendencia: pendencias[i],
+                copied: viewModel.copiedFor.contains(pendencias[i].key),
+                busy: viewModel.settlingKey == pendencias[i].key,
+                markPaidDisabledReason: pendencias[i].voceDeve &&
+                        viewModel.resolveGroupFor(pendencias[i]).status == GroupResolutionStatus.ambiguous
+                    ? 'Panela ambígua — registre o acerto por dentro da panela certa'
+                    : null,
+                onCopyPix: () => _copyPix(viewModel, pendencias[i]),
+                onAskPixKey: () => _askPixKey(pendencias[i]),
+                onMarkPaid: () => _markPaid(viewModel, pendencias[i]),
+                onRemind: () => _remind(pendencias[i]),
+              ),
+            ],
+          const SizedBox(height: 20),
+          _SectionTitle(
+            title: 'Panelas abertas',
+            trailing: InkWell(
+              onTap: widget.onViewAllGroups,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Text(
+                  'ver todas',
+                  style: AppTypography.metaSmall.copyWith(fontSize: 12, fontWeight: FontWeight.w500).on(colors.receber),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (open.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'Nenhuma panela aberta — toque no "+" pra abrir uma.',
+                textAlign: TextAlign.center,
+                style: AppTypography.body.on(colors.textMuted),
+              ),
+            )
+          else
+            for (var i = 0; i < open.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              OpenGroupCard(
+                summary: open[i],
+                onTap: () => _openGroup(viewModel, open[i].group.id),
+              ),
+            ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, required this.trailing});
+
+  final String title;
+  final Widget trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: AppTypography.listRowName.copyWith(fontSize: 15, letterSpacing: -0.15).on(colors.text),
+          ),
+        ),
+        trailing,
+      ],
     );
   }
 }
