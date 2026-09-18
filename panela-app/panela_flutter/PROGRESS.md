@@ -1413,8 +1413,9 @@ limpo, `flutter test` com 101 testes (11 novos).
 **Estado geral: a migração das 9 telas do handoff + RF03 (planejamento)
 + tema escuro está concluída.** O que sobra é polimento e lacunas já
 listadas, não tela nova: (a) endpoint de acerto que não vire despesa
-(+ tipo de notificação de pagamento) — ver "Armadilhas"; (b) ordem
-`UseStaticFiles()`/`UseCors()` no backend (avatar no Flutter Web); (c) os
+(+ tipo de notificação de pagamento) — ver "Armadilhas"; (b) a ordem
+`UseCors()`/`UseStaticFiles()` no backend **já foi corrigida** (commit
+`a92908d`; o avatar renderiza no Flutter Web); (c) os
 placeholders pontuais autorizados (Config/PDF/Convidar do "⋯", "Cobrar"/
 "Ver contas"/"Lembrar"/"Pedir a chave" como `SnackBar`, "Esqueci a
 senha"); (d) fora do Flutter: Figuras 3/4 do TCC e o teste de usabilidade
