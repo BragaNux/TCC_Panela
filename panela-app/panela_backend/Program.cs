@@ -275,8 +275,8 @@ try
     System.IO.Directory.CreateDirectory(wwwroot);
 }
 catch {}
-app.UseStaticFiles();
 app.UseCors("DefaultCors");
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
