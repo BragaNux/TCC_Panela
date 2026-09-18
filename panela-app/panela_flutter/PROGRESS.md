@@ -80,18 +80,76 @@ antigo fica intocado como referência/legado).
   segmented Entrar/Criar conta + campos + "Esqueci a senha" [placeholder]
   + botão + rodapé). `AuthViewModel` cuida de bootstrap de sessão salva,
   login, registro e logout (botão "Sair" temporário na aba Perfil).
-- `lib/features/*/presentation/screens/` — dashboard/groups/friends/profile
-  ainda são só placeholders (`DashboardScreen`, `GroupsListScreen`,
-  `CreateGroupScreen` [rota modal do "+"], `FriendsScreen`, `ProfileScreen`).
+- `lib/core/network/` — `ApiClient` (cliente HTTP autenticado
+  compartilhado, anexa `Authorization: Bearer <token>` a partir de
+  `TokenStorage` em toda chamada; métodos `get`/`post`/`put`/`delete`,
+  lança `ApiException` com a mensagem de negócio da API) e `LoadStatus`
+  (enum `loading|loaded|error` reaproveitado por qualquer viewmodel que
+  busca dado da API).
+- `lib/core/utils/initials.dart` — `initialsFor(nome)` (duas iniciais
+  maiúsculas pros avatares quadrados, ex: "Marina Alcântara" → "MA").
+- `lib/core/widgets/member_avatar.dart` — `MemberAvatar` (o componente do
+  handoff "quadrado radius 12–13, não círculo"; tamanho/raio/cor a cargo de
+  quem chama) e `dashed_border.dart` — `DashedBorder` (`CustomPainter` de
+  borda tracejada; Flutter não tem isso nativo, usado pelos blocos de IA e
+  linhas de convite).
+- `lib/features/groups/` — feature completa da tela 1b:
+  - `data/group_models.dart` (`Group`, `GroupMember`, `GroupExpense`,
+    `SimplifiedTransaction` — espelham os DTOs/objetos anônimos exatos do
+    backend, conferidos contra os Controllers e testados contra a API
+    real) e `data/group_repository.dart` (`GroupRepository`, todos os
+    `GET` que a tela 1b precisa, via `ApiClient`).
+  - `presentation/viewmodels/group_detail_viewmodel.dart`
+    (`GroupDetailViewModel`, `ChangeNotifier`) — carrega grupo + membros +
+    despesas + saldos + transações simplificadas em paralelo
+    (`Future.wait`) e expõe os valores já derivados que a tela usa:
+    `totalNaPanela`, `suaParte` (deriva de `totalPago - saldo`, sem
+    endpoint novo — ver "Armadilhas"), `paidByMember`,
+    `membersByPaidDesc`, `nameFor`, `expensesByDay`, `impactoPessoal`
+    (aproximação por divisão igual — ver "Armadilhas").
+  - `presentation/viewmodels/groups_list_viewmodel.dart`
+    (`GroupsListViewModel`) — lista de grupos + total por grupo (N+1 de
+    `fetchExpenses`, aceitável numa tela que não é do handoff).
+  - `presentation/widgets/`: `group_header.dart` (faixa `ink` com
+    voltar/status/menu, nome, total/sua parte, pilha de avatares e as 3
+    abas — abas ficam dentro da própria faixa escura),
+    `group_summary_tab.dart` (Resumo: quem pagou o quê, acerto sugerido,
+    bloco de IA), `group_expenses_tab.dart` (Despesas: divisor de data +
+    cartão com impacto pessoal), `group_people_tab.dart` (Pessoas:
+    `ListRow` por membro + "Convidar para a panela"),
+    `expense_format.dart` (formata "SÁBADO, 22 DE AGOSTO" à mão, sem
+    `initializeDateFormatting`, e infere ícone de categoria por
+    palavra-chave — ver "Armadilhas").
+  - `presentation/screens/group_detail_screen.dart` (`GroupDetailScreen`,
+    tela 1b completa) e `presentation/screens/groups_list_screen.dart`
+    (`GroupsListScreen`, lista funcional mas **não é uma das 9 telas do
+    handoff** — cards simples nome+total+status, só pra navegar até a 1b
+    de ponta a ponta; busca `GET /api/groups` de verdade).
+- `lib/features/expenses/presentation/screens/add_expense_screen.dart` —
+  `AddExpenseScreen`, placeholder que recebe `groupId`/`groupName` (aberto
+  pelo botão "Nova despesa" de 1b); a tela de verdade é a próxima da
+  ordem sugerida (1c).
+- `lib/features/dashboard/friends/profile` — ainda só placeholders
+  (`DashboardScreen`, `FriendsScreen`, `ProfileScreen`); dentro de
+  `groups`, `CreateGroupScreen` (rota modal do "+") também continua
+  placeholder — só a 1b saiu do placeholder.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
-  modal do "+", link pro style guide), `auth_flow_test.dart` (AuthGate +
-  LoginScreen com um `AuthRepository` fake, sem rede) e `share_bar_test.dart`
-  (regressão do bug de altura zero no `ShareBar` — ver "Armadilhas" abaixo).
+  modal do "+", link pro style guide; agora mocka `shared_preferences`
+  porque a aba Panelas já bate em rede de verdade via `ApiClient`),
+  `auth_flow_test.dart` (AuthGate + LoginScreen com um `AuthRepository`
+  fake, sem rede) e `share_bar_test.dart` (regressão do bug de altura zero
+  no `ShareBar` — ver "Armadilhas" abaixo).
 
 Tudo passa em `flutter analyze` (limpo) e `flutter test` (8 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
+A tela 1b (`GroupDetailScreen`) foi validada de ponta a ponta contra o
+backend real: registrei 2 usuários, criei uma panela com despesas via
+`curl`, e conferi visualmente (screenshot da janela do Chrome de verdade,
+não só o widget tree) as 3 abas, o menu "⋯", "Nova despesa" e o botão
+voltar — todos os valores batendo com o que a API devolveu (ver
+"Armadilhas" sobre um bug real encontrado nesse processo).
 
 ## Armadilhas encontradas (não repetir)
 
@@ -140,6 +198,50 @@ ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
   mesmo com o Desktop fechado, mas falham com erro de pipe
   (`dockerDesktopLinuxEngine`) até o Desktop ser aberto manualmente (ou
   via `Start-Process`) e o engine terminar de subir.
+- **`GET /api/reports/group/{id}/simplified-transactions` não devolve
+  nome** — só `TransacaoSimplificada` (`devedorId`/`credorId`/`valor`),
+  não `TransacaoSimplificadaDto` (que tem `devedorNome`/`credorNome` e é
+  usado só por `GET /api/reports/group/{id}/summary`, que a tela 1b não
+  chama). O `SimplifiedTransaction.fromJson` inicial assumia os campos de
+  nome presentes e **quebraria em runtime** (`null as String`) assim que
+  a panela tivesse algum acerto pendente — só apareceu testando contra o
+  backend real com uma despesa desbalanceada entre 2 usuários, não no
+  `flutter analyze`/`test` (que não bate na API). Corrigido removendo os
+  campos de nome do modelo; os nomes vêm de `GroupDetailViewModel.nameFor`
+  (casado com a lista de membros) em vez do payload da transação. Lição:
+  **sempre conferir o schema real batendo no endpoint (`curl`), nunca só
+  ler o código do Controller/Service por cima** — o nome do DTO no código
+  (`TransacaoSimplificadaDto`) não é o mesmo tipo que o endpoint
+  efetivamente serializa.
+- **`GET /api/expenses/group/{groupId}` não devolve categoria nem o
+  detalhe dos `Splits` por membro** (só `participantesCount`) — não dá
+  pra saber com exatidão o "impacto pessoal" de uma despesa específica
+  sem um endpoint novo. `GroupExpense.impactoPessoal` (aba Despesas)
+  aproxima por divisão igual (`amount / participantesCount`); o ícone de
+  categoria é inferido por palavra-chave na descrição
+  (`expense_format.dart`). Não é uma lacuna que valha travar a tela 1b
+  por ela — só documentar a aproximação (o handoff já assume regra de
+  negócio existente, não pede categoria nova).
+- **`.metadata` perde as entradas `android`/`ios` da lista `migration.
+  platforms`** ao rodar `flutter create . --platforms=web` num projeto
+  que só tinha `root` registrado ali (não tinha `web` ainda) — o comando
+  trata `--platforms` como a lista definitiva a reconciliar, não como
+  "adicione isso também". Os diretórios `android/`/`ios/` em si não são
+  tocados (só a lista de tracking do `flutter migrate`), mas vale
+  reescrever as entradas de volta manualmente depois (feito nesta sessão)
+  pra não perder o histórico de migração dessas plataformas.
+- **Automação visual sem emulador/Playwright disponível na hora**: o
+  `npx playwright install chromium` (~150MB) ficou preso baixando por
+  &gt;25min neste ambiente (rede lenta/sandboxed) sem nunca terminar a
+  tempo. Alternativa que funcionou bem e é mais rápida quando já existe
+  um `flutter run -d chrome` real rodando num Windows com display: script
+  PowerShell com `System.Windows.Forms`/`System.Drawing` pra
+  `CopyFromScreen` (screenshot da tela toda) + `user32.dll`
+  (`SetForegroundWindow`/`mouse_event`) pra clicar em coordenadas — dá pra
+  logar, navegar entre abas e conferir os dados reais sem precisar de
+  nenhum pacote novo. Cuidado: `Get-Process | Where MainWindowTitle -like
+  "*Panela*"` pode casar com outras janelas cujo título contenha o nome
+  do projeto (ex: a IDE) — filtrar por `-Name chrome` também.
 
 ## Onde paramos
 
@@ -169,16 +271,58 @@ persiste via `shared_preferences`, `AuthGate` decide `LoginScreen` vs
 `RootShell`. Botão "Sair" na aba Perfil (temporário, até essa tela ser
 implementada de verdade) pra poder retestar o fluxo.
 
+**Concluído**: tela "Panela aberta" (1b) — `GroupDetailScreen` +
+`GroupHeader` + `GroupSummaryTab`/`GroupExpensesTab`/`GroupPeopleTab` +
+`GroupDetailViewModel`/`GroupRepository`. De 6 abas (RN antigo) pra 3
+(Resumo, Despesas, Pessoas), como pede o handoff. Decisões tomadas:
+
+- **`ApiClient` compartilhado** (`lib/core/network/api_client.dart`) —
+  criado como o handoff sugeria, em vez de repetir o padrão do
+  `AuthRepository` em cada feature. Anexa `Authorization: Bearer <token>`
+  a partir de `TokenStorage` em toda chamada; qualquer feature futura que
+  precise de dado autenticado deve usar este cliente (via um
+  `XxxRepository` próprio, como `GroupRepository`), não reinventar.
+- **`GroupsListScreen` funcional, mas não é uma das 9 telas do handoff**
+  (confirmado: não tem frame em `Panela Redesenho.dc.html`) — virou uma
+  lista simples (cards `AppCard` com nome + `StatusBadge` + total via
+  `MoneyText`) só pra dar acesso de verdade à 1b a partir do app rodando,
+  puxando `GET /api/groups` real. Não é a versão final dessa tela (não
+  está na ordem sugerida do handoff — ficará provisória até o handoff
+  ganhar um frame pra ela, se algum dia ganhar).
+- **Config/Resumo-PDF/Convidar** (menu "⋯" do header) e o botão de
+  compartilhar (`share-2`) da barra de ação ficaram como placeholder —
+  cada um navega pra um `PlaceholderScreen` (ou mostra um `SnackBar` no
+  caso do compartilhar), como a spec desta etapa autorizava
+  explicitamente. Mesma coisa pro card "Planejar com IA" e o rodapé
+  "Convidar para a panela" da aba Pessoas.
+- **Duas aproximações client-side por lacuna real de backend** (não
+  bloqueiam a tela, mas valem nota pra quem for construir 1c/1d por
+  cima): "sua parte" do header é derivada (`totalPago - saldo`, os dois já
+  vêm de endpoints existentes) em vez de vir pronta de um campo da API; o
+  "impacto pessoal" de cada despesa (aba Despesas) assume divisão igual
+  entre os participantes porque `GET /api/expenses/group/{id}` não expõe
+  o detalhe dos `Splits`. Ver "Armadilhas" para os detalhes e o porquê de
+  não ter sido necessário mexer no backend por causa disso.
+- **`MemberAvatar` e `DashedBorder` viraram componentes de `core/widgets/`**
+  (não específicos da feature `groups`) porque o próprio handoff já lista
+  `MemberAvatar` como componente a atualizar/reaproveitar em várias telas
+  futuras (1c, 1e, 1f, 1h), e a borda tracejada se repete dentro da
+  própria 1b (bloco de IA + "Convidar para a panela").
+
+Validado de ponta a ponta contra o backend real (`docker-compose.dev.yml`):
+registrei 2 usuários e uma panela com 3 despesas via `curl`, conferi que
+os JSONs batem com os modelos Dart campo a campo, e vi a tela renderizar
+de verdade numa janela do Chrome real (login → Panelas → abrir a panela →
+alternar as 3 abas → menu "⋯" → Nova despesa → voltar). Encontrei e
+corrigi em cima disso um bug real de schema (ver "Armadilhas" —
+`simplified-transactions` não devolve nome).
+
 **Próximo passo**: qualquer uma das telas restantes da "ordem sugerida"
-(README) — Panela (1b) → Nova despesa (1c) → Amigos (1e) → Perfil (1f) →
-Nova panela (1h) → Novidades (1i) → Início (1a) por último (o endpoint já
-existe, mas as outras telas testam mais coisa nova cada uma). Cada tela
-nova que precisar de dado autenticado já pode usar o token salvo em
-`TokenStorage` — falta só um jeito comum de anexar
-`Authorization: Bearer <token>` nas chamadas (hoje só `AuthRepository`
-chama a API; a próxima tela que precisar de dado autenticado deve decidir
-se cria um `ApiClient` genérico compartilhado em vez de repetir o padrão
-do `AuthRepository` em cada feature).
+(README) — Nova despesa (1c) → Amigos (1e) → Perfil (1f) → Nova panela
+(1h) → Novidades (1i) → Início (1a) por último (o endpoint já existe, mas
+as outras telas testam mais coisa nova cada uma). `ApiClient` e
+`GroupRepository`/`GroupDetailViewModel` já dão o padrão a seguir pra
+qualquer feature nova que precise de dado autenticado.
 
 **Reorganização do backend C#** (Controllers/Services/Models por
 domínio, sem Clean Architecture formal): pedido separado do usuário,

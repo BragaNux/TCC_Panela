@@ -61,8 +61,17 @@ class AppTypography {
   /// Título de tela (dentro do `ScreenHeader`).
   static final screenTitle = _archivo(21, FontWeight.w700, letterSpacing: -0.4, height: 26 / 21);
 
+  /// Título maior sobre a faixa `ink`, até 2 linhas (nome da panela em 1b,
+  /// título de 1e/1h). 24px.
+  static final screenTitleLarge = _archivo(24, FontWeight.w700, letterSpacing: -0.4, height: 1.2);
+
   /// Subtítulo de tela (dentro do `ScreenHeader`).
   static final screenSubtitle = _archivo(12.5, FontWeight.w400);
+
+  /// Rótulo maiúsculo do herói de um header `ink` (ex: "TOTAL NA PANELA",
+  /// "VALOR TOTAL", "NOME"). 11px/500, mais leve que [label] (11px/600, usado
+  /// em chips).
+  static final heroLabel = _archivo(11, FontWeight.w500, letterSpacing: 0.6);
 
   /// Título display grande (ex: headline do login). 30px.
   static final display = _archivo(30, FontWeight.w700, letterSpacing: -0.9);

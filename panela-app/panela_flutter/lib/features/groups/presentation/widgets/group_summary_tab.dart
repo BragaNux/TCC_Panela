@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/dashed_border.dart';
+import '../../../../core/widgets/member_avatar.dart';
+import '../../../../core/widgets/money_text.dart';
+import '../../data/group_models.dart';
+import '../viewmodels/group_detail_viewmodel.dart';
+
+/// Aba "Resumo" de `GroupDetailScreen` (1b): quem pagou o quê, acerto
+/// sugerido e o bloco de IA.
+class GroupSummaryTab extends StatelessWidget {
+  const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenAiPlaceholder});
+
+  final GroupDetailViewModel viewModel;
+  final VoidCallback onOpenAiPlaceholder;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final members = viewModel.membersByPaidDesc;
+    final paid = viewModel.paidByMember;
+    final total = viewModel.totalNaPanela;
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Quem pagou o quê',
+                style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+              ),
+              const SizedBox(height: 14),
+              if (members.isEmpty)
+                Text(
+                  'Ninguém pagou nada ainda nesta panela.',
+                  style: AppTypography.body.copyWith(fontSize: 12.5, color: colors.textMuted),
+                )
+              else
+                for (var i = 0; i < members.length; i++) ...[
+                  _PaidByRow(
+                    avatarName: members[i].nome,
+                    label: viewModel.nameFor(members[i].userId),
+                    amount: paid[members[i].userId] ?? 0,
+                    total: total,
+                    color: colors.share[i % colors.share.length],
+                  ),
+                  if (i != members.length - 1) const SizedBox(height: 11),
+                ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        AppCard(child: _SuggestedSettlementSection(viewModel: viewModel)),
+        const SizedBox(height: 12),
+        DashedBorder(
+          color: colors.lineStrong,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              onTap: onOpenAiPlaceholder,
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: colors.iaBg, borderRadius: BorderRadius.circular(11)),
+                      child: Icon(LucideIcons.sparkles, size: 17, color: colors.ia),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Planejar com IA',
+                            style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            members.isEmpty
+                                ? 'Quantas carnes, quanto de bebida e custo por pessoa.'
+                                : 'Quantas carnes, quanto de bebida e custo por pessoa para ${members.length} pessoas.',
+                            style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Icon(LucideIcons.chevronRight, size: 17, color: colors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PaidByRow extends StatelessWidget {
+  const _PaidByRow({
+    required this.avatarName,
+    required this.label,
+    required this.amount,
+    required this.total,
+    required this.color,
+  });
+
+  final String avatarName;
+  final String label;
+  final double amount;
+  final double total;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final fraction = total > 0 ? (amount / total).clamp(0.02, 1.0) : 0.02;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        MemberAvatar(
+          name: avatarName,
+          size: 32,
+          radius: 10,
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          fontSize: 12,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.listRowName.copyWith(fontSize: 13.5).on(colors.text),
+              ),
+              const SizedBox(height: 5),
+              SizedBox(
+                width: double.infinity,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: fraction,
+                    child: Container(
+                      height: 5,
+                      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        MoneyText(amount, size: 14.5, tone: MoneyTone.neutral),
+      ],
+    );
+  }
+}
+
+class _SuggestedSettlementSection extends StatelessWidget {
+  const _SuggestedSettlementSection({required this.viewModel});
+
+  final GroupDetailViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final transactions = viewModel.transactions;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              'Acerto sugerido',
+              style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+            ),
+            const Spacer(),
+            Text(
+              transactions.length == 1 ? '1 transferência' : '${transactions.length} transferências',
+              style: AppTypography.listRowTrailingLegend.on(colors.textMuted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'O mínimo de transferências para zerar a panela — sem esperar finalizar.',
+          style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+        ),
+        if (transactions.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text(
+              'Tudo certo por aqui — ninguém deve nada no momento.',
+              style: AppTypography.body.copyWith(fontSize: 12.5, color: colors.textMuted),
+            ),
+          )
+        else
+          for (final t in transactions)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            viewModel.nameFor(t.devedorId),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.listRowName
+                                .copyWith(fontSize: 13.5)
+                                .on(_partyColor(colors, isCurrentUser: t.devedorId == viewModel.currentUserId, isDevedor: true)),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(LucideIcons.arrowRight, size: 14, color: colors.textMuted),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            viewModel.nameFor(t.credorId),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.listRowName
+                                .copyWith(fontSize: 13.5)
+                                .on(_partyColor(colors, isCurrentUser: t.credorId == viewModel.currentUserId, isDevedor: false)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  MoneyText(
+                    t.valor,
+                    size: 14.5,
+                    tone: MoneyTone.neutral,
+                    style: TextStyle(color: _transactionColor(colors, t)),
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+
+  /// Só o lado "Você" da transação ganha cor semântica — o outro nome fica
+  /// neutro (ver `Panela Redesenho.dc.html#1b`: "Leonardo → Você" tem
+  /// "Leonardo" em cor normal e só "Você" em verde).
+  Color _partyColor(AppColors colors, {required bool isCurrentUser, required bool isDevedor}) {
+    if (!isCurrentUser) return colors.text;
+    return isDevedor ? colors.pagar : colors.receber;
+  }
+
+  Color _transactionColor(AppColors colors, SimplifiedTransaction t) {
+    if (t.credorId == viewModel.currentUserId) return colors.receber;
+    if (t.devedorId == viewModel.currentUserId) return colors.pagar;
+    return colors.textBody;
+  }
+}

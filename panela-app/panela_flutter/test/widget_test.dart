@@ -5,17 +5,29 @@
 // Pumpa `RootShell` isolado (não `PanelaApp`) de propósito: `PanelaApp` hoje
 // passa pelo `AuthGate` (login real, sessão via shared_preferences), que é
 // coberto pelos próprios testes de auth — este arquivo testa só a navegação
-// do shell, sem precisar mockar sessão/rede pra isso.
+// do shell. Ainda assim precisa mockar `shared_preferences`: a aba "Panelas"
+// (`GroupsListScreen`) já busca dado real via `ApiClient`/`TokenStorage`, e
+// sem o mock o `SharedPreferences.getInstance()` nunca resolve dentro do
+// binding de teste — trava o `pumpAndSettle` mesmo sem tocar na aba.
+// `IndexedStack` builda as 4 abas de uma vez, então isso acontece já no
+// primeiro pump. A chamada HTTP em si é inofensiva: o `HttpOverrides` de
+// teste do Flutter devolve 400 sem rede de verdade, o que já vira
+// `LoadStatus.error` tratado normalmente.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:panela_flutter/core/navigation/root_shell.dart';
 import 'package:panela_flutter/core/theme/app_theme.dart';
 import 'package:panela_flutter/core/widgets/app_button.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   Widget harness() => MaterialApp(theme: AppTheme.light(), home: const RootShell());
 
   testWidgets('RootShell starts on Saldo and switches tabs', (WidgetTester tester) async {

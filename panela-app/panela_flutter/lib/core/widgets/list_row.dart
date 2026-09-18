@@ -17,6 +17,7 @@ class ListRow extends StatelessWidget {
     required this.leading,
     required this.name,
     this.subtitle,
+    this.subtitleColor,
     this.trailingValue,
     this.trailingLegend,
     this.trailingTone = MoneyTone.auto,
@@ -29,6 +30,10 @@ class ListRow extends StatelessWidget {
 
   final String name;
   final String? subtitle;
+
+  /// Cor do subtítulo (ex: `receber`/`pagar` para "Pix cadastrado"/"Sem
+  /// chave Pix" em 1b/1e). Padrão `textMuted`.
+  final Color? subtitleColor;
 
   /// Valor monetário à direita (opcional — nem toda linha tem um).
   final double? trailingValue;
@@ -70,7 +75,7 @@ class ListRow extends StatelessWidget {
                       subtitle!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.listRowSub.on(colors.textMuted),
+                      style: AppTypography.listRowSub.on(subtitleColor ?? colors.textMuted),
                     ),
                   ],
                 ],

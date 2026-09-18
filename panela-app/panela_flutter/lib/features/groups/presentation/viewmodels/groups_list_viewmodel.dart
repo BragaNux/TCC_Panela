@@ -1,0 +1,53 @@
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/load_status.dart';
+import '../../data/group_models.dart';
+import '../../data/group_repository.dart';
+
+/// Estado da aba "Panelas" — esta lista **não é uma das 9 telas
+/// desenhadas** no redesign (sem frame no handoff), só o suficiente pra
+/// navegar até a `GroupDetailScreen` de verdade. Ver `PROGRESS.md`.
+class GroupsListViewModel extends ChangeNotifier {
+  GroupsListViewModel({GroupRepository? repository}) : _repository = repository ?? GroupRepository() {
+    load();
+  }
+
+  final GroupRepository _repository;
+
+  LoadStatus status = LoadStatus.loading;
+  String? errorMessage;
+  List<Group> groups = [];
+
+  /// Total gasto por grupo (`groupId` → soma das despesas), buscado à parte
+  /// porque `GrupoDto` não traz esse valor pronto.
+  Map<String, double> totals = {};
+
+  Future<void> load() async {
+    status = LoadStatus.loading;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final fetched = await _repository.fetchGroups();
+      final totalsEntries = await Future.wait(fetched.map((g) async {
+        try {
+          final expenses = await _repository.fetchExpenses(g.id);
+          return MapEntry(g.id, expenses.fold<double>(0, (sum, e) => sum + e.amount));
+        } catch (_) {
+          return MapEntry(g.id, 0.0);
+        }
+      }));
+
+      groups = fetched;
+      totals = Map.fromEntries(totalsEntries);
+      status = LoadStatus.loaded;
+    } catch (e) {
+      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar suas panelas.';
+      status = LoadStatus.error;
+    }
+    notifyListeners();
+  }
+
+  Future<void> refresh() => load();
+}
