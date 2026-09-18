@@ -23,5 +23,8 @@ public record AmigoDto(
     Guid Id,
     string Nome,
     string Email,
-    DateTime FriendshipDate
+    DateTime FriendshipDate,
+    string? ChavePix,
+    decimal Saldo,
+    int PanelasJuntas
 );

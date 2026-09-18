@@ -9,11 +9,13 @@ public class FriendService
 {
     private readonly AppDbContext _db;
     private readonly NotificationService _notifications;
-    
-    public FriendService(AppDbContext db, NotificationService notifications)
+    private readonly CalculationService _calculationService;
+
+    public FriendService(AppDbContext db, NotificationService notifications, CalculationService calculationService)
     {
         _db = db;
         _notifications = notifications;
+        _calculationService = calculationService;
     }
 
     public async Task<SolicitacaoAmizadeDto?> EnviarSolicitacaoAsync(Guid senderId, string receiverEmail)
@@ -158,14 +160,80 @@ public class FriendService
             .OrderByDescending(f => f.CreatedAt)
             .ToListAsync();
 
+        if (amizades.Count == 0)
+            return new List<AmigoDto>();
+
+        var amigoIds = amizades
+            .Select(f => f.UserId1 == userId ? f.UserId2 : f.UserId1)
+            .Distinct()
+            .ToList();
+
+        // Panelas onde o usuário logado é membro ativo (independente de finalizada, para contagem)
+        var minhasMembros = await _db.Members
+            .Where(m => m.UserId == userId && m.Status == MemberStatus.Active)
+            .Select(m => new { m.GroupId, m.Group.Finalizado })
+            .ToListAsync();
+
+        var meusGroupIds = minhasMembros.Select(m => m.GroupId).ToList();
+        var meusGroupIdsAbertos = minhasMembros.Where(m => !m.Finalizado).Select(m => m.GroupId).ToHashSet();
+
+        // Para cada panela em comum, quais amigos também são membros ativos
+        var amigoMembros = meusGroupIds.Count == 0
+            ? new List<Member>()
+            : await _db.Members
+                .Where(m => meusGroupIds.Contains(m.GroupId) && amigoIds.Contains(m.UserId) && m.Status == MemberStatus.Active)
+                .ToListAsync();
+
+        var panelasComunsPorAmigo = amigoMembros
+            .GroupBy(m => m.UserId)
+            .ToDictionary(g => g.Key, g => g.Select(m => m.GroupId).ToList());
+
+        // Saldo só é agregado a partir de panelas em aberto (não finalizadas), igual a ObterSaldoConsolidadoUsuarioAsync
+        var groupsParaCalcular = amigoMembros
+            .Select(m => m.GroupId)
+            .Where(gid => meusGroupIdsAbertos.Contains(gid))
+            .Distinct()
+            .ToList();
+
+        var transacoesPorGrupo = new Dictionary<Guid, List<TransacaoSimplificada>>();
+        foreach (var groupId in groupsParaCalcular)
+        {
+            var saldos = await _calculationService.CalcularSaldosAsync(groupId);
+            transacoesPorGrupo[groupId] = _calculationService.SimplificarTransacoes(saldos);
+        }
+
         return amizades.Select(f =>
         {
             var amigo = f.UserId1 == userId ? f.User2 : f.User1;
+            var amigoId = amigo?.Id ?? Guid.Empty;
+
+            var panelasComuns = panelasComunsPorAmigo.GetValueOrDefault(amigoId, new List<Guid>());
+
+            decimal saldo = 0;
+            foreach (var groupId in panelasComuns)
+            {
+                if (!transacoesPorGrupo.TryGetValue(groupId, out var transacoes))
+                    continue;
+
+                foreach (var t in transacoes)
+                {
+                    // amigo deve para o usuário logado -> positivo ("amigo te deve")
+                    if (t.DevedorId == amigoId && t.CredorId == userId)
+                        saldo += t.Valor;
+                    // usuário logado deve para o amigo -> negativo ("você deve")
+                    else if (t.DevedorId == userId && t.CredorId == amigoId)
+                        saldo -= t.Valor;
+                }
+            }
+
             return new AmigoDto(
-                amigo?.Id ?? Guid.Empty,
+                amigoId,
                 amigo?.Nome ?? "Desconhecido",
                 amigo?.Email ?? "",
-                f.CreatedAt
+                f.CreatedAt,
+                amigo?.ChavePix,
+                saldo,
+                panelasComuns.Count
             );
         }).ToList();
     }
