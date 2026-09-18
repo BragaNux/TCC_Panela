@@ -37,7 +37,14 @@ public class Expense
     public DateTime Date { get; set; } = DateTime.UtcNow;
     
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
+    // Vínculo opcional com um envelope do planejamento prévio (RF03).
+    // Se o item for apagado, a despesa continua e o vínculo vira null.
+    public Guid? ItemPlanejadoId { get; set; }
+
+    [ForeignKey(nameof(ItemPlanejadoId))]
+    public ItemPlanejado? ItemPlanejado { get; set; }
+
     // Relacionamentos
     public ICollection<Split> Splits { get; set; } = new List<Split>();
 }

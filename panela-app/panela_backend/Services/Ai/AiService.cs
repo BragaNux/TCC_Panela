@@ -3,8 +3,10 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Panela.Api.Data;
+using Panela.Api.DTOs.Ai;
 using Panela.Api.Models.Expenses;
 using Panela.Api.Models.Groups;
+using Panela.Api.Services.Groups;
 using Panela.Api.Services.Shared;
 
 namespace Panela.Api.Services.Ai;
@@ -130,7 +132,130 @@ public class AiService
         return await CallClaudeAsync(sb.ToString(), "claude-haiku-4-5-20251001", 1400);
     }
 
+    /// <summary>
+    /// RF03 — sugestão ESTRUTURADA de itens planejados ("envelopes") para o
+    /// planejamento prévio. Diferente de <see cref="PlanEventAsync"/> (texto
+    /// livre), aqui o modelo devolve JSON estrito que o cliente pode aceitar
+    /// via POST /api/groups/{id}/plan/items/bulk. Nada é gravado aqui.
+    /// Sem chave de API, ou se o modelo não devolver JSON válido, cai num
+    /// fallback determinístico por número de pessoas (fonte = "fallback").
+    /// </summary>
+    public async Task<SugestaoItensDto> SuggestPlanItemsAsync(Guid groupId, string descricaoEvento, int? numeroPessoas = null, string? contextoAdicional = null)
+    {
+        var grupo = await _db.Groups
+            .Include(g => g.Members.Where(m => m.Status == MemberStatus.Active))
+            .FirstOrDefaultAsync(g => g.Id == groupId);
+
+        var qtdPessoas = Math.Max(1, numeroPessoas ?? grupo?.Members.Count ?? 1);
+        var nomeGrupo = grupo?.Nome ?? "Grupo";
+
+        if (string.IsNullOrWhiteSpace(_apiKey))
+            return FallbackPlanItems(qtdPessoas);
+
+        var categorias = string.Join(", ", PlanService.CategoriasValidas);
+        var sb = new StringBuilder();
+        sb.AppendLine("Você é um assistente de planejamento de eventos em grupo no Brasil. Responda em português do Brasil.");
+        sb.AppendLine($"O grupo '{nomeGrupo}' está planejando o seguinte evento: {descricaoEvento}");
+        sb.AppendLine($"Número de participantes: {qtdPessoas} pessoas.");
+        if (!string.IsNullOrWhiteSpace(grupo?.Descricao))
+            sb.AppendLine($"Descrição do grupo definida pelo criador (contexto real): {grupo!.Descricao}");
+        if (!string.IsNullOrWhiteSpace(contextoAdicional))
+            sb.AppendLine($"Informações adicionais: {contextoAdicional}");
+        sb.AppendLine();
+        sb.AppendLine("Sugira de 4 a 8 itens de gasto para o orçamento coletivo do evento, com o valor TOTAL estimado para o grupo inteiro em reais (BRL), usando preços realistas do mercado brasileiro atual.");
+        sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown, sem cercas de código e sem nenhum texto antes ou depois, exatamente neste formato:");
+        sb.AppendLine("{\"itens\":[{\"descricao\":\"Carne para o churrasco\",\"categoria\":\"comida\",\"valorPrevisto\":350.00,\"justificativa\":\"~400g por pessoa a R$ 45/kg\"}]}");
+        sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa.");
+
+        var raw = await TryCallClaudeAsync(sb.ToString(), "claude-haiku-4-5-20251001", 1200);
+        var itens = raw == null ? null : ParsePlanItems(raw);
+        if (itens == null || itens.Count == 0)
+            return FallbackPlanItems(qtdPessoas);
+        return new SugestaoItensDto(itens, "ia");
+    }
+
+    private static List<ItemSugeridoDto>? ParsePlanItems(string raw)
+    {
+        // Tolera cercas ```json ... ``` ou texto fora do objeto.
+        var start = raw.IndexOf('{');
+        var end = raw.LastIndexOf('}');
+        if (start < 0 || end <= start) return null;
+        var json = raw.Substring(start, end - start + 1);
+
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (!doc.RootElement.TryGetProperty("itens", out var arr) || arr.ValueKind != JsonValueKind.Array)
+                return null;
+
+            var lista = new List<ItemSugeridoDto>();
+            foreach (var el in arr.EnumerateArray())
+            {
+                if (el.ValueKind != JsonValueKind.Object) continue;
+                var descricao = el.TryGetProperty("descricao", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString()?.Trim() : null;
+                if (string.IsNullOrWhiteSpace(descricao)) continue;
+                if (descricao.Length > 200) descricao = descricao[..200];
+
+                var categoria = el.TryGetProperty("categoria", out var c) && c.ValueKind == JsonValueKind.String ? (c.GetString() ?? "").Trim().ToLowerInvariant() : "outros";
+                if (!PlanService.CategoriasValidas.Contains(categoria)) categoria = "outros";
+
+                decimal valor = 0m;
+                if (el.TryGetProperty("valorPrevisto", out var v))
+                {
+                    if (v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var dec)) valor = dec;
+                    else if (v.ValueKind == JsonValueKind.String && decimal.TryParse(v.GetString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed)) valor = parsed;
+                }
+                if (valor < 0) valor = 0m;
+                valor = Math.Round(valor, 2);
+
+                var just = el.TryGetProperty("justificativa", out var j) && j.ValueKind == JsonValueKind.String ? (j.GetString() ?? "").Trim() : "";
+
+                lista.Add(new ItemSugeridoDto(descricao, categoria, valor, just));
+            }
+            return lista;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // Lista determinística por número de pessoas — permite testar o fluxo do
+    // RF03 (sugerir → aceitar em lote) sem chave de IA. Valores per capita
+    // são estimativas simples, não pretendem ser precisos.
+    private static SugestaoItensDto FallbackPlanItems(int pessoas)
+    {
+        static ItemSugeridoDto Item(string descricao, string categoria, decimal perCapita, int n)
+            => new(descricao, categoria, Math.Round(perCapita * n, 2), $"Estimativa de R$ {perCapita:0.00} por pessoa para {n} pessoa(s)");
+
+        var itens = new List<ItemSugeridoDto>
+        {
+            Item("Comida e ingredientes principais", "comida", 45m, pessoas),
+            Item("Bebidas", "bebida", 25m, pessoas),
+            Item("Descartáveis, gelo e itens de mercado", "mercado", 8m, pessoas),
+            Item("Transporte e combustível", "transporte", 15m, pessoas),
+            Item("Reserva para imprevistos", "outros", 5m, pessoas)
+        };
+        return new SugestaoItensDto(itens, "fallback");
+    }
+
+    // Comportamento original (texto livre): em falha devolve uma mensagem
+    // legível em vez de lançar — os endpoints de resumo/plano em texto
+    // dependem disso.
     private async Task<string> CallClaudeAsync(string prompt, string model, int maxTokens)
+    {
+        var (txt, erro) = await SendClaudeAsync(prompt, model, maxTokens);
+        return txt ?? erro ?? "Não foi possível gerar a resposta da IA no momento.";
+    }
+
+    /// <returns>Texto da resposta, ou null em qualquer falha (HTTP, rede, parse).</returns>
+    private async Task<string?> TryCallClaudeAsync(string prompt, string model, int maxTokens)
+    {
+        var (txt, _) = await SendClaudeAsync(prompt, model, maxTokens);
+        return txt;
+    }
+
+    private async Task<(string? texto, string? erro)> SendClaudeAsync(string prompt, string model, int maxTokens)
     {
         var payload = new
         {
@@ -152,17 +277,17 @@ public class AiService
             var resp = await _http.SendAsync(request);
             var body = await resp.Content.ReadAsStringAsync();
             if (!resp.IsSuccessStatusCode)
-                return $"Erro na chamada da IA: {resp.StatusCode}.";
+                return (null, $"Erro na chamada da IA: {resp.StatusCode}.");
 
             using var doc = JsonDocument.Parse(body);
             var txt = doc.RootElement
                 .GetProperty("content")[0]
                 .GetProperty("text").GetString();
-            return txt ?? "";
+            return (txt ?? "", null);
         }
         catch
         {
-            return "Não foi possível gerar a resposta da IA no momento.";
+            return (null, "Não foi possível gerar a resposta da IA no momento.");
         }
     }
 }

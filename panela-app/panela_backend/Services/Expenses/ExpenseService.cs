@@ -15,15 +15,22 @@ public class ExpenseService
     {
         return _db.Groups.FindAsync(groupId).AsTask();
     }
-    public async Task<Expense> CriarAsync(Guid groupId, Guid payerId, string descricao, decimal valor, DateTime data, string pagadorNome, List<SplitDto>? splits)
+    public async Task<Expense> CriarAsync(Guid groupId, Guid payerId, string descricao, decimal valor, DateTime data, string pagadorNome, List<SplitDto>? splits, Guid? itemPlanejadoId = null)
     {
-        var e = new Expense { 
-            GroupId = groupId, 
-            PayerId = payerId, 
-            Descricao = descricao, 
-            Amount = valor, 
+        if (itemPlanejadoId.HasValue)
+        {
+            // O envelope precisa ser da mesma panela (RF03: planejado vs. realizado por item).
+            var pertence = await _db.ItensPlanejados.AnyAsync(i => i.Id == itemPlanejadoId.Value && i.GroupId == groupId);
+            if (!pertence) throw new InvalidOperationException("Item planejado não pertence a este grupo");
+        }
+        var e = new Expense {
+            GroupId = groupId,
+            PayerId = payerId,
+            Descricao = descricao,
+            Amount = valor,
             Date = data,
-            PagadorNome = pagadorNome
+            PagadorNome = pagadorNome,
+            ItemPlanejadoId = itemPlanejadoId
         };
         _db.Expenses.Add(e);
         await _db.SaveChangesAsync();

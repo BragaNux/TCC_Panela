@@ -22,6 +22,85 @@ namespace Panela.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Panela.Api.Models.Auth.PasswordReset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("CodeHash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ExpiresAt");
+
+                    b.Property<bool>("Used")
+                        .HasColumnType("boolean")
+                        .HasColumnName("Used");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("UserId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Used");
+
+                    b.ToTable("PasswordResets", (string)null);
+                });
+
+            modelBuilder.Entity("Panela.Api.Models.Auth.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
+
+                    b.Property<string>("ChavePix")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ChavePix");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("Email");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("Nome");
+
+                    b.Property<DateTime?>("PasswordChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("PasswordHash");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users", (string)null);
+                });
+
             modelBuilder.Entity("Panela.Api.Models.Expenses.Expense", b =>
                 {
                     b.Property<Guid>("Id")
@@ -51,6 +130,10 @@ namespace Panela.Api.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("GroupId");
 
+                    b.Property<Guid?>("ItemPlanejadoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ItemPlanejadoId");
+
                     b.Property<string>("PagadorNome")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -65,9 +148,47 @@ namespace Panela.Api.Migrations
 
                     b.HasIndex("GroupId");
 
+                    b.HasIndex("ItemPlanejadoId");
+
                     b.HasIndex("PayerId");
 
                     b.ToTable("Expenses", (string)null);
+                });
+
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Split", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<Guid>("ExpenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ExpenseId");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("MemberId");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("integer")
+                        .HasColumnName("Mode");
+
+                    b.Property<decimal>("ShareValue")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("ShareValue");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpenseId");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("Splits", (string)null);
                 });
 
             modelBuilder.Entity("Panela.Api.Models.Friends.FriendRequest", b =>
@@ -170,6 +291,54 @@ namespace Panela.Api.Migrations
                     b.ToTable("Groups", (string)null);
                 });
 
+            modelBuilder.Entity("Panela.Api.Models.Groups.ItemPlanejado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("Categoria");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CriadoEm");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("Descricao");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("GroupId");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer")
+                        .HasColumnName("Ordem");
+
+                    b.Property<Guid?>("ResponsavelUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ResponsavelUserId");
+
+                    b.Property<decimal>("ValorPrevisto")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("ValorPrevisto");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("ResponsavelUserId");
+
+                    b.ToTable("ItensPlanejados", (string)null);
+                });
+
             modelBuilder.Entity("Panela.Api.Models.Groups.Member", b =>
                 {
                     b.Property<Guid>("Id")
@@ -200,6 +369,46 @@ namespace Panela.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("Members", (string)null);
+                });
+
+            modelBuilder.Entity("Panela.Api.Models.Groups.PlanoEvento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("Id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("AtualizadoEm");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CriadoEm");
+
+                    b.Property<DateTime?>("DataPrevista")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DataPrevista");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("GroupId");
+
+                    b.Property<string>("Local")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("Local");
+
+                    b.Property<decimal?>("OrcamentoTotal")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("OrcamentoTotal");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId")
+                        .IsUnique();
+
+                    b.ToTable("PlanosEvento", (string)null);
                 });
 
             modelBuilder.Entity("Panela.Api.Models.Notifications.Notification", b =>
@@ -245,117 +454,13 @@ namespace Panela.Api.Migrations
 
             modelBuilder.Entity("Panela.Api.Models.Auth.PasswordReset", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
+                    b.HasOne("Panela.Api.Models.Auth.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<string>("CodeHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("CodeHash");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("CreatedAt");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("ExpiresAt");
-
-                    b.Property<bool>("Used")
-                        .HasColumnType("boolean")
-                        .HasColumnName("Used");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("UserId");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "Used");
-
-                    b.ToTable("PasswordResets", (string)null);
-                });
-
-            modelBuilder.Entity("Panela.Api.Models.Expenses.Split", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("CreatedAt");
-
-                    b.Property<Guid>("ExpenseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("ExpenseId");
-
-                    b.Property<Guid>("MemberId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("MemberId");
-
-                    b.Property<int>("Mode")
-                        .HasColumnType("integer")
-                        .HasColumnName("Mode");
-
-                    b.Property<decimal>("ShareValue")
-                        .HasColumnType("decimal(18,2)")
-                        .HasColumnName("ShareValue");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ExpenseId");
-
-                    b.HasIndex("MemberId");
-
-                    b.ToTable("Splits", (string)null);
-                });
-
-            modelBuilder.Entity("Panela.Api.Models.Auth.User", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("Id");
-
-                    b.Property<string>("ChavePix")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("ChavePix");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("CreatedAt");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("Email");
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("Nome");
-
-                    b.Property<DateTime?>("PasswordChangedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("PasswordHash");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Email")
-                        .IsUnique();
-
-                    b.ToTable("Users", (string)null);
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Panela.Api.Models.Expenses.Expense", b =>
@@ -366,6 +471,11 @@ namespace Panela.Api.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Panela.Api.Models.Groups.ItemPlanejado", "ItemPlanejado")
+                        .WithMany("Despesas")
+                        .HasForeignKey("ItemPlanejadoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Panela.Api.Models.Auth.User", "Payer")
                         .WithMany("ExpensesPaid")
                         .HasForeignKey("PayerId")
@@ -374,7 +484,28 @@ namespace Panela.Api.Migrations
 
                     b.Navigation("Group");
 
+                    b.Navigation("ItemPlanejado");
+
                     b.Navigation("Payer");
+                });
+
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Split", b =>
+                {
+                    b.HasOne("Panela.Api.Models.Expenses.Expense", "Expense")
+                        .WithMany("Splits")
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Panela.Api.Models.Groups.Member", "Member")
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Expense");
+
+                    b.Navigation("Member");
                 });
 
             modelBuilder.Entity("Panela.Api.Models.Friends.FriendRequest", b =>
@@ -426,6 +557,24 @@ namespace Panela.Api.Migrations
                     b.Navigation("Creator");
                 });
 
+            modelBuilder.Entity("Panela.Api.Models.Groups.ItemPlanejado", b =>
+                {
+                    b.HasOne("Panela.Api.Models.Groups.Group", "Group")
+                        .WithMany("ItensPlanejados")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Panela.Api.Models.Auth.User", "Responsavel")
+                        .WithMany()
+                        .HasForeignKey("ResponsavelUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Group");
+
+                    b.Navigation("Responsavel");
+                });
+
             modelBuilder.Entity("Panela.Api.Models.Groups.Member", b =>
                 {
                     b.HasOne("Panela.Api.Models.Groups.Group", "Group")
@@ -445,6 +594,17 @@ namespace Panela.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Panela.Api.Models.Groups.PlanoEvento", b =>
+                {
+                    b.HasOne("Panela.Api.Models.Groups.Group", "Group")
+                        .WithOne("Plano")
+                        .HasForeignKey("Panela.Api.Models.Groups.PlanoEvento", "GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("Panela.Api.Models.Notifications.Notification", b =>
                 {
                     b.HasOne("Panela.Api.Models.Auth.User", "User")
@@ -456,34 +616,13 @@ namespace Panela.Api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Auth.PasswordReset", b =>
+            modelBuilder.Entity("Panela.Api.Models.Auth.User", b =>
                 {
-                    b.HasOne("Panela.Api.Models.Auth.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("ExpensesPaid");
 
-                    b.Navigation("User");
-                });
+                    b.Navigation("GroupsCreated");
 
-            modelBuilder.Entity("Panela.Api.Models.Expenses.Split", b =>
-                {
-                    b.HasOne("Panela.Api.Models.Expenses.Expense", "Expense")
-                        .WithMany("Splits")
-                        .HasForeignKey("ExpenseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Panela.Api.Models.Groups.Member", "Member")
-                        .WithMany()
-                        .HasForeignKey("MemberId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Expense");
-
-                    b.Navigation("Member");
+                    b.Navigation("Memberships");
                 });
 
             modelBuilder.Entity("Panela.Api.Models.Expenses.Expense", b =>
@@ -495,16 +634,16 @@ namespace Panela.Api.Migrations
                 {
                     b.Navigation("Expenses");
 
+                    b.Navigation("ItensPlanejados");
+
                     b.Navigation("Members");
+
+                    b.Navigation("Plano");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Auth.User", b =>
+            modelBuilder.Entity("Panela.Api.Models.Groups.ItemPlanejado", b =>
                 {
-                    b.Navigation("ExpensesPaid");
-
-                    b.Navigation("GroupsCreated");
-
-                    b.Navigation("Memberships");
+                    b.Navigation("Despesas");
                 });
 #pragma warning restore 612, 618
         }

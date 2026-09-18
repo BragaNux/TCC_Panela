@@ -20,7 +20,9 @@ public class AppDbContext : DbContext
     public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
     public DbSet<Notification> Notifications => Set<Notification>();
-    
+    public DbSet<PlanoEvento> PlanosEvento => Set<PlanoEvento>();
+    public DbSet<ItemPlanejado> ItensPlanejados => Set<ItemPlanejado>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -91,16 +93,66 @@ public class AppDbContext : DbContext
             entity.Property(e => e.PagadorNome).HasColumnName("PagadorNome");
             entity.Property(e => e.Date).HasColumnName("Date");
             entity.Property(e => e.CreatedAt).HasColumnName("CreatedAt");
-            
+            entity.Property(e => e.ItemPlanejadoId).HasColumnName("ItemPlanejadoId");
+
             entity.HasOne(e => e.Group)
                 .WithMany(g => g.Expenses)
                 .HasForeignKey(e => e.GroupId)
                 .OnDelete(DeleteBehavior.Cascade);
-            
+
             entity.HasOne(e => e.Payer)
                 .WithMany(u => u.ExpensesPaid)
                 .HasForeignKey(e => e.PayerId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.ItemPlanejado)
+                .WithMany(i => i.Despesas)
+                .HasForeignKey(e => e.ItemPlanejadoId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // Planejamento prévio (RF03): cabeçalho 1:1 com Group
+        modelBuilder.Entity<PlanoEvento>(entity =>
+        {
+            entity.ToTable("PlanosEvento");
+            entity.Property(e => e.Id).HasColumnName("Id");
+            entity.Property(e => e.GroupId).HasColumnName("GroupId");
+            entity.Property(e => e.DataPrevista).HasColumnName("DataPrevista");
+            entity.Property(e => e.Local).HasColumnName("Local");
+            entity.Property(e => e.OrcamentoTotal).HasColumnName("OrcamentoTotal");
+            entity.Property(e => e.CriadoEm).HasColumnName("CriadoEm");
+            entity.Property(e => e.AtualizadoEm).HasColumnName("AtualizadoEm");
+
+            entity.HasIndex(e => e.GroupId).IsUnique();
+            entity.HasOne(p => p.Group)
+                .WithOne(g => g.Plano)
+                .HasForeignKey<PlanoEvento>(p => p.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Planejamento prévio (RF03): envelopes N:1 com Group
+        modelBuilder.Entity<ItemPlanejado>(entity =>
+        {
+            entity.ToTable("ItensPlanejados");
+            entity.Property(e => e.Id).HasColumnName("Id");
+            entity.Property(e => e.GroupId).HasColumnName("GroupId");
+            entity.Property(e => e.Descricao).HasColumnName("Descricao");
+            entity.Property(e => e.Categoria).HasColumnName("Categoria");
+            entity.Property(e => e.ValorPrevisto).HasColumnName("ValorPrevisto");
+            entity.Property(e => e.ResponsavelUserId).HasColumnName("ResponsavelUserId");
+            entity.Property(e => e.Ordem).HasColumnName("Ordem");
+            entity.Property(e => e.CriadoEm).HasColumnName("CriadoEm");
+
+            entity.HasIndex(e => e.GroupId);
+            entity.HasOne(i => i.Group)
+                .WithMany(g => g.ItensPlanejados)
+                .HasForeignKey(i => i.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(i => i.Responsavel)
+                .WithMany()
+                .HasForeignKey(i => i.ResponsavelUserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
         
         // Configurar mapeamento para Split

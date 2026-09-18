@@ -78,6 +78,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<GroupService>();
+builder.Services.AddScoped<PlanService>();
 builder.Services.AddScoped<ExpenseService>();
 builder.Services.AddScoped<RateioService>();
 builder.Services.AddScoped<FriendService>();
@@ -211,11 +212,13 @@ CREATE INDEX IF NOT EXISTS ""IX_PasswordResets_User_Used"" ON ""PasswordResets""
                 ("Users", new[]{"Id","Email","PasswordHash","Nome","ChavePix","CreatedAt"}),
                 ("Groups", new[]{"Id","Nome","Descricao","CreatorId","CreatedAt","Finalizado","FinalizadoEm"}),
                 ("Members", new[]{"Id","GroupId","UserId","Status","JoinedAt"}),
-                ("Expenses", new[]{"Id","GroupId","PayerId","PagadorNome","Descricao","Amount","Date","CreatedAt"}),
+                ("Expenses", new[]{"Id","GroupId","PayerId","PagadorNome","Descricao","Amount","Date","CreatedAt","ItemPlanejadoId"}),
                 ("Splits", new[]{"Id","ExpenseId","MemberId","Mode","ShareValue","CreatedAt"}),
                 ("FriendRequests", new[]{"Id","RemetenteId","DestinatarioId","Status","CreatedAt","UpdatedAt"}),
                 ("Friendships", new[]{"UserId1","UserId2","CreatedAt"}),
-                ("Notifications", new[]{"Id","UserId","Type","Message","IsRead","CreatedAt"})
+                ("Notifications", new[]{"Id","UserId","Type","Message","IsRead","CreatedAt"}),
+                ("PlanosEvento", new[]{"Id","GroupId","DataPrevista","Local","OrcamentoTotal","CriadoEm","AtualizadoEm"}),
+                ("ItensPlanejados", new[]{"Id","GroupId","Descricao","Categoria","ValorPrevisto","ResponsavelUserId","Ordem","CriadoEm"})
             };
             foreach (var (table, cols) in checks)
             {
