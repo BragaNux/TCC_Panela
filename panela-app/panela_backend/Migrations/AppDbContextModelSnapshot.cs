@@ -425,6 +425,11 @@ namespace Panela.Api.Migrations
                     b.Property<Guid?>("GroupId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("GrupoNome")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("GrupoNome");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean")
                         .HasColumnName("IsRead");
@@ -444,6 +449,10 @@ namespace Panela.Api.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("UserId");
+
+                    b.Property<decimal?>("Valor")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("Valor");
 
                     b.HasKey("Id");
 

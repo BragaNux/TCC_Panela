@@ -18,7 +18,7 @@ public class NotificationsController : ControllerBase
     public async Task<ActionResult> List([FromQuery] int limit = 50)
     {
         var list = await _notifications.ListAsync(UserId, Math.Clamp(limit, 1, 200));
-        return Ok(list.Select(n => new { n.Id, n.Type, n.Message, n.IsRead, n.CreatedAt, n.GroupId }));
+        return Ok(list.Select(n => new { n.Id, n.Type, n.Message, n.IsRead, n.CreatedAt, n.GroupId, n.Valor, n.GrupoNome }));
     }
 
     [HttpGet("unread-count")]

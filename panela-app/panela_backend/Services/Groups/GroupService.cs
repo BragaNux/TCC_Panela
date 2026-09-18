@@ -43,6 +43,25 @@ public class GroupService
             .FirstOrDefaultAsync(g => g.Id == id);
     }
 
+    /// <summary>
+    /// Membros visíveis na aba "Pessoas": ativos e convidados (Pending).
+    /// Inactive fica de fora. Consulta <c>Members</c> direto em vez de
+    /// <see cref="ObterAsync"/>, que filtra só Active e é usado por outros
+    /// fluxos (PDF, IA, cálculo) que dependem desse comportamento.
+    /// Devolve null se a panela não existe.
+    /// </summary>
+    public async Task<List<Member>?> ListarMembrosAsync(Guid groupId)
+    {
+        var existe = await _db.Groups.AnyAsync(g => g.Id == groupId);
+        if (!existe) return null;
+        return await _db.Members
+            .Where(m => m.GroupId == groupId && (m.Status == MemberStatus.Active || m.Status == MemberStatus.Pending))
+            .Include(m => m.User)
+            .OrderBy(m => m.Status == MemberStatus.Active ? 0 : 1)
+            .ThenBy(m => m.JoinedAt)
+            .ToListAsync();
+    }
+
     public async Task EntrarAsync(Guid groupId, Guid userId)
     {
         var existe = await _db.Members.FirstOrDefaultAsync(m => m.GroupId == groupId && m.UserId == userId);
@@ -92,7 +111,8 @@ public class GroupService
             userId,
             "group_invite",
             $"{requesterNome} convidou você para o grupo '{g.Nome}'. Aceite ou recuse o convite.",
-            groupId
+            groupId,
+            grupoNome: g.Nome
         );
     }
 
@@ -123,7 +143,7 @@ public class GroupService
             var user = await _db.Users.FindAsync(userId);
             var membrosAtivos = await _db.Members.Where(m => m.GroupId == groupId && m.Status == MemberStatus.Active && m.UserId != userId).Select(m => m.UserId).ToListAsync();
             foreach (var uid in membrosAtivos)
-                await _notifications.AddAsync(uid, "member_joined", $"{user?.Nome ?? "Um usuário"} aceitou o convite e entrou no grupo '{g.Nome}'.", groupId);
+                await _notifications.AddAsync(uid, "member_joined", $"{user?.Nome ?? "Um usuário"} aceitou o convite e entrou no grupo '{g.Nome}'.", groupId, grupoNome: g.Nome);
         }
         return true;
     }
@@ -150,7 +170,7 @@ public class GroupService
         var membros = await _db.Members.Where(m => m.GroupId == groupId && m.Status == MemberStatus.Active).Select(m => m.UserId).ToListAsync();
         foreach (var uid in membros)
         {
-            await _notifications.AddAsync(uid, "group_finalized", $"Grupo '{g.Nome}' foi finalizado");
+            await _notifications.AddAsync(uid, "group_finalized", $"Grupo '{g.Nome}' foi finalizado", groupId, grupoNome: g.Nome);
         }
         return g;
     }

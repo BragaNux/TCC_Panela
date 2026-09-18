@@ -28,4 +28,18 @@ public class Notification
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public Guid? GroupId { get; set; }
+
+    /// <summary>
+    /// Impacto financeiro pro destinatário, em reais (ex.: a cota dele numa
+    /// despesa nova). Nulo quando a notificação não tem valor associado.
+    /// </summary>
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? Valor { get; set; }
+
+    /// <summary>
+    /// Nome da panela no momento da notificação (desnormalizado pra tela
+    /// "Novidades" não precisar buscar o grupo nem fazer regex na mensagem).
+    /// </summary>
+    [MaxLength(200)]
+    public string? GrupoNome { get; set; }
 }

@@ -9,7 +9,7 @@ public class NotificationService
     private readonly AppDbContext _db;
     public NotificationService(AppDbContext db){ _db = db; }
 
-    public async Task<Notification> AddAsync(Guid userId, string type, string message, Guid? groupId = null)
+    public async Task<Notification> AddAsync(Guid userId, string type, string message, Guid? groupId = null, decimal? valor = null, string? grupoNome = null)
     {
         var n = new Notification
         {
@@ -19,7 +19,9 @@ public class NotificationService
             Message = message,
             IsRead = false,
             CreatedAt = DateTime.UtcNow,
-            GroupId = groupId
+            GroupId = groupId,
+            Valor = valor,
+            GrupoNome = grupoNome
         };
         _db.Notifications.Add(n);
         await _db.SaveChangesAsync();
