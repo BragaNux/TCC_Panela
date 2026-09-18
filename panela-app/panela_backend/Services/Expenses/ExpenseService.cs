@@ -35,12 +35,16 @@ public class ExpenseService
         _db.Expenses.Add(e);
         await _db.SaveChangesAsync();
         var membros = await _db.Members.Where(m => m.GroupId == groupId).ToListAsync();
+        // Cota de cada membro (por UserId), já em reais — vai na notificação
+        // como "impacto financeiro" pra tela Novidades não precisar recalcular.
+        var cotaPorUser = new Dictionary<Guid, decimal>();
         if (splits == null || splits.Count == 0)
         {
             var cota = valor / Math.Max(membros.Count, 1);
             foreach (var m in membros)
             {
                 _db.Splits.Add(new Split { ExpenseId = e.Id, MemberId = m.Id, Mode = SplitMode.Equal, ShareValue = cota });
+                cotaPorUser[m.UserId] = cota;
             }
         }
         else
@@ -56,6 +60,7 @@ public class ExpenseService
                     _ => SplitMode.Equal
                 };
                 _db.Splits.Add(new Split { ExpenseId = e.Id, MemberId = membro.Id, Mode = mode, ShareValue = s.ShareValue });
+                cotaPorUser[s.UserId] = s.ShareValue;
             }
         }
         await _db.SaveChangesAsync();
@@ -63,7 +68,17 @@ public class ExpenseService
         var grupo = await _db.Groups.FindAsync(groupId);
         foreach (var m in membros.Where(m => m.UserId != payerId))
         {
-            await _notifications.AddAsync(m.UserId, "new_expense", $"Nova despesa em '{grupo?.Nome}': {descricao} por {pagador?.Nome}");
+            // Membro sem split nessa despesa (divisão customizada que não o
+            // incluiu) recebe aviso sem valor: a parte dele não mudou.
+            decimal? cotaMembro = cotaPorUser.TryGetValue(m.UserId, out var c) ? c : null;
+            await _notifications.AddAsync(
+                m.UserId,
+                "new_expense",
+                $"Nova despesa em '{grupo?.Nome}': {descricao} por {pagador?.Nome}",
+                groupId,
+                valor: cotaMembro,
+                grupoNome: grupo?.Nome
+            );
         }
         return e;
     }

@@ -204,6 +204,8 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Message).HasColumnName("Message");
             entity.Property(e => e.IsRead).HasColumnName("IsRead");
             entity.Property(e => e.CreatedAt).HasColumnName("CreatedAt");
+            entity.Property(e => e.Valor).HasColumnName("Valor");
+            entity.Property(e => e.GrupoNome).HasColumnName("GrupoNome");
             entity.HasIndex(e => new { e.UserId, e.IsRead });
             entity.HasOne(n => n.User)
                 .WithMany()

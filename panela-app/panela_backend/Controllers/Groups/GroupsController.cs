@@ -98,9 +98,11 @@ public class GroupsController : ControllerBase
     [HttpGet("{id}/members")]
     public async Task<ActionResult> Membros([FromRoute] Guid id)
     {
-        var g = await _groups.ObterAsync(id);
-        if (g == null) return NotFound();
-        return Ok(g.Members.Select(m => new { m.UserId, Nome = m.User!.Nome, Email = m.User!.Email, ChavePix = m.User!.ChavePix, m.Status, m.JoinedAt }));
+        // Inclui convidados pendentes (status 0) além dos ativos (status 1),
+        // ativos primeiro — o cliente decide como exibir via `status`.
+        var membros = await _groups.ListarMembrosAsync(id);
+        if (membros == null) return NotFound();
+        return Ok(membros.Select(m => new { m.UserId, Nome = m.User!.Nome, Email = m.User!.Email, ChavePix = m.User!.ChavePix, m.Status, m.JoinedAt }));
     }
 
     [HttpPost("{id}/invite/accept")]

@@ -15,7 +15,12 @@ public class RateioService
         {
             saldos[d.PayerId] += d.Amount;
         }
-        var splits = await _db.Splits.Where(s => s.Member.GroupId == groupId).ToListAsync();
+        // Include obrigatório: sem ele s.Member vem null e o acesso abaixo
+        // estoura NullReferenceException (mesmo padrão de CalculationService).
+        var splits = await _db.Splits
+            .Include(s => s.Member)
+            .Where(s => s.Member.GroupId == groupId)
+            .ToListAsync();
         foreach (var s in splits)
         {
             saldos[s.Member.UserId] -= s.ShareValue;

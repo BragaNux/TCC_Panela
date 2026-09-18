@@ -216,7 +216,7 @@ CREATE INDEX IF NOT EXISTS ""IX_PasswordResets_User_Used"" ON ""PasswordResets""
                 ("Splits", new[]{"Id","ExpenseId","MemberId","Mode","ShareValue","CreatedAt"}),
                 ("FriendRequests", new[]{"Id","RemetenteId","DestinatarioId","Status","CreatedAt","UpdatedAt"}),
                 ("Friendships", new[]{"UserId1","UserId2","CreatedAt"}),
-                ("Notifications", new[]{"Id","UserId","Type","Message","IsRead","CreatedAt"}),
+                ("Notifications", new[]{"Id","UserId","Type","Message","IsRead","CreatedAt","GroupId","Valor","GrupoNome"}),
                 ("PlanosEvento", new[]{"Id","GroupId","DataPrevista","Local","OrcamentoTotal","CriadoEm","AtualizadoEm"}),
                 ("ItensPlanejados", new[]{"Id","GroupId","Descricao","Categoria","ValorPrevisto","ResponsavelUserId","Ordem","CriadoEm"})
             };
