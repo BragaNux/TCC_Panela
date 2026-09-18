@@ -53,7 +53,13 @@ class _FriendsBodyState extends State<_FriendsBody> {
   }
 
   Future<void> _openInviteDialog(FriendsViewModel viewModel) async {
-    final sent = await showSendInviteDialog(context, viewModel);
+    final sent = await showSendInviteDialog(
+      context,
+      onSend: (email) async {
+        final ok = await viewModel.sendInvite(email);
+        return ok ? null : (viewModel.inviteError ?? 'Não foi possível enviar o convite.');
+      },
+    );
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Convite enviado com sucesso.')),

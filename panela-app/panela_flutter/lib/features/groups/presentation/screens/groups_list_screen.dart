@@ -22,20 +22,13 @@ import 'group_detail_screen.dart';
 /// `GroupDetailScreen` (1b) de ponta a ponta contra o backend real — cards
 /// básicos com nome + total, usando os tokens de design já existentes. Ver
 /// `PROGRESS.md`.
+///
+/// Espera um `GroupsListViewModel` provido acima (é `RootShell` quem cria e
+/// mantém — assim a rota modal "Nova panela" consegue pedir `refresh()`
+/// quando cria uma panela, já que o `IndexedStack` mantém esta aba viva e
+/// ela não recarrega sozinha ao voltar).
 class GroupsListScreen extends StatelessWidget {
   const GroupsListScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => GroupsListViewModel(),
-      child: const _GroupsListBody(),
-    );
-  }
-}
-
-class _GroupsListBody extends StatelessWidget {
-  const _GroupsListBody();
 
   @override
   Widget build(BuildContext context) {

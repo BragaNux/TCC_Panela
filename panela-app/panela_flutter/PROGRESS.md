@@ -24,7 +24,7 @@ antigo fica intocado como referência/legado).
 
 - **Novo projeto**: `panela_flutter/` (Dart package `panela_flutter`, org
   `host.panela`), irmão de `panela_mobile/` (RN, legado intocado) e
-  `panela_backend/` (C#, ainda não reorganizado).
+  `panela_backend/` (C#, já reorganizado por domínio).
 - **Arquitetura**: feature-first, MVVM por feature. Pastas em
   `lib/features/{auth,dashboard,groups,expenses,friends,profile,notifications}/`
   com `data/`, `presentation/viewmodels/`, `presentation/screens/`,
@@ -248,10 +248,59 @@ antigo fica intocado como referência/legado).
     de carregamento/erro do resumo do perfil, pra não desaparecer se a
     chamada de rede falhar (mesmo raciocínio de teste que motivou isso, ver
     `widget_test.dart` abaixo).
+- `lib/features/groups/` também tem a tela 1h (`CreateGroupScreen`, rota
+  modal do "+", substituiu o placeholder mantendo a abertura via
+  `fullscreenDialog: true` em `RootShell`):
+  - `data/group_repository.dart` ganhou `createGroup(nome, descricao,
+    membrosUserIds)` (`POST /api/groups`, espelha `CriarGrupoDto`, devolve
+    `Group`).
+  - `presentation/viewmodels/create_group_viewmodel.dart`
+    (`CreateGroupViewModel`) — carrega os amigos via
+    `FriendRepository.fetchFriends()` (reuso da feature `friends`, sem
+    endpoint novo), guarda `nome`/`descricao`/ids marcados (`Set`), expõe
+    os rótulos prontos do `.dc.html` (`peopleCountLabel` "N pessoas",
+    `summaryLabel` "Você + N pessoas"/"Só você por enquanto — pode convidar
+    depois", `splitLabel` "divisão igual entre N"), `canSubmit` (só nome
+    obrigatório), `submit()` (devolve o `Group` criado, `membrosUserIds`
+    `null` quando ninguém foi marcado) e `sendFriendInvite(email)` (convite
+    de **amizade**, não entrada na panela). O estado da lista de amigos
+    (`friendsStatus`/`friendsError`) é separado do `submitError` de
+    propósito: se `GET /api/friends/list` falhar, a tela continua usável
+    (dá pra abrir a panela só com você).
+  - `presentation/widgets/`: `create_group_header.dart` (faixa `ink`:
+    fechar + "Nova panela", "NOME" e o nome como `TextField` 26/700 sobre
+    sublinhado 2px `#4ec294` — mesmo herói editável de `ExpenseHeader`, mas
+    sem `IntrinsicWidth`/`Row`: o `.dc.html` da 1h desenha o sublinhado na
+    largura toda, então o campo fica direto na `Column`, largura já finita),
+    `create_group_description_card.dart` (título + badge "opcional" + ajuda
+    + textarea radius 13 `minHeight 76`, `maxLines: null`),
+    `create_group_people_card.dart` ("Quem entra na panela" + contador,
+    `AppCard` com "Você" fixo em `Opacity(.65)` marcado e sem `InkWell`,
+    uma linha por amigo com o checkbox 26 radius 9 do handoff — `_Checkbox`
+    local, não o `Checkbox` do Material —, estados de loading/erro/vazio
+    inline no próprio cartão, e o rodapé "Convidar por e-mail" como última
+    linha do cartão, como no frame).
+  - `presentation/screens/create_group_screen.dart` — rodapé fixo
+    (`bottomNavigationBar`, mesmo padrão de 1c) com a linha de resumo e o
+    `AppButton` `dark` 52 "Abrir panela" + `cooking-pot`. Ao salvar:
+    `pushReplacement<void, bool>(GroupDetailScreen, result: true)` — a rota
+    modal some da pilha (voltar da panela cai no `RootShell`) **e** o
+    `Future` do `push` original completa com `true`, que é o gancho que
+    `RootShell` usa pra recarregar a aba Panelas (ver abaixo).
+  - `RootShell` agora cria e provê o `GroupsListViewModel` (antes era
+    `GroupsListScreen` que criava o seu) — o `IndexedStack` mantém a aba
+    viva, então ela não recarrega sozinha ao voltar; `_openCreateGroup`
+    faz `await push<bool>` e chama `refresh()` quando recebe `true`.
+    `GroupsListScreen` passou a só consumir o provider.
+  - `showSendInviteDialog` (`friends/presentation/widgets/send_invite_dialog.dart`)
+    foi generalizado pra não depender de `FriendsViewModel`: recebe
+    `onSend: Future<String?> Function(String email)` (mensagem de erro ou
+    `null`) e um `description` opcional — 1e passa o `sendInvite` do seu
+    viewmodel, 1h passa `CreateGroupViewModel.sendFriendInvite` com um texto
+    que deixa explícito que é convite de amizade e que a pessoa só entra na
+    lista depois de aceitar. O diálogo cuida do próprio estado de loading.
 - `lib/features/dashboard/` — ainda só placeholder (`DashboardScreen`,
-  tela 1a, "Início/Saldo" — próxima da ordem sugerida); dentro de `groups`,
-  `CreateGroupScreen` (rota modal do "+", tela 1h) também continua
-  placeholder.
+  tela 1a, "Início/Saldo"); `notifications` (1i) ainda não existe.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
   modal do "+", link pro style guide; agora envolve o harness num
   `ChangeNotifierProvider<AuthViewModel>` porque a aba Perfil passou a
@@ -259,10 +308,12 @@ antigo fica intocado como referência/legado).
   Panelas/Perfil já batem em rede de verdade via `ApiClient`),
   `auth_flow_test.dart` (AuthGate + LoginScreen com um `AuthRepository`
   fake, sem rede), `share_bar_test.dart` (regressão do bug de altura zero
-  no `ShareBar` — ver "Armadilhas" abaixo) e `add_expense_viewmodel_test.dart`
-  (os 3 modos de divisão da 1c, sem rede).
+  no `ShareBar` — ver "Armadilhas" abaixo), `add_expense_viewmodel_test.dart`
+  (os 3 modos de divisão da 1c, sem rede) e `create_group_viewmodel_test.dart`
+  (contadores/resumo, toggle, gate do botão e payload do `POST /api/groups`
+  da 1h, com `FriendRepository`/`GroupRepository` fakes por subclasse).
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test` (15 testes).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (23 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
@@ -386,6 +437,30 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   esse requisito de largura finita, então o padrão "funcionou pro primeiro
   caso" engana.
 
+- **`GET /api/groups/{id}/members` só devolve membros ativos** —
+  `GroupService.ObterAsync` faz `.Include(g => g.Members.Where(m => m.Status
+  == MemberStatus.Active))`, então quem foi convidado pela tela 1h
+  (`membrosUserIds` → `ConvidarMembroAsync` → `Member` com `Status =
+  Pending` + notificação `group_invite`) **não aparece nem como pendente**
+  na aba Pessoas da panela recém-criada — só depois de aceitar o convite.
+  A spec desta etapa supunha que apareceria como pendente; não aparece.
+  Confirmado direto no Postgres (`select ... from "Members"` mostrou a
+  linha `Status=0` da Marina) e logando como ela (`GET /api/notifications`
+  tem o `group_invite` da panela nova). A tela avisa com um `SnackBar` ao
+  abrir a panela ("N convite(s) enviado(s) — cada pessoa entra quando
+  aceitar") pra não parecer que a seleção se perdeu. Se um dia a aba
+  Pessoas precisar listar pendentes, é lacuna de backend (novo parâmetro
+  ou endpoint), não de tela.
+- **Aba viva no `IndexedStack` não recarrega sozinha**: a lista "Panelas"
+  não sabia que uma panela tinha sido criada pelo "+" (rota modal aberta
+  por `RootShell`, fora da árvore da aba). Resolvido sem `GlobalKey` nem
+  singleton: o viewmodel da aba sobe pro `RootShell` (`ChangeNotifierProvider
+  .value`), e a rota modal completa com `true` via
+  `pushReplacement(..., result: true)` — o `Future` do `push` original
+  completa no momento da substituição (não quando a tela seguinte fecha),
+  então o `refresh()` roda enquanto o usuário ainda está na
+  `GroupDetailScreen` e a lista já está fresca quando ele volta. Padrão a
+  repetir em qualquer outra rota modal que altere dado de uma aba.
 - **Bug de backend encontrado, não corrigido (fora do escopo de
   `mobile-flutter`)**: avatares (`GET /avatars/{userId}.jpg`, servido por
   `app.UseStaticFiles()`) nunca ganham cabeçalho `Access-Control-Allow-Origin`,
@@ -618,10 +693,63 @@ as evidências foram screenshots reais da janela do Chrome (mesmo processo
 de automação via PowerShell/`user32.dll` já documentado abaixo), não só
 inspeção de widget tree.
 
-**Próximo passo**: Nova panela (1h) → Novidades (1i) → Início (1a) por
-último (o endpoint já existe, mas as outras telas testam mais coisa nova
-cada uma). `ApiClient`, `GroupRepository`/`GroupDetailViewModel`,
-`AddExpenseViewModel`, `FriendsViewModel` e agora `ProfileViewModel` já
+**Concluído**: tela "Nova panela" (1h) — `CreateGroupScreen` +
+`CreateGroupViewModel` + `GroupRepository.createGroup` +
+`CreateGroupHeader`/`CreateGroupDescriptionCard`/`CreateGroupPeopleCard`.
+Substituiu o placeholder mantendo a abertura como rota modal
+(`fullscreenDialog: true`) pelo "+" do `RootShell`. Não precisou de
+nenhuma lacuna de backend: `POST /api/groups` já aceitava
+`membrosUserIds` e `GET /api/friends/list` já existia. Decisões tomadas:
+
+- Lista de pessoas selecionáveis = amigos (`FriendRepository.fetchFriends`
+  reaproveitado da 1e). "Você" é fixo/marcado/não clicável e o backend
+  já torna o criador membro ativo, então nunca vai no payload.
+- Sublinhado do nome na largura toda (como o `.dc.html` da 1h), não
+  abraçando o texto como o "VALOR TOTAL" da 1c — por isso o campo fica
+  direto na `Column` e não precisou do `IntrinsicWidth` (ver "O que já
+  existe"). Hint do campo é o exemplo do frame ("Churrasco do fim de
+  semana").
+- "Convidar por e-mail" reusa `showSendInviteDialog` (generalizado pra
+  receber um callback em vez do `FriendsViewModel`) e manda **convite de
+  amizade**; o texto do diálogo e o `SnackBar` de sucesso deixam claro que
+  a pessoa só aparece na lista depois de aceitar — não é "adicionar à
+  panela".
+- Ao salvar: `pushReplacement` pra `GroupDetailScreen` com `result: true`
+  → `RootShell` recarrega a aba Panelas (viewmodel hoisted, ver
+  "Armadilhas"). `SnackBar` "Panela aberta. N convite(s) enviado(s) — cada
+  pessoa entra quando aceitar" só quando alguém foi marcado, porque a aba
+  Pessoas não lista pendentes (ver "Armadilhas").
+- Erro ao carregar amigos fica inline no cartão (com "Tentar de novo") e
+  não bloqueia o botão — dá pra abrir a panela só com você.
+
+Validado de ponta a ponta contra o backend real (Docker, usuário
+`gabriel_test1@example.com`, que tem 2 amigos): login → "+" → tela
+renderizou igual ao frame 1h (header, cartão Descrição, "Você" +
+2 amigos vindos de `GET /api/friends/list`, rodapé) → digitei nome e
+descrição, marquei a Marina (contador "2 pessoas", resumo "Você + 1
+pessoa · divisão igual entre 2", botão habilitou) → "Abrir panela" →
+caiu na `GroupDetailScreen` da panela certa → `GET /api/groups` passou a
+listar "Sitio do Leo" com a descrição digitada, e no Postgres a Marina
+tem `Members.Status=0` + notificação `group_invite` → voltar → aba
+Panelas já mostrava a panela nova (3 cards), sem pull-to-refresh. Repeti
+com "Segunda panela" marcando o outro amigo: `SnackBar` de "1 convite
+enviado" apareceu sobre a panela aberta e a lista voltou com 4 cards.
+Diálogo "Convidar por e-mail" testado nos dois caminhos (abre com o texto
+de amizade; e-mail de quem já é amiga devolve a mensagem de negócio da API
+inline). Chrome estava em tema escuro do sistema, então as capturas saíram
+com `AppColors.dark` — mesmo layout, tokens equivalentes. Evidências:
+screenshots reais da janela do Chrome (mesma automação PowerShell das
+telas anteriores; desta vez precisou de `ShowWindow(SW_RESTORE)` antes do
+`MoveWindow`, porque janela maximizada ignora o redimensionamento).
+`flutter analyze` limpo, `flutter test` com 23 testes (8 novos).
+
+**Próximo passo**: Novidades (1i) → Início (1a) por último (o endpoint
+já existe, mas as outras telas testam mais coisa nova cada uma). A 1i
+vai precisar da lacuna de backend nº 3 do handoff README (`valor` e
+`grupoNome` na notificação) — ou cortar a linha de impacto financeiro do
+design, como o próprio README autoriza. `ApiClient`,
+`GroupRepository`/`GroupDetailViewModel`, `AddExpenseViewModel`,
+`FriendsViewModel`, `ProfileViewModel` e agora `CreateGroupViewModel` já
 dão o padrão a seguir pra qualquer feature nova que precise de dado
 autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
 "Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.
@@ -637,9 +765,12 @@ diferentes (caso do Flutter Web local hoje; caso provável de um deploy
 futuro também). Vale reportar pro usuário/`backend-dotnet` decidir quando
 corrigir — não é urgente pra continuar a migração (mobile não é afetado).
 
-**Reorganização do backend C#** (Controllers/Services/Models por
-domínio, sem Clean Architecture formal): pedido separado do usuário,
-ainda não iniciado — é um projeto à parte, não bloqueia o Flutter.
+**Reorganização do backend C#** (Controllers/Services/Models/DTOs por
+domínio, sem Clean Architecture formal): feita em sessão separada
+(commit "Reorganizar backend C# por dominio") — os caminhos citados neste
+arquivo (`Controllers/Groups/GroupsController.cs`,
+`Services/Groups/GroupService.cs`, `DTOs/Groups/GroupDtos.cs` etc.) já
+são os novos.
 
 ## Como continuar em outra máquina
 

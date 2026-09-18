@@ -14,6 +14,25 @@ class GroupRepository {
     return data.map((e) => Group.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// `POST /api/groups` — espelha `CriarGrupoDto` (`nome`, `descricao`,
+  /// `membrosUserIds`). O criador vira membro ativo automaticamente; cada id
+  /// em [membrosUserIds] recebe um convite (`GroupService.ConvidarMembroAsync`,
+  /// status `Pending` até a pessoa aceitar) — por isso a aba "Pessoas" da
+  /// panela recém-criada pode mostrar menos gente do que foi selecionada na
+  /// tela 1h, isso é esperado. Devolve o `GrupoDto` da panela criada.
+  Future<Group> createGroup({
+    required String nome,
+    required String descricao,
+    List<String>? membrosUserIds,
+  }) async {
+    final data = await _client.post('/api/groups', {
+      'nome': nome,
+      'descricao': descricao,
+      'membrosUserIds': membrosUserIds,
+    }) as Map<String, dynamic>;
+    return Group.fromJson(data);
+  }
+
   Future<Group> fetchGroup(String groupId) async {
     final data = await _client.get('/api/groups/$groupId') as Map<String, dynamic>;
     return Group.fromJson(data);
