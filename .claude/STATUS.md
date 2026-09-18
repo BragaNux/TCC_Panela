@@ -1,90 +1,81 @@
-# Status — 2026-09-18
+# Status — 2026-09-18 (madrugada, sessão autônoma)
 
 ## Onde parei
-Migração Flutter com 5 das 9 telas do redesenho prontas e validadas
-contra o backend real (Login 1g, Panela aberta 1b, Nova despesa 1c,
-Amigos 1e, Perfil 1f). Backend reorganizado por domínio (`Auth/`,
-`Groups/`, `Expenses/`, `Friends/`, `Reports/`, `Notifications/`, `Ai/`,
-`Diagnostics/`, `Services/Shared/`) sem mudança de comportamento, já em
-`main`. Três lacunas de backend fechadas nesta rodada: saldo/chavePix/
-panelasJuntas em `GET /api/friends/list`, `createdAt`/`passwordChangedAt`
-no `UserDto` + `GET /api/reports/me/profile-summary`, e ordem
-`UseCors` → `UseStaticFiles` (avatar não renderizava no Flutter Web).
-Dois artifacts publicados pra revisão do autor: "Protocolo Panela"
-(instrumento SUS + Likert + roteiro de tarefas + TCLE) e "Diferenciais
-Panela" (pesquisa competitiva Splitwise/Tricount/outros + 2 citações
-acadêmicas novas verificadas: Lee & Bellini CHI 2025; Alenazi & Sas BCS
-HCI 2023). `main` está 8 commits à frente de `origin/main` — **nada foi
-pushado** (regra: push só com confirmação do usuário).
+Usuário dormindo; sessão rodando em Fable 5.1 com autorização pra
+"resolver o máximo". Estado de `main` (nada pushado — 16 commits à frente
+de `origin/main`):
+- **Flutter**: 7 das 9 telas do redesenho prontas e validadas no Chrome
+  contra a API real (1g, 1b, 1c, 1e, 1f, 1h) **+ RF03 completo** (feature
+  `planning/`: PlanScreen, card "Orçamento" na aba Resumo, IA de sugestão
+  com aceite em lote, vínculo despesa→envelope na Nova despesa). 41 testes.
+  **Início/Saldo (1a) em implementação agora** (agente em background).
+- **Backend**: reorganizado por domínio; RF03 (`PlanoEvento`,
+  `ItemPlanejado`, `Expense.ItemPlanejadoId`, `api/groups/{id}/plan`, IA
+  estruturada com fallback); membros pendentes visíveis em `/members`;
+  `/rateio` sem NRE; notificação com `valor`/`grupoNome`. **Em worktree
+  agora**: `groupId` em `pendencias` do `me/summary` + divisão automática só
+  entre membros ativos (sem migration; validar com curl após merge e
+  `docker compose up -d --build api`).
+- **TCC**: 2 commits aplicados (`a2b790c` correções/forma; `34ca188`
+  redação/coerência com RF03/tempo verbal) + 5 refs novas no `.bib`.
+  Compila limpo, 27 páginas, 0 refs indefinidas. Artifacts pro autor:
+  "Protocolo Panela" (SUS+Likert+tarefas+TCLE), "Diferenciais Panela"
+  (pesquisa competitiva), "Revisão de Banca Panela" (achados + 14 quick
+  wins — os de forma/coerência já aplicados; os de **parâmetros de
+  pesquisa** da seção 3.8 — n=5, limiar 80%, plano de análise, TCLE —
+  ficaram pro autor decidir).
 
 ## Última decisão importante
-Usar o modelo Fable 5.1 (crédito promocional que expira 2026-09-19) só
-em tarefas que justificam raciocínio de fronteira — reorganização do
-backend e pesquisa competitiva — e Sonnet no que é compilação/execução
-bem especificada. O crédito só é consumido depois que os limites de
-sessão/semana batem 100% (ambos reiniciam até sábado 6h), então uso
-pesado hoje não tem custo real. Também decidido: o `PasswordChangedAt`
-em `AuthController`/`AuthService` foi aprovado explicitamente pelo
-usuário (única mudança em auth desta rodada).
+RF03 modelado como "envelopes por item" (aprovado pelo usuário). Acerto
+de pendência na tela Início modelado como despesa-transferência
+(`POST /api/expenses` com split fixo pro credor) por não existir endpoint
+de acerto — decisão do agente, documentada no PROGRESS.md; se o autor
+preferir uma entidade `Pagamento`, é trabalho de backend futuro. Nada em
+auth foi tocado nesta madrugada.
 
 ## Bloqueios
-Nenhum técnico. Atenção: a sessão do host (VSCode) caiu duas vezes
-hoje derrubando agentes em background — o transcript deles sobrevive e
-dá pra retomar via SendMessage, mas conferir `git status` antes de
-assumir que algo se perdeu. Docker Desktop precisa estar aberto pra
-`docker compose -f panela-app/docker-compose.dev.yml up -d --build`
-(Postgres dev tem dados seed: `gabriel_test1@example.com` /
-`marina_test1@example.com` / `convite_test1@example.com`, senha
-`senha123`, panelas "Churrasco de formatura" e "Viagem"). Bug
-pré-existente conhecido e não corrigido: `GET /api/rateio/group/{id}`
-lança `NullReferenceException` (falta `.Include(s => s.Member)` em
-`RateioService`) — endpoint legado superado por `/api/reports`.
-`panela_backend/` não tem `.gitignore`; `bin/`/`obj/` aparecem como
-untracked — nunca commitar esses.
+Nenhum. Container `panela-api-dev` reflete `main` até o merge do worktree
+de backend pendente (depois: rebuild `api`). Postgres dev tem dados de
+teste extras (panelas "Sitio do Leo"/"Segunda panela", plano do
+"Churrasco" com 6 envelopes e uma despesa de R$380 vinculada, usuário
+`rf03_nonmember_*`) — inofensivos; `docker compose down -v` zera.
+`panela_backend/` sem `.gitignore` (`bin/`/`obj/` untracked — nunca
+commitar). Host VSCode caiu 2x hoje: agentes retomam via SendMessage.
 
 ## Próximo passo sugerido
-1. **Nova panela (1h)** — próxima da ordem; sem ela o roteiro de teste
-   de usabilidade (Tarefa 2) não roda. Depois: Novidades (1i) → Início
-   (1a) → tema escuro.
-2. **RF03 (planejamento prévio: evento, orçamento, responsabilidades)**
-   é "Must Have" no MoSCoW do TCC mas **não existe em nenhuma camada**
-   (nem model, nem endpoint, nem tela). É o maior risco de banca
-   identificado — o diferencial mais citado no texto não roda. Precisa
-   de decisão de produto do autor antes de implementar (não inventar
-   regra de negócio); ver "Diferenciais Panela" #1 e #4 pra o desenho
-   sugerido (orçamento por categoria estilo "envelope", mental
-   accounting).
-3. Ligar o card "Planejar com IA" da aba Resumo (1b) ao endpoint
-   `/api/ai/group/{id}/summary` que já existe — hoje é placeholder.
-4. Quando o usuário pedir: `git push` dos 8 commits locais.
+1. Terminar **Início (1a)** → verificar/commitar → **Novidades (1i)**
+   (backend pronto: `valor`/`grupoNome`; convite: `POST
+   /api/groups/{id}/invite/accept|decline`) → **tema escuro** (tokens
+   `AppColors.dark` existem; falta `ThemeMode` persistido + switch do
+   Perfil) → `/checkpoint`.
+2. Merge do worktree de backend (groupId/split ativos) + rebuild + curl.
+3. Pequenos restos no TCC (só via `tcc-latex`): "mantendo a lógica
+   validada" em Resultados; Resumo/Abstract ainda dizem que o planejamento
+   prévio "será" implementado (reescrever junto com os resultados finais);
+   Figuras 3 (ER) e 4 (fluxo) precisam ganhar as entidades/nó de
+   planejamento (são imagens — trabalho do autor).
+4. Quando o usuário acordar: decidir os parâmetros de pesquisa da 3.8,
+   revisar os 3 artifacts, e autorizar `git push`.
 
-**TCC pausado por decisão do usuário**: teste de usabilidade e
-Considerações Finais só depois da migração 100% completa. O
-instrumento já está pronto (artifact "Protocolo Panela"); a pesquisa
-competitiva sugere um ajuste de redação em "soluções atuais tratam de
-forma fragmentada" (contraexemplo real: Split Circle) — decisão de
-redação é do autor via `tcc-latex`, ainda não aplicada.
+**TCC pausado** continua valendo pra teste de usabilidade e Considerações
+Finais (só após migração 100% e teste real). Instrumento já pronto.
 
 ## TCC — página atual
-Sem alteração em `main.tex` nesta rodada. Estado: Resumo/Abstract,
-Introdução, Fundamentação Teórica (9 subseções, inclui LGPD e
-Gneezy/Haruvy/Yafe 2004 — reverificada, correta), Método completo
-(MoSCoW, arquitetura, ER, navegação, plano de validação com SUS) e
-Resultados parciais escritos. **Única seção vazia: Considerações
-Finais.** Compila limpo com MiKTeX (`latexmk -pdf
--interaction=nonstopmode -halt-on-error main.tex`). Pendências mapeadas
-que ainda não estão no `.tex`: tradução validada do SUS (Lourenço,
-Carmona & Lopes 2022) e as 2 citações novas de HCI — todas precisam de
-entrada em `referencias.bib` antes de citar. Página auxiliar de IA no
-fim do arquivo continua dentro de `\iffalse...\fi`.
+27 páginas. Seções com conteúdo real: Resumo/Abstract, Introdução,
+Fundamentação (9 subseções; LGPD é a **2.8**), Método (MoSCoW agora com
+RF09/RF10/RNF04; stack "adotada"; modelagem cita PlanoEvento/ItemPlanejado;
+limitação explícita do estudo), Resultados parciais (nomeia Claude Haiku
+4.5; módulo de planejamento como "em integração"). **Única seção vazia:
+Considerações Finais.** `.bib` tem `lourencoCarmonaLopes2022`,
+`leeBellini2025`, `alenaziSas2023`, `bangorKortumMiller2008`,
+`sauroLewis2016` (todas verificadas). MiKTeX ok; `latexmk -pdf
+-interaction=nonstopmode -halt-on-error main.tex`.
 
 ## Mobile — telas migradas para Flutter
-1. ✅ Design system (cores, tipografia, `Button`/`Input`/`Card`/`StatusBadge`)
-2. ✅ `RootShell` + `AppTabBar` (Saldo · Panelas · + modal · Amigos · Perfil)
-3. ✅ Login / Criar conta (1g)
-4. ✅ Panela aberta (1b) — 3 abas; card de IA e menu "⋯" ainda placeholder
-5. ✅ Nova despesa (1c) — 3 modos de divisão, `shareValue` sempre em reais
-6. ✅ Amigos (1e) — saldo agregado, convites, enviar convite, copiar Pix
-7. ✅ Perfil (1f) — Pix, stats, editar nome/Pix/senha, foto via image_picker
-8. ⬜ Nova panela (1h), Novidades (1i), Início/Saldo real (1a) — placeholder
-9. ⬜ Tema escuro (tokens existem, switch no Perfil é inerte)
+1. ✅ Design system · 2. ✅ RootShell + AppTabBar · 3. ✅ Login (1g)
+4. ✅ Panela aberta (1b) — com card Orçamento e IA real
+5. ✅ Nova despesa (1c) — com vínculo a envelope
+6. ✅ Amigos (1e) · 7. ✅ Perfil (1f) · 8. ✅ Nova panela (1h)
+9. ✅ Planejamento (RF03, sem frame no handoff — derivado dos tokens)
+10. 🔄 Início/Saldo (1a) — em andamento
+11. ⬜ Novidades (1i) · 12. ⬜ Tema escuro (switch do Perfil é inerte)
