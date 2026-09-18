@@ -35,4 +35,8 @@ public class Group
     // Relacionamentos
     public ICollection<Member> Members { get; set; } = new List<Member>();
     public ICollection<Expense> Expenses { get; set; } = new List<Expense>();
+
+    // Planejamento prévio (RF03) — opcional, no máximo um por panela
+    public PlanoEvento? Plano { get; set; }
+    public ICollection<ItemPlanejado> ItensPlanejados { get; set; } = new List<ItemPlanejado>();
 }

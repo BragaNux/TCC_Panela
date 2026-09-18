@@ -21,14 +21,21 @@ public class ExpensesController : ControllerBase
         var g = await _expenses.ObterGrupoAsync(dto.GroupId);
         if (g == null) return NotFound("Grupo não encontrado");
         if (g.Finalizado) return BadRequest("Não é possível adicionar despesas em grupo finalizado");
-        var e = await _expenses.CriarAsync(dto.GroupId, UserId, dto.Descricao, dto.Valor, dto.Data ?? DateTime.UtcNow, dto.PagadorNome, dto.Splits);
-        return Ok(new { e.Id, e.Descricao, e.Amount, e.Date, e.GroupId, e.PayerId, e.PagadorNome });
+        try
+        {
+            var e = await _expenses.CriarAsync(dto.GroupId, UserId, dto.Descricao, dto.Valor, dto.Data ?? DateTime.UtcNow, dto.PagadorNome, dto.Splits, dto.ItemPlanejadoId);
+            return Ok(new { e.Id, e.Descricao, e.Amount, e.Date, e.GroupId, e.PayerId, e.PagadorNome, e.ItemPlanejadoId });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
     [HttpGet("group/{groupId}")]
     public async Task<ActionResult> Listar([FromRoute] Guid groupId)
     {
         var lista = await _expenses.ListarPorGrupoAsync(groupId);
-        return Ok(lista.Select(e => new { e.Id, e.Descricao, e.Amount, e.Date, e.PayerId, e.PagadorNome, ParticipantesCount = e.Splits.Count }));
+        return Ok(lista.Select(e => new { e.Id, e.Descricao, e.Amount, e.Date, e.PayerId, e.PagadorNome, ParticipantesCount = e.Splits.Count, e.ItemPlanejadoId }));
     }
 
     [HttpDelete("{id}")]
