@@ -611,7 +611,7 @@ O desenvolvimento foi organizado nas seguintes etapas encadeadas:
   \item \textbf{Revisão bibliográfica e análise de soluções correlatas:} aprofundou-se o referencial sobre aplicações móveis, colaboração digital, usabilidade, rateio de despesas e IA aplicada à interpretação de dados;
   \item \textbf{Especificação de requisitos:} organizaram-se os requisitos funcionais e não funcionais, com priorização pela técnica MoSCoW e definição do escopo do MVP;
   \item \textbf{Modelagem da solução:} construíram-se os diagramas de arquitetura, entidade-relacio\-namento e fluxo de navegação para apoiar a implementação e a discussão técnica;
-  \item \textbf{Migração e desenvolvimento do frontend:} reescrita do frontend em Flutter, em andamento (seis das nove telas concluídas), aproveitando a lógica de negócio já exercitada no protótipo anterior em Expo/React Native;
+  \item \textbf{Migração e desenvolvimento do frontend:} reescrita do frontend em Flutter (nove telas do redesenho e a tela de planejamento), aproveitando a lógica de negócio já exercitada no protótipo anterior em Expo/React Native;
   \item \textbf{Testes funcionais:} validação dos fluxos críticos do sistema, incluindo autenticação, criação de grupo, cadastro de despesa, cálculo de rateio e geração de resumo;
   \item \textbf{Avaliação de usabilidade:} aplicação de tarefas orientadas e questionário SUS com usuários representativos, registrando taxa de conclusão, tempo por tarefa, erros observados e percepção de clareza;
   \item \textbf{Análise dos resultados:} consolidação das evidências, discussão das limitações, avaliação dos objetivos e indicação de melhorias para continuidade do produto.
@@ -630,7 +630,7 @@ Como forma de enriquecer a análise técnica do TCC, foram produzidos artefatos 
 
 Até o momento, o trabalho apresenta resultados parciais significativos. O backend do \textit{Panela} foi desenvolvido em ASP.NET Core com C\# e PostgreSQL, com módulos funcionais de autenticação com JWT e recuperação de senha por e-mail, gestão de grupos e membros, registro de despesas com divisão igualitária e personalizada, cálculo de saldos, simplificação de transações, sistema de amizades, notificações, geração de relatórios em PDF e integração inicial com modelo de linguagem (Claude Haiku 4.5, Anthropic, acessado por API REST) para resumo de despesas por grupo, sugestão textual de plano de evento e sugestão estruturada de itens de orçamento a partir da descrição do grupo, e o módulo de planejamento prévio (evento, orçamento por item e responsáveis) com comparação entre planejado e realizado, este último ainda em integração com as telas do aplicativo.
 
-Também foi desenvolvido um protótipo funcional anterior do frontend em Expo/React Native, utilizado para exercitar a lógica dos fluxos e as principais interações. Esse protótipo serviu como prova inicial de conceito, permitindo compreender melhor as telas necessárias, os dados trafegados entre interface e backend e os pontos de melhoria para a versão em Flutter. Para o TCC, o frontend será reestruturado em Flutter, mantendo a lógica validada e buscando maior uniformidade visual, melhor organização da camada de apresentação e maior controle sobre a experiência móvel.
+Também foi desenvolvido um protótipo funcional anterior do frontend em Expo/React Native, utilizado para exercitar a lógica dos fluxos e as principais interações. Esse protótipo serviu como prova inicial de conceito, permitindo compreender melhor as telas necessárias, os dados trafegados entre interface e backend e os pontos de melhoria para a versão em Flutter. Para o TCC, o frontend será reestruturado em Flutter, mantendo a lógica já exercitada e buscando maior uniformidade visual, melhor organização da camada de apresentação e maior controle sobre a experiência móvel.
 
 Como entrega tangível já existente, o MVP conta com uma base backend operacional e com fluxos de produto já experimentados no protótipo anterior. A entrega esperada ao final do TCC será um aplicativo móvel funcional capaz de permitir que o usuário crie grupos, convide ou vincule participantes, planeje eventos e orçamentos, atribua responsabilidades, registre despesas, defina divisões, acompanhe saldos, visualize relatórios e gere um resumo interpretativo das despesas do grupo com apoio de IA. A Tabela~\ref{tab:situacao-mvp} apresenta a situação atual dos módulos.
 
@@ -650,7 +650,7 @@ Como entrega tangível já existente, o MVP conta com uma base backend operacion
     Planejamento prévio & Backend funcional (evento, orçamento por item, responsáveis, progresso planejado \textit{versus} realizado) & Integrar as telas de planejamento no aplicativo Flutter \\
     Relatórios financeiros & Backend funcional (PDF via QuestPDF) & Expor download e compartilhamento no aplicativo \\
     Resumo com IA & Integração inicial & Refinar prompt, contexto enviado e retorno textual \\
-    Frontend móvel & Seis das nove telas migradas para Flutter e integradas ao backend & Concluir as telas restantes (início, novidades) e o tema escuro \\
+    Frontend móvel & Nove telas do redesenho migradas para Flutter e integradas ao backend, além da tela de planejamento & Concluir o tema escuro e o polimento visual \\
     \bottomrule
   \end{tabular}
   \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
