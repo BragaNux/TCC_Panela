@@ -12,3 +12,6 @@
 *.run.xml
 *.synctex.gz
 *.toc
+
+# Worktrees temporários dos agentes (Claude Code)
+.claude/worktrees/
