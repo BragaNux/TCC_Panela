@@ -172,7 +172,8 @@ public class CalculationService
                     contraparte?.ChavePix,
                     t.Valor,
                     souDevedor ? "pagar" : "receber",
-                    group?.Nome ?? ""
+                    group?.Nome ?? "",
+                    groupId
                 ));
 
                 if (souDevedor) totalDevo += t.Valor;

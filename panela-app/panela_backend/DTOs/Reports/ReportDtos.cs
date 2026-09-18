@@ -6,7 +6,8 @@ public record PendenciaDto(
     string? ChavePix,
     decimal Valor,
     string Direcao,
-    string GrupoNome
+    string GrupoNome,
+    Guid GroupId
 );
 
 public record SaldoConsolidadoDto(

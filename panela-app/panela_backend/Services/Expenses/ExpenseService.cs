@@ -23,6 +23,14 @@ public class ExpenseService
             var pertence = await _db.ItensPlanejados.AnyAsync(i => i.Id == itemPlanejadoId.Value && i.GroupId == groupId);
             if (!pertence) throw new InvalidOperationException("Item planejado não pertence a este grupo");
         }
+        // Só membros ativos participam do rateio (convidados pendentes ainda não aceitaram).
+        var membros = await _db.Members
+            .Where(m => m.GroupId == groupId && m.Status == MemberStatus.Active)
+            .ToListAsync();
+        var porUser = membros.ToDictionary(m => m.UserId, m => m);
+        // Valida antes de persistir, pra não deixar despesa sem cotas no banco.
+        if (splits != null && splits.Count > 0 && splits.Any(s => !porUser.ContainsKey(s.UserId)))
+            throw new InvalidOperationException("Participante não é membro ativo da panela");
         var e = new Expense {
             GroupId = groupId,
             PayerId = payerId,
@@ -34,7 +42,6 @@ public class ExpenseService
         };
         _db.Expenses.Add(e);
         await _db.SaveChangesAsync();
-        var membros = await _db.Members.Where(m => m.GroupId == groupId).ToListAsync();
         // Cota de cada membro (por UserId), já em reais — vai na notificação
         // como "impacto financeiro" pra tela Novidades não precisar recalcular.
         var cotaPorUser = new Dictionary<Guid, decimal>();
@@ -49,10 +56,9 @@ public class ExpenseService
         }
         else
         {
-            var porUser = membros.ToDictionary(m => m.UserId, m => m);
             foreach (var s in splits)
             {
-                if (!porUser.TryGetValue(s.UserId, out var membro)) continue;
+                var membro = porUser[s.UserId];
                 var mode = s.Mode?.ToLowerInvariant() switch
                 {
                     "percentage" => SplitMode.Percentage,
