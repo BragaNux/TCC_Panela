@@ -8,9 +8,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/placeholder_screen.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/screens/group_detail_screen.dart';
+import '../../../groups/presentation/viewmodels/groups_list_viewmodel.dart';
+import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../data/dashboard_models.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import '../widgets/confirm_settlement_dialog.dart';
@@ -40,18 +41,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Sino → "Novidades" (1i). Ao voltar, recarrega o Início de qualquer
+  /// jeito (o ponto do sino some depois de marcar como lidas); se a tela
+  /// devolveu `true` (aceitou convite de panela), a aba Panelas também
+  /// precisa saber da panela nova — o viewmodel dela mora no `RootShell`.
   Future<void> _openNotifications(DashboardViewModel viewModel) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PlaceholderScreen(
-          title: 'Novidades',
-          subtitle: 'O que mudou nas suas panelas',
-          icon: LucideIcons.bell,
-          onBack: () => Navigator.of(context).maybePop(),
-        ),
-      ),
+    final groupsChanged = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
     );
-    if (mounted) viewModel.refresh();
+    if (!mounted) return;
+    viewModel.refresh();
+    if (groupsChanged == true) context.read<GroupsListViewModel>().refresh();
   }
 
   Future<void> _openGroup(DashboardViewModel viewModel, String groupId) async {

@@ -8,10 +8,9 @@ enum PendenciaDirecao { pagar, receber }
 /// (`CalculationService.ObterSaldoConsolidadoUsuarioAsync`): uma transação
 /// simplificada entre você e uma contraparte, dentro de uma panela ativa.
 ///
-/// Armadilha: o DTO traz só `grupoNome`, **não** `groupId` — a tela resolve
-/// o id casando o nome com `GET /api/groups` (ver
-/// `DashboardViewModel.resolveGroupFor`). Lacuna de backend documentada em
-/// `PROGRESS.md`.
+/// `groupId` é campo novo do DTO (lacuna fechada no backend depois da 1a);
+/// fica opcional porque `DashboardViewModel.resolveGroupFor` ainda casa por
+/// `grupoNome` quando ele vier nulo (API antiga).
 class Pendencia {
   const Pendencia({
     required this.userId,
@@ -20,6 +19,7 @@ class Pendencia {
     required this.valor,
     required this.direcao,
     required this.grupoNome,
+    this.groupId,
   });
 
   /// Id da contraparte (quem você paga ou quem te paga).
@@ -29,6 +29,9 @@ class Pendencia {
   final double valor;
   final PendenciaDirecao direcao;
   final String grupoNome;
+
+  /// Panela da pendência — preferido ao casamento por nome quando presente.
+  final String? groupId;
 
   bool get voceDeve => direcao == PendenciaDirecao.pagar;
 
@@ -46,6 +49,7 @@ class Pendencia {
         valor: (json['valor'] as num).toDouble(),
         direcao: (json['direcao'] as String?) == 'pagar' ? PendenciaDirecao.pagar : PendenciaDirecao.receber,
         grupoNome: json['grupoNome'] as String? ?? '',
+        groupId: json['groupId'] as String?,
       );
 }
 

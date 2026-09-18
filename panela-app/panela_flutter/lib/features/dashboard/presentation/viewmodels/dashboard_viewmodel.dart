@@ -11,9 +11,10 @@ import '../../../groups/data/group_repository.dart';
 import '../../data/dashboard_models.dart';
 import '../../data/dashboard_repository.dart';
 
-/// Resultado de casar `Pendencia.grupoNome` com a lista de panelas do
-/// usuário — a pendência não traz `groupId` (lacuna de backend, ver
-/// `PROGRESS.md`), e "marcar como pago" precisa de um id pra gravar o acerto.
+/// Resultado de achar a panela de uma `Pendencia` na lista do usuário — por
+/// `groupId` quando a API manda, senão casando `grupoNome` (ver
+/// `DashboardViewModel.resolveGroupFor`); "marcar como pago" precisa de um
+/// id pra gravar o acerto.
 enum GroupResolutionStatus { found, ambiguous, notFound }
 
 class GroupResolution {
@@ -184,12 +185,21 @@ class DashboardViewModel extends ChangeNotifier {
 
   // ---- Resolver agora ------------------------------------------------------
 
-  /// Casa `grupoNome` da pendência com as panelas **abertas** do usuário
-  /// (o resumo só considera panelas não finalizadas, então finalizadas com o
-  /// mesmo nome não entram na disputa). Mais de uma com o mesmo nome →
-  /// [GroupResolutionStatus.ambiguous] — não dá pra saber onde gravar o
-  /// acerto sem `groupId` no DTO.
+  /// Com `groupId` na pendência (API atual), acha a panela por id — sem
+  /// ambiguidade possível; se o id não estiver na lista →
+  /// [GroupResolutionStatus.notFound]. Sem `groupId` (API antiga), casa
+  /// `grupoNome` com as panelas **abertas** do usuário (o resumo só considera
+  /// não finalizadas, então finalizadas com o mesmo nome não entram na
+  /// disputa); mais de uma com o mesmo nome → [GroupResolutionStatus.ambiguous].
   GroupResolution resolveGroupFor(Pendencia pendencia) {
+    final id = pendencia.groupId;
+    if (id != null) {
+      for (final g in groups) {
+        if (g.id == id) return GroupResolution.found(g);
+      }
+      return const GroupResolution.notFound();
+    }
+
     final wanted = pendencia.grupoNome.trim();
     final matches = groups.where((g) => !g.finalizado && g.nome.trim() == wanted).toList();
     if (matches.isEmpty) return const GroupResolution.notFound();

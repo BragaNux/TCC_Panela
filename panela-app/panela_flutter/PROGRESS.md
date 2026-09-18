@@ -430,8 +430,15 @@ antigo fica intocado como referência/legado).
   - `presentation/screens/dashboard_screen.dart` — recebe `onViewAllGroups`
     (o link "ver todas" troca pra aba Panelas; o `RootShell` é quem sabe
     trocar de aba, então passa um callback — sem `GlobalKey`/singleton);
-    abrir uma panela faz `await push` + `refresh()` ao voltar; o sino abre
-    um `PlaceholderScreen` "Novidades" (1i ainda não existe).
+    abrir uma panela faz `await push` + `refresh()` ao voltar; o sino abre a
+    `NotificationsScreen` (1i) com `push<bool>`: ao voltar sempre `refresh()`
+    (apaga o ponto do sino) e, se a tela devolveu `true` (aceitou convite de
+    panela), também `context.read<GroupsListViewModel>().refresh()` — o
+    viewmodel da aba Panelas mora no `RootShell`, acima da tela.
+  - `Pendencia.groupId` (opcional) — `GET /api/reports/me/summary` passou a
+    devolver `groupId` em cada pendência; `resolveGroupFor` acha por id
+    quando ele vem (sem ambiguidade possível; id fora da lista → `notFound`)
+    e só cai no casamento por `grupoNome` se vier nulo (API antiga).
   - `core/utils/pix_brcode.dart` — `buildPixBrCode(chave, nome, valor,
     cidade, txid)` gera o **"Pix Copia e Cola" estático** (BR Code EMV:
     `000201` + `26` com GUI `br.gov.bcb.pix` + chave, `52040000`, `5303986`,
@@ -449,7 +456,67 @@ antigo fica intocado como referência/legado).
     `sumExpenses`, `paidByPayer`, `paidSharesDesc` — `GroupsListViewModel`
     (total por panela) e `GroupDetailViewModel` (`totalNaPanela`/
     `paidByMember`) passaram a usar em vez de repetir o `fold`.
-- `notifications` (1i) ainda não existe.
+- `lib/features/notifications/` — feature completa da tela 1i ("Novidades",
+  `NotificationsScreen`, aberta pelo sino do Início; substituiu o
+  `PlaceholderScreen`):
+  - `data/notification_models.dart` (`AppNotification` — espelha o objeto
+    anônimo de `GET /api/notifications`: `id`/`type`/`message`/`isRead`/
+    `createdAt`/`groupId?`/`valor?`/`grupoNome?`, os três últimos opcionais de
+    verdade porque notificações antigas vêm com eles nulos; `kind`
+    (`NotificationKind`) deriva do `type` **e**, no caso `payment`, da
+    mensagem — ver "Armadilhas"; `impacto` = `-valor` em `newExpense` (sua
+    parte aumentou) e `+valor` em `payment`; `quotedName`/`groupDisplayName`
+    pra "Você entrou em X" quando `grupoNome` é nulo) e
+    `data/notification_repository.dart` (`fetchNotifications(limit: 50)`,
+    `fetchUnreadCount`, `markRead(ids: [...] | null)` — `null` = todas).
+  - `GroupRepository.acceptInvite(groupId)` (`POST /api/groups/{id}/invite/accept`,
+    aditivo na feature `groups`; `invite/decline` **não** é usado — "Depois"
+    é só marcar lida, o convite continua pendente no backend).
+  - `presentation/viewmodels/notifications_viewmodel.dart`
+    (`NotificationsViewModel`) — carrega notificações + `GET /api/groups` em
+    paralelo (a lista de panelas só tem membros **ativos**, então vira o
+    gate `isPendingInvite`: `group_invite` com `groupId`, não lida e de
+    panela em que você ainda não está — convite velho de panela já aceita
+    não ganha "Entrar"; falha nessa chamada vira conjunto vazio, não derruba
+    a tela). Expõe `sections` (HOJE / ESTA SEMANA / ANTES pelo dia **local**
+    de `createdAt`, janela móvel de 7 dias — `bucketFor` em
+    `notification_format.dart`; `clock` injetável nos testes), `unreadCount`/
+    `subtitle` ("N não lidas" → "tudo lido"), `markRead(n)` (só o id),
+    `markAllRead()` (`ids: null`), `acceptInvite(n)` (accept → mark-read do
+    id, porque o backend não marca sozinho → reload silencioso →
+    `groupsChanged = true`), `dismissInvite(n)` (= `markRead`) e `refresh()`
+    silencioso (mesmo padrão de `DashboardViewModel`).
+  - `presentation/widgets/notification_format.dart` — `highlightMessage`
+    (a API manda só texto; regex simples e testada que devolve
+    `List<MessageSpan>` com os nomes em 600: trecho entre aspas simples —
+    **sem** as aspas, o peso substitui a pontuação —, o que vem depois do
+    **último** " por ", quem vem antes de " convidou "/" aceitou " e o que
+    vem depois de "solicitação de amizade de "; ponto final fica fora; sem
+    casamento = um span normal) e `bucketFor`/`TimeBucket`.
+  - `presentation/widgets/notification_row.dart` — `NotificationRow` (ícone
+    38 radius 12 com fundo por tipo: `iaBg`+`users` convite ·
+    `pagarBg`+`receipt` despesa · `receberBg`+`arrow-down-left` pagamento ·
+    `receberBg`+`party-popper` encerrada · `surfaceAlt`+`user-round-check`
+    amizade · `receberBg`+`user-plus` entrou · `surfaceAlt`+`bell`
+    desconhecido; mensagem 13.5/500 `height 1.5` via `Text.rich`; sub 11.5
+    `textMuted` = `formatRelativeTime` (reuso de `friend_format.dart`) +
+    `grupoNome` quando houver; impacto `MoneyText` 13.5 `signed` à direita;
+    ponto `receber` 8px quando não lida; ações "Entrar" (`AppButton` 44 +
+    `check`) / "Depois" (outline) quando `pendingInvite`) e
+    `UnreadNotificationCard` (borda `receber` a 35%, mesmo padrão de
+    `pending_invites_card.dart`, não o `#cfe0d6` fixo do handoff).
+  - `presentation/screens/notifications_screen.dart` — `ScreenHeader`
+    "Novidades" + sub dinâmico + `_MarkAllButton` (40, radius 13, `inkAlt`,
+    texto `#d9d6cb` fixo; só é montado quando há não lidas). Regra de
+    cartões que reproduz o frame: **cada não lida vai sozinha** num
+    `UnreadNotificationCard`; **lidas consecutivas dividem um `AppCard`**
+    com divisórias. Tocar um item marca como lida e, com `groupId`, abre a
+    `GroupDetailScreen` (refresh ao voltar); convite pendente **não** tem
+    `onTap` (as ações são os botões — tocar o cartão marcaria lida e
+    esconderia "Entrar", que é exatamente o que "Depois" faz). `PopScope`
+    devolve `groupsChanged` também no voltar do sistema. Estado vazio
+    tracejado "Nenhuma novidade por aqui" dentro do `ListView` com
+    `AlwaysScrollableScrollPhysics` (pull-to-refresh funciona mesmo vazio).
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
   modal do "+", link pro style guide; agora envolve o harness num
   `ChangeNotifierProvider<AuthViewModel>` porque a aba Perfil passou a
@@ -478,8 +545,17 @@ antigo fica intocado como referência/legado).
   omissão do `54` sem valor, acento/truncamento de nome e cidade, fallback,
   `isValidPixBrCode`). `widget_test.dart` passou a esperar o herói "SEU
   SALDO ENTRE AMIGOS" na aba Saldo em vez do placeholder.
+  `notifications_viewmodel_test.dart` (1i: parse do shape real com e sem os
+  campos novos, `kind` por tipo + "Acerto Pix" como pagamento, agrupamento
+  HOJE/ESTA SEMANA/ANTES por dia local com relógio fixo, contagem/sub,
+  marcar uma/todas, erro mantendo estado, `isPendingInvite`, aceitar convite
+  — accept + mark-read + reload + `groupsChanged` —, convite já resolvido
+  (404), "Depois", erro/refresh silencioso e `highlightMessage` caso a caso)
+  e os 3 casos novos de `dashboard_viewmodel_test.dart` (`resolveGroupFor`
+  por `groupId`, id fora da lista → `notFound`, `Pendencia.fromJson` com e
+  sem `groupId`).
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test` (66 testes).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (90 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
@@ -705,6 +781,49 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   teste). É lacuna de backend, não de tela: o ideal é `PendenciaDto` expor
   `groupId` **e/ou** um endpoint de acerto (`POST /api/groups/{id}/settle`)
   que não polua a lista de despesas. Fica pra `backend-dotnet`.
+  **Atualização (1i)**: a lacuna do `groupId` foi fechada no backend em
+  sessão separada — `PendenciaDto` agora traz `GroupId` e
+  `Pendencia.groupId`/`resolveGroupFor` já o usam primeiro (o casamento por
+  nome ficou só como fallback). O endpoint de acerto que não vire despesa
+  continua em aberto.
+- **O `group_invite` não é marcado como lido pelo backend ao aceitar/recusar
+  o convite** (`GroupService.AceitarConviteAsync` só muda o `Member.Status`
+  e notifica os outros com `member_joined`) — e o convite velho fica na
+  lista pra sempre como "não lido". Sem tratar isso, a 1i mostraria
+  "Entrar"/"Depois" em convites já aceitos (a Marina tinha os de "Viagem" e
+  "Churrasco de formatura", ambos já aceitos há horas), e "Entrar" neles
+  devolve `404 { message: "Convite não encontrado" }`. Dois cuidados no
+  viewmodel: `acceptInvite` chama `mark-read` do id logo depois do accept;
+  e `isPendingInvite` cruza com `GET /api/groups` (que lista só panelas em
+  que você é membro **ativo**, ver `GroupService.ListarAsync`) — convite de
+  panela que já está nessa lista não ganha botões. Se a lista falhar, o
+  gate abre e o pior caso é a mensagem da API num `SnackBar`.
+- **"Pagamento" não existe como tipo de notificação** — o acerto Pix do
+  Início (1a) é gravado como despesa (ver acima), então o credor recebe um
+  `new_expense` normal com `valor` = a transferência inteira e mensagem
+  `Nova despesa em '{panela}': Acerto Pix → {nome} por {pagador}`. A spec
+  dizia "se a `message` começar com 'Acerto Pix'", mas a mensagem inteira
+  começa com "Nova despesa em" — quem começa com "Acerto Pix" é a
+  **descrição** (o trecho depois de `': `). `AppNotification.isPixSettlementMessage`
+  olha esse trecho; qualquer outra despesa (ex: "Pix do bar") continua
+  `newExpense`. Enquanto o backend não tiver um tipo próprio (ou endpoint de
+  acerto), é essa heurística que decide `arrow-down-left` + `+R$` verde.
+- **`createdAt` da notificação vem em UTC** e o agrupamento HOJE / ESTA
+  SEMANA precisa comparar **dia do calendário local** (`toLocal()`), não
+  24h corridas — uma despesa lançada 23:30 de ontem é "ESTA SEMANA" mesmo
+  há 2 horas, e uma de `2026-09-18T00:41Z` é 21:41 do dia 17 no fuso de
+  Brasília. Coberto por `bucketFor` + teste com relógio fixo (`clock`
+  injetado no viewmodel).
+- **`MoveWindow` com altura menor que a atual não "pegou"** desta vez
+  (a janela do Chrome insistiu em 520×1100, maior que a área útil de 1040px
+  — barra de abas escondida atrás da taskbar), mesmo com `ShowWindow(SW_RESTORE)`
+  + `SetProcessDPIAware()` de sessões anteriores. Saída que funcionou sem
+  brigar com o Chrome: **mover a janela pra cima** (`MoveWindow(40, -120,
+  …)`, topo fora da tela) e recortar o screenshot à área visível
+  (`CopyFromScreen` a partir de `y = 0`). Os cliques continuam relativos ao
+  canto da janela, então `y_clique = y_na_imagem + 120`. Também: a janela
+  "Revisão de Banca Panela" (IDE/usuário) tem "Panela" no título — filtrar
+  por `"Panela - Google Chrome"` exato ou `localhost:<porta>`, nunca `*Panela*`.
 - **`[byte] -shl 8` em PowerShell 5.1 dá `0`** (o resultado é truncado pro
   tipo do operando esquerdo) — um CRC16 "independente" escrito em PowerShell
   pra conferir o BR Code copiado deu `4D66` em vez de `3664` por causa disso,
@@ -736,10 +855,10 @@ voltar — todos os valores batendo com o que a API devolveu (ver
 consolidado do usuário — `saldoLiquido`, `totalDevo`, `totalReceber`,
 `pendencias[]` com `userId`/`nome`/`chavePix`/`valor`/`direcao`/
 `grupoNome`) implementado em `CalculationService.ObterSaldoConsolidadoUsuarioAsync`
-+ `ReportsController`. Ainda faltam os outros 2 itens da seção "Lacunas
-de backend" do handoff README (saldo por amigo em `GET /api/friends/list`,
-e `valor`/`grupoNome` na notificação) — fazer quando a tela que precisa
-deles chegar (Amigos 1e / Notificações).
++ `ReportsController`. Os outros 2 itens da seção "Lacunas de backend" do
+handoff README também já foram fechados em sessões seguintes (saldo por
+amigo em `GET /api/friends/list` antes da 1e; `valor`/`grupoNome` na
+notificação antes da 1i) — as 3 lacunas originais estão resolvidas.
 
 **Concluído**: tela de Login/Registro (1g) — `LoginScreen` + `AuthViewModel`
 + `AuthRepository`/`TokenStorage` + `AuthGate`. Testado de ponta a ponta
@@ -1108,26 +1227,96 @@ despesas) e a troca de aba Panelas → Saldo recarregou a tela sozinha pra
 exception no log do `flutter run`. `flutter analyze` limpo, `flutter test`
 com 66 testes (25 novos).
 
-**Próximo passo**: Novidades (1i) — a lacuna de backend nº 3 do handoff
-README já está fechada (`GET /api/notifications` devolve `valor` e
-`grupoNome`, ver `NotificationsController.List`), então a tela pode mostrar
-a linha de impacto financeiro do design sem cortar nada. Quando a 1i
-existir, trocar o `PlaceholderScreen` que o sino do `DashboardScreen`
-(`_openNotifications`) abre pela tela real — o `refresh()` ao voltar já
-está lá (pra apagar o ponto do sino depois de `POST /api/notifications/
-mark-read`). Depois da 1i, o último item da ordem sugerida é o **tema
-escuro** (`AppColors.dark` já existe; falta a alternância em runtime e ligar
-o switch da tela Perfil). `ApiClient`,
+**Concluído**: tela "Novidades" (1i) — `NotificationsScreen` +
+`NotificationsViewModel` + `NotificationRepository`/`AppNotification` +
+`NotificationRow`/`UnreadNotificationCard`/`notification_format.dart` +
+`GroupRepository.acceptInvite`. Substituiu o `PlaceholderScreen` do sino do
+Início; a lacuna nº 3 do handoff já estava fechada (`valor`/`grupoNome` na
+notificação), então a linha de impacto financeiro saiu inteira. De quebra, a
+1a passou a usar o `groupId` novo de `PendenciaDto` em `resolveGroupFor`
+(fallback por nome mantido). Decisões tomadas:
+
+- **Grupos por tempo = dia do calendário local** (HOJE = hoje; ESTA SEMANA =
+  até 6 dias atrás, janela móvel, não semana de calendário; ANTES = o
+  resto), só os grupos com item aparecem. **Cada não lida é um cartão
+  próprio** com borda `receber` 35% e ponto 8px; **lidas consecutivas
+  dividem um `AppCard`** com divisórias — é a leitura mais fiel do frame
+  (o cartão "HOJE" não lido solto vs o cartão "ESTA SEMANA" com 3 linhas).
+- **Destaque de nomes por regex** sobre o texto puro da API (trecho entre
+  aspas sem as aspas, nome após o último " por ", autor antes de
+  " convidou "/" aceitou ", remetente após "solicitação de amizade de "),
+  testado caso a caso contra as mensagens reais dos `Services` do backend.
+  Se o backend mudar um template, o pior caso é a frase sair sem negrito.
+- **"Marcar todas" some quando não há não lidas** (o sub "tudo lido" já diz
+  tudo); tocar o item marca lida e navega pra panela se houver `groupId`
+  (inclusive `member_joined`/`group_finalized` com id); convite pendente não
+  navega (você ainda não está na panela) — só "Entrar"/"Depois".
+- **"Depois" = só `mark-read`**, nunca `invite/decline` (o handoff não pede
+  recusar); o convite continua pendente no backend e dá pra aceitar depois
+  por dentro da panela. **"Entrar"** = `invite/accept` + `mark-read` do id
+  (o backend não marca sozinho) + reload + `SnackBar` "Você entrou em X"
+  (`grupoNome`, ou o nome entre aspas da mensagem nas notificações antigas).
+  A tela fecha com `pop(true)` nesse caso e o `DashboardScreen` recarrega o
+  `GroupsListViewModel` do `RootShell` além do próprio `DashboardViewModel`.
+- **Pagamento** (`arrow-down-left` + `+R$` verde) é inferido da descrição
+  "Acerto Pix" dentro de um `new_expense` — não existe tipo próprio, ver
+  "Armadilhas". Tipo desconhecido cai em `surfaceAlt` + `bell`.
+
+Validado de ponta a ponta contra o backend real (container `panela-api-dev`,
+sem `docker compose up`), com screenshots reais da janela do Chrome
+(`flutter run -d chrome --web-port=9879` + automação PowerShell; ver
+"Armadilhas" sobre mover a janela pra cima em vez de redimensionar). Como
+`marina_test1@example.com` (14 não lidas): header "14 não lidas" + "Marcar
+todas"; HOJE com 4 `new_expense` (duas com impacto `−R$ 190,00`/`−R$ 30,00`
+em `pagar` e sub "há 46 min · Churrasco de formatura", duas antigas sem
+`valor`/`grupoNome` só com "há 1h") e o convite de "Sitio do Leo" com
+"Entrar"/"Depois"; ESTA SEMANA com `group_finalized`, o convite velho de
+"Viagem" **sem** botões (já membro) e `friend_request`; nomes em negrito
+em todas. "Entrar" → `GET /api/groups/bd367528-…/members` passou a devolver
+Marina com `status: 1`, contador 14 → 13, o cartão virou linha lida sem
+botões; tocar a linha abriu a `GroupDetailScreen` de "Sitio do Leo" (já com
+"Você" em "Quem pagou o quê"); "Marcar todas" → sub "tudo lido", botão
+sumiu, `unread-count` = 0; voltar → ponto do sino sumiu na Início **e**
+"Sitio do Leo" apareceu em "Panelas abertas" e na aba Panelas. Criei via
+API a panela "Feijoada de domingo" (Gabriel convidando Marina) pra testar
+"Depois": "1 não lida" → "Depois" → "tudo lido", botões sumiram, e
+`/members` manteve Marina em `status: 0` (pendente, como esperado). Como
+`gabriel_test1@example.com` (9 não lidas): `member_joined` novo de "Sitio
+do Leo" no topo, o acerto Pix como pagamento (`arrow-down-left`, `+R$ 510,00`
+verde), `friend_request_accepted`, `group_finalized`. Como um usuário novo
+sem nada (`vazio_novidades@example.com`, registrado só pra isso): estado
+vazio tracejado "Nenhuma novidade por aqui" com sub "tudo lido" e sem
+"Marcar todas". Nenhuma exception no log do `flutter run`. **O seed mudou
+nesta sessão**: Marina agora é membro ativo de "Sitio do Leo", existe a
+panela "Feijoada de domingo" (Marina pendente) e o usuário
+`vazio_novidades@example.com`; todas as notificações da Marina estão lidas.
+`flutter analyze` limpo, `flutter test` com 90 testes (24 novos).
+
+**Próximo passo**: **tema escuro** — o último item da ordem sugerida do
+handoff. `AppColors.dark` já existe completo em `app_colors.dart` e
+`AppTheme` já sabe montar o tema com a extensão; falta (1) um estado de
+tema em runtime (`'system' | 'light' | 'dark'`, persistido em
+`shared_preferences`, exposto por um `ChangeNotifier` acima do
+`MaterialApp` em `PanelaApp`), (2) `themeMode` do `MaterialApp` ligado a
+ele, (3) ligar o switch "Tema escuro" de `settings_list.dart` (1f, hoje
+`SnackBar` "em breve") e (4) conferir tela a tela contra o `.dc.html` —
+atenção às cores **fixas** já usadas de propósito sobre a faixa `ink`
+(`StatusBadge.onDark`, `_HeroCard` do Início, `_SearchBar` de Amigos,
+`_MarkAllButton` das Novidades), que não devem mudar com o tema. Os
+screenshots desta e das últimas sessões saíram com `AppColors.dark`
+(Chrome em tema escuro do sistema), então a paleta escura já foi vista
+renderizando em todas as 9 telas. `ApiClient`,
 `GroupRepository`/`GroupDetailViewModel`, `AddExpenseViewModel`,
 `FriendsViewModel`, `ProfileViewModel`, `CreateGroupViewModel`,
-`PlanViewModel` e agora `DashboardViewModel` já
+`PlanViewModel`, `DashboardViewModel` e `NotificationsViewModel` já
 dão o padrão a seguir pra qualquer feature nova que precise de dado
 autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
 "Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.
-**Lacuna de backend deixada por esta tela** (não mexi em
-`panela_backend/`): `groupId` em `PendenciaDto` e/ou um endpoint de acerto
-— ver "Armadilhas" sobre o efeito colateral de modelar o acerto como
-despesa.
+**Lacuna de backend que continua em aberto** (não mexi em
+`panela_backend/`): um endpoint de acerto que não vire despesa (e, por
+tabela, um tipo de notificação próprio de "pagamento") — ver "Armadilhas"
+sobre o efeito colateral de modelar o acerto como despesa e sobre a
+heurística "Acerto Pix" da 1i. O `groupId` em `PendenciaDto` já foi fechado.
 Se uma tela futura precisar de agregação nova que o backend não tem
 (como aconteceu com "saldo por amigo"), fechar a lacuna de backend
 primeiro (`backend-dotnet`) e só depois construir a tela em cima —

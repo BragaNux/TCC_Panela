@@ -1,7 +1,7 @@
 // Cobre a lógica da tela Início (1a) sem bater na rede: a agregação das
 // "Panelas abertas" (só não finalizadas, 3 mais recentes, membros ativos,
 // total/saldo/fatias), o estado vazio, a resolução de `groupId` a partir de
-// `grupoNome` (única, ambígua, inexistente) e o payload do acerto "marcar
+// `groupId`/`grupoNome` (por id; por nome: única, ambígua, inexistente) e o payload do acerto "marcar
 // como pago" (`POST /api/expenses` como transferência de valor fixo).
 
 import 'package:flutter_test/flutter_test.dart';
@@ -303,6 +303,31 @@ void main() {
   });
 
   group('resolveGroupFor', () {
+    const comId = Pendencia(
+      userId: _marina,
+      nome: 'Marina Alcântara',
+      valor: 10,
+      direcao: PendenciaDirecao.pagar,
+      grupoNome: 'Churrasco',
+      groupId: 'g2',
+    );
+
+    test('com groupId: acha por id e ignora o nome (mesmo com homônimas abertas)', () async {
+      final vm = await _build(groups: [
+        _group('g1', 'Churrasco', day: 1),
+        _group('g2', 'Outro nome', day: 2),
+        _group('g3', 'Churrasco', day: 3),
+      ]);
+      final r = vm.resolveGroupFor(comId);
+      expect(r.status, GroupResolutionStatus.found);
+      expect(r.group?.id, 'g2');
+    });
+
+    test('com groupId que não está na lista → notFound, sem cair no nome', () async {
+      final vm = await _build(groups: [_group('g1', 'Churrasco', day: 1)]);
+      expect(vm.resolveGroupFor(comId).status, GroupResolutionStatus.notFound);
+    });
+
     test('nome único entre as panelas abertas → found', () async {
       final vm = await _build(groups: [
         _group('g1', 'Churrasco', day: 1),
@@ -324,6 +349,19 @@ void main() {
     test('nenhuma aberta com o nome → notFound', () async {
       final vm = await _build(groups: [_group('g9', 'Outra', day: 1)]);
       expect(vm.resolveGroupFor(_pendenciaDevo).status, GroupResolutionStatus.notFound);
+    });
+
+    test('Pendencia.fromJson lê groupId quando vem e tolera ausência', () {
+      final base = {
+        'userId': _marina,
+        'nome': 'Marina',
+        'chavePix': null,
+        'valor': 5,
+        'direcao': 'pagar',
+        'grupoNome': 'Churrasco',
+      };
+      expect(Pendencia.fromJson({...base, 'groupId': 'g1'}).groupId, 'g1');
+      expect(Pendencia.fromJson(base).groupId, isNull);
     });
   });
 

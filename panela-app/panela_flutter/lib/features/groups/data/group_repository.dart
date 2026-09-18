@@ -33,6 +33,14 @@ class GroupRepository {
     return Group.fromJson(data);
   }
 
+  /// `POST /api/groups/{id}/invite/accept` — vira o `Member` pendente do
+  /// usuário logado em ativo (`GroupService.AceitarConviteAsync`). Devolve
+  /// `{ message }`; `404 { message: "Convite não encontrado" }` quando não
+  /// há convite pendente (já aceito/recusado) — vira `ApiException`.
+  Future<void> acceptInvite(String groupId) {
+    return _client.post('/api/groups/$groupId/invite/accept');
+  }
+
   Future<Group> fetchGroup(String groupId) async {
     final data = await _client.get('/api/groups/$groupId') as Map<String, dynamic>;
     return Group.fromJson(data);
