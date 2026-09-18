@@ -1,0 +1,259 @@
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/load_status.dart';
+import '../../../groups/data/group_models.dart';
+import '../../../groups/data/group_repository.dart';
+import '../../data/expense_models.dart';
+import '../../data/expense_repository.dart';
+
+/// As 3 opções do segmented "Como dividir" (1c).
+enum SplitMode { igual, porcentagem, valorFixo }
+
+/// Cor semântica do "restante" mostrado ao lado do título "Como dividir" —
+/// verde (`receber`) enquanto a cota ainda fecha ou falta atribuir valor,
+/// vermelho (`pagar`) quando a soma das cotas já estourou o valor total.
+enum RestanteTone { receber, pagar }
+
+class RestanteInfo {
+  const RestanteInfo({required this.label, required this.tone});
+  final String label;
+  final RestanteTone tone;
+}
+
+/// Estado + lógica da tela "Nova despesa" (1c). Carrega os membros ativos
+/// do grupo, calcula a cota de cada um nos 3 modos de divisão e monta o
+/// payload de `POST /api/expenses` na hora de salvar.
+///
+/// Armadilha importante (ver `ExpenseService.CriarAsync` no backend):
+/// `shareValue` de cada split é usado **cru em reais** em todos os
+/// cálculos de saldo, mesmo no modo Porcentagem — o backend não faz essa
+/// conversão. Por isso todo `shareValue` que sai daqui já é reais, nunca a
+/// porcentagem bruta.
+class AddExpenseViewModel extends ChangeNotifier {
+  AddExpenseViewModel({
+    required this.groupId,
+    required this.currentUserId,
+    required this.currentUserName,
+    ExpenseRepository? expenseRepository,
+    GroupRepository? groupRepository,
+  })  : _expenseRepository = expenseRepository ?? ExpenseRepository(),
+        _groupRepository = groupRepository ?? GroupRepository() {
+    load();
+  }
+
+  final String groupId;
+  final String currentUserId;
+  final String currentUserName;
+  final ExpenseRepository _expenseRepository;
+  final GroupRepository _groupRepository;
+
+  static final _moneyFormatter = NumberFormat.currency(
+    locale: 'pt_BR',
+    symbol: 'R\$',
+    decimalDigits: 2,
+  );
+
+  LoadStatus status = LoadStatus.loading;
+  String? errorMessage;
+  List<GroupMember> members = [];
+
+  double totalValue = 0;
+  String descricao = '';
+  SplitMode mode = SplitMode.igual;
+
+  final Map<String, double> _percentShares = {};
+  final Set<String> _percentTouched = {};
+  final Map<String, double> _fixedShares = {};
+  final Set<String> _fixedTouched = {};
+
+  bool submitting = false;
+  String? submitError;
+
+  Future<void> load() async {
+    status = LoadStatus.loading;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final all = await _groupRepository.fetchMembers(groupId);
+      members = all.where((m) => m.isActive).toList();
+      status = LoadStatus.loaded;
+    } catch (e) {
+      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar os membros da panela.';
+      status = LoadStatus.error;
+    }
+    notifyListeners();
+  }
+
+  // ---- Campos simples --------------------------------------------------
+
+  void setTotalValue(double value) {
+    totalValue = value;
+    notifyListeners();
+  }
+
+  void setDescricao(String value) {
+    descricao = value;
+    notifyListeners();
+  }
+
+  void setMode(SplitMode value) {
+    mode = value;
+    notifyListeners();
+  }
+
+  // ---- Cotas por membro --------------------------------------------------
+
+  /// Cota "Igual" de cada membro, em centavos, com o resto da divisão
+  /// distribuído nos primeiros membros da lista (ex: R$100 / 3 membros →
+  /// R$33,34 + R$33,33 + R$33,33) — a soma bate exatamente com [totalValue]
+  /// sempre, sem depender de arredondamento.
+  List<int> get _equalSharesCents {
+    final n = members.length;
+    if (n == 0) return [];
+    final totalCents = (totalValue * 100).round();
+    final base = totalCents ~/ n;
+    final remainder = totalCents % n;
+    return List.generate(n, (i) => base + (i < remainder ? 1 : 0));
+  }
+
+  double equalShareFor(String userId) {
+    final index = members.indexWhere((m) => m.userId == userId);
+    final cents = _equalSharesCents;
+    if (index < 0 || index >= cents.length) return 0;
+    return cents[index] / 100;
+  }
+
+  double percentDefaultFor(String userId) => members.isEmpty ? 0 : 100 / members.length;
+
+  bool isPercentTouched(String userId) => _percentTouched.contains(userId);
+
+  double percentShareFor(String userId) =>
+      _percentTouched.contains(userId) ? (_percentShares[userId] ?? 0) : percentDefaultFor(userId);
+
+  void setPercentShare(String userId, double value) {
+    _percentShares[userId] = value;
+    _percentTouched.add(userId);
+    notifyListeners();
+  }
+
+  bool isFixedTouched(String userId) => _fixedTouched.contains(userId);
+
+  double fixedShareFor(String userId) =>
+      _fixedTouched.contains(userId) ? (_fixedShares[userId] ?? 0) : equalShareFor(userId);
+
+  void setFixedShare(String userId, double value) {
+    _fixedShares[userId] = value;
+    _fixedTouched.add(userId);
+    notifyListeners();
+  }
+
+  // ---- Derivados ---------------------------------------------------------
+
+  /// Soma das cotas no modo atual, já convertida para reais.
+  double get allocatedValue {
+    switch (mode) {
+      case SplitMode.igual:
+        return totalValue;
+      case SplitMode.porcentagem:
+        return members.fold(0.0, (sum, m) => sum + percentShareFor(m.userId) / 100 * totalValue);
+      case SplitMode.valorFixo:
+        return members.fold(0.0, (sum, m) => sum + fixedShareFor(m.userId));
+    }
+  }
+
+  /// `total - alocado`. Positivo = ainda falta atribuir; negativo = a soma
+  /// das cotas já passou do total.
+  double get remaining => totalValue - allocatedValue;
+
+  /// Tolerância de 1 centavo por arredondamento (handoff: "salvar só
+  /// habilita quando fecha").
+  bool get closes => remaining.abs() <= 0.01;
+
+  bool get canSubmit =>
+      descricao.trim().isNotEmpty && totalValue > 0.009 && members.isNotEmpty && closes && !submitting;
+
+  /// Texto + cor do "restante" ao lado do título "Como dividir".
+  RestanteInfo get restante {
+    final r = remaining;
+    if (r >= -0.01) {
+      // Ainda falta atribuir (ou já fecha certinho) — estado normal, verde.
+      final falta = r < 0 ? 0.0 : r;
+      return RestanteInfo(label: 'fecha em ${_moneyFormatter.format(falta)}', tone: RestanteTone.receber);
+    }
+    // A soma das cotas passou do total — estado de alerta, vermelho.
+    if (mode == SplitMode.porcentagem) {
+      final totalPercent = members.fold(0.0, (sum, m) => sum + percentShareFor(m.userId));
+      final over = (totalPercent - 100).round();
+      return RestanteInfo(label: 'faltam $over%', tone: RestanteTone.pagar);
+    }
+    return RestanteInfo(label: 'faltam ${_moneyFormatter.format(-r)}', tone: RestanteTone.pagar);
+  }
+
+  // ---- Salvar --------------------------------------------------------------
+
+  List<ExpenseSplitInput> _buildSplits() {
+    final n = members.length;
+    if (n == 0) return [];
+    final totalCents = (totalValue * 100).round();
+
+    late final List<int> rawCents;
+    late final String modeLabel;
+    switch (mode) {
+      case SplitMode.igual:
+        rawCents = _equalSharesCents;
+        modeLabel = 'Equal';
+      case SplitMode.porcentagem:
+        rawCents = members.map((m) => (percentShareFor(m.userId) / 100 * totalValue * 100).round()).toList();
+        modeLabel = 'Percentage';
+      case SplitMode.valorFixo:
+        rawCents = members.map((m) => (fixedShareFor(m.userId) * 100).round()).toList();
+        modeLabel = 'FixedAmount';
+    }
+
+    // Corrige qualquer sobra/falta de centavo de arredondamento no último
+    // membro, pra garantir que a soma enviada bate exatamente com o valor
+    // total (mesmo que a validação de "fecha" tolere até 1 centavo).
+    final sum = rawCents.fold(0, (s, c) => s + c);
+    final diff = totalCents - sum;
+    final reconciled = [...rawCents];
+    if (diff != 0 && reconciled.isNotEmpty) {
+      reconciled[reconciled.length - 1] += diff;
+    }
+
+    return [
+      for (var i = 0; i < n; i++)
+        ExpenseSplitInput(userId: members[i].userId, mode: modeLabel, shareValue: reconciled[i] / 100),
+    ];
+  }
+
+  Future<bool> submit() async {
+    if (!canSubmit) return false;
+
+    submitting = true;
+    submitError = null;
+    notifyListeners();
+
+    try {
+      await _expenseRepository.createExpense(
+        groupId: groupId,
+        descricao: descricao.trim(),
+        valor: totalValue,
+        pagadorNome: currentUserName,
+        splits: _buildSplits(),
+      );
+      return true;
+    } on ApiException catch (e) {
+      submitError = e.message;
+      return false;
+    } catch (_) {
+      submitError = 'Não foi possível salvar a despesa.';
+      return false;
+    } finally {
+      submitting = false;
+      notifyListeners();
+    }
+  }
+}

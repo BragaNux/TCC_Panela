@@ -1,0 +1,174 @@
+// Cobre a lógica de divisão da tela "Nova despesa" (1c) sem bater na rede:
+// os 3 modos (Igual, Porcentagem, Valor fixo), a validação de "restante"
+// (soma das cotas x valor total) e — o ponto mais importante — que
+// `submit()` sempre manda `shareValue` já convertido pra reais, nunca a
+// porcentagem crua (ver `ExpenseService.CriarAsync` no backend: `mode` é só
+// um rótulo, `shareValue` é usado cru no cálculo de saldo).
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:panela_flutter/features/expenses/data/expense_models.dart';
+import 'package:panela_flutter/features/expenses/data/expense_repository.dart';
+import 'package:panela_flutter/features/expenses/presentation/viewmodels/add_expense_viewmodel.dart';
+import 'package:panela_flutter/features/groups/data/group_models.dart';
+import 'package:panela_flutter/features/groups/data/group_repository.dart';
+
+class _FakeGroupRepository extends GroupRepository {
+  _FakeGroupRepository(this._members);
+  final List<GroupMember> _members;
+
+  @override
+  Future<List<GroupMember>> fetchMembers(String groupId) async => _members;
+}
+
+class _FakeExpenseRepository extends ExpenseRepository {
+  List<ExpenseSplitInput>? lastSplits;
+  double? lastValor;
+
+  @override
+  Future<void> createExpense({
+    required String groupId,
+    required String descricao,
+    required double valor,
+    required String pagadorNome,
+    DateTime? data,
+    List<ExpenseSplitInput>? splits,
+  }) async {
+    lastValor = valor;
+    lastSplits = splits;
+  }
+}
+
+const _members = [
+  GroupMember(userId: 'u1', nome: 'Você', email: 'voce@example.com', status: 1),
+  GroupMember(userId: 'u2', nome: 'Marina', email: 'marina@example.com', status: 1),
+  GroupMember(userId: 'u3', nome: 'Gabriel', email: 'gabriel@example.com', status: 1),
+];
+
+Future<AddExpenseViewModel> _buildViewModel({
+  List<GroupMember> members = _members,
+  _FakeExpenseRepository? expenseRepository,
+}) async {
+  final vm = AddExpenseViewModel(
+    groupId: 'g1',
+    currentUserId: 'u1',
+    currentUserName: 'Você',
+    groupRepository: _FakeGroupRepository(members),
+    expenseRepository: expenseRepository ?? _FakeExpenseRepository(),
+  );
+  // load() já roda no construtor; espera resolver.
+  await Future<void>.delayed(Duration.zero);
+  return vm;
+}
+
+void main() {
+  group('modo Igual', () {
+    test('divide o total em centavos exatos entre 3 membros (R\$100 / 3)', () async {
+      final vm = await _buildViewModel();
+      vm.setTotalValue(100);
+      vm.setDescricao('Churrasco');
+
+      final shares = _members.map((m) => vm.equalShareFor(m.userId)).toList();
+      expect(shares, [33.34, 33.33, 33.33]);
+      expect(shares.reduce((a, b) => a + b), 100.0);
+      expect(vm.canSubmit, isTrue);
+    });
+
+    test('fecha sempre, mesmo sem nenhum membro tocar em nada', () async {
+      final vm = await _buildViewModel();
+      vm.setTotalValue(42.5);
+      vm.setDescricao('Gelo');
+
+      expect(vm.closes, isTrue);
+      expect(vm.restante.tone, RestanteTone.receber);
+    });
+  });
+
+  group('modo Porcentagem', () {
+    test('não fecha enquanto a soma das porcentagens não bate 100%', () async {
+      final vm = await _buildViewModel();
+      vm.setTotalValue(300);
+      vm.setDescricao('Bebidas');
+      vm.setMode(SplitMode.porcentagem);
+
+      vm.setPercentShare('u1', 50);
+      vm.setPercentShare('u2', 30);
+      // u3 continua no default (100/3 ≈ 33.33%) — soma passa de 100%.
+      expect(vm.closes, isFalse);
+      expect(vm.canSubmit, isFalse);
+      expect(vm.restante.tone, RestanteTone.pagar);
+
+      vm.setPercentShare('u3', 20);
+      expect(vm.closes, isTrue);
+      expect(vm.canSubmit, isTrue);
+    });
+
+    test('submit() converte porcentagem para reais no shareValue', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      vm.setTotalValue(300);
+      vm.setDescricao('Bebidas');
+      vm.setMode(SplitMode.porcentagem);
+      vm.setPercentShare('u1', 50);
+      vm.setPercentShare('u2', 30);
+      vm.setPercentShare('u3', 20);
+
+      final ok = await vm.submit();
+
+      expect(ok, isTrue);
+      expect(fakeRepo.lastValor, 300);
+      final splits = fakeRepo.lastSplits!;
+      expect(splits.length, 3);
+      expect(splits.firstWhere((s) => s.userId == 'u1').shareValue, 150.0);
+      expect(splits.firstWhere((s) => s.userId == 'u2').shareValue, 90.0);
+      expect(splits.firstWhere((s) => s.userId == 'u3').shareValue, 60.0);
+      // A soma enviada bate exatamente com o total, nunca a % crua.
+      final sum = splits.fold(0.0, (sum, s) => sum + s.shareValue);
+      expect(sum, 300.0);
+      for (final s in splits) {
+        expect(s.mode, 'Percentage');
+      }
+    });
+  });
+
+  group('modo Valor fixo', () {
+    test('restante mostra quanto falta atribuir', () async {
+      final vm = await _buildViewModel();
+      vm.setTotalValue(420);
+      vm.setDescricao('Carne');
+      vm.setMode(SplitMode.valorFixo);
+
+      // Ninguém tocou ainda: default é a divisão igual (fecha).
+      expect(vm.closes, isTrue);
+
+      vm.setFixedShare('u1', 500);
+      expect(vm.closes, isFalse);
+      expect(vm.restante.tone, RestanteTone.pagar);
+      expect(vm.restante.label, contains('R\$'));
+    });
+
+    test('submit() reconcilia centavos de arredondamento no total enviado', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      vm.setTotalValue(100);
+      vm.setDescricao('Mercado');
+      vm.setMode(SplitMode.valorFixo);
+      vm.setFixedShare('u1', 33.33);
+      vm.setFixedShare('u2', 33.33);
+      vm.setFixedShare('u3', 33.34);
+
+      await vm.submit();
+
+      final sum = fakeRepo.lastSplits!.fold(0.0, (sum, s) => sum + s.shareValue);
+      expect(sum, 100.0);
+    });
+  });
+
+  test('canSubmit exige descrição preenchida', () async {
+    final vm = await _buildViewModel();
+    vm.setTotalValue(50);
+    expect(vm.canSubmit, isFalse);
+    vm.setDescricao('Gelo');
+    expect(vm.canSubmit, isTrue);
+  });
+}

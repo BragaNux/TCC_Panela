@@ -1,0 +1,364 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/member_avatar.dart';
+import '../../../../core/widgets/money_input_formatter.dart';
+import '../../../../core/widgets/share_bar.dart';
+import '../../../groups/data/group_models.dart';
+import '../viewmodels/add_expense_viewmodel.dart';
+
+/// Cartão "Como dividir" de `AddExpenseScreen` (1c): segmented Igual /
+/// Porcentagem / Valor fixo, `ShareBar` refletindo as cotas, e um campo por
+/// membro.
+///
+/// As cotas digitadas ficam guardadas no [AddExpenseViewModel] (não aqui),
+/// então trocar de modo e voltar não perde o que já foi digitado — só o
+/// `TextEditingController` de cada linha é recriado (o valor "canônico"
+/// sobrevive).
+class ExpenseSplitCard extends StatelessWidget {
+  const ExpenseSplitCard({super.key, required this.viewModel});
+
+  final AddExpenseViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final restante = viewModel.restante;
+    final restanteColor = restante.tone == RestanteTone.receber ? colors.receber : colors.pagar;
+
+    final shareParts = [
+      for (final m in viewModel.members) _shareValueFor(m.userId),
+    ];
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Como dividir', style: AppTypography.listRowName.copyWith(fontSize: 13).on(colors.text)),
+              const Spacer(),
+              Text(
+                restante.label,
+                style: AppTypography.listRowTrailingLegend.copyWith(fontSize: 12).on(restanteColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _ModeSegmented(mode: viewModel.mode, onChanged: viewModel.setMode),
+          const SizedBox(height: 14),
+          ShareBar(parts: shareParts, height: 10),
+          const SizedBox(height: 6),
+          for (var i = 0; i < viewModel.members.length; i++)
+            _shareRowFor(viewModel.members[i], i),
+        ],
+      ),
+    );
+  }
+
+  double _shareValueFor(String userId) {
+    switch (viewModel.mode) {
+      case SplitMode.igual:
+        return viewModel.equalShareFor(userId);
+      case SplitMode.porcentagem:
+        return viewModel.percentShareFor(userId) / 100 * viewModel.totalValue;
+      case SplitMode.valorFixo:
+        return viewModel.fixedShareFor(userId);
+    }
+  }
+
+  Widget _shareRowFor(GroupMember member, int index) {
+    switch (viewModel.mode) {
+      case SplitMode.igual:
+        return _EqualShareRow(key: ValueKey(member.userId), member: member, index: index, viewModel: viewModel);
+      case SplitMode.porcentagem:
+        return _PercentShareRow(key: ValueKey(member.userId), member: member, index: index, viewModel: viewModel);
+      case SplitMode.valorFixo:
+        return _FixedShareRow(key: ValueKey(member.userId), member: member, index: index, viewModel: viewModel);
+    }
+  }
+}
+
+class _ModeSegmented extends StatelessWidget {
+  const _ModeSegmented({required this.mode, required this.onChanged});
+
+  final SplitMode mode;
+  final ValueChanged<SplitMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Container(
+      height: 46,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(13)),
+      child: Row(
+        children: [
+          _item(context, 'Igual', SplitMode.igual),
+          _item(context, 'Porcentagem', SplitMode.porcentagem),
+          _item(context, 'Valor fixo', SplitMode.valorFixo),
+        ],
+      ),
+    );
+  }
+
+  Widget _item(BuildContext context, String label, SplitMode value) {
+    final colors = context.colors;
+    final active = mode == value;
+
+    return Expanded(
+      child: Material(
+        color: active ? colors.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => onChanged(value),
+          child: SizedBox(
+            height: 38,
+            child: Center(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTypography.listRowSub
+                    .copyWith(fontSize: 12.5, fontWeight: active ? FontWeight.w600 : FontWeight.w500)
+                    .on(active ? colors.text : colors.textMuted),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Layout comum das 3 variantes de linha: avatar 34 + nome + campo de
+/// valor (`minWidth 84, height 44`) + unidade numa coluna de 26px.
+class _ShareRowLayout extends StatelessWidget {
+  const _ShareRowLayout({required this.member, required this.index, required this.unit, required this.field});
+
+  final GroupMember member;
+  final int index;
+  final String unit;
+  final Widget field;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          MemberAvatar(
+            name: member.nome,
+            size: 34,
+            radius: 11,
+            backgroundColor: colors.share[index % colors.share.length],
+            foregroundColor: Colors.white,
+            fontSize: 12,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              member.nome,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.listRowSub.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600).on(colors.text),
+            ),
+          ),
+          const SizedBox(width: 10),
+          // `IntrinsicWidth` é necessário aqui: um `TextField` (usado nos
+          // modos Porcentagem/Valor fixo) precisa de largura finita — sem
+          // isso o `InputDecorator` derruba a tela inteira com "cannot have
+          // an unbounded width" (`Row` não limita a largura de filhos sem
+          // `Expanded`/`Flexible`). `ConstrainedBox` só garante o mínimo de
+          // 84 do handoff; quem decide a largura final é o conteúdo.
+          IntrinsicWidth(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 84),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.centerRight,
+                decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+                child: field,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 26,
+            child: Center(
+              child: Text(unit, style: AppTypography.meta.copyWith(fontSize: 12).on(colors.textMuted)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Igual": só exibe a cota calculada (não editável) — o modo em si já
+/// garante que a soma fecha com o total.
+class _EqualShareRow extends StatelessWidget {
+  const _EqualShareRow({super.key, required this.member, required this.index, required this.viewModel});
+
+  final GroupMember member;
+  final int index;
+  final AddExpenseViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final value = viewModel.equalShareFor(member.userId);
+
+    return _ShareRowLayout(
+      member: member,
+      index: index,
+      unit: 'R\$',
+      field: Text(
+        formatCentsDigits(digitsFromValue(value)),
+        textAlign: TextAlign.right,
+        style: AppTypography.moneyList.copyWith(fontSize: 15).on(colors.text),
+      ),
+    );
+  }
+}
+
+/// "Porcentagem": campo editável, unidade `%`.
+class _PercentShareRow extends StatefulWidget {
+  const _PercentShareRow({super.key, required this.member, required this.index, required this.viewModel});
+
+  final GroupMember member;
+  final int index;
+  final AddExpenseViewModel viewModel;
+
+  @override
+  State<_PercentShareRow> createState() => _PercentShareRowState();
+}
+
+class _PercentShareRowState extends State<_PercentShareRow> {
+  late final TextEditingController _controller;
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: _format(widget.viewModel.percentShareFor(widget.member.userId)));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  String _format(double value) => value == value.roundToDouble() ? value.round().toString() : value.toStringAsFixed(1);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final vm = widget.viewModel;
+    final userId = widget.member.userId;
+
+    // Mantém o campo sincronizado com o valor default (equal-split) enquanto
+    // o usuário não digitou nada de próprio punho aqui, e enquanto ele não
+    // estiver focado (pra não brigar com o que está sendo digitado agora).
+    if (!vm.isPercentTouched(userId) && !_focusNode.hasFocus) {
+      final expected = _format(vm.percentShareFor(userId));
+      if (_controller.text != expected) {
+        _controller.text = expected;
+      }
+    }
+
+    return _ShareRowLayout(
+      member: widget.member,
+      index: widget.index,
+      unit: '%',
+      field: TextField(
+        controller: _controller,
+        focusNode: _focusNode,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        textAlign: TextAlign.right,
+        style: AppTypography.moneyList.copyWith(fontSize: 15).on(colors.text),
+        cursorColor: colors.receber,
+        decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
+        onChanged: (text) {
+          final value = double.tryParse(text) ?? 0;
+          vm.setPercentShare(userId, value);
+        },
+      ),
+    );
+  }
+}
+
+/// "Valor fixo": campo editável (dígitos tratados como centavos), unidade
+/// `R$`.
+class _FixedShareRow extends StatefulWidget {
+  const _FixedShareRow({super.key, required this.member, required this.index, required this.viewModel});
+
+  final GroupMember member;
+  final int index;
+  final AddExpenseViewModel viewModel;
+
+  @override
+  State<_FixedShareRow> createState() => _FixedShareRowState();
+}
+
+class _FixedShareRowState extends State<_FixedShareRow> {
+  late final TextEditingController _controller;
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.viewModel.fixedShareFor(widget.member.userId);
+    _controller = TextEditingController(text: formatCentsDigits(digitsFromValue(initial)));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final vm = widget.viewModel;
+    final userId = widget.member.userId;
+
+    if (!vm.isFixedTouched(userId) && !_focusNode.hasFocus) {
+      final expected = formatCentsDigits(digitsFromValue(vm.fixedShareFor(userId)));
+      if (_controller.text != expected) {
+        _controller.text = expected;
+      }
+    }
+
+    return _ShareRowLayout(
+      member: widget.member,
+      index: widget.index,
+      unit: 'R\$',
+      field: TextField(
+        controller: _controller,
+        focusNode: _focusNode,
+        keyboardType: TextInputType.number,
+        inputFormatters: const [CentsInputFormatter()],
+        textAlign: TextAlign.right,
+        style: AppTypography.moneyList.copyWith(fontSize: 15).on(colors.text),
+        cursorColor: colors.receber,
+        decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
+        onChanged: (text) {
+          final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+          vm.setFixedShare(userId, centsDigitsToValue(digits));
+        },
+      ),
+    );
+  }
+}

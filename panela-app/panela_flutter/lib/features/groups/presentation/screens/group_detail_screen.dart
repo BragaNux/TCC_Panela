@@ -125,12 +125,24 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
         ),
       ),
       bottomNavigationBar: _BottomActionBar(
-        onNewExpense: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => AddExpenseScreen(groupId: group.id, groupName: group.nome)),
-        ),
+        onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome),
         onShare: () => _showComingSoon(context, 'Compartilhar panela'),
       ),
     );
+  }
+
+  Future<void> _openAddExpense(
+    BuildContext context,
+    GroupDetailViewModel viewModel,
+    String groupId,
+    String groupName,
+  ) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => AddExpenseScreen(groupId: groupId, groupName: groupName)),
+    );
+    if (saved == true) {
+      viewModel.refresh();
+    }
   }
 
   void _openPlaceholder(BuildContext context, String title, IconData icon) {

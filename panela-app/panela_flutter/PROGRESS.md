@@ -125,14 +125,52 @@ antigo fica intocado como referência/legado).
     (`GroupsListScreen`, lista funcional mas **não é uma das 9 telas do
     handoff** — cards simples nome+total+status, só pra navegar até a 1b
     de ponta a ponta; busca `GET /api/groups` de verdade).
-- `lib/features/expenses/presentation/screens/add_expense_screen.dart` —
-  `AddExpenseScreen`, placeholder que recebe `groupId`/`groupName` (aberto
-  pelo botão "Nova despesa" de 1b); a tela de verdade é a próxima da
-  ordem sugerida (1c).
+- `lib/features/expenses/` — feature completa da tela 1c (`AddExpenseScreen`,
+  substituiu o placeholder anterior, mantendo a assinatura
+  `groupId`/`groupName`):
+  - `data/expense_models.dart` (`ExpenseSplitInput` — espelha `SplitDto`,
+    `shareValue` sempre em reais) e `data/expense_repository.dart`
+    (`ExpenseRepository.createExpense`, `POST /api/expenses` via
+    `ApiClient`).
+  - `presentation/viewmodels/add_expense_viewmodel.dart`
+    (`AddExpenseViewModel`) — carrega membros ativos do grupo, guarda
+    `totalValue`/`descricao`/`mode` (`SplitMode.igual|porcentagem|valorFixo`)
+    e as cotas digitadas por membro (`Map` + `Set` de "tocados", pra saber
+    quando usar o default de divisão igual vs o que o usuário digitou).
+    Expõe `restante` (`RestanteInfo` com label + `RestanteTone`), `closes`/
+    `canSubmit` (recalculados a cada dígito) e `submit()` (monta os
+    `splits` já em reais nos 3 modos, reconciliando o centavo de
+    arredondamento no último membro pra soma bater exato com o total).
+  - `presentation/widgets/expense_header.dart` (faixa `ink`: fechar, título/
+    subtítulo, "VALOR TOTAL" editável 46px com `CentsInputFormatter`),
+    `expense_description_card.dart` (input + 3 chips de categoria — reusa
+    `iconForExpense`/`expense_format.dart` da feature `groups`, chip ativo
+    inferido da descrição atual, tocar um chip preenche a descrição com um
+    rótulo padrão), `expense_split_card.dart` (segmented Igual/Porcentagem/
+    Valor fixo, `ShareBar` de 10px, uma linha por membro — `_EqualShareRow`
+    é só texto computado, `_PercentShareRow`/`_FixedShareRow` são
+    `StatefulWidget` com `TextEditingController` próprio que sincroniza
+    com o valor "default" do viewmodel enquanto o campo não foi tocado e
+    não está focado).
+  - `core/widgets/money_input_formatter.dart` (novo, não específico da
+    feature): `CentsInputFormatter` (trata dígitos como centavos, cursor
+    sempre no fim) + helpers de formatação/parsing — usado pelo herói de
+    "valor total" e pelos campos "Valor fixo".
+  - `GroupDetailScreen._openAddExpense` agora usa
+    `Navigator.push<bool>` e chama `viewModel.refresh()` quando a rota
+    fecha com `pop(true)` — antes o retorno da navegação era ignorado, a
+    lista de despesas/resumo só atualizava se o usuário saísse e
+    reentrasse na panela.
+  - Teste novo: `test/add_expense_viewmodel_test.dart` — cobre os 3 modos
+    sem rede (repositórios fake por subclasse, mesmo padrão de
+    `auth_flow_test.dart`/`share_bar_test.dart`), com foco no achado sobre
+    `shareValue`: confere que `submit()` sempre manda reais (nunca a % crua)
+    e que a soma enviada bate exatamente com o total mesmo com
+    arredondamento.
 - `lib/features/dashboard/friends/profile` — ainda só placeholders
   (`DashboardScreen`, `FriendsScreen`, `ProfileScreen`); dentro de
   `groups`, `CreateGroupScreen` (rota modal do "+") também continua
-  placeholder — só a 1b saiu do placeholder.
+  placeholder — só 1b e 1c saíram do placeholder.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
   modal do "+", link pro style guide; agora mocka `shared_preferences`
   porque a aba Panelas já bate em rede de verdade via `ApiClient`),
@@ -243,6 +281,27 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   "*Panela*"` pode casar com outras janelas cujo título contenha o nome
   do projeto (ex: a IDE) — filtrar por `-Name chrome` também.
 
+- **`TextField`/`InputDecorator` dentro de um `Row` sem `Expanded` derruba a
+  tela inteira em runtime** (`"An InputDecorator...cannot have an unbounded
+  width"`), mas só quando aquele campo específico é alcançado — não aparece
+  no `flutter analyze`/`flutter test` (nenhum teste de widget chegou a
+  montar o modo Porcentagem/Valor fixo da 1c) nem no primeiro
+  `flutter run` (o modo default "Igual" usa só `Text`, que não precisa de
+  largura finita). Só apareceu testando visualmente contra o Chrome real ao
+  trocar pra Porcentagem: a tela virava um emaranhado de exceptions
+  (`RenderObject... NEEDS-LAYOUT`, `Cannot hit test a render box that has
+  never been laid out`) e só um avatar sobrava na tela, sem nenhum erro
+  vermelho óbvio — o log do `flutter run` (não o Chrome DevTools) tinha o
+  stack trace real. `ConstrainedBox(minWidth: …)` sozinho **não** resolve
+  (só define o mínimo, o máximo continua infinito vindo do `Row`); a
+  correção foi envolver o campo em `IntrinsicWidth` (mesmo truque já usado
+  no herói "valor total" do header, que por isso nunca teve o bug). Lição:
+  **qualquer `TextField` novo dentro de uma `Row` sem `Expanded` precisa
+  testar visualmente o caminho que de fato o monta**, não só rodar
+  `analyze`/`test` — funciona perfeitamente para `Text`/outros widgets sem
+  esse requisito de largura finita, então o padrão "funcionou pro primeiro
+  caso" engana.
+
 ## Onde paramos
 
 **Concluído**: etapas 1, 2 e 3 da "ordem sugerida" do
@@ -317,12 +376,55 @@ alternar as 3 abas → menu "⋯" → Nova despesa → voltar). Encontrei e
 corrigi em cima disso um bug real de schema (ver "Armadilhas" —
 `simplified-transactions` não devolve nome).
 
-**Próximo passo**: qualquer uma das telas restantes da "ordem sugerida"
-(README) — Nova despesa (1c) → Amigos (1e) → Perfil (1f) → Nova panela
-(1h) → Novidades (1i) → Início (1a) por último (o endpoint já existe, mas
-as outras telas testam mais coisa nova cada uma). `ApiClient` e
-`GroupRepository`/`GroupDetailViewModel` já dão o padrão a seguir pra
-qualquer feature nova que precise de dado autenticado.
+**Concluído**: tela "Nova despesa" (1c) — `AddExpenseScreen` +
+`AddExpenseViewModel` + `ExpenseRepository`/`ExpenseSplitInput` + os 3
+widgets (`ExpenseHeader`/`ExpenseDescriptionCard`/`ExpenseSplitCard`).
+Substituiu o placeholder anterior mantendo a assinatura do construtor
+(`groupId`/`groupName`), então `GroupDetailScreen` não precisou mudar a
+forma como abre a rota — só passou a tratar o retorno (`pop(true)` recarrega
+despesas/resumo). Os 3 modos de divisão (Igual, Porcentagem, Valor fixo)
+foram validados de ponta a ponta contra o backend real
+(`docker-compose.dev.yml`, usuários `gabriel_test1@example.com`/
+`marina_test1@example.com` na panela "Churrasco de formatura"): criei uma
+despesa em cada modo pelo Chrome de verdade e conferi
+`GET /api/reports/group/{id}/balances` depois de cada uma — os saldos
+bateram exatamente com o esperado nos 3 casos (confirma que `shareValue`
+sai sempre em reais, inclusive no modo Porcentagem, que é o achado mais
+importante da spec desta tela). Decisões tomadas:
+
+- **Interpretação do "restante"** (a spec do handoff é ambígua sobre o
+  que exatamente dispara `fecha em R$ X` verde vs `faltam R$/％ X`
+  vermelho): implementei como `total - alocado` — positivo (falta
+  atribuir ou já fechou) sempre verde "fecha em R$ {restante}"; negativo
+  (a soma das cotas passou do total) vermelho "faltam R$ {excesso}" ou
+  "faltam {excesso}%" no modo Porcentagem. `canSubmit` só libera dentro de
+  1 centavo de tolerância. Validado visualmente (screenshots) nos 3 modos.
+- **Categoria dos chips é só UI local** (como a aba Despesas de 1b): tocar
+  um chip preenche a descrição com um rótulo padrão ("Churrasco",
+  "Bebidas", "Mercado"); o chip "ativo" é inferido da descrição atual via
+  `iconForExpense` (mesma função de `expense_format.dart`, reaproveitada
+  em vez de duplicada).
+- **Splits sempre explícitos** (nunca omitidos pra API dividir sozinha),
+  mesmo no modo Igual — o auto-split do backend (`ExpenseService.
+  CriarAsync` quando `splits` vem nulo) conta *todos* os membros do grupo,
+  não só os ativos, o que poderia divergir do que a tela mostra. Ver
+  "Armadilhas" no `ExpenseService` (ligado ao achado de `shareValue`) já
+  documentado no início desta seção do handoff.
+- **Arredondamento**: divisão "Igual" distribui o resto dos centavos nos
+  primeiros membros da lista; `submit()` sempre reconcilia o último
+  membro pra soma enviada bater exato com o total, mesmo que o usuário
+  tenha digitado algo com até 1 centavo de folga (tolerância só pra
+  habilitar o botão, nunca pro payload real).
+- Teste novo (`test/add_expense_viewmodel_test.dart`) cobre os 3 modos com
+  repositórios fake (sem rede) — 15 testes no total agora.
+
+**Próximo passo**: Amigos (1e) → Perfil (1f) → Nova panela (1h) →
+Novidades (1i) → Início (1a) por último (o endpoint já existe, mas as
+outras telas testam mais coisa nova cada uma). `ApiClient`,
+`GroupRepository`/`GroupDetailViewModel` e agora `AddExpenseViewModel` já
+dão o padrão a seguir pra qualquer feature nova que precise de dado
+autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
+"Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.
 
 **Reorganização do backend C#** (Controllers/Services/Models por
 domínio, sem Clean Architecture formal): pedido separado do usuário,

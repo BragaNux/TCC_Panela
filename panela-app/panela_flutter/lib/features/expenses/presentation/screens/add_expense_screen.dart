@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
-import '../../../../core/widgets/placeholder_screen.dart';
+import '../../../../core/network/load_status.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/money_input_formatter.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../viewmodels/add_expense_viewmodel.dart';
+import '../widgets/expense_description_card.dart';
+import '../widgets/expense_header.dart';
+import '../widgets/expense_split_card.dart';
 
 /// "Nova despesa" (1c) — aberta a partir do botão de mesmo nome em
-/// `GroupDetailScreen`. Etapa 1c do handoff, ainda não migrada; por
-/// enquanto só sustenta a navegação a partir da Panela aberta (1b).
+/// `GroupDetailScreen`. Fecha (`Navigator.pop(true)`) quando salva com
+/// sucesso, pra `GroupDetailScreen` recarregar despesas/resumo ao voltar.
 class AddExpenseScreen extends StatelessWidget {
   const AddExpenseScreen({super.key, required this.groupId, required this.groupName});
 
@@ -14,12 +25,164 @@ class AddExpenseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlaceholderScreen(
-      title: 'Nova despesa',
-      subtitle: 'em $groupName',
-      icon: LucideIcons.receipt,
-      onBack: () => Navigator.of(context).maybePop(),
-      backIcon: LucideIcons.x,
+    final user = context.read<AuthViewModel>().user!;
+
+    return ChangeNotifierProvider(
+      create: (_) => AddExpenseViewModel(
+        groupId: groupId,
+        currentUserId: user.id,
+        currentUserName: user.nome,
+      ),
+      child: _AddExpenseBody(groupName: groupName),
+    );
+  }
+}
+
+class _AddExpenseBody extends StatefulWidget {
+  const _AddExpenseBody({required this.groupName});
+
+  final String groupName;
+
+  @override
+  State<_AddExpenseBody> createState() => _AddExpenseBodyState();
+}
+
+class _AddExpenseBodyState extends State<_AddExpenseBody> {
+  final _totalController = TextEditingController();
+  final _descricaoController = TextEditingController();
+
+  @override
+  void dispose() {
+    _totalController.dispose();
+    _descricaoController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit(AddExpenseViewModel viewModel) async {
+    final ok = await viewModel.submit();
+    if (ok && mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final viewModel = context.watch<AddExpenseViewModel>();
+
+    return Scaffold(
+      backgroundColor: colors.paper,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            ExpenseHeader(
+              groupName: widget.groupName,
+              totalController: _totalController,
+              onTotalChanged: (text) {
+                final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+                viewModel.setTotalValue(centsDigitsToValue(digits));
+              },
+              onClose: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(child: _buildBody(context, viewModel)),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _Footer(
+        enabled: viewModel.canSubmit,
+        loading: viewModel.submitting,
+        onPressed: () => _submit(viewModel),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AddExpenseViewModel viewModel) {
+    final colors = context.colors;
+
+    if (viewModel.status == LoadStatus.loading) {
+      return Center(child: CircularProgressIndicator(color: colors.receber));
+    }
+
+    if (viewModel.status == LoadStatus.error) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(LucideIcons.receipt, size: 28, color: colors.textMuted),
+              const SizedBox(height: 10),
+              Text(
+                viewModel.errorMessage ?? 'Não foi possível carregar os membros da panela.',
+                textAlign: TextAlign.center,
+                style: AppTypography.body.on(colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppButton(
+                label: 'Tentar de novo',
+                variant: AppButtonVariant.outline,
+                expand: false,
+                height: 44,
+                onPressed: viewModel.load,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 24),
+      children: [
+        ExpenseDescriptionCard(
+          controller: _descricaoController,
+          descricao: viewModel.descricao,
+          onChanged: viewModel.setDescricao,
+          onCategoryTap: (fillText) {
+            _descricaoController.text = fillText;
+            _descricaoController.selection = TextSelection.collapsed(offset: fillText.length);
+            viewModel.setDescricao(fillText);
+          },
+        ),
+        const SizedBox(height: 14),
+        ExpenseSplitCard(viewModel: viewModel),
+        if (viewModel.submitError != null) ...[
+          const SizedBox(height: 14),
+          Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
+        ],
+      ],
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({required this.enabled, required this.loading, required this.onPressed});
+
+  final bool enabled;
+  final bool loading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
+          child: AppButton(
+            label: 'Salvar despesa',
+            height: 52,
+            loading: loading,
+            onPressed: enabled ? onPressed : null,
+          ),
+        ),
+      ),
     );
   }
 }
