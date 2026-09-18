@@ -241,7 +241,7 @@
 \section{Introdução}
 % ======================================================
 
-A gestão de despesas compartilhadas tornou-se uma prática recorrente no cotidiano de grupos sociais, impulsionada tanto pela intensificação das interações coletivas quanto pela ampla digitalização dos serviços financeiros \parencite{dahlberg2015}. Situações como viagens, eventos sociais, repúblicas estudantis, confraternizações e divisões recorrentes de contas entre amigos demandam organização financeira coletiva que, sem o suporte adequado, frequentemente gera conflitos interpessoais, atrasos em pagamentos e desconfortos sociais \parencite{ellis1991}.
+A gestão de despesas compartilhadas tornou-se uma prática recorrente no cotidiano de grupos sociais, impulsionada pela digitalização dos serviços financeiros e dos pagamentos móveis \parencite{dahlberg2015} e pelo surgimento de tecnologias financeiras especificamente colaborativas \parencite{leeBellini2025}. Situações como viagens, eventos sociais, repúblicas estudantis, confraternizações e divisões recorrentes de contas entre amigos demandam organização financeira coletiva cujos custos sociais são documentados empiricamente: a divisão igualitária altera o consumo individual \parencite{gneezyHaruvyYafe2004}, e a coordenação financeira entre pessoas envolve tensões de confiança e responsabilidade \parencite{leeBellini2025}.
 
 Paralelamente, o crescimento expressivo do uso de dispositivos móveis criou um ambiente favorável para o surgimento de soluções digitais voltadas a esse problema. A literatura sobre pagamentos móveis aponta evolução contínua do campo, destacando fatores como confiança, utilidade percebida e conveniência como elementos centrais para a adoção dessas ferramentas \parencite{dahlberg2008,oliveira2016}. Modelos clássicos de aceitação de tecnologia reforçam que a intenção de uso depende diretamente da facilidade percebida e da utilidade da solução \parencite{davis1989,venkatesh2003}.
 
@@ -249,7 +249,7 @@ Atualmente, existem soluções consolidadas no mercado, como o Splitwise e o Tri
 
 O público-alvo do \textit{Panela} é composto por adultos que compartilham despesas em grupos de forma recorrente ou eventual, como estudantes em repúblicas, amigos em viagens e grupos sociais em geral.
 
-Nesse cenário, este trabalho propõe o desenvolvimento do aplicativo \textit{Panela}, uma plataforma móvel voltada à gestão e à divisão de despesas compartilhadas com foco em planejamento, organização e experiência do usuário. A solução vai além do cálculo aritmético de rateio, incorporando funcionalidades de gestão de grupos, planejamento de eventos, notificações, relatórios financeiros e suporte de inteligência artificial para análise e resumo das despesas de um grupo.
+Nesse cenário, este trabalho propõe o desenvolvimento do aplicativo \textit{Panela}, uma plataforma móvel voltada à gestão e à divisão de despesas compartilhadas com foco em planejamento, organização e experiência do usuário. A solução proposta vai além do cálculo aritmético de rateio, incorporando gestão de grupos, planejamento prévio de eventos com orçamento por categoria e responsáveis, notificações, relatórios financeiros e suporte de inteligência artificial para análise e resumo das despesas de um grupo.
 
 \subsection{Problema de pesquisa}
 
@@ -272,9 +272,9 @@ Como o suporte integrado ao planejamento prévio e ao registro de despesas compa
 
 A relevância deste trabalho se apoia em três dimensões. Do ponto de vista social, a ausência de ferramentas adequadas para gestão financeira coletiva frequentemente leva indivíduos a assumirem informalmente o papel de organizadores, gerando desgastes nas relações interpessoais. Ao delegar essas funções a um sistema digital estruturado, é possível reduzir tensões e promover relações mais equilibradas.
 
-Do ponto de vista prático, o desenvolvimento de uma aplicação que integre planejamento prévio, registro de despesas, cálculo de rateio, gestão de amizades e relatórios financeiros em uma única plataforma móvel contribui para suprir uma lacuna existente nas soluções atuais de mercado.
+Do ponto de vista prático, o desenvolvimento de uma aplicação que integre planejamento prévio, registro de despesas, cálculo de rateio, gestão de amizades e relatórios financeiros em uma única plataforma móvel contribui para explorar uma lacuna observada nas soluções de maior adoção analisadas (Seção~\ref{sec:correlatos}), documentada também para aplicativos de orçamento pessoal por \textcite{alenaziSas2023}.
 
-Sob a perspectiva acadêmica e tecnológica, o trabalho se justifica ao articular conceitos de desenvolvimento móvel, arquitetura cliente-servidor, modelagem de dados, usabilidade, colaboração digital e inteligência artificial em um problema cotidiano de organização financeira coletiva. A contribuição está na integração desses fundamentos em uma solução que busca apoiar não apenas o cálculo de valores, mas também o planejamento, a transparência e a comunicação entre participantes. Para a área de Sistemas de Informação, a contribuição científica proposta consiste em analisar, em caráter exploratório, a percepção dos usuários sobre o potencial da integração de planejamento prévio, registro colaborativo e síntese por inteligência artificial em uma única plataforma móvel para reduzir fricções na coordenação financeira de grupos, articulando dimensões que as soluções atuais de mercado tratam de forma fragmentada.
+Sob a perspectiva acadêmica e tecnológica, o trabalho se justifica ao articular conceitos de desenvolvimento móvel, arquitetura cliente-servidor, modelagem de dados, usabilidade, colaboração digital e inteligência artificial em um problema cotidiano de organização financeira coletiva. A contribuição está na integração desses fundamentos em uma solução que busca apoiar não apenas o cálculo de valores, mas também o planejamento, a transparência e a comunicação entre participantes. Para a área de Sistemas de Informação, a contribuição científica proposta consiste em analisar, em caráter exploratório, a percepção dos usuários sobre o potencial da integração de planejamento prévio, registro colaborativo e síntese por inteligência artificial em uma única plataforma móvel para reduzir fricções na coordenação financeira de grupos, articulando dimensões que as soluções de maior adoção nesse domínio, como Splitwise e Tricount, tratam de forma fragmentada, ainda que aplicações de nicho explorem isoladamente uma ou outra dessas dimensões.
 
 Além desta introdução, o artigo está organizado em quatro seções. A fundamentação teórica apresenta os conceitos que sustentam a pesquisa e os trabalhos correlatos; o método descreve o desenvolvimento e a avaliação da solução; a seção de resultados e discussão reúne os artefatos produzidos e as evidências obtidas; e as considerações finais retomam os objetivos, as contribuições e as limitações do estudo.
 
@@ -346,6 +346,8 @@ Esse aspecto é especialmente crítico em despesas compartilhadas, pois as decis
 
 Assim, soluções digitais nesse domínio tendem a ser mais robustas quando oferecem não apenas fechamento contábil, mas também mecanismos que apoiem coordenação, visibilidade do histórico, comunicação contextualizada e compreensão compartilhada das responsabilidades. Essa discussão aproxima o tema de sistemas colaborativos do problema investigado neste trabalho, pois a divisão de despesas é tratada como uma atividade social mediada por tecnologia, e não apenas como uma operação matemática.
 
+Em estudo recente sobre tecnologias financeiras colaborativas, \textcite{leeBellini2025} analisam 31 aplicativos de consumo e caracterizam como o compartilhamento financeiro é mecanizado no nível do sistema, evidenciando que o desenho dessas ferramentas media confiança, autoridade sobre a informação e responsabilidade entre as pessoas envolvidas.
+
 Estudos de economia comportamental oferecem evidência empírica adicional sobre os riscos específicos de mecanismos de divisão de despesas em grupo. \textcite{gneezyHaruvyYafe2004} conduziram um experimento de campo em um restaurante, comparando o consumo de grupos de comensais sob três regimes de pagamento: individual, divisão igualitária da conta e refeição gratuita. Os resultados mostraram que o gasto médio sob divisão igualitária foi significativamente maior do que sob pagamento individual, fenômeno que os autores denominam o dilema do comensal inescrupuloso: ao dividir o custo entre todos os participantes, cada indivíduo internaliza apenas uma fração do próprio consumo, criando um incentivo a gastar mais do que gastaria pagando sozinho. Curiosamente, quando consultados previamente sobre qual regime de pagamento prefeririam, a maior parte dos participantes optou pelo pagamento individual, mesmo sabendo que, uma vez estabelecida a divisão igualitária, tenderiam a se aproveitar dela \parencite{gneezyHaruvyYafe2004}.
 
 Esse achado reforça a hipótese que sustenta o requisito de planejamento prévio deste trabalho: a divisão igualitária de despesas, praticada por padrão em ferramentas como Splitwise e Tricount, não é neutra do ponto de vista comportamental. A ausência de mecanismos de organização e transparência sobre o consumo individual dentro do grupo pode, na prática, incentivar o próprio comportamento que o aplicativo se propõe a mitigar, o que reforça a relevância de funcionalidades que tornem explícitas, antes da ocorrência do gasto, as responsabilidades e expectativas de cada participante.
@@ -388,11 +390,14 @@ Para o \textit{Panela}, essas exigências se traduzem em restrições de projeto
 
 % ------------------------------------------------------
 \subsection{Soluções Correlatas e Oportunidades de Contribuição}
+\label{sec:correlatos}
 % ------------------------------------------------------
 
 A análise de soluções correlatas para gestão de despesas compartilhadas evidencia um conjunto de funcionalidades consolidadas e algumas oportunidades de contribuição. A Tabela~\ref{tab:comparativo-correlatos} apresenta uma comparação preliminar baseada em análise realizada pelo autor mediante uso direto dos aplicativos Splitwise e Tricount, além da observação de recursos P2P genéricos e planilhas compartilhadas como alternativas recorrentes nesse domínio.
 
 No uso direto do Splitwise e do Tricount, observou-se que ambas as ferramentas direcionam o usuário imediatamente ao registro de despesas, sem oferecer suporte específico ao planejamento ou à organização prévia do grupo. No caso do Tricount, também se verifica o incentivo à adoção de seu próprio cartão de crédito como forma de pagamento, deslocando parte da experiência para a transação financeira. Nenhuma das ferramentas analisadas apresenta recursos voltados à organização de eventos, à definição de orçamentos prévios ou à atribuição de responsabilidades antes da ocorrência dos gastos.
+
+A lacuna entre rastrear e planejar não é exclusiva do rateio: \textcite{alenaziSas2023}, ao avaliar 45 aplicativos de orçamento pessoal, constatam suporte limitado ao planejamento orçamentário em comparação ao registro de gastos --- evidência adjacente, por tratar de finanças individuais, mas convergente com a observação feita aqui.
 
 \begin{table}[htbp]
   \centering
@@ -412,7 +417,7 @@ No uso direto do Splitwise e do Tricount, observou-se que ambas as ferramentas d
   \caption*{\small\textbf{Fonte:} Análise realizada pelo autor mediante uso direto dos aplicativos Splitwise e Tricount.}
 \end{table}
 
-Essa análise sugere uma oportunidade de investigação em torno da combinação de dimensões frequentemente tratadas de forma separada nas ferramentas atuais: controle financeiro, organização operacional do grupo, planejamento prévio e suporte à comunicação entre participantes. As soluções observadas oferecem contribuições relevantes, mas a articulação dessas dimensões em uma jornada única ainda representa um espaço pertinente para exploração no contexto deste TCC.
+Essa análise sugere uma oportunidade de investigação em torno da combinação de dimensões frequentemente tratadas de forma separada nas ferramentas analisadas: controle financeiro, organização operacional do grupo, planejamento prévio e suporte à comunicação entre participantes. As soluções observadas oferecem contribuições relevantes, mas a articulação dessas dimensões em uma jornada única ainda representa um espaço pertinente para exploração no contexto deste TCC.
 
 % ======================================================
 
@@ -437,21 +442,21 @@ Quanto ao procedimento técnico, adota-se a combinação de \textbf{revisão bib
 \subsection{Procedimento de Desenvolvimento do Protótipo}
 % ------------------------------------------------------
 
-O desenvolvimento do protótipo será conduzido de forma incremental, com ciclos curtos de implementação, verificação e ajuste. A estratégia técnica parte de um backend já funcional em ASP.NET Core com PostgreSQL e concentra a nova etapa na consolidação do aplicativo móvel em Flutter, preservando regras de negócio já implementadas e exercitadas no protótipo anterior e reorganizando a camada de apresentação para a versão do TCC.
+O desenvolvimento do protótipo foi conduzido de forma incremental, com ciclos curtos de implementação, verificação e ajuste. A estratégia técnica parte de um backend já funcional em ASP.NET Core com PostgreSQL e concentrou a etapa do TCC na consolidação do aplicativo móvel em Flutter, preservando regras de negócio já implementadas e exercitadas no protótipo anterior e reorganizando a camada de apresentação para a versão do TCC.
 
-A escolha por desenvolvimento incremental se justifica porque o sistema envolve módulos interdependentes: autenticação, grupos, despesas, participantes, rateio, relatórios e IA. Em vez de construir todas as funcionalidades antes de qualquer validação, cada módulo será implementado e testado de forma progressiva, reduzindo risco técnico e permitindo ajustes a partir dos resultados parciais \parencite{pressmanMaxim2020,sommerville2025}.
+A escolha por desenvolvimento incremental se justifica porque o sistema envolve módulos interdependentes: autenticação, grupos, despesas, participantes, rateio, relatórios e IA. Em vez de construir todas as funcionalidades antes de qualquer validação, cada módulo foi implementado e verificado progressivamente, reduzindo risco técnico e permitindo ajustes a partir dos resultados parciais \parencite{pressmanMaxim2020,sommerville2025}.
 
-O Scrum será utilizado apenas como apoio ao gerenciamento do trabalho, e não como metodologia científica nem como método técnico de programação. Na prática, seus conceitos serão adaptados para organizar backlog, prioridades, ciclos de entrega e acompanhamento do progresso. Essa distinção evita tratar Scrum como técnica de desenvolvimento em si; ele atua como estrutura de gestão das atividades necessárias à construção e validação do protótipo.
+O Scrum foi utilizado apenas como apoio ao gerenciamento do trabalho, e não como metodologia científica nem como método técnico de programação. Na prática, seus conceitos foram adaptados para organizar backlog, prioridades, ciclos de entrega e acompanhamento do progresso. Essa distinção evita tratar Scrum como técnica de desenvolvimento em si; ele atua como estrutura de gestão das atividades necessárias à construção e validação do protótipo.
 
 % ------------------------------------------------------
-\subsection{Stack Tecnológica Prevista}
+\subsection{Stack Tecnológica Adotada}
 % ------------------------------------------------------
 
-A solução será desenvolvida com uma stack organizada em camadas, separando interface móvel, serviços de backend, persistência de dados e integração externa de IA. Essa divisão permite responder de forma objetiva como o sistema será implementado e quais tecnologias sustentam cada parte da solução. A Tabela~\ref{tab:stack-tecnologica} sintetiza as tecnologias previstas e suas finalidades.
+A solução foi desenvolvida com uma stack organizada em camadas, separando interface móvel, serviços de backend, persistência de dados e integração externa de IA. Essa divisão permite responder de forma objetiva como o sistema é implementado e quais tecnologias sustentam cada parte da solução. A Tabela~\ref{tab:stack-tecnologica} sintetiza as tecnologias adotadas e suas finalidades.
 
 \begin{table}[htbp]
   \centering
-  \caption{Stack tecnológica prevista para o desenvolvimento do Panela}
+  \caption{Stack tecnológica adotada no desenvolvimento do Panela}
   \label{tab:stack-tecnologica}
   \small
   \begin{tabular}{p{0.24\linewidth} p{0.28\linewidth} p{0.38\linewidth}}
@@ -474,8 +479,8 @@ A solução será desenvolvida com uma stack organizada em camadas, separando in
 \subsection{Requisitos e Priorização}
 % ------------------------------------------------------
 
-Os requisitos serão organizados em funcionais (RF), relacionados às ações que o sistema deve executar, e não funcionais (RNF), relacionados a atributos de qualidade, segurança, usabilidade e desempenho. A priorização utilizará a técnica \textbf{MoSCoW}, originalmente difundida por Clegg e Barker \parencite{cleggBarker1994}, com as categorias \textit{Must Have}, \textit{Should Have}, \textit{Could Have} e \textit{Won't Have}. No contexto deste TCC, os requisitos classificados como \textit{Must Have} compõem o MVP a ser implementado e validado. A Tabela~\ref{tab:requisitos-moscow} apresenta a priorização preliminar.
-Opta-se por classificar o resumo interpretativo com IA como requisito \textit{Must Have}, pois essa funcionalidade aparece nos objetivos e na justificativa como um dos diferenciais da proposta. Desse modo, a IA não será tratada apenas como extensão opcional, mas como parte do MVP a ser validado, mantendo coerência entre problema, objetivos, requisitos e resultados esperados.
+Os requisitos foram organizados em funcionais (RF), relacionados às ações que o sistema deve executar, e não funcionais (RNF), relacionados a atributos de qualidade, segurança, usabilidade e desempenho. A priorização utilizou a técnica \textbf{MoSCoW}, originalmente difundida por Clegg e Barker \parencite{cleggBarker1994}, com as categorias \textit{Must Have}, \textit{Should Have}, \textit{Could Have} e \textit{Won't Have}. No contexto deste TCC, os requisitos classificados como \textit{Must Have} compõem o MVP a ser implementado e validado. A Tabela~\ref{tab:requisitos-moscow} apresenta a priorização preliminar.
+Opta-se por classificar o resumo interpretativo com IA como requisito \textit{Must Have}, pois essa funcionalidade aparece nos objetivos e na justificativa como um dos diferenciais da proposta. Desse modo, a IA não é tratada apenas como extensão opcional, mas como parte do MVP a ser validado, mantendo coerência entre problema, objetivos, requisitos e resultados esperados.
 
 \begin{table}[H]
   \centering
@@ -494,9 +499,12 @@ Opta-se por classificar o resumo interpretativo com IA como requisito \textit{Mu
     RF06 & Exibir resumo financeiro do grupo & Must Have \\
     RF07 & Gerar resumo interpretativo das despesas com apoio de IA & Must Have \\
     RF08 & Emitir relatórios exportáveis por grupo & Should Have \\
+    RF09 & Notificar participantes sobre despesas, saldos e pendências de pagamento, com chave Pix do credor & Should Have \\
+    RF10 & Gerenciar vínculos de amizade para convite a grupos & Could Have \\
     RNF01 & Proteger rotas e dados sensíveis por autenticação & Must Have \\
     RNF02 & Apresentar interface simples e adequada a dispositivos móveis & Must Have \\
     RNF03 & Manter histórico das operações para rastreabilidade & Should Have \\
+    RNF04 & Informar o usuário sobre o processamento do histórico por serviço externo de IA e enviar apenas os dados necessários & Must Have \\
     \bottomrule
   \end{tabular}
   \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
@@ -529,7 +537,7 @@ A Figura~\ref{fig:arquitetura-panela} apresenta a comunicação entre o aplicati
 
 A modelagem de dados parte das entidades necessárias para representar usuários, grupos, participação em grupos, despesas e divisões de valores. O modelo relacional foi escolhido porque o domínio exige integridade entre registros, rastreabilidade de lançamentos e consistência no cálculo de saldos. A Figura~\ref{fig:modelagem-dados} apresenta a versão atual do diagrama entidade-relacionamento do MVP.
 
-O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizades e notificações, indicando seus relacionamentos principais. Para representar integralmente o planejamento prévio definido nos requisitos, a modelagem ainda deverá incorporar entidades relacionadas a eventos, orçamentos e responsabilidades.
+O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizades e notificações, indicando seus relacionamentos principais. Para representar o planejamento prévio definido nos requisitos, a modelagem incorpora, além das entidades operacionais, as entidades de planejamento \textit{PlanoEvento} (data prevista, local e orçamento total) e \textit{ItemPlanejado} (descrição, categoria, valor previsto e responsável), com vínculo opcional entre despesa e item planejado, o que permite comparar o planejado com o realizado; a Figura~\ref{fig:modelagem-dados} ainda não representa essas duas entidades e será atualizada.
 \begin{figure}[H]
   \centering
   \caption{Diagrama entidade-relacionamento do Panela}
@@ -538,7 +546,7 @@ O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizad
   \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
-No nível lógico, a tabela de usuários armazenará dados de identificação e autenticação; a tabela de grupos representará os ambientes de divisão; a tabela de membros indicará quais usuários pertencem a cada grupo; a tabela de despesas armazenará valor, descrição, pagador e data; e a tabela de divisões registrará quanto cada participante deve em cada despesa. Essa estrutura permite calcular saldos por grupo, identificar credores e devedores e manter histórico auditável das operações.
+No nível lógico, a tabela de usuários armazena dados de identificação e autenticação; a tabela de grupos representa os ambientes de divisão; a tabela de membros indica quais usuários pertencem a cada grupo; a tabela de despesas armazena valor, descrição, pagador e data; e a tabela de divisões registra quanto cada participante deve em cada despesa. Essa estrutura permite calcular saldos por grupo, identificar credores e devedores e manter histórico auditável das operações.
 
 % ------------------------------------------------------
 \subsection{Fluxo de Navegação do MVP}
@@ -546,7 +554,7 @@ No nível lógico, a tabela de usuários armazenará dados de identificação e 
 
 Além da arquitetura e da modelagem de dados, o MVP é organizado a partir de fluxos de navegação que representam a jornada principal do usuário. Essa jornada inicia pela autenticação, passa pela criação ou seleção de um grupo e chega ao registro, acompanhamento e interpretação das despesas.
 
-A Figura~\ref{fig:fluxo-navegacao} representa a sequência de telas e ações do usuário no MVP: login ou cadastro, tela inicial, listagem de grupos, detalhes do grupo, cadastro de despesa, visualização de saldos, relatórios e resumo com IA. O diagrama mostra como o usuário percorre a aplicação e como as principais funcionalidades se conectam dentro da experiência móvel.
+A Figura~\ref{fig:fluxo-navegacao} representa a sequência de telas e ações do usuário no MVP: login ou cadastro, tela inicial, listagem de grupos, detalhes do grupo, planejamento do evento (orçamento, itens e responsáveis), cadastro de despesa, visualização de saldos, relatórios e resumo com IA. O diagrama mostra como o usuário percorre a aplicação e como as principais funcionalidades se conectam dentro da experiência móvel. O fluxo de planejamento, incorporado após a elaboração da figura, ainda não está representado nela.
 \begin{figure}[H]
   \centering
   \caption{Fluxo de navegação do MVP}
@@ -555,7 +563,7 @@ A Figura~\ref{fig:fluxo-navegacao} representa a sequência de telas e ações do
   \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
-Esse fluxo evidencia que o aplicativo não será estruturado apenas em torno do lançamento de uma despesa isolada. A navegação privilegia o grupo como unidade central de organização, permitindo que o usuário acompanhe histórico, saldos, relatórios e resumos contextuais. Dessa forma, a interface reforça o objetivo de apoiar planejamento e transparência antes, durante e depois dos gastos.
+Esse fluxo evidencia que o aplicativo não é estruturado apenas em torno do lançamento de uma despesa isolada. A navegação privilegia o grupo como unidade central de organização, permitindo que o usuário acompanhe histórico, saldos, relatórios e resumos contextuais. Dessa forma, a interface reforça o objetivo de apoiar planejamento e transparência antes, durante e depois dos gastos.
 
 % ------------------------------------------------------
 \subsection{Método de Validação do Sistema}
@@ -567,7 +575,7 @@ A segunda frente será de usabilidade, com aplicação de tarefas orientadas a u
 
 Para avaliar a relação entre a solução e o problema de pesquisa, também serão coletadas percepções dos participantes sobre transparência dos valores, facilidade de coordenação, clareza das responsabilidades e desconforto associado às cobranças. Essas dimensões serão registradas por questões em escala de concordância e perguntas abertas após a execução das tarefas.
 
-Os participantes da avaliação de usabilidade serão jovens adultos e estudantes que já tenham vivenciado situações de compartilhamento de despesas em viagens, eventos, moradia, grupos de amigos ou atividades acadêmicas. Pretende-se recrutar, no mínimo, cinco participantes como recorte inicial para a avaliação exploratória. O recrutamento será realizado por conveniência, a partir da rede de contatos do autor, buscando participantes com experiência prática em divisão de despesas coletivas. Antes da participação, serão apresentados os objetivos e procedimentos da avaliação, com registro do consentimento e tratamento anônimo das respostas.
+Os participantes da avaliação de usabilidade serão jovens adultos e estudantes que já tenham vivenciado situações de compartilhamento de despesas em viagens, eventos, moradia, grupos de amigos ou atividades acadêmicas. Pretende-se recrutar, no mínimo, cinco participantes como recorte inicial para a avaliação exploratória. O recrutamento será realizado por conveniência, a partir da rede de contatos do autor, buscando participantes com experiência prática em divisão de despesas coletivas. Antes da participação, serão apresentados os objetivos e procedimentos da avaliação, com registro do consentimento e tratamento anônimo das respostas. A avaliação capta a percepção dos participantes após uso orientado em sessão única; não mede redução efetiva de conflitos ao longo do tempo, o que se registra como limitação do estudo.
 
 A Tabela~\ref{tab:plano-validacao} sintetiza os fluxos, critérios e evidências previstos para a validação.
 
@@ -597,13 +605,13 @@ A Tabela~\ref{tab:plano-validacao} sintetiza os fluxos, critérios e evidências
 \subsection{Etapas Metodológicas}
 % ------------------------------------------------------
 
-O desenvolvimento será organizado nas seguintes etapas sequenciais:
+O desenvolvimento foi organizado nas seguintes etapas encadeadas:
 
 \begin{enumerate}[label=\arabic*.]
-  \item \textbf{Revisão bibliográfica e análise de soluções correlatas:} aprofundamento do referencial sobre aplicações móveis, colaboração digital, usabilidade, rateio de despesas e IA aplicada à interpretação de dados;
-  \item \textbf{Especificação de requisitos:} organização dos requisitos funcionais e não funcionais, com priorização pela técnica MoSCoW e definição do escopo do MVP;
-  \item \textbf{Modelagem da solução:} construção de diagramas de arquitetura, entidade-relacionamento, fluxos de navegação e casos de uso para apoiar a implementação e a discussão técnica;
-  \item \textbf{Migração e desenvolvimento do frontend:} reescrita do frontend em Flutter, aproveitando a lógica de negócio já exercitada no protótipo anterior em Expo/React Native;
+  \item \textbf{Revisão bibliográfica e análise de soluções correlatas:} aprofundou-se o referencial sobre aplicações móveis, colaboração digital, usabilidade, rateio de despesas e IA aplicada à interpretação de dados;
+  \item \textbf{Especificação de requisitos:} organizaram-se os requisitos funcionais e não funcionais, com priorização pela técnica MoSCoW e definição do escopo do MVP;
+  \item \textbf{Modelagem da solução:} construíram-se os diagramas de arquitetura, entidade-relacio\-namento e fluxo de navegação para apoiar a implementação e a discussão técnica;
+  \item \textbf{Migração e desenvolvimento do frontend:} reescrita do frontend em Flutter, em andamento (seis das nove telas concluídas), aproveitando a lógica de negócio já exercitada no protótipo anterior em Expo/React Native;
   \item \textbf{Testes funcionais:} validação dos fluxos críticos do sistema, incluindo autenticação, criação de grupo, cadastro de despesa, cálculo de rateio e geração de resumo;
   \item \textbf{Avaliação de usabilidade:} aplicação de tarefas orientadas e questionário SUS com usuários representativos, registrando taxa de conclusão, tempo por tarefa, erros observados e percepção de clareza;
   \item \textbf{Análise dos resultados:} consolidação das evidências, discussão das limitações, avaliação dos objetivos e indicação de melhorias para continuidade do produto.
@@ -613,14 +621,14 @@ O desenvolvimento será organizado nas seguintes etapas sequenciais:
 \subsection{Artefatos Esperados para Apoio à Discussão}
 % ------------------------------------------------------
 
-Como forma de enriquecer a análise técnica do TCC, serão produzidos artefatos visuais e documentais ao longo do desenvolvimento. Entre eles estão: diagrama de arquitetura, diagrama entidade-relacionamento, fluxos de navegação, matriz de requisitos, prints ou protótipos de telas do MVP e registros dos testes de usabilidade. Esses materiais terão a função de evidenciar as decisões de projeto e facilitar a relação entre problema, objetivos, implementação e avaliação.
+Como forma de enriquecer a análise técnica do TCC, foram produzidos artefatos visuais e documentais ao longo do desenvolvimento: diagrama de arquitetura, diagrama entidade-relacionamento, fluxo de navegação e matriz de requisitos; prints das telas e registros dos testes de usabilidade serão incorporados na versão final. Esses materiais têm a função de evidenciar as decisões de projeto e facilitar a relação entre problema, objetivos, implementação e avaliação.
 
 % ======================================================
 
 \section{Resultados e Discussão}
 % ======================================================
 
-Até o momento, o trabalho apresenta resultados parciais significativos. O backend do \textit{Panela} foi desenvolvido em ASP.NET Core com C\# e PostgreSQL, com módulos funcionais de autenticação com JWT e recuperação de senha por e-mail, gestão de grupos e membros, registro de despesas com divisão igualitária e personalizada, cálculo de saldos, simplificação de transações, sistema de amizades, notificações, geração de relatórios em PDF e integração inicial com modelo de linguagem para resumo de despesas por grupo.
+Até o momento, o trabalho apresenta resultados parciais significativos. O backend do \textit{Panela} foi desenvolvido em ASP.NET Core com C\# e PostgreSQL, com módulos funcionais de autenticação com JWT e recuperação de senha por e-mail, gestão de grupos e membros, registro de despesas com divisão igualitária e personalizada, cálculo de saldos, simplificação de transações, sistema de amizades, notificações, geração de relatórios em PDF e integração inicial com modelo de linguagem (Claude Haiku 4.5, Anthropic, acessado por API REST) para resumo de despesas por grupo, sugestão textual de plano de evento e sugestão estruturada de itens de orçamento a partir da descrição do grupo, e o módulo de planejamento prévio (evento, orçamento por item e responsáveis) com comparação entre planejado e realizado, este último ainda em integração com as telas do aplicativo.
 
 Também foi desenvolvido um protótipo funcional anterior do frontend em Expo/React Native, utilizado para exercitar a lógica dos fluxos e as principais interações. Esse protótipo serviu como prova inicial de conceito, permitindo compreender melhor as telas necessárias, os dados trafegados entre interface e backend e os pontos de melhoria para a versão em Flutter. Para o TCC, o frontend será reestruturado em Flutter, mantendo a lógica validada e buscando maior uniformidade visual, melhor organização da camada de apresentação e maior controle sobre a experiência móvel.
 
@@ -639,9 +647,10 @@ Como entrega tangível já existente, o MVP conta com uma base backend operacion
     Grupos e participantes & Backend funcional & Ajustar fluxos móveis de criação e convite \\
     Cadastro de despesas & Backend funcional & Implementar telas de registro e edição \\
     Cálculo de saldos e rateio & Backend funcional & Validar casos de borda e exibição ao usuário \\
-    Relatórios financeiros & Implementação inicial & Ajustar apresentação e exportação no app \\
+    Planejamento prévio & Backend funcional (evento, orçamento por item, responsáveis, progresso planejado \textit{versus} realizado) & Integrar as telas de planejamento no aplicativo Flutter \\
+    Relatórios financeiros & Backend funcional (PDF via QuestPDF) & Expor download e compartilhamento no aplicativo \\
     Resumo com IA & Integração inicial & Refinar prompt, contexto enviado e retorno textual \\
-    Frontend móvel & Protótipo anterior validado & Migrar para Flutter e consolidar MVP final \\
+    Frontend móvel & Seis das nove telas migradas para Flutter e integradas ao backend & Concluir as telas restantes (início, novidades) e o tema escuro \\
     \bottomrule
   \end{tabular}
   \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
