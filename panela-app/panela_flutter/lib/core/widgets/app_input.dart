@@ -20,6 +20,7 @@ class AppInput extends StatefulWidget {
     this.errorText,
     this.helperText,
     this.onChanged,
+    this.enabled = true,
   });
 
   final String label;
@@ -31,6 +32,11 @@ class AppInput extends StatefulWidget {
   final String? errorText;
   final String? helperText;
   final ValueChanged<String>? onChanged;
+
+  /// `false` pra campos somente-leitura (ex: e-mail no diálogo "Nome e
+  /// e-mail" — "o e-mail não pode ser alterado"): sem cursor/foco, texto em
+  /// `textMuted`, sem alterar o layout dos outros campos.
+  final bool enabled;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -80,7 +86,7 @@ class _AppInputState extends State<AppInput> {
         Container(
           height: AppSpacing.minTouchTarget + 8,
           decoration: BoxDecoration(
-            color: colors.surface,
+            color: widget.enabled ? colors.surface : colors.surfaceAlt,
             borderRadius: BorderRadius.circular(AppRadius.input),
             border: Border.all(color: borderColor, width: _focused ? 1.5 : 1),
             boxShadow: _focused && !hasError
@@ -104,10 +110,11 @@ class _AppInputState extends State<AppInput> {
                 child: TextField(
                   controller: widget.controller,
                   focusNode: _focusNode,
+                  enabled: widget.enabled,
                   obscureText: widget.obscureText && _obscured,
                   keyboardType: widget.keyboardType,
                   onChanged: widget.onChanged,
-                  style: AppTypography.input.on(colors.text),
+                  style: AppTypography.input.on(widget.enabled ? colors.text : colors.textMuted),
                   cursorColor: colors.receber,
                   decoration: InputDecoration(
                     border: InputBorder.none,

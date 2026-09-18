@@ -19,12 +19,17 @@ class _FakeAuthRepository extends AuthRepository {
 
   final bool shouldFail;
 
-  static const _user = AppUser(id: 'u1', nome: 'Beatriz Nunes', email: 'bea@example.com');
+  static final _user = AppUser(
+    id: 'u1',
+    nome: 'Beatriz Nunes',
+    email: 'bea@example.com',
+    createdAt: DateTime(2026, 1, 10),
+  );
 
   @override
   Future<AuthResult> login({required String email, required String password}) async {
     if (shouldFail) throw const AuthException('Email ou senha inválidos');
-    return const AuthResult(token: 'fake-token', user: _user);
+    return AuthResult(token: 'fake-token', user: _user);
   }
 
   @override
@@ -35,7 +40,7 @@ class _FakeAuthRepository extends AuthRepository {
     String? chavePix,
   }) async {
     if (shouldFail) throw const AuthException('Email já cadastrado');
-    return const AuthResult(token: 'fake-token', user: _user);
+    return AuthResult(token: 'fake-token', user: _user);
   }
 }
 

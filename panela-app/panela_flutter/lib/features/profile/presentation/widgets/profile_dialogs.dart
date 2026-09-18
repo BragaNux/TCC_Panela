@@ -1,0 +1,355 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_input.dart';
+import '../viewmodels/profile_viewmodel.dart';
+
+/// Diálogos simples de edição de perfil (mesmo padrão de
+/// `send_invite_dialog.dart` em Amigos, não telas cheias) — todos chamam
+/// [ProfileViewModel] e devolvem `true` quando a ação teve sucesso, pra
+/// quem chamou mostrar um `SnackBar` de confirmação.
+
+/// "Nome e e-mail": só o nome é editável (`UpdateProfileDto` exige `nome`
+/// sempre, então reenviamos [currentChavePix] sem alteração).
+Future<bool?> showEditNameDialog(
+  BuildContext context,
+  ProfileViewModel viewModel, {
+  required String currentNome,
+  required String email,
+  String? currentChavePix,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (_) => _EditNameDialog(
+      viewModel: viewModel,
+      currentNome: currentNome,
+      email: email,
+      currentChavePix: currentChavePix,
+    ),
+  );
+}
+
+/// Chave Pix: reenvia [currentNome] sem alteração pelo mesmo motivo acima.
+Future<bool?> showEditPixDialog(
+  BuildContext context,
+  ProfileViewModel viewModel, {
+  required String currentNome,
+  String? currentChavePix,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (_) => _EditPixDialog(viewModel: viewModel, currentNome: currentNome, currentChavePix: currentChavePix),
+  );
+}
+
+Future<bool?> showEditPasswordDialog(BuildContext context, ProfileViewModel viewModel) {
+  return showDialog<bool>(
+    context: context,
+    builder: (_) => _EditPasswordDialog(viewModel: viewModel),
+  );
+}
+
+class _DialogShell extends StatelessWidget {
+  const _DialogShell({
+    required this.icon,
+    required this.title,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Dialog(
+      backgroundColor: colors.surface,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: colors.receberBg, borderRadius: BorderRadius.circular(11)),
+                  child: Icon(icon, size: 17, color: colors.receber),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.listRowName.copyWith(fontSize: 16).on(colors.text),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DialogActions extends StatelessWidget {
+  const _DialogActions({required this.loading, required this.onSave, this.saveLabel = 'Salvar'});
+
+  final bool loading;
+  final VoidCallback onSave;
+  final String saveLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: AppButton(
+            label: 'Cancelar',
+            variant: AppButtonVariant.outline,
+            height: 48,
+            onPressed: loading ? null : () => Navigator.of(context).pop(false),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: AppButton(
+            label: saveLabel,
+            height: 48,
+            loading: loading,
+            onPressed: loading ? null : onSave,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({
+    required this.viewModel,
+    required this.currentNome,
+    required this.email,
+    this.currentChavePix,
+  });
+
+  final ProfileViewModel viewModel;
+  final String currentNome;
+  final String email;
+  final String? currentChavePix;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final _nomeController = TextEditingController(text: widget.currentNome);
+  String? _localError;
+
+  @override
+  void dispose() {
+    _nomeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final nome = _nomeController.text.trim();
+    if (nome.isEmpty) {
+      setState(() => _localError = 'Informe um nome.');
+      return;
+    }
+    setState(() => _localError = null);
+
+    final ok = await widget.viewModel.updateProfile(nome: nome, chavePix: widget.currentChavePix);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _localError = widget.viewModel.profileError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = widget.viewModel.savingProfile;
+
+    return _DialogShell(
+      icon: LucideIcons.user,
+      title: 'Nome e e-mail',
+      children: [
+        AppInput(
+          label: 'Nome completo',
+          controller: _nomeController,
+          prefixIcon: LucideIcons.user,
+          errorText: _localError,
+        ),
+        const SizedBox(height: 14),
+        AppInput(
+          label: 'E-mail',
+          controller: TextEditingController(text: widget.email),
+          prefixIcon: LucideIcons.mail,
+          helperText: 'O e-mail não pode ser alterado',
+          enabled: false,
+        ),
+        const SizedBox(height: 18),
+        _DialogActions(loading: loading, onSave: _submit),
+      ],
+    );
+  }
+}
+
+class _EditPixDialog extends StatefulWidget {
+  const _EditPixDialog({required this.viewModel, required this.currentNome, this.currentChavePix});
+
+  final ProfileViewModel viewModel;
+  final String currentNome;
+  final String? currentChavePix;
+
+  @override
+  State<_EditPixDialog> createState() => _EditPixDialogState();
+}
+
+class _EditPixDialogState extends State<_EditPixDialog> {
+  late final _chaveController = TextEditingController(text: widget.currentChavePix ?? '');
+  String? _localError;
+
+  @override
+  void dispose() {
+    _chaveController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _localError = null);
+    final chave = _chaveController.text.trim();
+
+    final ok = await widget.viewModel.updateProfile(
+      nome: widget.currentNome,
+      chavePix: chave.isEmpty ? null : chave,
+    );
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _localError = widget.viewModel.profileError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = widget.viewModel.savingProfile;
+
+    return _DialogShell(
+      icon: LucideIcons.qrCode,
+      title: 'Sua chave Pix',
+      children: [
+        AppInput(
+          label: 'Chave Pix',
+          controller: _chaveController,
+          prefixIcon: LucideIcons.qrCode,
+          hint: 'E-mail, telefone, CPF ou aleatória',
+          errorText: _localError,
+          helperText: _localError == null ? 'É por aqui que seus amigos te pagam' : null,
+        ),
+        const SizedBox(height: 18),
+        _DialogActions(loading: loading, onSave: _submit),
+      ],
+    );
+  }
+}
+
+class _EditPasswordDialog extends StatefulWidget {
+  const _EditPasswordDialog({required this.viewModel});
+
+  final ProfileViewModel viewModel;
+
+  @override
+  State<_EditPasswordDialog> createState() => _EditPasswordDialogState();
+}
+
+class _EditPasswordDialogState extends State<_EditPasswordDialog> {
+  final _atualController = TextEditingController();
+  final _novaController = TextEditingController();
+  final _confirmarController = TextEditingController();
+  String? _localError;
+
+  @override
+  void dispose() {
+    _atualController.dispose();
+    _novaController.dispose();
+    _confirmarController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final atual = _atualController.text;
+    final nova = _novaController.text;
+    final confirmar = _confirmarController.text;
+
+    if (atual.length < 6 || nova.length < 6) {
+      setState(() => _localError = 'A senha precisa ter no mínimo 6 caracteres.');
+      return;
+    }
+    if (nova != confirmar) {
+      setState(() => _localError = 'A confirmação não bate com a nova senha.');
+      return;
+    }
+    setState(() => _localError = null);
+
+    final ok = await widget.viewModel.updatePassword(senhaAtual: atual, novaSenha: nova);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _localError = widget.viewModel.passwordError);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = widget.viewModel.savingPassword;
+
+    return _DialogShell(
+      icon: LucideIcons.lock,
+      title: 'Trocar senha',
+      children: [
+        AppInput(
+          label: 'Senha atual',
+          controller: _atualController,
+          obscureText: true,
+          prefixIcon: LucideIcons.lock,
+        ),
+        const SizedBox(height: 14),
+        AppInput(
+          label: 'Nova senha',
+          controller: _novaController,
+          obscureText: true,
+          prefixIcon: LucideIcons.lock,
+        ),
+        const SizedBox(height: 14),
+        AppInput(
+          label: 'Confirmar nova senha',
+          controller: _confirmarController,
+          obscureText: true,
+          prefixIcon: LucideIcons.lock,
+          errorText: _localError,
+        ),
+        const SizedBox(height: 18),
+        _DialogActions(loading: loading, onSave: _submit, saveLabel: 'Trocar senha'),
+      ],
+    );
+  }
+}

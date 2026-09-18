@@ -17,18 +17,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:panela_flutter/core/navigation/root_shell.dart';
 import 'package:panela_flutter/core/theme/app_theme.dart';
-import 'package:panela_flutter/core/widgets/app_button.dart';
+import 'package:panela_flutter/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  Widget harness() => MaterialApp(theme: AppTheme.light(), home: const RootShell());
+  // `RootShell` sozinho não tem mais `AuthViewModel` acima dele neste
+  // harness (é `PanelaApp`, via `AuthGate`, quem faz isso na prática) — a
+  // aba Perfil (`ProfileScreen`) passou a depender dele (nome/e-mail/sessão),
+  // então o teste precisa prover o mesmo ancestor que a composição real tem.
+  Widget harness() => ChangeNotifierProvider(
+        create: (_) => AuthViewModel(),
+        child: MaterialApp(theme: AppTheme.light(), home: const RootShell()),
+      );
 
   testWidgets('RootShell starts on Saldo and switches tabs', (WidgetTester tester) async {
     await tester.pumpWidget(harness());
@@ -68,20 +76,21 @@ void main() {
     expect(find.text('Nova panela'), findsNothing);
   });
 
-  testWidgets('Profile placeholder links to the dev style guide', (WidgetTester tester) async {
+  testWidgets('Profile tab links to the dev style guide', (WidgetTester tester) async {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
 
-    // O tap por coordenada nesse botão vem batendo num offset instável
-    // dentro do harness de teste (não reproduz no emulador real — já
-    // conferido manualmente); invocar o callback direto testa a mesma
-    // lógica de navegação sem depender de hit-testing por posição. Busca
-    // por texto porque a tela ganhou um segundo AppButton ("Sair").
-    final button = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Style Guide (dev)'));
-    button.onPressed!();
+    // A aba Perfil (`ProfileScreen`) já bate em rede de verdade pelo resumo
+    // (`ProfileViewModel`/`ApiClient`, mesmo padrão de `FriendsScreen`) — sem
+    // sessão salva, o botão "Sair" ainda aparece (não depende de dado
+    // carregado) e o atalho de dev pro style guide fica sempre visível,
+    // fora do fluxo de carregamento/erro.
+    expect(find.text('Sair'), findsOneWidget);
+
+    await tester.tap(find.text('Style Guide (dev)'));
     await tester.pumpAndSettle();
 
     expect(find.text('Conferência de tokens — não é tela final'), findsOneWidget);

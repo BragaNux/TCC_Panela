@@ -86,4 +86,24 @@ class AuthViewModel extends ChangeNotifier {
     _status = AuthStatus.unauthenticated;
     notifyListeners();
   }
+
+  /// Atualiza a sessão inteira (token + usuário) depois de uma chamada que
+  /// devolve um `AuthResponseDto` novo (ex: `PUT /api/auth/profile`, tela
+  /// Perfil) — mantém o app logado sem precisar de um novo login manual.
+  Future<void> updateSession(AuthResult result) async {
+    await _storage.save(result);
+    _user = result.user;
+    notifyListeners();
+  }
+
+  /// Atualiza só o usuário salvo localmente, mantendo o token atual — usado
+  /// por chamadas que não devolvem um token novo (ex: `PUT /api/auth/password`,
+  /// que só confirma sucesso; a tela Perfil reflete `passwordChangedAt`
+  /// localmente em vez de esperar o próximo login).
+  Future<void> updateUser(AppUser user) async {
+    final saved = await _storage.read();
+    final token = saved?.token;
+    if (token == null) return;
+    await updateSession(AuthResult(token: token, user: user));
+  }
 }

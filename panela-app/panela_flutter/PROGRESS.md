@@ -189,19 +189,80 @@ antigo fica intocado como referência/legado).
   - `presentation/screens/friends_screen.dart` (`FriendsScreen`, tela 1e
     completa: header com busca local, cartão de convites, seções "CONTAS
     ABERTAS"/"EM DIA").
-- `lib/features/dashboard/profile` — ainda só placeholders
-  (`DashboardScreen`, `ProfileScreen`); dentro de `groups`,
-  `CreateGroupScreen` (rota modal do "+") também continua placeholder —
-  só 1b, 1c e 1e saíram do placeholder.
+- `lib/features/profile/` — feature completa da tela 1f
+  (`ProfileScreen`, substituiu o placeholder anterior que só tinha o botão
+  "Sair" e o link do style guide):
+  - `data/profile_models.dart` (`ProfileSummary` — espelha `ProfileSummaryDto`,
+    `panelasCount`/`amigosCount`/`totalMovimentado`) e
+    `data/profile_repository.dart` (`ProfileRepository`: `fetchSummary` via
+    `ApiClient`; `updateProfile`/`updatePassword` via `ApiClient` também;
+    `uploadPhoto` é a exceção — `ApiClient` só fala JSON, então usa
+    `http.MultipartRequest` puro + `TokenStorage` direto, no mesmo espírito
+    de `AuthRepository`).
+  - `presentation/viewmodels/profile_viewmodel.dart` (`ProfileViewModel`) —
+    carrega o resumo do perfil e expõe as 3 ações que mexem no usuário
+    logado (`updateProfile`, `updatePassword`, `uploadPhoto`); guarda uma
+    referência a `AuthViewModel` (injetada no construtor) e chama
+    `updateSession`/`updateUser` nela após qualquer ação bem-sucedida, pra
+    tela refletir nome/Pix/senha novos sem precisar deslogar.
+  - `presentation/widgets/`: `profile_header.dart` (faixa `ink`: "Sair" sem
+    botão de voltar — aba raiz —, foto 72 radius 24 com câmera sobreposta,
+    nome/e-mail, faixa de stats), `pix_card.dart`, `settings_list.dart`
+    (nome/e-mail, senha, tema escuro — switch presente mas sem efeito, ver
+    "Onde paramos"), `account_card.dart` ("Membro desde"/"Status da
+    conta"), `profile_dialogs.dart` (3 diálogos simples, mesmo padrão de
+    `send_invite_dialog.dart`: editar nome, editar Pix, trocar senha),
+    `profile_format.dart` (`formatMemberSince`, "Setembro de 2026" à mão,
+    mesmo motivo de `expense_format.dart`/`friend_format.dart`).
+  - `AppUser` (`features/auth/data/auth_models.dart`) ganhou `createdAt`
+    (sempre presente) e `passwordChangedAt` (nullable) + `copyWith` —
+    espelha os campos novos de `UserDto`. `AuthViewModel` ganhou
+    `updateSession(AuthResult)` (token + usuário novos, usado depois de
+    `PUT /api/auth/profile`) e `updateUser(AppUser)` (só usuário, mantém o
+    token atual salvo — usado depois de `PUT /api/auth/password`, que não
+    devolve usuário/token novos; a tela reflete `passwordChangedAt` local
+    como `DateTime.now()`, aproximação documentada no código).
+  - **Troca de foto**: `image_picker` (`^1.2.3`, dependência nova) com
+    `ImageSource.gallery` (não `camera` — mais previsível de testar em
+    Chrome/desktop além de mobile, decisão da spec desta etapa). Bytes lidos
+    via `XFile.readAsBytes()` (cross-platform, inclusive web) e mandados por
+    `POST /api/auth/profile/photo`. Avatar mostrado com `Image.network` na
+    URL previsível (`{baseUrl}/avatars/{userId}.jpg`), fallback pro
+    `MemberAvatar` de iniciais em qualquer erro (404 = sem foto ainda,
+    consistente com o resto do app em vez do asset estático do handoff).
+    `ProfileViewModel.avatarVersion` vira cache-buster (`?v=N`) na URL após
+    upload bem-sucedido, já que a URL em si não muda.
+  - **"Tema escuro" fica presente mas sem efeito** (switch sempre
+    "desligado", toque mostra `SnackBar` "em breve") — o app não tem
+    alternância de tema em runtime ainda (só os tokens `AppColors.dark`
+    existem), é o último item da ordem sugerida do handoff, fora do escopo
+    desta etapa.
+  - `AppInput` (`core/widgets/`) ganhou um parâmetro `enabled` (default
+    `true`) — campo somente-leitura (fundo `surfaceAlt`, texto `textMuted`,
+    sem cursor/foco) usado pelo e-mail no diálogo "Nome e e-mail" ("o
+    e-mail não pode ser alterado"). Primeira vez que esse componente
+    precisou de um estado desabilitado; reaproveitável por qualquer tela
+    futura com o mesmo caso.
+  - Link "Style Guide (dev)" continua existindo (é ferramenta de dev, não
+    do handoff) mas virou um rodapé discreto sempre visível — fora do fluxo
+    de carregamento/erro do resumo do perfil, pra não desaparecer se a
+    chamada de rede falhar (mesmo raciocínio de teste que motivou isso, ver
+    `widget_test.dart` abaixo).
+- `lib/features/dashboard/` — ainda só placeholder (`DashboardScreen`,
+  tela 1a, "Início/Saldo" — próxima da ordem sugerida); dentro de `groups`,
+  `CreateGroupScreen` (rota modal do "+", tela 1h) também continua
+  placeholder.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
-  modal do "+", link pro style guide; agora mocka `shared_preferences`
-  porque a aba Panelas já bate em rede de verdade via `ApiClient`),
+  modal do "+", link pro style guide; agora envolve o harness num
+  `ChangeNotifierProvider<AuthViewModel>` porque a aba Perfil passou a
+  depender dele, além de mockar `shared_preferences` porque as abas
+  Panelas/Perfil já batem em rede de verdade via `ApiClient`),
   `auth_flow_test.dart` (AuthGate + LoginScreen com um `AuthRepository`
   fake, sem rede), `share_bar_test.dart` (regressão do bug de altura zero
   no `ShareBar` — ver "Armadilhas" abaixo) e `add_expense_viewmodel_test.dart`
   (os 3 modos de divisão da 1c, sem rede).
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test` (8 testes).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (15 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
@@ -324,6 +385,34 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   `analyze`/`test` — funciona perfeitamente para `Text`/outros widgets sem
   esse requisito de largura finita, então o padrão "funcionou pro primeiro
   caso" engana.
+
+- **Bug de backend encontrado, não corrigido (fora do escopo de
+  `mobile-flutter`)**: avatares (`GET /avatars/{userId}.jpg`, servido por
+  `app.UseStaticFiles()`) nunca ganham cabeçalho `Access-Control-Allow-Origin`,
+  mesmo com `CORS_ORIGIN` não setado (política `AllowAnyOrigin` no código).
+  Confirmado com `curl -H "Origin: http://localhost:9877" .../avatars/....jpg`
+  — resposta 200 correta, mas sem nenhum header `Access-Control-*`. Causa:
+  em `Program.cs`, `app.UseStaticFiles()` é chamado **antes** de
+  `app.UseCors("DefaultCors")` — o middleware de arquivo estático já
+  responde e encerra o pipeline antes do CORS entrar em ação, então a
+  política nunca se aplica a esse tipo de request (só a `/api/*`, que passa
+  por `MapControllers()` depois do `UseCors`). Efeito prático: quando o
+  Flutter Web (`flutter run -d chrome`, origem `http://localhost:<porta>`)
+  tenta desenhar a foto de perfil vinda da API (origem
+  `http://localhost:8080`, porta diferente = origem diferente), o
+  CanvasKit do Flutter Web busca os bytes da imagem via `fetch`/XHR pra
+  decodificar — e isso *é* sujeito a CORS (diferente de uma tag `<img>`
+  solta), então a promise rejeita e `Image.network` cai no `errorBuilder`
+  (fallback de iniciais), mesmo com o upload/arquivo 100% corretos no
+  servidor. **Não afeta Android/iOS** (CORS é imposição de navegador, não
+  existe em `HttpClient` nativo) nem cenários web same-origin. Como o
+  upload em si funciona (confirmei com `docker exec ... ls wwwroot/avatars`
+  e `curl` direto), e a spec desta tela dizia explicitamente pra não deixar
+  isso bloquear o resto, segui em frente — mas é uma correção de backend
+  real (mover `app.UseCors(...)` pra antes de `app.UseStaticFiles()`) que
+  vale a pena `backend-dotnet` fazer antes de qualquer deploy com frontend
+  e API em origens diferentes (bem provável). Não mexi em
+  `panela_backend/` pra corrigir, só documentei.
 
 ## Onde paramos
 
@@ -482,17 +571,71 @@ limpo, `flutter test` com os 15 testes existentes passando (nenhum teste
 novo específico desta tela — a lógica de agregação mora no backend, já
 coberta pela validação manual acima).
 
-**Próximo passo**: Perfil (1f) → Nova panela (1h) → Novidades (1i) →
-Início (1a) por último (o endpoint já existe, mas as outras telas testam
-mais coisa nova cada uma). `ApiClient`, `GroupRepository`/
-`GroupDetailViewModel`, `AddExpenseViewModel` e agora `FriendsViewModel`
-já dão o padrão a seguir pra qualquer feature nova que precise de dado
+**Concluído**: tela "Perfil" (1f) — `ProfileScreen` + `ProfileViewModel` +
+`ProfileRepository`/`ProfileSummary` + `ProfileHeader`/`PixCard`/
+`SettingsList`/`AccountCard`/`profile_dialogs.dart`. Substituiu o
+placeholder anterior (botão "Sair" + link do style guide), mantendo os
+dois — "Sair" virou a ação do header da tela de verdade (spec), o link do
+style guide virou um rodapé discreto sempre visível. Não precisou de
+nenhuma lacuna de backend nova: `UserDto`/`ProfileSummaryDto` e o endpoint
+`GET /api/reports/me/profile-summary` já existiam prontos antes desta
+sessão. Decisões tomadas:
+
+- `AuthViewModel.updateSession`/`updateUser` (novos) fecham o ciclo de
+  "editar perfil sem deslogar" — `PUT /api/auth/profile` devolve token +
+  usuário novos (usados por `updateSession`), `PUT /api/auth/password` só
+  confirma sucesso (então `updateUser` mantém o token atual e aproxima
+  `passwordChangedAt` como `DateTime.now()` localmente, até o próximo
+  login trazer o valor exato do backend).
+- Header omite o botão de voltar (spec autorizava "decisão sua" — esta é
+  uma aba raiz do `RootShell`, sem tela anterior no fluxo normal).
+- Troca de foto implementada de ponta a ponta (não virou placeholder):
+  `image_picker` com `ImageSource.gallery`, upload via
+  `POST /api/auth/profile/photo` (multipart). Ver "Armadilhas" abaixo
+  sobre um bug real de CORS no backend que impede a foto de aparecer
+  quando o Flutter Web e a API estão em origens diferentes — o upload em
+  si funciona (confirmado via `docker exec`/`curl`), só a exibição no
+  Chrome é afetada; Android/iOS não são afetados (CORS é regra de
+  navegador, não existe em cliente HTTP nativo).
+- "Tema escuro" fica com o switch presente mas sem efeito (`SnackBar` "em
+  breve") — é o último item da ordem sugerida, fora do escopo desta etapa.
+- `AppInput` ganhou um parâmetro `enabled` (novo, reaproveitável) pro
+  campo de e-mail somente-leitura no diálogo "Nome e e-mail".
+
+Validado de ponta a ponta contra o backend real (Docker, usuário
+`gabriel_test1@example.com`/`senha123`): login → aba Perfil → stats
+batendo com `GET /api/reports/me/profile-summary` (2 panelas, R$ 1.390,00
+movimentados, 2 amigos) → editei a chave Pix (diálogo → `PUT
+/api/auth/profile` → sessão atualizada ao vivo, sem deslogar) → editei o
+nome (idem, avatar de iniciais mudou de "GB" pra "GT" e voltou) → troquei
+a senha (diálogo → `PUT /api/auth/password` → "Senha" passou a mostrar
+"Alterada agora"/"Alterada há 2 min" em logins seguintes, confirmado
+tentando logar com a senha nova via `curl` antes de reverter) → testei
+upload de foto (seletor de arquivo nativo do Chrome abriu de verdade,
+arquivo chegou em `wwwroot/avatars/{userId}.jpg` no container, confirmado
+por `docker exec`) → "Sair" voltou pro `LoginScreen` (`AuthGate`). Todas
+as evidências foram screenshots reais da janela do Chrome (mesmo processo
+de automação via PowerShell/`user32.dll` já documentado abaixo), não só
+inspeção de widget tree.
+
+**Próximo passo**: Nova panela (1h) → Novidades (1i) → Início (1a) por
+último (o endpoint já existe, mas as outras telas testam mais coisa nova
+cada uma). `ApiClient`, `GroupRepository`/`GroupDetailViewModel`,
+`AddExpenseViewModel`, `FriendsViewModel` e agora `ProfileViewModel` já
+dão o padrão a seguir pra qualquer feature nova que precise de dado
 autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
 "Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.
 Se uma tela futura precisar de agregação nova que o backend não tem
 (como aconteceu com "saldo por amigo"), fechar a lacuna de backend
 primeiro (`backend-dotnet`) e só depois construir a tela em cima —
-funcionou bem nessa ordem aqui.
+funcionou bem nessa ordem aqui. **Pendência de backend fora do escopo
+desta sessão** (não mexi em `panela_backend/`, só documento aqui): ver
+"Armadilhas" sobre a ordem `UseStaticFiles()`/`UseCors()` em `Program.cs`
+— avatares (e qualquer outro arquivo estático futuro) nunca ganham
+cabeçalho CORS, o que só se nota quando frontend e API estão em origens
+diferentes (caso do Flutter Web local hoje; caso provável de um deploy
+futuro também). Vale reportar pro usuário/`backend-dotnet` decidir quando
+corrigir — não é urgente pra continuar a migração (mobile não é afetado).
 
 **Reorganização do backend C#** (Controllers/Services/Models por
 domínio, sem Clean Architecture formal): pedido separado do usuário,
