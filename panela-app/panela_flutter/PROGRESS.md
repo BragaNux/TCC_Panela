@@ -167,16 +167,39 @@ antigo fica intocado como referência/legado).
     `shareValue`: confere que `submit()` sempre manda reais (nunca a % crua)
     e que a soma enviada bate exatamente com o total mesmo com
     arredondamento.
-- `lib/features/dashboard/friends/profile` — ainda só placeholders
-  (`DashboardScreen`, `FriendsScreen`, `ProfileScreen`); dentro de
-  `groups`, `CreateGroupScreen` (rota modal do "+") também continua
-  placeholder — só 1b e 1c saíram do placeholder.
+- `lib/features/friends/` — feature completa da tela 1e (`FriendsScreen`,
+  substituiu o placeholder anterior):
+  - `data/friend_models.dart` (`Friend` — espelha `AmigoDto`, agora com
+    `chavePix`/`saldo`/`panelasJuntas`; `FriendRequestInfo` — espelha
+    `SolicitacaoAmizadeDto`) e `data/friend_repository.dart`
+    (`FriendRepository`, todos os `GET`/`POST`/`PUT` de `/api/friends/*`
+    que a tela precisa, via `ApiClient`).
+  - `presentation/viewmodels/friends_viewmodel.dart` (`FriendsViewModel`)
+    — carrega amigos + convites pendentes em paralelo, expõe
+    `openFriends`/`settledFriends` (separação por `saldo != 0`) já
+    filtrados pela busca local, e as ações de aceitar/recusar convite e
+    enviar um novo (`sendInvite`).
+  - `presentation/widgets/`: `friend_row.dart` (linha de amigo com avatar
+    tingido pelo sinal do saldo, ações "Pagar com Pix"/"Cobrar" + "Ver
+    contas" quando a conta está aberta), `pending_invites_card.dart`
+    (cartão "N CONVITE(S) ESPERANDO VOCÊ", uma linha por remetente),
+    `send_invite_dialog.dart` (diálogo simples de e-mail pro botão
+    `user-plus` do header), `friend_format.dart` (`formatPanelasJuntas`,
+    `formatRelativeTime`).
+  - `presentation/screens/friends_screen.dart` (`FriendsScreen`, tela 1e
+    completa: header com busca local, cartão de convites, seções "CONTAS
+    ABERTAS"/"EM DIA").
+- `lib/features/dashboard/profile` — ainda só placeholders
+  (`DashboardScreen`, `ProfileScreen`); dentro de `groups`,
+  `CreateGroupScreen` (rota modal do "+") também continua placeholder —
+  só 1b, 1c e 1e saíram do placeholder.
 - Testes em `test/`: `widget_test.dart` (RootShell isolado — troca de aba,
   modal do "+", link pro style guide; agora mocka `shared_preferences`
   porque a aba Panelas já bate em rede de verdade via `ApiClient`),
   `auth_flow_test.dart` (AuthGate + LoginScreen com um `AuthRepository`
-  fake, sem rede) e `share_bar_test.dart` (regressão do bug de altura zero
-  no `ShareBar` — ver "Armadilhas" abaixo).
+  fake, sem rede), `share_bar_test.dart` (regressão do bug de altura zero
+  no `ShareBar` — ver "Armadilhas" abaixo) e `add_expense_viewmodel_test.dart`
+  (os 3 modos de divisão da 1c, sem rede).
 
 Tudo passa em `flutter analyze` (limpo) e `flutter test` (8 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
@@ -418,13 +441,58 @@ importante da spec desta tela). Decisões tomadas:
 - Teste novo (`test/add_expense_viewmodel_test.dart`) cobre os 3 modos com
   repositórios fake (sem rede) — 15 testes no total agora.
 
-**Próximo passo**: Amigos (1e) → Perfil (1f) → Nova panela (1h) →
-Novidades (1i) → Início (1a) por último (o endpoint já existe, mas as
-outras telas testam mais coisa nova cada uma). `ApiClient`,
-`GroupRepository`/`GroupDetailViewModel` e agora `AddExpenseViewModel` já
-dão o padrão a seguir pra qualquer feature nova que precise de dado
+**Concluído**: tela "Amigos" (1e) — `FriendsScreen` + `FriendsViewModel` +
+`FriendRepository`/`Friend`/`FriendRequestInfo` + `FriendRow`/
+`PendingInvitesCard`/`SendInviteDialog`. Antes desta tela, fechei a
+lacuna de backend nº 2 do handoff README ("saldo por amigo"): `AmigoDto`
+e `FriendService.ObterAmigosAsync` (`panela_backend/`) ganharam
+`chavePix`, `saldo` (agregado por transações simplificadas de todas as
+panelas em comum não finalizadas, mesma convenção de sinal de
+`SaldoConsolidadoDto`: positivo = amigo deve, negativo = você deve) e
+`panelasJuntas` (contagem histórica, inclui finalizadas) — evita N+1 de
+`GET /api/reports/group/{id}/balances` por amigo no cliente. Decisões
+tomadas:
+
+- Header mostra "{N} pessoas · {M} com conta aberta" (`M` = amigos com
+  `saldo != 0`); busca é só filtro local por nome/e-mail, sem endpoint
+  novo.
+- Separação "CONTAS ABERTAS"/"EM DIA" é puramente `saldo != 0` — não
+  existe um terceiro estado no backend, então não criei um pra tela.
+- "Pagar com Pix" copia a chave Pix do amigo pra área de transferência
+  (`Clipboard.setData` + `SnackBar`) em vez de gerar BR Code/QR — fora do
+  escopo declarado das 9 telas (`utils/pix.ts` do handoff original não
+  tem frame dedicado). "Cobrar" e "Ver contas" também ficaram como
+  `SnackBar`/`PlaceholderScreen`, mesma lógica de placeholder pontual já
+  usada em 1b pro menu "⋯"/compartilhar.
+- Convite enviado via `showSendInviteDialog` (diálogo simples de e-mail,
+  não uma tela dedicada) chamando `POST /api/friends/send-request`;
+  aceitar/recusar chamam `PUT /api/friends/requests/{id}/accept|reject` e
+  recarregam a lista (`FriendsViewModel.load()`), disparando a faixa
+  "{nome} agora está na sua lista" por alguns segundos ao aceitar.
+
+Validado de ponta a ponta contra o backend real: o par
+`gabriel_test1@example.com`/`marina_test1@example.com` já tinha saldo
+agregado de 2 panelas (uma finalizada) — `GET /api/friends/list` bateu
+exatamente com `GET /api/reports/group/{id}/balances`. Criei um terceiro
+usuário, mandei um convite e testei o fluxo completo numa janela do
+Chrome real (screenshot): convite pendente → Aceitar → faixa de
+confirmação → lista recarrega (2 pessoas) → novo amigo aparece em "EM
+DIA" com "Nenhuma panela juntos ainda" e R$ 0,00. `flutter analyze`
+limpo, `flutter test` com os 15 testes existentes passando (nenhum teste
+novo específico desta tela — a lógica de agregação mora no backend, já
+coberta pela validação manual acima).
+
+**Próximo passo**: Perfil (1f) → Nova panela (1h) → Novidades (1i) →
+Início (1a) por último (o endpoint já existe, mas as outras telas testam
+mais coisa nova cada uma). `ApiClient`, `GroupRepository`/
+`GroupDetailViewModel`, `AddExpenseViewModel` e agora `FriendsViewModel`
+já dão o padrão a seguir pra qualquer feature nova que precise de dado
 autenticado; o par `CentsInputFormatter`/`IntrinsicWidth` (ver
 "Armadilhas") é o padrão a seguir pra qualquer campo de dinheiro futuro.
+Se uma tela futura precisar de agregação nova que o backend não tem
+(como aconteceu com "saldo por amigo"), fechar a lacuna de backend
+primeiro (`backend-dotnet`) e só depois construir a tela em cima —
+funcionou bem nessa ordem aqui.
 
 **Reorganização do backend C#** (Controllers/Services/Models por
 domínio, sem Clean Architecture formal): pedido separado do usuário,

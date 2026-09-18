@@ -39,7 +39,14 @@ void main() {
 
     await tester.tap(find.text('Amigos'));
     await tester.pumpAndSettle();
-    expect(find.text('Contas abertas e em dia'), findsOneWidget);
+    // `FriendsScreen` já bate em rede de verdade via `ApiClient` (mesmo
+    // padrão de `GroupsListScreen`, ver comentário no topo do arquivo) — sem
+    // sessão salva, o `HttpOverrides` de teste devolve 400 (sem corpo) e a
+    // tela cai no estado de erro tratado; não fixamos a mensagem exata (vem
+    // de `ApiException` com o texto genérico "Erro inesperado (400)"), só o
+    // botão de retry que aparece em qualquer erro.
+    expect(find.text('Amigos'), findsWidgets); // título da tela + rótulo da aba
+    expect(find.text('Tentar de novo'), findsOneWidget);
   });
 
   testWidgets('Central + button opens a modal route, not a tab', (WidgetTester tester) async {
