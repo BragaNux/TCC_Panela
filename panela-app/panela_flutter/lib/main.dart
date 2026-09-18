@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'core/theme/theme_controller.dart';
 
-void main() {
-  runApp(const PanelaApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Carrega a preferência de tema antes do primeiro frame: `shared_preferences`
+  // é assíncrono e, se o app subisse em `system` pra depois trocar pra `dark`,
+  // a tela de login piscaria clara por um instante em quem escolheu o escuro.
+  final themeController = ThemeController();
+  await themeController.load();
+
+  runApp(PanelaApp(themeController: themeController));
 }

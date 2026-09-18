@@ -55,7 +55,7 @@ class DashboardHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: colors.ink,
+      decoration: colors.inkHeader,
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, topInset + 12, AppSpacing.lg, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +67,7 @@ class DashboardHeader extends StatelessWidget {
                 size: 42,
                 radius: 13,
                 fontSize: 15,
-                backgroundColor: colors.receber,
+                backgroundColor: colors.receberSolid,
                 foregroundColor: _heroWhite,
               ),
               const SizedBox(width: 12),

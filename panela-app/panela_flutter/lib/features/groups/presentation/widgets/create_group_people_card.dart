@@ -168,7 +168,7 @@ class _YouRow extends StatelessWidget {
           name: name,
           size: 38,
           radius: 12,
-          backgroundColor: colors.receber,
+          backgroundColor: colors.receberSolid,
           foregroundColor: Colors.white,
           fontSize: 13,
         ),
@@ -279,7 +279,7 @@ class _Checkbox extends StatelessWidget {
       height: 26,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: checked ? colors.receber : Colors.transparent,
+        color: checked ? colors.receberSolid : Colors.transparent,
         borderRadius: BorderRadius.circular(9),
         border: checked ? null : Border.all(color: colors.lineStrong, width: 1.5),
       ),

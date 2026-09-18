@@ -50,7 +50,7 @@ class ProfileHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: colors.ink,
+      decoration: colors.inkHeader,
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, topInset + 12, AppSpacing.lg, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,7 +218,9 @@ class _Avatar extends StatelessWidget {
             right: -4,
             bottom: -4,
             child: Material(
-              color: colors.paper,
+              // Frame 1f: fundo `#f4f1ea` fixo (= `textOnInk`), não `paper` —
+              // no escuro `paper` (#191a15) sumia sobre a faixa `ink`.
+              color: colors.textOnInk,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(color: colors.ink, width: 2),

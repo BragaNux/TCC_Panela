@@ -8,6 +8,7 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_controller.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../auth/data/auth_models.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
@@ -21,8 +22,8 @@ import '../widgets/settings_list.dart';
 
 /// Aba "Perfil" (1f) — a chave Pix é o que faz o app funcionar, então vira
 /// o primeiro cartão. Header `ink` com foto/stats + botão "Sair", cartão
-/// Pix, lista de configuração (nome/e-mail, senha, tema escuro — este
-/// último ainda sem efeito, ver `SettingsList`) e cartão da conta.
+/// Pix, lista de configuração (nome/e-mail, senha, tema escuro — ligado ao
+/// `ThemeController` provido em `PanelaApp`) e cartão da conta.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -57,12 +58,6 @@ class _ProfileBody extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(ok ? 'Foto atualizada.' : (viewModel.photoError ?? 'Não foi possível atualizar a foto.'))),
-    );
-  }
-
-  void _themeComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tema escuro chega em breve.')),
     );
   }
 
@@ -180,6 +175,11 @@ class _ProfileBody extends StatelessWidget {
         ? 'Alterada ${formatRelativeTime(user.passwordChangedAt!)}'
         : 'Você pode alterar sua senha quando quiser';
 
+    // "Ligado" = modo `dark`, ou `system` com a plataforma escura. Desligar
+    // grava `light` explícito (nunca volta pra `system`) — ver ThemeController.
+    final themeController = context.watch<ThemeController>();
+    final darkThemeOn = themeController.isDark(MediaQuery.platformBrightnessOf(context));
+
     return RefreshIndicator(
       color: colors.receber,
       onRefresh: viewModel.refresh,
@@ -192,7 +192,8 @@ class _ProfileBody extends StatelessWidget {
             passwordSubtitle: passwordSubtitle,
             onEditName: () => _editName(context, viewModel, user),
             onEditPassword: () => _editPassword(context, viewModel),
-            onToggleTheme: () => _themeComingSoon(context),
+            darkThemeOn: darkThemeOn,
+            onToggleTheme: themeController.setDark,
           ),
           const SizedBox(height: 14),
           AccountCard(createdAt: user.createdAt),

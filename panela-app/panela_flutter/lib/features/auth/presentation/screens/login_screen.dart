@@ -93,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           Container(
             width: double.infinity,
-            color: colors.ink,
+            decoration: colors.inkHeader,
             padding: EdgeInsets.fromLTRB(28, topInset + 52, 28, 30),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

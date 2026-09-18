@@ -62,7 +62,52 @@ antigo fica intocado como referência/legado).
 ## O que já existe (código)
 
 - `lib/core/theme/` — `app_colors.dart` (paleta completa light/dark),
-  `app_typography.dart`, `app_spacing.dart`, `app_theme.dart`.
+  `app_typography.dart`, `app_spacing.dart`, `app_theme.dart`,
+  `theme_controller.dart` (ver "Tema escuro" abaixo).
+- **Tema escuro (último item da ordem sugerida, concluído)**:
+  - `core/theme/theme_controller.dart` — `ThemeController extends
+    ChangeNotifier` com `mode` (`ThemeMode`, padrão `system`), `load()`
+    (lê `shared_preferences`, chave `theme_mode`, valores
+    `system|light|dark`; desconhecido → `system`), `setMode`/`setDark(bool)`
+    (`true` → `dark`, `false` → **`light` explícito**, nunca volta pra
+    `system`) e `isDark(platformBrightness)` (o que o switch mostra: `dark`,
+    ou `system` com a plataforma escura). `main()` virou `async` e faz
+    `await controller.load()` **antes** do `runApp` — `shared_preferences` é
+    assíncrono e sem isso o primeiro frame sairia no tema do sistema e
+    piscaria pro salvo. `PanelaApp` recebe o controller (opcional; sem ele
+    cria um em `system`, útil em teste), provê via `MultiProvider` junto do
+    `AuthViewModel` e liga `MaterialApp.themeMode` num `Consumer`.
+  - Perfil (1f): `SettingsList` ficou "burra" (`darkThemeOn: bool` +
+    `onToggleTheme: ValueChanged<bool>`, sub "Ligado"/"Desligado", switch
+    `ThemeSwitch` público e animado); `ProfileScreen` faz a fiação com
+    `context.watch<ThemeController>()` + `MediaQuery.platformBrightnessOf`.
+  - `AppColors` ganhou 2 tokens + 1 helper: **`receberSolid`**
+    (preenchimento de ação primária com texto claro por cima — `#0e6b4d`
+    nos **dois** temas, é o que o frame 1d faz no "Copiar Pix"; `receber`
+    escuro `#4ec294` com `#f4f1ea` por cima dá ~1.9:1), **`inkEdge`**
+    (borda inferior da faixa `ink`: transparente no claro, `#2b2d24` no
+    escuro, do frame 1d) e `inkHeader` (`BoxDecoration` pronta `ink` +
+    `inkEdge`, usada por `ScreenHeader`, `DashboardHeader`,
+    `ExpenseHeader`, `CreateGroupHeader`, `ProfileHeader` e o herói do
+    Login — `GroupHeader` não, as abas já fazem a transição). A rampa
+    `share[]` escura foi refeita (`#4ec294 → #1e4535`, 6 passos) porque a
+    anterior terminava em `#102019`, a cor do cartão.
+  - `AppTheme._build` completo pelos tokens: `colorScheme` com
+    `onSurface`/`outline`/`surfaceTint` transparente, `dialogTheme`
+    (borda `line` só no escuro), `bottomSheetTheme`, `snackBarTheme`
+    (claro = faixa `ink`; escuro = `surfaceAlt` + borda `lineStrong`,
+    porque `ink` some sobre `paper`), `tooltipTheme`, `listTileTheme`,
+    `progressIndicatorTheme`, `switchTheme`, `textSelectionTheme`,
+    `inputDecorationTheme`, `textButtonTheme`, splash/highlight.
+  - `AppButton`: `primary` usa `receberSolid`; `dark` ganha borda
+    `lineStrong` quando `Theme.of(context).brightness == dark`.
+  - Testes: `test/theme_controller_test.dart` (8: default, `load` com/sem
+    valor salvo, valor desconhecido, `setDark` persiste + notifica,
+    `false` grava `light`, segundo controller lê o primeiro, `isDark`,
+    `encode/decode`) e `test/theme_switch_test.dart` (3: `PanelaApp` liga
+    `themeMode` ao controller; tocar "Tema escuro" alterna dark ⇄ light,
+    troca os tokens da árvore e persiste; em `system` + plataforma escura o
+    switch nasce ligado e desligar grava `light`).
 - `lib/core/widgets/` — os 4 helpers do handoff (`MoneyText`,
   `ScreenHeader`, `ListRow`, `ShareBar`) **+** `Button`, `Input`, `Card`,
   `StatusBadge` (etapa 2 da ordem sugerida) **+** `PlaceholderScreen`
@@ -208,8 +253,8 @@ antigo fica intocado como referência/legado).
   - `presentation/widgets/`: `profile_header.dart` (faixa `ink`: "Sair" sem
     botão de voltar — aba raiz —, foto 72 radius 24 com câmera sobreposta,
     nome/e-mail, faixa de stats), `pix_card.dart`, `settings_list.dart`
-    (nome/e-mail, senha, tema escuro — switch presente mas sem efeito, ver
-    "Onde paramos"), `account_card.dart` ("Membro desde"/"Status da
+    (nome/e-mail, senha, tema escuro — switch ligado ao `ThemeController`,
+    ver "Tema escuro" acima), `account_card.dart` ("Membro desde"/"Status da
     conta"), `profile_dialogs.dart` (3 diálogos simples, mesmo padrão de
     `send_invite_dialog.dart`: editar nome, editar Pix, trocar senha),
     `profile_format.dart` (`formatMemberSince`, "Setembro de 2026" à mão,
@@ -232,11 +277,9 @@ antigo fica intocado como referência/legado).
     consistente com o resto do app em vez do asset estático do handoff).
     `ProfileViewModel.avatarVersion` vira cache-buster (`?v=N`) na URL após
     upload bem-sucedido, já que a URL em si não muda.
-  - **"Tema escuro" fica presente mas sem efeito** (switch sempre
-    "desligado", toque mostra `SnackBar` "em breve") — o app não tem
-    alternância de tema em runtime ainda (só os tokens `AppColors.dark`
-    existem), é o último item da ordem sugerida do handoff, fora do escopo
-    desta etapa.
+  - "Tema escuro" ficou sem efeito nesta etapa (`SnackBar` "em breve");
+    **ligado depois** na etapa do tema escuro — ver "Tema escuro" no topo
+    desta seção.
   - `AppInput` (`core/widgets/`) ganhou um parâmetro `enabled` (default
     `true`) — campo somente-leitura (fundo `surfaceAlt`, texto `textMuted`,
     sem cursor/foco) usado pelo e-mail no diálogo "Nome e e-mail" ("o
@@ -555,7 +598,7 @@ antigo fica intocado como referência/legado).
   por `groupId`, id fora da lista → `notFound`, `Pendencia.fromJson` com e
   sem `groupId`).
 
-Tudo passa em `flutter analyze` (limpo) e `flutter test` (90 testes).
+Tudo passa em `flutter analyze` (limpo) e `flutter test` (101 testes).
 Validado visualmente no emulador Android e no Chrome — login testado de
 ponta a ponta contra o backend real rodando via `docker-compose.dev.yml`
 (registro + login retornam JWT válido, `AuthGate` navega pro `RootShell`).
@@ -838,6 +881,43 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   o segundo redimensionamento foi ignorado. Chamar `SetProcessDPIAware()`
   logo no início do script resolve — coordenadas de clique e screenshots
   passam a ser em pixels físicos, e 520×980 em `y=0` cabe inteiro.
+- **`flutter run -d chrome` abre o Chrome com um perfil temporário novo a
+  cada execução** — `shared_preferences` na web é `localStorage`, então
+  **sessão e `theme_mode` somem quando o `flutter run` é reiniciado**
+  (não quando a aba é recarregada). Um script de automação que assume
+  "continua logado" depois de matar/relançar o `flutter run` clica tudo em
+  cima da tela de login sem perceber — sempre tirar um screenshot logo
+  depois do relançamento antes de encadear cliques. Também: como o
+  processo de fundo não aceita `r`/`R` no stdin, a forma prática de ver
+  uma mudança de código foi matar o `dartvm` que escuta na porta
+  (`Get-NetTCPConnection -LocalPort 9881 -State Listen`) e relançar.
+- **`powershell -Command "..."` chamado do Bash**: o Bash expande `$c`,
+  `$p` etc. antes do PowerShell ver a string, e o erro que sobra é um
+  `ParserError` confuso ("Condição ausente na instrução if"). Pôr o
+  trecho num `.ps1` no scratchpad e chamar com `-File` resolve.
+- **Tema escuro — o que precisou de correção (nada disso aparece no
+  `analyze`/`test`, só olhando)**: (1) `receber` escuro (`#4ec294`) como
+  **preenchimento** com texto/ícone claro por cima — botão primário,
+  avatar "Você"/do header do Início, botão `user-plus` de Amigos, checkbox
+  marcado — fica em ~1.9:1; o frame 1d mantém `#0e6b4d` nesses casos, daí
+  o token `receberSolid`. **`receber` continua sendo a cor de texto/valor/
+  borda/ícone** — só o preenchimento muda. (2) `AppButton.dark` (`ink`
+  `#0f100c`) some sobre `paper`/`surface` no escuro ("Nova despesa",
+  "Abrir panela") — borda `lineStrong` só no escuro. (3) Faixa `ink` vs
+  `paper` (`#0f100c` vs `#191a15`) sem separação — `inkEdge` do frame 1d.
+  (4) Botão de câmera do Perfil usava `paper` como "fundo claro sobre ink"
+  — no escuro `paper` é escuro e o botão sumia; o frame fixa `#f4f1ea`, que
+  é `textOnInk`. Regra: **qualquer "cor clara fixa sobre a faixa `ink`" é
+  `textOnInk`, nunca `paper`/`surface`**. (5) Rampa `share[]` escura
+  terminava em `#17352a`/`#102019` ≈ cor do cartão — últimos segmentos do
+  `ShareBar` e avatares de "Quem pagou o quê" sumiam. (6) `SnackBar`
+  Material padrão no escuro sairia com a paleta derivada da seed
+  (lilás) — `snackBarTheme`/`dialogTheme`/`bottomSheetTheme`/`tooltipTheme`
+  agora vêm dos tokens. O que **não** mudou de propósito: header `ink`,
+  os dois cartões do herói da 1a, chip "Aberta"/`StatusBadge.onDark`,
+  `_SearchBar`/`_MarkAllButton`/ícones `#d9d6cb` sobre ink, `#82857a` do
+  1e, sublinhado `#4ec294` dos heróis editáveis (1c/1h) e os fixos de
+  `PlanHeader` — todos "sobre ink", iguais nos dois temas.
 
 ## Onde paramos
 
@@ -1022,8 +1102,8 @@ sessão. Decisões tomadas:
   si funciona (confirmado via `docker exec`/`curl`), só a exibição no
   Chrome é afetada; Android/iOS não são afetados (CORS é regra de
   navegador, não existe em cliente HTTP nativo).
-- "Tema escuro" fica com o switch presente mas sem efeito (`SnackBar` "em
-  breve") — é o último item da ordem sugerida, fora do escopo desta etapa.
+- "Tema escuro" ficou com o switch sem efeito nesta etapa (`SnackBar` "em
+  breve") — ligado na etapa do tema escuro, ver o fim desta seção.
 - `AppInput` ganhou um parâmetro `enabled` (novo, reaproveitável) pro
   campo de e-mail somente-leitura no diálogo "Nome e e-mail".
 
@@ -1292,20 +1372,53 @@ panela "Feijoada de domingo" (Marina pendente) e o usuário
 `vazio_novidades@example.com`; todas as notificações da Marina estão lidas.
 `flutter analyze` limpo, `flutter test` com 90 testes (24 novos).
 
-**Próximo passo**: **tema escuro** — o último item da ordem sugerida do
-handoff. `AppColors.dark` já existe completo em `app_colors.dart` e
-`AppTheme` já sabe montar o tema com a extensão; falta (1) um estado de
-tema em runtime (`'system' | 'light' | 'dark'`, persistido em
-`shared_preferences`, exposto por um `ChangeNotifier` acima do
-`MaterialApp` em `PanelaApp`), (2) `themeMode` do `MaterialApp` ligado a
-ele, (3) ligar o switch "Tema escuro" de `settings_list.dart` (1f, hoje
-`SnackBar` "em breve") e (4) conferir tela a tela contra o `.dc.html` —
-atenção às cores **fixas** já usadas de propósito sobre a faixa `ink`
-(`StatusBadge.onDark`, `_HeroCard` do Início, `_SearchBar` de Amigos,
-`_MarkAllButton` das Novidades), que não devem mudar com o tema. Os
-screenshots desta e das últimas sessões saíram com `AppColors.dark`
-(Chrome em tema escuro do sistema), então a paleta escura já foi vista
-renderizando em todas as 9 telas. `ApiClient`,
+**Concluído**: **tema escuro** — o último item da ordem sugerida do
+handoff ("1d é a referência"). `ThemeController` + `themeMode` ligado no
+`MaterialApp` + switch "Tema escuro" da 1f de verdade + passada visual em
+todas as telas nos dois temas (ver "Tema escuro" em "O que já existe" e
+o item correspondente em "Armadilhas"). Decisões tomadas:
+
+- **Três estados, dois no switch**: `system` é o padrão de quem nunca
+  mexeu (segue o SO); o switch mostra "ligado" em `dark` **ou** `system`
+  com plataforma escura, e **desligar grava `light` explícito** — voltar
+  pra `system` deixaria o app escuro de novo num SO escuro, o que seria
+  um switch que não faz nada. Não há UI pra voltar a `system` (o handoff
+  só tem o switch); apagar a preferência é o único jeito, e tudo bem.
+- **Carregar antes do primeiro frame** (`await load()` em `main`), não um
+  estado inicial `system` que corrige depois — evita o flash claro→escuro
+  na tela de login.
+- **Fidelidade ao frame 1d acima da tabela de tokens** onde os dois
+  divergem: o frame mantém o verde profundo `#0e6b4d` como preenchimento
+  de botão no escuro (por contraste) e põe borda `#2b2d24` sob o header —
+  viraram os tokens `receberSolid` e `inkEdge` em vez de exceções por
+  tela. A regra semântica segue intacta: verde só em "a receber", marca e
+  ação primária.
+- O `StyleGuidePreview` continua com o `Switch` local próprio (é
+  ferramenta de dev, não muda o app) — só herda o `switchTheme` novo.
+
+Validado no Chrome real (`flutter run -d chrome --web-port=9881` +
+automação PowerShell; API em `localhost:8080` já rodando, sem
+`docker compose up`), como `gabriel_test1@example.com`, com screenshots
+de todas as telas: **escuro** — Login, Início, Panelas, Panela aberta
+(Resumo/Despesas/Pessoas + menu "⋯"), Planejamento (+ diálogo "Evento"),
+Nova despesa, Amigos, Nova panela, Novidades, Perfil, `SnackBar`; toque no
+switch → claro na hora, toque de novo → escuro; depois das correções (ver
+"Armadilhas") a mesma passada de novo. **Claro** — Perfil, Início,
+Resumo, Despesas, Amigos, Nova panela, Novidades e, depois de "Sair", o
+Login já claro (a preferência vive fora da sessão) — nada regrediu
+(`inkEdge` transparente, `receberSolid == receber`, sem borda no botão
+`dark`). Nenhuma exception no log do `flutter run`. `flutter analyze`
+limpo, `flutter test` com 101 testes (11 novos).
+
+**Estado geral: a migração das 9 telas do handoff + RF03 (planejamento)
++ tema escuro está concluída.** O que sobra é polimento e lacunas já
+listadas, não tela nova: (a) endpoint de acerto que não vire despesa
+(+ tipo de notificação de pagamento) — ver "Armadilhas"; (b) ordem
+`UseStaticFiles()`/`UseCors()` no backend (avatar no Flutter Web); (c) os
+placeholders pontuais autorizados (Config/PDF/Convidar do "⋯", "Cobrar"/
+"Ver contas"/"Lembrar"/"Pedir a chave" como `SnackBar`, "Esqueci a
+senha"); (d) fora do Flutter: Figuras 3/4 do TCC e o teste de usabilidade
+(domínio `tcc-latex`, não deste arquivo). `ApiClient`,
 `GroupRepository`/`GroupDetailViewModel`, `AddExpenseViewModel`,
 `FriendsViewModel`, `ProfileViewModel`, `CreateGroupViewModel`,
 `PlanViewModel`, `DashboardViewModel` e `NotificationsViewModel` já

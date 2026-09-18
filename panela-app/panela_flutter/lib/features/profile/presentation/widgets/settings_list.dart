@@ -8,19 +8,30 @@ import '../../../../core/theme/app_typography.dart';
 /// Lista de configuração da tela Perfil (1f): "Nome e e-mail" · "Senha" ·
 /// "Tema escuro". Linhas de 14px vertical, separadas por `divider`, ícone
 /// 36 radius 11 `surfaceAlt`.
+///
+/// O switch de tema é "burro": [darkThemeOn] diz o estado atual e
+/// [onToggleTheme] recebe o valor novo — quem liga isso ao
+/// `ThemeController` (e decide o que "ligado" significa em `ThemeMode.system`)
+/// é a `ProfileScreen`.
 class SettingsList extends StatelessWidget {
   const SettingsList({
     super.key,
     required this.passwordSubtitle,
     required this.onEditName,
     required this.onEditPassword,
+    required this.darkThemeOn,
     required this.onToggleTheme,
   });
 
   final String passwordSubtitle;
   final VoidCallback onEditName;
   final VoidCallback onEditPassword;
-  final VoidCallback onToggleTheme;
+
+  /// Estado atual do switch "Tema escuro".
+  final bool darkThemeOn;
+
+  /// Chamado com o valor **novo** ao tocar a linha ou o switch.
+  final ValueChanged<bool> onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
@@ -54,11 +65,11 @@ class SettingsList extends StatelessWidget {
           _SettingsRow(
             icon: LucideIcons.moon,
             title: 'Tema escuro',
-            subtitle: 'Em breve',
-            onTap: onToggleTheme,
+            subtitle: darkThemeOn ? 'Ligado' : 'Desligado',
+            onTap: () => onToggleTheme(!darkThemeOn),
             colors: colors,
             showDivider: true,
-            trailing: _ThemeSwitch(value: false, colors: colors),
+            trailing: ThemeSwitch(value: darkThemeOn, colors: colors),
           ),
         ],
       ),
@@ -122,21 +133,22 @@ class _SettingsRow extends StatelessWidget {
   }
 }
 
-/// Switch 46×28 radius 14 do handoff — o app ainda não tem alternância de
-/// tema implementada em runtime (só os tokens `AppColors.dark` existem),
-/// por isso fica sempre "desligado"; puramente visual, o toque é tratado
-/// pelo `InkWell` da linha inteira (`_SettingsRow`), que resolve com um
-/// `SnackBar` "em breve". É o último item da ordem sugerida do handoff,
-/// fora do escopo desta etapa.
-class _ThemeSwitch extends StatelessWidget {
-  const _ThemeSwitch({required this.value, required this.colors});
+/// Switch 46×28 radius 14 do handoff (trilha `lineStrong` → `receber`, knob
+/// 22 `surface` com sombra). Puramente visual e animado — o toque é tratado
+/// pelo `InkWell` da linha inteira (`_SettingsRow`), que tem alvo de 44px.
+/// Exposto (não privado) só pra os testes de widget acharem o estado pelo
+/// tipo.
+class ThemeSwitch extends StatelessWidget {
+  const ThemeSwitch({super.key, required this.value, required this.colors});
 
   final bool value;
   final AppColors colors;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
       width: 46,
       height: 28,
       padding: const EdgeInsets.all(3),

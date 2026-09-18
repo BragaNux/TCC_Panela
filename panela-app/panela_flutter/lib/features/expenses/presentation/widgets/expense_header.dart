@@ -35,7 +35,7 @@ class ExpenseHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: colors.ink,
+      decoration: colors.inkHeader,
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, topInset + 12, AppSpacing.lg, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

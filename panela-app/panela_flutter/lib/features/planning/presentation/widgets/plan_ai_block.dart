@@ -296,9 +296,9 @@ class _Checkbox extends StatelessWidget {
               width: 24,
               height: 24,
               decoration: BoxDecoration(
-                color: checked ? colors.receber : colors.surface,
+                color: checked ? colors.receberSolid : colors.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: checked ? colors.receber : colors.lineStrong, width: 1.5),
+                border: Border.all(color: checked ? colors.receberSolid : colors.lineStrong, width: 1.5),
               ),
               child: checked ? const Icon(LucideIcons.check, size: 15, color: Colors.white) : null,
             ),

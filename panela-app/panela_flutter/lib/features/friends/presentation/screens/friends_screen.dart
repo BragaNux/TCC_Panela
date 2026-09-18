@@ -287,7 +287,7 @@ class _InviteButton extends StatelessWidget {
       width: 44,
       height: 44,
       child: Material(
-        color: colors.receber,
+        color: colors.receberSolid,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),

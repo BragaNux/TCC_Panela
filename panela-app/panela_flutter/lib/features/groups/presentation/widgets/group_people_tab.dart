@@ -110,7 +110,7 @@ class _MemberRow extends StatelessWidget {
         name: member.nome,
         size: 40,
         radius: 13,
-        backgroundColor: isYou ? colors.receber : colors.surfaceAlt,
+        backgroundColor: isYou ? colors.receberSolid : colors.surfaceAlt,
         foregroundColor: isYou ? Colors.white : colors.textBody,
         fontSize: 14,
       ),

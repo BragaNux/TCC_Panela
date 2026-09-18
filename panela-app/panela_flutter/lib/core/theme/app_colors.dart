@@ -23,12 +23,14 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textOnInk,
     required this.mutedOnInk,
     required this.receber,
+    required this.receberSolid,
     required this.receberBg,
     required this.pagar,
     required this.pagarBg,
     required this.ia,
     required this.iaBg,
     required this.share,
+    required this.inkEdge,
   });
 
   /// Fundo de tela.
@@ -70,8 +72,15 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Subtítulo sobre `ink`.
   final Color mutedOnInk;
 
-  /// Valor a receber, marca, ação primária.
+  /// Valor a receber, marca, ação primária (texto/ícone/borda).
   final Color receber;
+
+  /// **Preenchimento** de ação primária com texto claro por cima (botão
+  /// primário, avatar "Você", checkbox marcado, botão `user-plus` de Amigos).
+  /// No claro é o próprio `receber`; no escuro **continua** o verde profundo
+  /// `#0e6b4d` — é o que o frame 1d (tema escuro) faz no "Copiar Pix":
+  /// `#4ec294` com texto claro por cima fica em ~1.9:1 de contraste.
+  final Color receberSolid;
 
   /// Fundo de estado positivo.
   final Color receberBg;
@@ -91,6 +100,18 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Segmentos da barra de participação (`ShareBar`), cíclica.
   final List<Color> share;
 
+  /// Borda inferior da faixa `ink` de header. No escuro `ink` (#0f100c) e
+  /// `paper` (#191a15) quase se confundem, então o frame 1d separa os dois
+  /// com `#2b2d24`; no claro o contraste já faz isso e a borda é transparente.
+  final Color inkEdge;
+
+  /// Decoração pronta da faixa `ink` (cor + [inkEdge]) — use no `Container`
+  /// de qualquer header em vez de `color: colors.ink`.
+  BoxDecoration get inkHeader => BoxDecoration(
+        color: ink,
+        border: Border(bottom: BorderSide(color: inkEdge)),
+      );
+
   static const light = AppColors(
     paper: Color(0xFFF4F1EA),
     surface: Color(0xFFFFFEFB),
@@ -106,6 +127,7 @@ class AppColors extends ThemeExtension<AppColors> {
     textOnInk: Color(0xFFF4F1EA),
     mutedOnInk: Color(0xFF8E9186),
     receber: Color(0xFF0E6B4D),
+    receberSolid: Color(0xFF0E6B4D),
     receberBg: Color(0xFFDFEEE4),
     pagar: Color(0xFFB0472A),
     pagarBg: Color(0xFFF7E4DC),
@@ -119,6 +141,7 @@ class AppColors extends ThemeExtension<AppColors> {
       Color(0xFFCFE0D6),
       Color(0xFFE6EDE8),
     ],
+    inkEdge: Color(0x00000000),
   );
 
   static const dark = AppColors(
@@ -136,19 +159,26 @@ class AppColors extends ThemeExtension<AppColors> {
     textOnInk: Color(0xFFF4F1EA),
     mutedOnInk: Color(0xFF8E9186),
     receber: Color(0xFF4EC294),
+    receberSolid: Color(0xFF0E6B4D),
     receberBg: Color(0xFF14251D),
     pagar: Color(0xFFE98B64),
     pagarBg: Color(0xFF3A2419),
     ia: Color(0xFFA795F0),
     iaBg: Color(0xFF241F38),
+    // Rampa derivada de `receber` escuro (#4ec294) em 6 passos, como a clara
+    // deriva de #0e6b4d. O handoff não fixa estes valores; a rampa anterior
+    // terminava em #17352a/#102019, praticamente a cor do cartão (#22241d) —
+    // os últimos segmentos do `ShareBar` e os avatares de "Quem pagou o quê"
+    // sumiam no escuro. O último passo agora ainda se distingue de `surface`.
     share: [
       Color(0xFF4EC294),
-      Color(0xFF3F8F6D),
-      Color(0xFF2E6B52),
-      Color(0xFF1F4534),
-      Color(0xFF17352A),
-      Color(0xFF102019),
+      Color(0xFF3EA67C),
+      Color(0xFF318A66),
+      Color(0xFF276E52),
+      Color(0xFF215741),
+      Color(0xFF1E4535),
     ],
+    inkEdge: Color(0xFF2B2D24),
   );
 
   @override
@@ -167,12 +197,14 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? textOnInk,
     Color? mutedOnInk,
     Color? receber,
+    Color? receberSolid,
     Color? receberBg,
     Color? pagar,
     Color? pagarBg,
     Color? ia,
     Color? iaBg,
     List<Color>? share,
+    Color? inkEdge,
   }) {
     return AppColors(
       paper: paper ?? this.paper,
@@ -189,12 +221,14 @@ class AppColors extends ThemeExtension<AppColors> {
       textOnInk: textOnInk ?? this.textOnInk,
       mutedOnInk: mutedOnInk ?? this.mutedOnInk,
       receber: receber ?? this.receber,
+      receberSolid: receberSolid ?? this.receberSolid,
       receberBg: receberBg ?? this.receberBg,
       pagar: pagar ?? this.pagar,
       pagarBg: pagarBg ?? this.pagarBg,
       ia: ia ?? this.ia,
       iaBg: iaBg ?? this.iaBg,
       share: share ?? this.share,
+      inkEdge: inkEdge ?? this.inkEdge,
     );
   }
 
@@ -217,6 +251,7 @@ class AppColors extends ThemeExtension<AppColors> {
       textOnInk: c(textOnInk, other.textOnInk),
       mutedOnInk: c(mutedOnInk, other.mutedOnInk),
       receber: c(receber, other.receber),
+      receberSolid: c(receberSolid, other.receberSolid),
       receberBg: c(receberBg, other.receberBg),
       pagar: c(pagar, other.pagar),
       pagarBg: c(pagarBg, other.pagarBg),
@@ -225,6 +260,7 @@ class AppColors extends ThemeExtension<AppColors> {
       share: [
         for (var i = 0; i < share.length; i++) c(share[i], other.share[i]),
       ],
+      inkEdge: c(inkEdge, other.inkEdge),
     );
   }
 }

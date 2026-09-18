@@ -44,6 +44,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final disabled = onPressed == null || loading;
 
     Color bg;
@@ -52,11 +53,16 @@ class AppButton extends StatelessWidget {
 
     switch (variant) {
       case AppButtonVariant.primary:
-        bg = colors.receber;
+        // `receberSolid`, não `receber`: no escuro o verde claro com texto
+        // claro por cima não tem contraste (ver AppColors.receberSolid).
+        bg = colors.receberSolid;
         fg = colors.textOnInk;
       case AppButtonVariant.dark:
         bg = colors.ink;
         fg = colors.textOnInk;
+        // No escuro `ink` (#0f100c) some sobre `paper`/`surface` — a borda
+        // `lineStrong` é quem separa, mesma regra dos cartões.
+        if (isDark) border = Border.all(color: colors.lineStrong);
       case AppButtonVariant.outline:
         bg = colors.surface;
         fg = colors.text;
