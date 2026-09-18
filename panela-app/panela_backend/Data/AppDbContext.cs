@@ -1,5 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Panela.Api.Models;
+using Panela.Api.Models.Auth;
+using Panela.Api.Models.Expenses;
+using Panela.Api.Models.Friends;
+using Panela.Api.Models.Groups;
+using Panela.Api.Models.Notifications;
 
 namespace Panela.Api.Data;
 public class AppDbContext : DbContext

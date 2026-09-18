@@ -25,7 +25,7 @@ namespace Panela.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Panela.Api.Models.Expense", b =>
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Expense", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -73,7 +73,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("Expenses", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.FriendRequest", b =>
+            modelBuilder.Entity("Panela.Api.Models.Friends.FriendRequest", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -111,7 +111,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("FriendRequests", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Friendship", b =>
+            modelBuilder.Entity("Panela.Api.Models.Friends.Friendship", b =>
                 {
                     b.Property<Guid>("UserId1")
                         .HasColumnType("uuid")
@@ -132,7 +132,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("Friendships", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Group", b =>
+            modelBuilder.Entity("Panela.Api.Models.Groups.Group", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -173,7 +173,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("Groups", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Member", b =>
+            modelBuilder.Entity("Panela.Api.Models.Groups.Member", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -205,7 +205,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("Members", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Notification", b =>
+            modelBuilder.Entity("Panela.Api.Models.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -243,7 +243,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Split", b =>
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Split", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -279,7 +279,7 @@ namespace Panela.Api.Migrations
                     b.ToTable("Splits", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.User", b =>
+            modelBuilder.Entity("Panela.Api.Models.Auth.User", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -320,15 +320,15 @@ namespace Panela.Api.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Expense", b =>
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Expense", b =>
                 {
-                    b.HasOne("Panela.Api.Models.Group", "Group")
+                    b.HasOne("Panela.Api.Models.Groups.Group", "Group")
                         .WithMany("Expenses")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Panela.Api.Models.User", "Payer")
+                    b.HasOne("Panela.Api.Models.Auth.User", "Payer")
                         .WithMany("ExpensesPaid")
                         .HasForeignKey("PayerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -339,15 +339,15 @@ namespace Panela.Api.Migrations
                     b.Navigation("Payer");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.FriendRequest", b =>
+            modelBuilder.Entity("Panela.Api.Models.Friends.FriendRequest", b =>
                 {
-                    b.HasOne("Panela.Api.Models.User", "Destinatario")
+                    b.HasOne("Panela.Api.Models.Auth.User", "Destinatario")
                         .WithMany()
                         .HasForeignKey("DestinatarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Panela.Api.Models.User", "Remetente")
+                    b.HasOne("Panela.Api.Models.Auth.User", "Remetente")
                         .WithMany()
                         .HasForeignKey("RemetenteId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -358,15 +358,15 @@ namespace Panela.Api.Migrations
                     b.Navigation("Remetente");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Friendship", b =>
+            modelBuilder.Entity("Panela.Api.Models.Friends.Friendship", b =>
                 {
-                    b.HasOne("Panela.Api.Models.User", "User1")
+                    b.HasOne("Panela.Api.Models.Auth.User", "User1")
                         .WithMany()
                         .HasForeignKey("UserId1")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Panela.Api.Models.User", "User2")
+                    b.HasOne("Panela.Api.Models.Auth.User", "User2")
                         .WithMany()
                         .HasForeignKey("UserId2")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -377,9 +377,9 @@ namespace Panela.Api.Migrations
                     b.Navigation("User2");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Group", b =>
+            modelBuilder.Entity("Panela.Api.Models.Groups.Group", b =>
                 {
-                    b.HasOne("Panela.Api.Models.User", "Creator")
+                    b.HasOne("Panela.Api.Models.Auth.User", "Creator")
                         .WithMany("GroupsCreated")
                         .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -388,15 +388,15 @@ namespace Panela.Api.Migrations
                     b.Navigation("Creator");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Member", b =>
+            modelBuilder.Entity("Panela.Api.Models.Groups.Member", b =>
                 {
-                    b.HasOne("Panela.Api.Models.Group", "Group")
+                    b.HasOne("Panela.Api.Models.Groups.Group", "Group")
                         .WithMany("Members")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Panela.Api.Models.User", "User")
+                    b.HasOne("Panela.Api.Models.Auth.User", "User")
                         .WithMany("Memberships")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -407,9 +407,9 @@ namespace Panela.Api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Notification", b =>
+            modelBuilder.Entity("Panela.Api.Models.Notifications.Notification", b =>
                 {
-                    b.HasOne("Panela.Api.Models.User", "User")
+                    b.HasOne("Panela.Api.Models.Auth.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -418,15 +418,15 @@ namespace Panela.Api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Split", b =>
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Split", b =>
                 {
-                    b.HasOne("Panela.Api.Models.Expense", "Expense")
+                    b.HasOne("Panela.Api.Models.Expenses.Expense", "Expense")
                         .WithMany("Splits")
                         .HasForeignKey("ExpenseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Panela.Api.Models.Member", "Member")
+                    b.HasOne("Panela.Api.Models.Groups.Member", "Member")
                         .WithMany()
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -437,19 +437,19 @@ namespace Panela.Api.Migrations
                     b.Navigation("Member");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Expense", b =>
+            modelBuilder.Entity("Panela.Api.Models.Expenses.Expense", b =>
                 {
                     b.Navigation("Splits");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.Group", b =>
+            modelBuilder.Entity("Panela.Api.Models.Groups.Group", b =>
                 {
                     b.Navigation("Expenses");
 
                     b.Navigation("Members");
                 });
 
-            modelBuilder.Entity("Panela.Api.Models.User", b =>
+            modelBuilder.Entity("Panela.Api.Models.Auth.User", b =>
                 {
                     b.Navigation("ExpensesPaid");
 

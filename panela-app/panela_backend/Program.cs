@@ -5,6 +5,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Panela.Api.Data;
 using Panela.Api.Services;
+using Panela.Api.Services.Auth;
+using Panela.Api.Services.Expenses;
+using Panela.Api.Services.Ai;
+using Panela.Api.Services.Friends;
+using Panela.Api.Services.Groups;
+using Panela.Api.Services.Notifications;
+using Panela.Api.Services.Reports;
+using Panela.Api.Services.Shared;
 using QuestPDF;
 using QuestPDF.Infrastructure;
 
