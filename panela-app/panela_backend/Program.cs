@@ -8,6 +8,20 @@ using Panela.Api.Services;
 using QuestPDF;
 using QuestPDF.Infrastructure;
 
+// Precisa existir ANTES de WebApplication.CreateBuilder(args): o
+// WebRootFileProvider usado por UseStaticFiles() já é resolvido durante a
+// criação do builder (via WebRootPath), e vira um NullFileProvider se
+// "wwwroot" não existir ainda nesse instante — nesse caso os avatares
+// enviados depois (a criação da pasta ficava no meio do pipeline, tarde
+// demais) nunca são servidos até o processo reiniciar. Só afeta o primeiro
+// boot de um container novo (a pasta persiste depois), mas em dev cada
+// rebuild recria o container, então sempre pegava esse caso.
+try
+{
+    Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "wwwroot", "avatars"));
+}
+catch { }
+
 var builder = WebApplication.CreateBuilder(args);
 var conn = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
 var dbUrl = Environment.GetEnvironmentVariable("DATABASE_URL");

@@ -35,6 +35,20 @@ public class ReportsController : ControllerBase
         }
     }
 
+    [HttpGet("me/profile-summary")]
+    public async Task<ActionResult> ObterResumoPerfil()
+    {
+        try
+        {
+            var resumo = await _calculationService.ObterResumoPerfilUsuarioAsync(UserId);
+            return Ok(resumo);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    }
+
     [HttpGet("group/{groupId}/summary")]
     public async Task<ActionResult> ObterResumoFinanceiro([FromRoute] Guid groupId)
     {

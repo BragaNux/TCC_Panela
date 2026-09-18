@@ -15,3 +15,9 @@ public record SaldoConsolidadoDto(
     decimal TotalReceber,
     List<PendenciaDto> Pendencias
 );
+
+public record ProfileSummaryDto(
+    int PanelasCount,
+    int AmigosCount,
+    decimal TotalMovimentado
+);

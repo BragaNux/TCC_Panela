@@ -22,7 +22,9 @@ public class User
     public string? ChavePix { get; set; }
     
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
+
+    public DateTime? PasswordChangedAt { get; set; }
+
     // Relacionamentos
     public ICollection<Group> GroupsCreated { get; set; } = new List<Group>();
     public ICollection<Member> Memberships { get; set; } = new List<Member>();

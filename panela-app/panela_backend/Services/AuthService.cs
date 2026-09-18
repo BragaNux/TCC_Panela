@@ -59,11 +59,13 @@ public class AuthService : IAuthService
                 user.Id,
                 user.Nome,
                 user.Email,
-                user.ChavePix
+                user.ChavePix,
+                user.CreatedAt,
+                user.PasswordChangedAt
             )
         );
     }
-    
+
     public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
     {
         var user = await _context.Users
@@ -82,11 +84,13 @@ public class AuthService : IAuthService
                 user.Id,
                 user.Nome,
                 user.Email,
-                user.ChavePix
+                user.ChavePix,
+                user.CreatedAt,
+                user.PasswordChangedAt
             )
         );
     }
-    
+
     public string GenerateJwtToken(Guid userId, string email)
     {
         var secret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "dev_secret_change_me_INSECURE_DEFAULT_DO_NOT_USE_IN_PRODUCTION";
@@ -132,11 +136,13 @@ public class AuthService : IAuthService
                 user.Id,
                 user.Nome,
                 user.Email,
-                user.ChavePix
+                user.ChavePix,
+                user.CreatedAt,
+                user.PasswordChangedAt
             )
         );
     }
-    
+
     public async Task UpdatePasswordAsync(Guid userId, UpdatePasswordDto dto)
     {
         var user = await _context.Users.FindAsync(userId);
@@ -144,13 +150,14 @@ public class AuthService : IAuthService
         {
             throw new InvalidOperationException("Usuário não encontrado");
         }
-        
+
         if (!BCrypt.Net.BCrypt.Verify(dto.SenhaAtual, user.PasswordHash))
         {
             throw new InvalidOperationException("Senha atual incorreta");
         }
-        
+
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NovaSenha);
+        user.PasswordChangedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
     }
 }

@@ -185,6 +185,7 @@ public class AuthController : ControllerBase
             if (!ok)
                 return BadRequest(new { message = "Código inválido" });
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NovaSenha);
+            user.PasswordChangedAt = DateTime.UtcNow;
             reset.Used = true;
             await _db.SaveChangesAsync();
             return Ok(new { message = "Senha redefinida com sucesso" });

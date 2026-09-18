@@ -33,7 +33,9 @@ public record UserDto(
     Guid Id,
     string Nome,
     string Email,
-    string? ChavePix
+    string? ChavePix,
+    DateTime CreatedAt,
+    DateTime? PasswordChangedAt
 );
 
 public record AuthResponseDto(

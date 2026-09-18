@@ -182,6 +182,32 @@ public class CalculationService
 
         return new SaldoConsolidadoDto(totalReceber - totalDevo, totalDevo, totalReceber, pendencias);
     }
+
+    public async Task<ProfileSummaryDto> ObterResumoPerfilUsuarioAsync(Guid userId)
+    {
+        // Panelas onde o usuário é membro ativo hoje (abertas e finalizadas contam,
+        // mesmo critério usado em GroupService.ListarAsync / GET /api/groups)
+        var groupIds = await _db.Members
+            .Where(m => m.UserId == userId && m.Status == MemberStatus.Active)
+            .Select(m => m.GroupId)
+            .Distinct()
+            .ToListAsync();
+
+        var panelasCount = groupIds.Count;
+
+        // "Movimentado" = soma direta de Expense.Amount de todas as despesas dessas
+        // panelas (não por split, pra não contar a mesma despesa mais de uma vez).
+        var totalMovimentado = groupIds.Count == 0
+            ? 0m
+            : await _db.Expenses
+                .Where(e => groupIds.Contains(e.GroupId))
+                .SumAsync(e => e.Amount);
+
+        var amigosCount = await _db.Friendships
+            .CountAsync(f => f.UserId1 == userId || f.UserId2 == userId);
+
+        return new ProfileSummaryDto(panelasCount, amigosCount, totalMovimentado);
+    }
 }
 
 public class TransacaoSimplificada
