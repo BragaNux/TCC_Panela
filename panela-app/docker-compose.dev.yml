@@ -24,7 +24,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://0.0.0.0:80
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/panela_db
+      # scripts/teste-usabilidade.mjs troca para o banco panela_teste.
+      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/panela_db}
       # HS256 exige uma chave de pelo menos 256 bits (32+ caracteres) — o
       # fallback "dev_secret_change_me" do código (AuthService.cs) tem só
       # 160 bits e faz o login/registro falhar com 500 (IDX10720).
