@@ -24,7 +24,12 @@ public class AiService
         _http = http;
         _db = db;
         _apiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY") ?? string.Empty;
+        _model = Environment.GetEnvironmentVariable("ANTHROPIC_MODEL") is { Length: > 0 } m ? m : DefaultModel;
     }
+
+    // Modelo mais barato da geração atual; textos curtos não precisam de mais.
+    private const string DefaultModel = "claude-haiku-5-5";
+    private readonly string _model;
 
     public async Task<string> SummarizeGroupAsync(Guid groupId, string? model = null)
     {
@@ -57,7 +62,7 @@ public class AiService
             sb.AppendLine($"- {n.UserNome} deve PAGAR R${Math.Abs(n.Saldo):0.00}");
         sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas).");
 
-        return await CallClaudeAsync(sb.ToString(), model ?? "claude-haiku-4-5-20251001", 150);
+        return await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
     }
 
     public async Task<string> PlanEventAsync(Guid groupId, string descricaoEvento, int? numeroPessoas = null, string? contextoAdicional = null)
@@ -129,7 +134,7 @@ public class AiService
         sb.AppendLine("Use emojis nos títulos das seções para ficar visual, mas seja direto e objetivo no conteúdo.");
         sb.AppendLine("Não use markdown (não use **, #, sublinhados); para listas, comece cada linha com '- '.");
 
-        return await CallClaudeAsync(sb.ToString(), "claude-haiku-4-5-20251001", 1400);
+        return await CallClaudeAsync(sb.ToString(), _model, 1400);
     }
 
     /// <summary>
@@ -167,7 +172,7 @@ public class AiService
         sb.AppendLine("{\"itens\":[{\"descricao\":\"Carne para o churrasco\",\"categoria\":\"comida\",\"valorPrevisto\":350.00,\"justificativa\":\"~400g por pessoa a R$ 45/kg\"}]}");
         sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa.");
 
-        var raw = await TryCallClaudeAsync(sb.ToString(), "claude-haiku-4-5-20251001", 1200);
+        var raw = await TryCallClaudeAsync(sb.ToString(), _model, 1200);
         var itens = raw == null ? null : ParsePlanItems(raw);
         if (itens == null || itens.Count == 0)
             return FallbackPlanItems(qtdPessoas);
@@ -261,6 +266,9 @@ public class AiService
         {
             model,
             max_tokens = maxTokens,
+            // Haiku 5.5 pensa por padrão: o raciocínio viria antes do texto e
+            // consumiria o max_tokens curto destes prompts.
+            thinking = new { type = "disabled" },
             messages = new[]
             {
                 new { role = "user", content = prompt }
@@ -280,10 +288,10 @@ public class AiService
                 return (null, $"Erro na chamada da IA: {resp.StatusCode}.");
 
             using var doc = JsonDocument.Parse(body);
-            var txt = doc.RootElement
-                .GetProperty("content")[0]
-                .GetProperty("text").GetString();
-            return (txt ?? "", null);
+            var txt = string.Concat(doc.RootElement.GetProperty("content").EnumerateArray()
+                .Where(b => b.GetProperty("type").GetString() == "text")
+                .Select(b => b.GetProperty("text").GetString()));
+            return (txt, null);
         }
         catch
         {

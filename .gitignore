@@ -13,5 +13,8 @@
 *.synctex.gz
 *.toc
 
+# Segredos locais (chave da API da Anthropic etc.)
+.env
+
 # Worktrees temporários dos agentes (Claude Code)
 .claude/worktrees/

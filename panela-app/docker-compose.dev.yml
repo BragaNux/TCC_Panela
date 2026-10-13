@@ -29,6 +29,9 @@ services:
       # fallback "dev_secret_change_me" do código (AuthService.cs) tem só
       # 160 bits e faz o login/registro falhar com 500 (IDX10720).
       JWT_SECRET: local-dev-only-secret-please-change-32chars-min
+      # Lidas de panela-app/.env (fora do git). Sem chave, a IA usa o fallback.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
     ports:
       - "8080:80"
     depends_on:
