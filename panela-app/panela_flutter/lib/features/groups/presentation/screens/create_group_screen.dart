@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/disabled_reason.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../friends/presentation/widgets/send_invite_dialog.dart';
 import '../viewmodels/create_group_viewmodel.dart';
@@ -109,36 +110,29 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
       child: Scaffold(
         backgroundColor: colors.paper,
         resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
+        body: InkHeaderLayout(
+          header: CreateGroupHeader(
+            nameController: _nameController,
+            onNameChanged: viewModel.setNome,
+            onClose: () => Navigator.of(context).maybePop(),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, 24),
             children: [
-              CreateGroupHeader(
-                nameController: _nameController,
-                onNameChanged: viewModel.setNome,
-                onClose: () => Navigator.of(context).maybePop(),
+              CreateGroupDescriptionCard(
+                controller: _descricaoController,
+                onChanged: viewModel.setDescricao,
               ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, 24),
-                  children: [
-                    CreateGroupDescriptionCard(
-                      controller: _descricaoController,
-                      onChanged: viewModel.setDescricao,
-                    ),
-                    const SizedBox(height: 14),
-                    CreateGroupPeopleCard(
-                      viewModel: viewModel,
-                      currentUserName: user?.nome ?? 'Você',
-                      onInviteByEmail: () => _inviteByEmail(viewModel),
-                    ),
-                    if (viewModel.submitError != null) ...[
-                      const SizedBox(height: 14),
-                      Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
-                    ],
-                  ],
-                ),
+              const SizedBox(height: 14),
+              CreateGroupPeopleCard(
+                viewModel: viewModel,
+                currentUserName: user?.nome ?? 'Você',
+                onInviteByEmail: () => _inviteByEmail(viewModel),
               ),
+              if (viewModel.submitError != null) ...[
+                const SizedBox(height: 14),
+                Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
+              ],
             ],
           ),
         ),

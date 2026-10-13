@@ -113,6 +113,7 @@ class AppTabBar extends StatelessWidget {
 
   Widget _fab(BuildContext context) {
     final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Expanded(
       child: Center(
         // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
@@ -132,12 +133,13 @@ class AppTabBar extends StatelessWidget {
               ],
             ),
             child: Material(
-              color: colors.ink,
+              // No escuro `ink` some sobre a barra; inverte como o AppButton.dark.
+              color: isDark ? colors.text : colors.ink,
               borderRadius: BorderRadius.circular(17),
               child: InkWell(
                 borderRadius: BorderRadius.circular(17),
                 onTap: onCreatePressed,
-                child: Icon(LucideIcons.plus, size: 24, color: colors.textOnInk),
+                child: Icon(LucideIcons.plus, size: 24, color: isDark ? colors.ink : colors.textOnInk),
               ),
             ),
           ),

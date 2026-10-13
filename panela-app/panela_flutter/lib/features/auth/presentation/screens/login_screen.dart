@@ -9,6 +9,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/system_ui.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 enum _AuthMode { login, register }
@@ -108,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Scaffold(
         backgroundColor: colors.paper,
         resizeToAvoidBottomInset: true,
-        body: SingleChildScrollView(
+        body: InkStatusBarCover(child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -211,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

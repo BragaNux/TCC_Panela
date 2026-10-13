@@ -33,10 +33,10 @@ class PanelaApp extends StatelessWidget {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: theme.mode,
-          // As telas com header `ink` ficam dentro de `SafeArea`, então o que
-          // aparece atrás da status bar é o `paper` do tema — ícones seguem o
-          // tema (escuros no claro). Quem pinta `ink` atrás dela (o Login,
-          // full-bleed) sobrescreve com o próprio AnnotatedRegion.
+          // Padrão: ícones da status bar conforme o tema (escuros no claro) —
+          // vale pro que não tem `ink` atrás dela (splash, carregando/erro sem
+          // header). Telas com header `ink` até o topo (`InkHeaderLayout`,
+          // Login) sobrescrevem com `statusBarOverInk` (ícones claros).
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: statusBarStyleFor(Theme.of(context).brightness),
             child: child!,

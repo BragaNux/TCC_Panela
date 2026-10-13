@@ -65,13 +65,15 @@ class AppButton extends StatelessWidget {
         bg = colors.ink;
         fg = colors.textOnInk;
         // No escuro `ink` (#0f100c) vira um "buraco" mais escuro que o
-        // `paper`/`surface` em volta — só a borda não bastou (achado do
-        // piloto: "Nova despesa" preto sobre quase preto). No escuro o botão
-        // sobe pra `surfaceAlt` (#2b2d24, um degrau acima do cartão) com a
-        // borda `lineStrong`; o rótulo `textOnInk` fica em ~12:1.
+        // `paper`/`surface` em volta (piloto), e `surfaceAlt` com borda fina
+        // (lote B) parecia desabilitado nas prints finais. No escuro o botão
+        // inverte: fundo `text` (#f0eee6) e rótulo `ink` (~16:1) — o mesmo
+        // "botão de mais contraste da tela" que o `ink` é no claro.
+        // Desabilitado no escuro vira o visual apagado `surfaceAlt` +
+        // `textMuted` (abaixo), pra não confundir com o ativo.
         if (isDark) {
-          bg = colors.surfaceAlt;
-          border = Border.all(color: colors.lineStrong);
+          bg = colors.text;
+          fg = colors.ink;
         }
       case AppButtonVariant.danger:
         bg = colors.surface;
@@ -83,7 +85,11 @@ class AppButton extends StatelessWidget {
         border = Border.all(color: colors.lineStrong);
     }
 
-    if (disabled) {
+    if (disabled && variant == AppButtonVariant.dark && isDark) {
+      bg = colors.surfaceAlt;
+      fg = colors.textMuted;
+      border = Border.all(color: colors.line);
+    } else if (disabled) {
       bg = bg.withValues(alpha: 0.5);
       fg = fg.withValues(alpha: 0.7);
     }

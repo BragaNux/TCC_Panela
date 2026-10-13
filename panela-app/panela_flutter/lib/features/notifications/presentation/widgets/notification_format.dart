@@ -63,7 +63,13 @@ List<MessageSpan> highlightMessage(String message) {
   if (actor != null) addName(actor.start, actor.start + actor.group(1)!.length);
 
   final friendIndex = message.indexOf(_friendRequestMarker);
-  if (friendIndex >= 0) addName(friendIndex + _friendRequestMarker.length, message.length);
+  if (friendIndex >= 0) {
+    // O nome vai até o fim da frase — `displayMessage` pode acrescentar uma
+    // segunda frase ("Vocês já são amigos."), que não entra no destaque.
+    final nameStart = friendIndex + _friendRequestMarker.length;
+    final sentenceEnd = message.indexOf('. ', nameStart);
+    addName(nameStart, sentenceEnd >= 0 ? sentenceEnd : message.length);
+  }
 
   if (ranges.isEmpty) return [MessageSpan(message)];
 

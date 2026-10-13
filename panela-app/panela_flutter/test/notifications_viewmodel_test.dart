@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:panela_flutter/core/network/api_client.dart';
 import 'package:panela_flutter/core/network/load_status.dart';
+import 'package:panela_flutter/features/friends/data/friend_models.dart';
+import 'package:panela_flutter/features/friends/data/friend_repository.dart';
 import 'package:panela_flutter/features/groups/data/group_models.dart';
 import 'package:panela_flutter/features/groups/data/group_repository.dart';
 import 'package:panela_flutter/features/notifications/data/notification_models.dart';
@@ -69,6 +71,40 @@ class _FakeGroupRepository extends GroupRepository {
   }
 }
 
+
+class _FakeFriendRepository extends FriendRepository {
+  _FakeFriendRepository({this.friends = const [], this.pendingFrom = const [], this.fails = false});
+
+  final List<String> friends;
+  final List<String> pendingFrom;
+  final bool fails;
+
+  @override
+  Future<List<Friend>> fetchFriends() async {
+    if (fails) throw const ApiException('500');
+    return [
+      for (final nome in friends)
+        Friend(id: 'f-$nome', nome: nome, email: '$nome@ex.com', friendshipDate: DateTime(2026, 9, 1), saldo: 0, panelasJuntas: 0),
+    ];
+  }
+
+  @override
+  Future<List<FriendRequestInfo>> fetchPendingRequests() async {
+    if (fails) throw const ApiException('500');
+    return [
+      for (final nome in pendingFrom)
+        FriendRequestInfo(
+          id: 'r-$nome',
+          senderId: 's-$nome',
+          senderNome: nome,
+          receiverId: 'eu',
+          receiverNome: 'Eu',
+          status: 'Pendente',
+          createdAt: DateTime(2026, 9, 1),
+        ),
+    ];
+  }
+}
 Group _group(String id, String nome) => Group(
       id: id,
       nome: nome,
@@ -103,10 +139,12 @@ Future<NotificationsViewModel> _build({
   List<AppNotification>? items,
   _FakeNotificationRepository? repository,
   _FakeGroupRepository? groupRepository,
+  _FakeFriendRepository? friendRepository,
 }) async {
   final vm = NotificationsViewModel(
     repository: repository ?? _FakeNotificationRepository(items ?? []),
     groupRepository: groupRepository ?? _FakeGroupRepository(),
+    friendRepository: friendRepository ?? _FakeFriendRepository(),
     clock: () => _now,
     autoLoad: false,
   );
@@ -390,6 +428,33 @@ void main() {
       ]);
       expect(vm.isPendingInvite(vm.notifications.first), isFalse);
       expect(vm.groupsChanged, isFalse);
+    });
+  });
+
+  group('solicitação de amizade', () {
+    AppNotification req(String id, String nome) =>
+        _n(id, type: 'friend_request', message: 'Você recebeu uma solicitação de amizade de $nome');
+
+    test('já amigos → resolvida; pendente fica como veio; respondida sem amizade', () async {
+      final vm = await _build(
+        items: [req('aceita', 'Bruna Lima'), req('pendente', 'Carla Souza'), req('recusada', 'Diego Reis')],
+        friendRepository: _FakeFriendRepository(friends: ['Bruna Lima'], pendingFrom: ['Carla Souza']),
+      );
+      String msg(String id) => vm.displayMessage(vm.notifications.firstWhere((n) => n.id == id));
+      expect(msg('aceita'), 'Você recebeu uma solicitação de amizade de Bruna Lima. Vocês já são amigos.');
+      expect(msg('pendente'), 'Você recebeu uma solicitação de amizade de Carla Souza');
+      expect(msg('recusada'), 'Você recebeu uma solicitação de amizade de Diego Reis. Essa solicitação já foi respondida.');
+      // O destaque pega só o nome, não a frase acrescentada.
+      expect(highlightMessage(msg('aceita')).where((s) => s.bold).map((s) => s.text), ['Bruna Lima']);
+    });
+
+    test('falha ao carregar amigos: mensagem intacta e lista carregada', () async {
+      final vm = await _build(
+        items: [req('a', 'Bruna Lima')],
+        friendRepository: _FakeFriendRepository(fails: true),
+      );
+      expect(vm.status, LoadStatus.loaded);
+      expect(vm.displayMessage(vm.notifications.first), 'Você recebeu uma solicitação de amizade de Bruna Lima');
     });
   });
 

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../expenses/presentation/screens/add_expense_screen.dart';
 import '../../../planning/presentation/screens/plan_screen.dart';
@@ -95,39 +96,32 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
 
     return Scaffold(
       backgroundColor: colors.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+      body: InkHeaderLayout(
+        // Sem `onMore`: o menu ⋯ tinha só "Configurações da panela",
+        // "Resumo em PDF" e "Convidar para a panela", os três levando a
+        // telas ainda não implementadas (M5 do piloto) — o botão some até
+        // existir um destino real. O PDF (`GET /api/reports/group/{id}/
+        // pdf`) precisaria de pacote novo pra salvar/abrir arquivo no
+        // Android (`share_plus`/`open_filex`), fora deste lote.
+        header: GroupHeader(
+          viewModel: viewModel,
+          tabIndex: _tabIndex,
+          onTabChanged: (i) => setState(() => _tabIndex = i),
+          onBack: () => Navigator.of(context).maybePop(),
+        ),
+        body: IndexedStack(
+          index: _tabIndex,
           children: [
-            // Sem `onMore`: o menu ⋯ tinha só "Configurações da panela",
-            // "Resumo em PDF" e "Convidar para a panela", os três levando a
-            // telas ainda não implementadas (M5 do piloto) — o botão some até
-            // existir um destino real. O PDF (`GET /api/reports/group/{id}/
-            // pdf`) precisaria de pacote novo pra salvar/abrir arquivo no
-            // Android (`share_plus`/`open_filex`), fora deste lote.
-            GroupHeader(
+            GroupSummaryTab(
               viewModel: viewModel,
-              tabIndex: _tabIndex,
-              onTabChanged: (i) => setState(() => _tabIndex = i),
-              onBack: () => Navigator.of(context).maybePop(),
+              onOpenPlan: () => _openPlan(context, viewModel),
+              // A2 do piloto: o card "Planejar com IA" só abre a tela;
+              // a sugestão roda quando a pessoa toca "Sugerir itens
+              // com IA" lá dentro (antes disparava sozinha).
+              onPlanWithAi: () => _openPlan(context, viewModel),
             ),
-            Expanded(
-              child: IndexedStack(
-                index: _tabIndex,
-                children: [
-                  GroupSummaryTab(
-                    viewModel: viewModel,
-                    onOpenPlan: () => _openPlan(context, viewModel),
-                    // A2 do piloto: o card "Planejar com IA" só abre a tela;
-                    // a sugestão roda quando a pessoa toca "Sugerir itens
-                    // com IA" lá dentro (antes disparava sozinha).
-                    onPlanWithAi: () => _openPlan(context, viewModel),
-                  ),
-                  GroupExpensesTab(viewModel: viewModel),
-                  GroupPeopleTab(viewModel: viewModel),
-                ],
-              ),
-            ),
+            GroupExpensesTab(viewModel: viewModel),
+            GroupPeopleTab(viewModel: viewModel),
           ],
         ),
       ),

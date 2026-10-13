@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../friends/presentation/widgets/friend_format.dart';
 import '../../../groups/presentation/screens/group_detail_screen.dart';
 import '../../data/notification_models.dart';
@@ -103,24 +104,19 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
       },
       child: Scaffold(
         backgroundColor: colors.paper,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              ScreenHeader(
-                title: 'Novidades',
-                subtitle: loaded ? viewModel.subtitle : null,
-                onBack: () => _close(viewModel),
-                trailing: loaded && viewModel.hasUnread
-                    ? _MarkAllButton(
-                        busy: viewModel.markingAll,
-                        onTap: () => _markAll(viewModel),
-                      )
-                    : null,
-              ),
-              Expanded(child: _buildBody(context, viewModel)),
-            ],
+        body: InkHeaderLayout(
+          header: ScreenHeader(
+            title: 'Novidades',
+            subtitle: loaded ? viewModel.subtitle : null,
+            onBack: () => _close(viewModel),
+            trailing: loaded && viewModel.hasUnread
+                ? _MarkAllButton(
+                    busy: viewModel.markingAll,
+                    onTap: () => _markAll(viewModel),
+                  )
+                : null,
           ),
+          body: _buildBody(context, viewModel),
         ),
       ),
     );

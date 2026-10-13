@@ -11,6 +11,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_controller.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/data/auth_models.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../friends/presentation/widgets/friend_format.dart';
@@ -111,26 +112,21 @@ class _ProfileBody extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            ProfileHeader(
-              userId: user?.id ?? '',
-              nome: user?.nome ?? '',
-              email: user?.email ?? '',
-              avatarVersion: viewModel.avatarVersion,
-              uploadingPhoto: viewModel.uploadingPhoto,
-              summary: viewModel.summary,
-              onSair: () => _confirmLogout(context),
-              // Atalho de dev pro style guide: só em debug, por long-press no
-              // header — o link visível saiu (achado do piloto).
-              onDevLongPress: kDebugMode ? () => _openStyleGuide(context) : null,
-              onPickPhoto: () => _pickAndUploadPhoto(context, viewModel),
-            ),
-            Expanded(child: _buildBody(context, viewModel, user)),
-          ],
+      body: InkHeaderLayout(
+        header: ProfileHeader(
+          userId: user?.id ?? '',
+          nome: user?.nome ?? '',
+          email: user?.email ?? '',
+          avatarVersion: viewModel.avatarVersion,
+          uploadingPhoto: viewModel.uploadingPhoto,
+          summary: viewModel.summary,
+          onSair: () => _confirmLogout(context),
+          // Atalho de dev pro style guide: só em debug, por long-press no
+          // header — o link visível saiu (achado do piloto).
+          onDevLongPress: kDebugMode ? () => _openStyleGuide(context) : null,
+          onPickPhoto: () => _pickAndUploadPhoto(context, viewModel),
         ),
+        body: _buildBody(context, viewModel, user),
       ),
     );
   }

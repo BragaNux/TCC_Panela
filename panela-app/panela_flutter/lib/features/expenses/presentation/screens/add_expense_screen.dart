@@ -9,6 +9,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/disabled_reason.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
@@ -86,20 +87,15 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
       child: Scaffold(
         backgroundColor: colors.paper,
         resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              ExpenseHeader(
-                groupName: widget.groupName,
-                payerName: viewModel.currentUserName,
-                totalController: _totalController,
-                onTotalChanged: (text) => viewModel.setTotalValue(parseMoneyInput(text)),
-                onClose: () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(child: _buildBody(context, viewModel)),
-            ],
+        body: InkHeaderLayout(
+          header: ExpenseHeader(
+            groupName: widget.groupName,
+            payerName: viewModel.currentUserName,
+            totalController: _totalController,
+            onTotalChanged: (text) => viewModel.setTotalValue(parseMoneyInput(text)),
+            onClose: () => Navigator.of(context).maybePop(),
           ),
+          body: _buildBody(context, viewModel),
         ),
         bottomNavigationBar: _Footer(
           enabled: viewModel.canSubmit,

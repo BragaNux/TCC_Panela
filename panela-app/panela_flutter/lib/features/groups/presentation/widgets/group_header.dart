@@ -267,23 +267,45 @@ class _TabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = BorderRadius.only(topLeft: Radius.circular(14), topRight: Radius.circular(14));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Claro (handoff 1b): ativa `surface` com rótulo `text`; inativa
+    // transparente com `textOnInk` a 72%.
+    // Escuro: `surface` (#22241d) sobre o `ink` (#0f100c) quase sumia nas
+    // prints finais. A ativa vira uma "lingueta" da área de conteúdo — mesma
+    // cor do fundo dela (`paper`, o `Scaffold` da tela), contorno
+    // `lineStrong` em cima e dos lados (sem a base, pra emendar no conteúdo)
+    // e rótulo `text` (~15:1); a inativa usa `mutedOnInk`.
+    final activeBg = isDark ? colors.paper : colors.surface;
+    final inactiveFg = isDark ? colors.mutedOnInk : colors.textOnInk.withValues(alpha: 0.72);
+    final edge = BorderSide(color: colors.lineStrong);
 
     return Expanded(
-      child: Material(
-        color: selected ? colors.surface : Colors.transparent,
-        borderRadius: radius,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: SizedBox(
-            height: 44,
-            child: Center(
-              child: Text(
-                label,
-                style: AppTypography.meta.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? colors.text : colors.textOnInk.withValues(alpha: 0.72),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: radius,
+            border: selected && isDark ? Border(top: edge, left: edge, right: edge) : null,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: radius,
+              onTap: onTap,
+              child: SizedBox(
+                height: 44,
+                child: Center(
+                  child: Text(
+                    label,
+                    style: AppTypography.meta.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? colors.text : inactiveFg,
+                    ),
+                  ),
                 ),
               ),
             ),

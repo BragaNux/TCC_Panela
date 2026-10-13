@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
+import '../../../friends/data/friend_models.dart';
+import '../../../friends/data/friend_repository.dart';
 import '../../../groups/data/group_repository.dart';
 import '../../data/notification_models.dart';
 import '../../data/notification_repository.dart';
@@ -24,16 +26,19 @@ class NotificationsViewModel extends ChangeNotifier {
   NotificationsViewModel({
     NotificationRepository? repository,
     GroupRepository? groupRepository,
+    FriendRepository? friendRepository,
     DateTime Function()? clock,
     bool autoLoad = true,
   })  : _repository = repository ?? NotificationRepository(),
         _groupRepository = groupRepository ?? GroupRepository(),
+        _friendRepository = friendRepository ?? FriendRepository(),
         _clock = clock ?? DateTime.now {
     if (autoLoad) load();
   }
 
   final NotificationRepository _repository;
   final GroupRepository _groupRepository;
+  final FriendRepository _friendRepository;
   final DateTime Function() _clock;
   bool _disposed = false;
 
@@ -50,6 +55,15 @@ class NotificationsViewModel extends ChangeNotifier {
   /// só lista essas). Um `group_invite` não lido cuja panela já está aqui é
   /// um convite velho (já aceito por outro caminho) — não ganha "Entrar".
   Set<String> memberGroupIds = {};
+
+  /// Situação das amizades, pra ler `friend_request` velhos: nomes dos
+  /// amigos atuais (`GET /api/friends/list`) e dos remetentes de
+  /// solicitações ainda pendentes (`GET /api/friends/pending-requests`).
+  /// `null` se não deu pra carregar — aí a mensagem fica como veio.
+  /// A notificação só tem o nome do remetente (o backend não grava o id),
+  /// então a comparação é por nome.
+  Set<String>? friendNames;
+  Set<String>? pendingRequestSenders;
 
   /// Notificação com convite sendo aceito — trava os botões daquele cartão.
   String? busyId;
@@ -106,6 +120,7 @@ class NotificationsViewModel extends ChangeNotifier {
   String displayMessage(AppNotification n) => panelaWording(_displayMessageRaw(n));
 
   String _displayMessageRaw(AppNotification n) {
+    if (n.kind == NotificationKind.friendRequest) return _friendRequestMessage(n);
     if (n.kind != NotificationKind.groupInvite || isPendingInvite(n)) return n.message;
     final base = n.message.replaceFirst(_inviteInstruction, '').trimRight();
     final alreadyMember = n.groupId != null && memberGroupIds.contains(n.groupId);
@@ -113,6 +128,24 @@ class NotificationsViewModel extends ChangeNotifier {
   }
 
   static final _inviteInstruction = RegExp(r'\s*Aceite ou recuse o convite\.?\s*$', caseSensitive: false);
+
+  /// O backend grava "Você recebeu uma solicitação de amizade de {X}" e
+  /// nunca atualiza — depois de aceita, a notificação continuava parecendo
+  /// pendente (prints finais). Mesmo espírito do convite de panela:
+  /// pendente fica como veio (a ação mora na aba Amigos); já amigos ganha
+  /// "Vocês já são amigos."; nem amigo nem pendente (recusada/cancelada),
+  /// "Essa solicitação já foi respondida.".
+  String _friendRequestMessage(AppNotification n) {
+    final friends = friendNames;
+    final pending = pendingRequestSenders;
+    final sender = _friendRequestSender.firstMatch(n.message)?.group(1)?.trim();
+    if (friends == null || pending == null || sender == null || sender.isEmpty) return n.message;
+    if (pending.contains(sender)) return n.message;
+    final base = n.message.trimRight().replaceFirst(RegExp(r'\.$'), '');
+    return friends.contains(sender) ? '$base. Vocês já são amigos.' : '$base. Essa solicitação já foi respondida.';
+  }
+
+  static final _friendRequestSender = RegExp(r'solicitação de amizade de (.+?)\.?\s*$');
 
   Future<void> load({bool silent = false}) async {
     if (!silent) {
@@ -125,10 +158,14 @@ class NotificationsViewModel extends ChangeNotifier {
       final results = await Future.wait<dynamic>([
         _repository.fetchNotifications(),
         _loadMemberGroupsSafely(),
+        _loadFriendshipsSafely(),
       ]);
       final fetched = (results[0] as List<AppNotification>)..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       notifications = fetched;
       memberGroupIds = results[1] as Set<String>;
+      final friendships = results[2] as ({Set<String> friends, Set<String> pending})?;
+      friendNames = friendships?.friends;
+      pendingRequestSenders = friendships?.pending;
       errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
@@ -150,6 +187,23 @@ class NotificationsViewModel extends ChangeNotifier {
       // Sem a lista, um convite velho pode mostrar "Entrar" à toa — a API
       // responde "Convite não encontrado" e a tela avisa. Não derruba nada.
       return {};
+    }
+  }
+
+  /// Só serve pra reescrever `friend_request` velhos — se falhar, `null` e
+  /// as mensagens ficam como vieram. Não derruba a lista.
+  Future<({Set<String> friends, Set<String> pending})?> _loadFriendshipsSafely() async {
+    try {
+      final results = await Future.wait<dynamic>([
+        _friendRepository.fetchFriends(),
+        _friendRepository.fetchPendingRequests(),
+      ]);
+      return (
+        friends: {for (final f in results[0] as List<Friend>) f.nome.trim()},
+        pending: {for (final r in results[1] as List<FriendRequestInfo>) r.senderNome.trim()},
+      );
+    } catch (_) {
+      return null;
     }
   }
 

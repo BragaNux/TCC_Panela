@@ -10,6 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../dashboard/presentation/widgets/dashboard_format.dart';
 import '../../data/friend_models.dart';
 import '../viewmodels/friends_viewmodel.dart';
@@ -103,22 +104,17 @@ class _FriendsBodyState extends State<_FriendsBody> {
 
     return Scaffold(
       backgroundColor: colors.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            ScreenHeader(
-              title: 'Amigos',
-              subtitle: subtitle,
-              trailing: _InviteButton(onTap: () => _openInviteDialog(viewModel)),
-              bottom: _SearchBar(
-                controller: _searchController,
-                onChanged: viewModel.setSearchQuery,
-              ),
-            ),
-            Expanded(child: _buildBody(context, viewModel)),
-          ],
+      body: InkHeaderLayout(
+        header: ScreenHeader(
+          title: 'Amigos',
+          subtitle: subtitle,
+          trailing: _InviteButton(onTap: () => _openInviteDialog(viewModel)),
+          bottom: _SearchBar(
+            controller: _searchController,
+            onChanged: viewModel.setSearchQuery,
+          ),
         ),
+        body: _buildBody(context, viewModel),
       ),
     );
   }

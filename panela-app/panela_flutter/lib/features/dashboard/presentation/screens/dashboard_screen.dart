@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/screens/group_detail_screen.dart';
 import '../../../groups/presentation/viewmodels/groups_list_viewmodel.dart';
@@ -138,20 +139,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Scaffold(
       backgroundColor: colors.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            DashboardHeader(
-              userName: user?.nome ?? '',
-              summary: loaded ? viewModel.summary : null,
-              saldoPhrase: viewModel.saldoPhrase,
-              hasUnread: viewModel.hasUnread,
-              onBell: () => _openNotifications(viewModel),
-            ),
-            Expanded(child: _buildBody(context, viewModel)),
-          ],
+      body: InkHeaderLayout(
+        header: DashboardHeader(
+          userName: user?.nome ?? '',
+          summary: loaded ? viewModel.summary : null,
+          saldoPhrase: viewModel.saldoPhrase,
+          hasUnread: viewModel.hasUnread,
+          onBell: () => _openNotifications(viewModel),
         ),
+        body: _buildBody(context, viewModel),
       ),
     );
   }

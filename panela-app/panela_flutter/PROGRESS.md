@@ -1650,7 +1650,9 @@ incluindo os do lote A); **sem emulador** — falta a passada visual.
   passa por `loading` (a lista pisca o spinner a cada volta pra aba
   Panelas) — falta o mesmo `load(silent:)` lá. "1 panelas" do piloto era
   esse cache velho (o backend conta certo: membros ativos).
-- **Status bar** (armadilha corrigida): a premissa do commit `f5ea75c`
+- **Status bar** — **SUPERADO pelos "Ajustes visuais finais" (fim do
+  arquivo): os headers agora vão até o topo e as telas internas usam ícones
+  claros.** Texto original do lote B: a premissa do commit `f5ea75c`
   ("toda tela abre numa faixa `ink`") estava errada — todas as telas com
   header `ink` ficam dentro de `SafeArea(bottom: false)`, então **atrás da
   status bar fica o `paper`** (creme no claro), e os ícones claros sumiam em
@@ -1804,3 +1806,56 @@ com o teclado aberto (é do IME, não do app).
 **Fica pra depois (não feito):** HE05/HE06/HE07/HE08/HE09/HE13/HE15–HE33 da
 avaliação; validação de chave Pix no cadastro; sinal de menos tipográfico
 (HE24).
+
+## Ajustes visuais finais (prints do TCC)
+
+Base: prints finais em `imagens/telas/claro|escuro/`. `flutter analyze`
+limpo, `flutter test` com 189 testes (181 + 8 novos:
+`test/final_visual_fixes_test.dart` e o grupo "solicitação de amizade" em
+`notifications_viewmodel_test.dart`). **Validado no emulador** (API local,
+`scripts/teste-usabilidade.mjs reset`) nos dois temas — capturas em
+`imagens/testes_realizados_pela_ia/validacao_visual_final/`.
+
+- **Header `ink` atrás da status bar** (corrige a armadilha do lote B):
+  todas as telas com header `ink` saíram do `SafeArea(top)` e usam
+  `core/widgets/ink_header_layout.dart` → `InkHeaderLayout(header:, body:)`
+  (Início, Panelas, Amigos, Perfil, Novidades, Panela aberta, Nova despesa,
+  Nova panela, Planejamento). Os headers já somavam
+  `MediaQuery.padding.top + 12` ao padding (handoff: `insets.top+12`) — o
+  `SafeArea` zerava esse valor, por isso a faixa creme no claro. O
+  `InkHeaderLayout`: (1) põe `AnnotatedRegion(statusBarOverInk)` — ícones
+  claros nos dois temas; (2) tira o padding de topo do `MediaQuery` do
+  `body` (senão um `ListView` sem `padding` explícito somaria a status bar
+  de novo). Os headers são fixos (só o conteúdo abaixo rola), então a
+  status bar nunca fica sobre conteúdo claro. O Login (herói rola junto
+  com o formulário) ganhou `InkStatusBarCover`: faixa `ink` fixa da altura
+  da status bar por cima do scroll.
+  **Regra daqui pra frente:** tela nova com header `ink` = `InkHeaderLayout`,
+  nunca `SafeArea(top)`. Estados de carregando/erro **sem** header (Panela
+  aberta, Planejamento) e o splash continuam no `paper` com o estilo do
+  tema (`statusBarStyleFor`, no `builder` do `MaterialApp`).
+  `SafeArea(bottom)` dos rodapés fixos ficou como estava.
+- **`AppButton.dark` no escuro**: inversão — fundo `text` (#f0eee6), rótulo
+  `ink` (~16:1). Desabilitado no escuro = `surfaceAlt` + `textMuted` + borda
+  `line` (o visual "apagado" que antes era o ativo); no claro o desabilitado
+  continua `ink` a 50%. Vale para "Nova despesa", "Abrir panela" e os botões
+  `dark` dos diálogos (ex.: "Continuar editando", "Sair").
+- **Abas da Panela aberta no escuro**: a ativa é uma "lingueta" do conteúdo
+  — fundo `paper` (o do `Scaffold`, que é o fundo da área de conteúdo) com
+  contorno `lineStrong` em cima e dos lados (sem base, emenda no conteúdo;
+  `Border` não uniforme + `borderRadius` funciona desde que só uma cor
+  esteja visível), rótulo `text`; inativas `mutedOnInk`. Claro inalterado
+  (handoff: ativa `surface`, inativa `textOnInk` 72%). Abas ganharam
+  `Semantics(selected)`.
+- **Novidades — `friend_request` resolvido**: `NotificationsViewModel`
+  carrega também `GET /api/friends/list` e `/pending-requests`
+  (`FriendRepository` injetável; falha → `null`, mensagem fica como veio) e
+  compara pelo **nome** do remetente (a notificação não traz id): amigo →
+  "… de X. Vocês já são amigos."; ainda pendente → intacta; nem um nem
+  outro → "… Essa solicitação já foi respondida.". `highlightMessage` agora
+  destaca só o nome (até o fim da frase), não a frase acrescentada.
+
+**Observado, fora do escopo:** o botão "+" central da tab bar é `ink` nos
+dois temas — no escuro é o mesmo "buraco" escuro que o `AppButton.dark`
+tinha (é widget próprio do `AppTabBar`, não usa `AppButton`); avaliar se
+deve seguir a mesma inversão.

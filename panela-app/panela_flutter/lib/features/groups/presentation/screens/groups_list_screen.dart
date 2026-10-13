@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/widgets/ink_header_layout.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/groups_list_viewmodel.dart';
 import 'group_detail_screen.dart';
@@ -37,17 +38,12 @@ class GroupsListScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const ScreenHeader(
-              title: 'Panelas',
-              subtitle: 'Suas panelas abertas e finalizadas',
-            ),
-            Expanded(child: _buildBody(context, viewModel)),
-          ],
+      body: InkHeaderLayout(
+        header: const ScreenHeader(
+          title: 'Panelas',
+          subtitle: 'Suas panelas abertas e finalizadas',
         ),
+        body: _buildBody(context, viewModel),
       ),
     );
   }
