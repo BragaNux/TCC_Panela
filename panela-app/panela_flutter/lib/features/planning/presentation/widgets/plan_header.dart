@@ -6,10 +6,10 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../viewmodels/plan_viewmodel.dart';
 
-/// Verde/terracota fixos do tema escuro (`AppColors.dark.receber`/`.pagar`)
-/// pro valor "REALIZADO" continuar legível sobre a faixa `ink`, que é escura
-/// nos dois temas — mesma ideia do `_kSuaParteOnInk` de `group_header.dart`.
-const _kReceberOnInk = Color(0xFF4EC294);
+/// Terracota fixo do tema escuro (`AppColors.dark.pagar`) pro valor
+/// "REALIZADO" estourado continuar legível sobre a faixa `ink`, que é escura
+/// nos dois temas. Dentro do previsto o realizado é neutro (`textOnInk`) — o
+/// verde de antes violava a regra "verde só pra a receber" (M4 do piloto).
 const _kPagarOnInk = Color(0xFFE98B64);
 
 /// Faixa `ink` da `PlanScreen`: voltar, "Planejamento" + nome da panela e o
@@ -27,12 +27,9 @@ class PlanHeader extends StatelessWidget {
     final colors = context.colors;
     final planejado = viewModel.planejadoTotal;
 
-    // Sem nada planejado não existe "estouro" — o realizado fica neutro.
-    final realizadoColor = planejado <= 0
-        ? colors.textOnInk
-        : viewModel.estourou
-            ? _kPagarOnInk
-            : _kReceberOnInk;
+    // Neutro, a menos que tenha passado do planejado (sem nada planejado
+    // não existe "estouro").
+    final realizadoColor = planejado > 0 && viewModel.estourou ? _kPagarOnInk : colors.textOnInk;
 
     return ScreenHeader(
       title: 'Planejamento',

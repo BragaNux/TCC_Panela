@@ -29,7 +29,8 @@ class PlanScreen extends StatelessWidget {
 
   final String groupId;
 
-  /// Abre já pedindo sugestões pra IA (card "Planejar com IA" do Resumo).
+  /// Abre já pedindo sugestões pra IA. Ninguém usa desde o piloto (A2): a
+  /// sugestão só roda quando a pessoa toca "Sugerir itens com IA".
   final bool autoSuggest;
 
   @override
@@ -145,6 +146,7 @@ class _PlanBody extends StatelessWidget {
                   viewModel: viewModel,
                   onSuggest: readOnly ? null : viewModel.suggest,
                   onAccept: readOnly ? null : () => _acceptSuggestions(context, viewModel),
+                  onEditDescription: readOnly ? null : () => _editDescription(context, viewModel),
                 ),
                 const SizedBox(height: 12),
                 PlanCategoryCard(categories: viewModel.progress.porCategoria),
@@ -166,7 +168,14 @@ class _PlanBody extends StatelessWidget {
   Future<void> _editItem(BuildContext context, PlanViewModel viewModel, PlanItem? item) async {
     final saved = await showPlanItemDialog(context, viewModel, item: item);
     if (saved == true && context.mounted) {
-      _toast(context, item == null ? 'Envelope adicionado.' : 'Envelope atualizado.');
+      _toast(context, item == null ? 'Valor reservado no envelope.' : 'Envelope atualizado.');
+    }
+  }
+
+  Future<void> _editDescription(BuildContext context, PlanViewModel viewModel) async {
+    final saved = await showEditGroupDescriptionDialog(context, viewModel);
+    if (saved == true && context.mounted) {
+      _toast(context, 'Descrição salva — a IA vai usá-la na próxima sugestão.');
     }
   }
 

@@ -42,13 +42,26 @@ String formatExpenseDateHeader(DateTime date) {
 /// devolve categoria (`GroupExpense` não tem esse campo, ver
 /// `group_models.dart`), então isto é uma aproximação só pra não deixar
 /// todo cartão de despesa com o mesmo ícone genérico.
+///
+/// Pós-piloto (11b): quando nenhuma palavra-chave casa, devolve o ícone
+/// genérico [kOtherExpenseIcon] ("outros") em vez de chutar Mercado —
+/// "Decoração" virava cesta de mercado e marcava o chip Mercado sozinho na
+/// Nova despesa (1c).
 IconData iconForExpense(String descricao) {
   final d = descricao.toLowerCase();
-  if (d.contains('carne') || d.contains('churrasco') || d.contains('carvão') || d.contains('carvao')) {
+  bool any(List<String> words) => words.any(d.contains);
+
+  if (any(const ['carne', 'churrasco', 'carvão', 'carvao', 'picanha', 'linguiça', 'linguica', 'frango', 'açougue', 'acougue'])) {
     return LucideIcons.beef;
   }
-  if (d.contains('bebida') || d.contains('suco') || d.contains('refri') || d.contains('cerveja')) {
+  if (any(const ['bebida', 'suco', 'refri', 'cerveja', 'vinho', 'água', 'agua', 'gelo', 'drink'])) {
     return LucideIcons.cupSoda;
   }
-  return LucideIcons.shoppingBasket;
+  if (any(const ['mercado', 'compra', 'feira', 'padaria', 'hortifruti', 'atacad'])) {
+    return LucideIcons.shoppingBasket;
+  }
+  return kOtherExpenseIcon;
 }
+
+/// Ícone de "outros" — despesa sem categoria reconhecida.
+const IconData kOtherExpenseIcon = LucideIcons.receipt;

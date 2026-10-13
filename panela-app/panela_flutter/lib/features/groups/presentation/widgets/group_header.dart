@@ -11,12 +11,6 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 
-/// Verde fixo (o mesmo do tema escuro, `#4ec294`) pro valor "SUA PARTE"
-/// continuar legível sobre a faixa `ink`, que é sempre escura nos dois
-/// temas do app — mesma ideia do `StatusBadge.onDark`, só que `MoneyText`
-/// ainda não tem essa variante (é o único lugar do handoff que renderiza
-/// dinheiro com tom semântico direto sobre o header).
-const _kSuaParteOnInk = Color(0xFF4EC294);
 
 /// Faixa `ink` de `GroupDetailScreen` (1b): voltar/status/menu, nome da
 /// panela, total/sua parte + pilha de avatares, e as 3 abas (Resumo,
@@ -30,14 +24,16 @@ class GroupHeader extends StatelessWidget {
     required this.tabIndex,
     required this.onTabChanged,
     required this.onBack,
-    required this.onMore,
+    this.onMore,
   });
 
   final GroupDetailViewModel viewModel;
   final int tabIndex;
   final ValueChanged<int> onTabChanged;
   final VoidCallback onBack;
-  final VoidCallback onMore;
+  /// Menu ⋯ da panela — `null` esconde o botão (pós-piloto M5: os três
+  /// itens que ele tinha levavam a telas ainda não implementadas).
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +64,10 @@ class GroupHeader extends StatelessWidget {
                 onDark: true,
               ),
               const Spacer(),
-              _HeaderIconButton(icon: LucideIcons.moreHorizontal, onPressed: onMore, colors: colors),
+              if (onMore != null)
+                _HeaderIconButton(icon: LucideIcons.moreHorizontal, onPressed: onMore!, colors: colors)
+              else
+                const SizedBox(width: AppSpacing.minTouchTarget),
             ],
           ),
           const SizedBox(height: 18),
@@ -78,21 +77,37 @@ class GroupHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.screenTitleLarge.on(colors.textOnInk),
           ),
+          const SizedBox(height: 4),
+          // Contador de pessoas (A3 do piloto): os convites pendentes
+          // aparecem aqui também, pra quem acabou de criar a panela não achar
+          // que os convidados se perderam.
+          Text(viewModel.peopleCountLabel, style: AppTypography.listRowSub.on(colors.mutedOnInk)),
           const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _HeroStat(label: 'TOTAL NA PANELA', value: viewModel.totalNaPanela, colors: colors),
-              const SizedBox(width: 14),
-              Container(width: 1, height: 34, color: const Color(0xFF33362C)),
-              const SizedBox(width: 14),
-              _HeroStat(
-                label: 'SUA PARTE',
-                value: viewModel.suaParte,
-                colors: colors,
-                valueColor: _kSuaParteOnInk,
+              // Os dois números dividem o espaço que sobra da pilha de
+              // avatares e encolhem (`FittedBox` no `_HeroStat`) se não
+              // couberem, em vez de estourar a linha num celular estreito.
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: _HeroStat(label: 'TOTAL NA PANELA', value: viewModel.totalNaPanela, colors: colors),
+                    ),
+                    const SizedBox(width: 14),
+                    Container(width: 1, height: 34, color: const Color(0xFF33362C)),
+                    const SizedBox(width: 14),
+                    // Neutro de propósito (M4 do piloto): "sua parte" é quanto
+                    // da despesa total cabe a você, não dinheiro a receber — em
+                    // verde era lido como "tenho R$ X a receber".
+                    Flexible(
+                      child: _HeroStat(label: 'SUA PARTE', value: viewModel.suaParte, colors: colors),
+                    ),
+                  ],
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 12),
               _AvatarStack(visibleMembers: visibleMembers, remaining: remaining, colors: colors),
             ],
           ),
@@ -138,12 +153,11 @@ class _HeaderIconButton extends StatelessWidget {
 }
 
 class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.label, required this.value, required this.colors, this.valueColor});
+  const _HeroStat({required this.label, required this.value, required this.colors});
 
   final String label;
   final double value;
   final AppColors colors;
-  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -151,13 +165,25 @@ class _HeroStat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: AppTypography.heroLabel.on(colors.mutedOnInk)),
+        Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.fade,
+          style: AppTypography.heroLabel.on(colors.mutedOnInk),
+        ),
         const SizedBox(height: 3),
-        MoneyText(
-          value,
-          size: 24,
-          tone: MoneyTone.neutral,
-          style: TextStyle(color: valueColor ?? colors.textOnInk, fontWeight: FontWeight.w700),
+        // `scaleDown`: valor grande (R$ 12.345,67) em celular estreito
+        // encolhe em vez de estourar a linha do herói.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: MoneyText(
+            value,
+            size: 24,
+            tone: MoneyTone.neutral,
+            style: TextStyle(color: colors.textOnInk, fontWeight: FontWeight.w700),
+          ),
         ),
       ],
     );
@@ -172,7 +198,10 @@ class _AvatarStack extends StatelessWidget {
   final AppColors colors;
 
   static const _size = 30.0;
-  static const _overlap = 9.0;
+  // Era 9 (o `marginLeft: -9` do handoff): no Android o "+N" cobria a
+  // última letra das iniciais do avatar anterior ("AS" virava "A"). 6 ainda
+  // sobrepõe, mas deixa as iniciais inteiras.
+  static const _overlap = 6.0;
 
   @override
   Widget build(BuildContext context) {

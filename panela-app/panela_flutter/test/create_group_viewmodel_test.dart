@@ -180,4 +180,22 @@ void main() {
       expect(repo.lastNome, isNull);
     });
   });
+
+  // M6 do piloto: fechar com algo preenchido pergunta antes de descartar.
+  test('hasUnsavedInput: nome, descrição ou alguém marcado', () async {
+    final vm = await _buildViewModel();
+    expect(vm.hasUnsavedInput, isFalse);
+
+    vm.setNome('Viagem');
+    expect(vm.hasUnsavedInput, isTrue);
+    vm.setNome('');
+
+    vm.setDescricao('fim de semana');
+    expect(vm.hasUnsavedInput, isTrue);
+    vm.setDescricao(' ');
+    expect(vm.hasUnsavedInput, isFalse);
+
+    vm.toggleFriend('u2');
+    expect(vm.hasUnsavedInput, isTrue);
+  });
 }

@@ -17,9 +17,9 @@ class GroupRepository {
   /// `POST /api/groups` — espelha `CriarGrupoDto` (`nome`, `descricao`,
   /// `membrosUserIds`). O criador vira membro ativo automaticamente; cada id
   /// em [membrosUserIds] recebe um convite (`GroupService.ConvidarMembroAsync`,
-  /// status `Pending` até a pessoa aceitar) — por isso a aba "Pessoas" da
-  /// panela recém-criada pode mostrar menos gente do que foi selecionada na
-  /// tela 1h, isso é esperado. Devolve o `GrupoDto` da panela criada.
+  /// status `Pending` até a pessoa aceitar) — a aba "Pessoas" mostra esses
+  /// convites como "Convite pendente" (`GET .../members` devolve os
+  /// pendentes depois dos ativos). Devolve o `GrupoDto` da panela criada.
   Future<Group> createGroup({
     required String nome,
     required String descricao,
@@ -41,11 +41,25 @@ class GroupRepository {
     return _client.post('/api/groups/$groupId/invite/accept');
   }
 
+  /// `PUT /api/groups/{id}` — espelha `AtualizarGrupoDto` (`nome`
+  /// obrigatório, `descricao`). Usado pela `PlanScreen` pra preencher a
+  /// descrição que a IA de sugestão usa como contexto.
+  Future<Group> updateGroup(String groupId, {required String nome, required String descricao}) async {
+    final data = await _client.put('/api/groups/$groupId', {
+      'nome': nome,
+      'descricao': descricao,
+    }) as Map<String, dynamic>;
+    return Group.fromJson(data);
+  }
+
   Future<Group> fetchGroup(String groupId) async {
     final data = await _client.get('/api/groups/$groupId') as Map<String, dynamic>;
     return Group.fromJson(data);
   }
 
+  /// Ativos (`status 1`) primeiro, depois os convites pendentes (`status 0`)
+  /// — `GroupService.ListarMembrosAsync`. Quem precisa só dos ativos filtra
+  /// com `GroupMember.isActive`.
   Future<List<GroupMember>> fetchMembers(String groupId) async {
     final data = await _client.get('/api/groups/$groupId/members') as List<dynamic>;
     return data.map((e) => GroupMember.fromJson(e as Map<String, dynamic>)).toList();
@@ -61,6 +75,15 @@ class GroupRepository {
   Future<Map<String, double>> fetchBalances(String groupId) async {
     final data = await _client.get('/api/reports/group/$groupId/balances') as Map<String, dynamic>;
     return data.map((key, value) => MapEntry(key, (value as num).toDouble()));
+  }
+
+  /// `GET /api/ai/group/{groupId}/summary` → `{ "summary": "texto" }` (RF07).
+  /// O backend gera 1–2 frases com o modelo de IA configurado; sem chave de
+  /// API devolve um resumo determinístico (quem recebe / quem paga) — nos
+  /// dois casos é texto pronto pra exibir.
+  Future<String> fetchAiSummary(String groupId) async {
+    final data = await _client.get('/api/ai/group/$groupId/summary') as Map<String, dynamic>;
+    return (data['summary'] as String? ?? '').trim();
   }
 
   Future<List<SimplifiedTransaction>> fetchSimplifiedTransactions(String groupId) async {

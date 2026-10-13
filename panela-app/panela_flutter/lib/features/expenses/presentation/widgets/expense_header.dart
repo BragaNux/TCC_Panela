@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 
 /// Verde fixo (`#4ec294`, o mesmo tom do tema escuro) para o sublinhado e o
@@ -18,12 +19,17 @@ class ExpenseHeader extends StatelessWidget {
   const ExpenseHeader({
     super.key,
     required this.groupName,
+    required this.payerName,
     required this.totalController,
     required this.onTotalChanged,
     required this.onClose,
   });
 
   final String groupName;
+
+  /// Nome de quem está lançando (o pagador) — só para as iniciais do avatar
+  /// da linha "Pago por você".
+  final String payerName;
   final TextEditingController totalController;
   final ValueChanged<String> onTotalChanged;
   final VoidCallback onClose;
@@ -100,8 +106,8 @@ class ExpenseHeader extends StatelessWidget {
                     child: TextField(
                       controller: totalController,
                       autofocus: true,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: const [CentsInputFormatter()],
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: const [MoneyInputFormatter()],
                       onChanged: onTotalChanged,
                       style: AppTypography.moneyInputHero.on(colors.textOnInk),
                       cursorColor: _kAccentOnInk,
@@ -117,6 +123,28 @@ class ExpenseHeader extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 14),
+          // M2 do piloto: o backend sempre grava o usuário logado como
+          // pagador (`POST /api/expenses` não aceita outro), mas o formulário
+          // não dizia isso. Só informativo — não é um seletor.
+          Row(
+            children: [
+              MemberAvatar(
+                name: payerName,
+                size: 24,
+                radius: 8,
+                fontSize: 9.5,
+                backgroundColor: colors.receberSolid,
+                foregroundColor: Colors.white,
+              ),
+              const SizedBox(width: 8),
+              Text('Pago por ', style: AppTypography.listRowSub.on(colors.mutedOnInk)),
+              Text(
+                'você',
+                style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk),
+              ),
+            ],
           ),
         ],
       ),

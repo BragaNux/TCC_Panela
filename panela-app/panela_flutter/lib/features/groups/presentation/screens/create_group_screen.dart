@@ -12,6 +12,7 @@ import '../viewmodels/create_group_viewmodel.dart';
 import '../widgets/create_group_description_card.dart';
 import '../widgets/create_group_header.dart';
 import '../widgets/create_group_people_card.dart';
+import '../widgets/discard_draft_dialog.dart';
 import 'group_detail_screen.dart';
 
 /// "Nova panela" (1h) — rota modal (`fullscreenDialog`) aberta pelo botão
@@ -59,8 +60,8 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
 
     if (invitedCount > 0) {
       // O backend manda convite (membro `Pending`) pra cada id selecionado —
-      // a aba "Pessoas" só lista quem já aceitou, então avisa pra não parecer
-      // que a seleção se perdeu.
+      // a aba "Pessoas" mostra esses convites como pendentes, e o aviso
+      // reforça que a seleção não se perdeu.
       final label = invitedCount == 1 ? '1 convite enviado' : '$invitedCount convites enviados';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Panela aberta. $label — cada pessoa entra quando aceitar.')),
@@ -95,48 +96,58 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
     final viewModel = context.watch<CreateGroupViewModel>();
     final user = context.read<AuthViewModel>().user;
 
-    return Scaffold(
-      backgroundColor: colors.paper,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            CreateGroupHeader(
-              nameController: _nameController,
-              onNameChanged: viewModel.setNome,
-              onClose: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, 24),
-                children: [
-                  CreateGroupDescriptionCard(
-                    controller: _descricaoController,
-                    onChanged: viewModel.setDescricao,
-                  ),
-                  const SizedBox(height: 14),
-                  CreateGroupPeopleCard(
-                    viewModel: viewModel,
-                    currentUserName: user?.nome ?? 'Você',
-                    onInviteByEmail: () => _inviteByEmail(viewModel),
-                  ),
-                  if (viewModel.submitError != null) ...[
-                    const SizedBox(height: 14),
-                    Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
-                  ],
-                ],
+    // M6 do piloto: BACK/"x" com nome, descrição ou alguém marcado pergunta
+    // antes de descartar. O `pushReplacement` do sucesso não passa por aqui.
+    return PopScope(
+      canPop: !viewModel.hasUnsavedInput,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final discard = await confirmDiscardDraft(context, title: 'Descartar a panela?');
+        if (discard && context.mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
+        backgroundColor: colors.paper,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              CreateGroupHeader(
+                nameController: _nameController,
+                onNameChanged: viewModel.setNome,
+                onClose: () => Navigator.of(context).maybePop(),
               ),
-            ),
-          ],
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, 24),
+                  children: [
+                    CreateGroupDescriptionCard(
+                      controller: _descricaoController,
+                      onChanged: viewModel.setDescricao,
+                    ),
+                    const SizedBox(height: 14),
+                    CreateGroupPeopleCard(
+                      viewModel: viewModel,
+                      currentUserName: user?.nome ?? 'Você',
+                      onInviteByEmail: () => _inviteByEmail(viewModel),
+                    ),
+                    if (viewModel.submitError != null) ...[
+                      const SizedBox(height: 14),
+                      Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: _Footer(
-        summary: viewModel.summaryLabel,
-        split: viewModel.splitLabel,
-        enabled: viewModel.canSubmit,
-        loading: viewModel.submitting,
-        onPressed: () => _submit(viewModel),
+        bottomNavigationBar: _Footer(
+          summary: viewModel.summaryLabel,
+          split: viewModel.splitLabel,
+          enabled: viewModel.canSubmit,
+          loading: viewModel.submitting,
+          onPressed: () => _submit(viewModel),
+        ),
       ),
     );
   }

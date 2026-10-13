@@ -43,6 +43,23 @@ class _FakeGroupRepository extends GroupRepository {
         GroupMember(userId: 'u2', nome: 'Marina Alcantara', email: 'm@example.com', status: 1),
         GroupMember(userId: 'u3', nome: 'Pendente', email: 'p@example.com', status: 0),
       ];
+
+  String? lastUpdateNome;
+  String? lastUpdateDescricao;
+
+  @override
+  Future<Group> updateGroup(String groupId, {required String nome, required String descricao}) async {
+    lastUpdateNome = nome;
+    lastUpdateDescricao = descricao;
+    return Group(
+      id: groupId,
+      nome: nome,
+      descricao: descricao,
+      creatorId: 'u1',
+      finalizado: finalizado,
+      criadoEm: DateTime(2026, 9, 17),
+    );
+  }
 }
 
 class _FakePlanRepository extends PlanRepository {
@@ -341,6 +358,51 @@ void main() {
 
       expect(vm.suggestions, isNotNull);
       expect(vm.suggestions!.length, 5);
+    });
+  });
+
+  // ---- Correções pós-piloto (lote A) ----------------------------------------
+
+  group('pós-piloto', () {
+    test('sem autoSuggest a sugestão não roda sozinha (A2)', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo);
+
+      expect(vm.suggestions, isNull);
+      expect(repo.lastDescricaoEvento, isNull);
+    });
+
+    test('unreservedAmount = teto - soma dos envelopes (M7)', () async {
+      final snapshot = PlanSnapshot.fromJson(jsonDecode(_planJson) as Map<String, dynamic>);
+      final vm = await _buildViewModel(planRepository: _FakePlanRepository(initial: snapshot));
+
+      // orcamentoTotal 1200, somaItens 300.
+      expect(vm.unreservedAmount, closeTo(900, 0.001));
+    });
+
+    test('unreservedAmount é null sem teto', () async {
+      final vm = await _buildViewModel();
+      expect(vm.unreservedAmount, isNull);
+    });
+
+    test('saveGroupDescription grava mantendo o nome e marca changed', () async {
+      final groupRepo = _FakeGroupRepository(finalizado: false);
+      final vm = PlanViewModel(
+        groupId: 'g1',
+        currentUserId: 'u1',
+        groupRepository: groupRepo,
+        planRepository: _FakePlanRepository(),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vm.groupHasDescription, isTrue);
+      final error = await vm.saveGroupDescription('  Aniversário, 3 pessoas  ');
+
+      expect(error, isNull);
+      expect(groupRepo.lastUpdateNome, 'Churrasco de formatura');
+      expect(groupRepo.lastUpdateDescricao, 'Aniversário, 3 pessoas');
+      expect(vm.group!.descricao, 'Aniversário, 3 pessoas');
+      expect(vm.changed, isTrue);
     });
   });
 }

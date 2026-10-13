@@ -53,6 +53,9 @@ class GroupMember {
 
   bool get isActive => status == 1;
 
+  /// Convidado que ainda não aceitou o convite da panela.
+  bool get isPending => status == 0;
+
   bool get temChavePix => chavePix != null && chavePix!.trim().isNotEmpty;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) => GroupMember(

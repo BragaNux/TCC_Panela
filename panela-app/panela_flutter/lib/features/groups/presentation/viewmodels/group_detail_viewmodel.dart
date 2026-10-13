@@ -32,7 +32,21 @@ class GroupDetailViewModel extends ChangeNotifier {
   String? errorMessage;
 
   Group? group;
+
+  /// Só membros **ativos** — é com eles que saldo, divisão e "quem pagou o
+  /// quê" são calculados.
   List<GroupMember> members = [];
+
+  /// Convidados que ainda não aceitaram (`status 0`) — listados à parte na
+  /// aba Pessoas com o selo "Convite pendente", sem saldo (A3 do piloto).
+  List<GroupMember> pendingMembers = [];
+
+  // ---- Resumo com IA (RF07) -------------------------------------------
+
+  /// Texto do último resumo gerado (`null` = ainda não gerado).
+  String? aiSummary;
+  bool aiSummaryLoading = false;
+  String? aiSummaryError;
   List<GroupExpense> expenses = [];
   Map<String, double> balances = {};
   List<SimplifiedTransaction> transactions = [];
@@ -58,7 +72,9 @@ class GroupDetailViewModel extends ChangeNotifier {
       ]);
 
       group = results[0] as Group;
-      members = (results[1] as List<GroupMember>).where((m) => m.isActive).toList();
+      final allMembers = results[1] as List<GroupMember>;
+      members = allMembers.where((m) => m.isActive).toList();
+      pendingMembers = allMembers.where((m) => m.isPending).toList();
       expenses = (results[2] as List<GroupExpense>)..sort((a, b) => b.date.compareTo(a.date));
       balances = results[3] as Map<String, double>;
       transactions = results[4] as List<SimplifiedTransaction>;
@@ -82,6 +98,40 @@ class GroupDetailViewModel extends ChangeNotifier {
   }
 
   Future<void> refresh() => load();
+
+  /// Pede o resumo em linguagem natural (`GET /api/ai/group/{id}/summary`).
+  /// Só roda quando a pessoa toca "Gerar resumo" (custa uma chamada de IA).
+  /// Em erro mantém o resumo anterior, se houver, e expõe uma mensagem
+  /// amigável em [aiSummaryError].
+  Future<void> generateAiSummary() async {
+    if (aiSummaryLoading) return;
+    aiSummaryLoading = true;
+    aiSummaryError = null;
+    notifyListeners();
+    try {
+      final text = await _repository.fetchAiSummary(groupId);
+      if (text.isEmpty) {
+        aiSummaryError = 'A IA não devolveu nenhum texto. Tente de novo.';
+      } else {
+        aiSummary = text;
+      }
+    } catch (_) {
+      aiSummaryError = 'Não foi possível gerar o resumo agora. Confira a conexão e tente de novo.';
+    } finally {
+      aiSummaryLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// "3 pessoas · 2 convites pendentes" — contador do header da panela
+  /// (só ativos contam como pessoas; os pendentes vêm à parte).
+  String get peopleCountLabel {
+    final n = members.length;
+    final people = n == 1 ? '1 pessoa' : '$n pessoas';
+    final p = pendingMembers.length;
+    if (p == 0) return people;
+    return '$people · ${p == 1 ? '1 convite pendente' : '$p convites pendentes'}';
+  }
 
   /// Descrição do envelope de uma despesa (`GroupExpense.itemPlanejadoId`),
   /// resolvida na lista de itens já carregada — `null` se não vinculada ou

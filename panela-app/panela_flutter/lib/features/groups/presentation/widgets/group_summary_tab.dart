@@ -14,9 +14,11 @@ import '../../../planning/presentation/widgets/plan_format.dart';
 import '../../../planning/presentation/widgets/plan_progress_bar.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
+import 'group_ai_summary_card.dart';
 
 /// Aba "Resumo" de `GroupDetailScreen` (1b): orçamento (RF03), quem pagou o
-/// quê, acerto sugerido e o bloco de IA.
+/// quê, acerto sugerido e os dois blocos de IA — "Entender as contas com IA"
+/// (resumo, RF07) e "Planejar com IA" (abre a `PlanScreen`, RF03).
 class GroupSummaryTab extends StatelessWidget {
   const GroupSummaryTab({
     super.key,
@@ -30,7 +32,8 @@ class GroupSummaryTab extends StatelessWidget {
   /// Abre a `PlanScreen` (card "Orçamento" / CTA "Planejar esta panela").
   final VoidCallback onOpenPlan;
 
-  /// Abre a `PlanScreen` já pedindo sugestões pra IA (card "Planejar com IA").
+  /// Abre a `PlanScreen` (card "Planejar com IA") — a sugestão só roda
+  /// quando a pessoa pede lá dentro.
   final VoidCallback onPlanWithAi;
 
   @override
@@ -76,6 +79,8 @@ class GroupSummaryTab extends StatelessWidget {
         const SizedBox(height: 12),
         AppCard(child: _SuggestedSettlementSection(viewModel: viewModel)),
         const SizedBox(height: 12),
+        GroupAiSummaryCard(viewModel: viewModel),
+        const SizedBox(height: 12),
         DashedBorder(
           color: colors.lineStrong,
           child: Material(
@@ -106,12 +111,11 @@ class GroupSummaryTab extends StatelessWidget {
                             style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
                           ),
                           const SizedBox(height: 2),
+                          // Texto neutro (A2 do piloto): o antigo prometia
+                          // "quantas carnes…" em qualquer panela, inclusive
+                          // viagem e aniversário.
                           Text(
-                            members.isEmpty
-                                ? 'Quantas carnes, quanto de bebida e custo por pessoa.'
-                                : members.length == 1
-                                    ? 'Quantas carnes, quanto de bebida e custo por pessoa para 1 pessoa.'
-                                    : 'Quantas carnes, quanto de bebida e custo por pessoa para ${members.length} pessoas.',
+                            'Sugira itens e valores para o orçamento a partir da descrição da panela.',
                             style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                           ),
                         ],
@@ -233,7 +237,9 @@ class _BudgetCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              MoneyText(p.realizadoTotal, size: 20, tone: over ? MoneyTone.pagar : MoneyTone.receber),
+              // Gasto não é "a receber": neutro, e `pagar` só quando estourou
+              // (mesma correção M4 do "REALIZADO" da PlanScreen).
+              MoneyText(p.realizadoTotal, size: 20, tone: over ? MoneyTone.pagar : MoneyTone.neutral),
               Text(' de ', style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted)),
               MoneyText(p.planejadoTotal, size: 14, tone: MoneyTone.neutral),
             ],

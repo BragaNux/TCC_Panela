@@ -100,6 +100,10 @@ class CreateGroupViewModel extends ChangeNotifier {
   /// Linha direita do rodapé.
   String get splitLabel => 'divisão igual entre $totalPeople';
 
+  /// Algo já foi preenchido/selecionado — fechar a tela pergunta antes de
+  /// descartar (M6 do piloto).
+  bool get hasUnsavedInput => nome.trim().isNotEmpty || descricao.trim().isNotEmpty || selectedCount > 0;
+
   /// Botão "Abrir panela" só habilita com nome preenchido (a descrição é
   /// opcional; a lista de amigos pode até ter falhado).
   bool get canSubmit => nome.trim().isNotEmpty && !submitting;

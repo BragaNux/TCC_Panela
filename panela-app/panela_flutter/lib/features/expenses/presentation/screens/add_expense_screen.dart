@@ -9,6 +9,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
 import '../widgets/expense_description_card.dart';
 import '../widgets/expense_envelope_card.dart';
@@ -71,30 +72,39 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
     final colors = context.colors;
     final viewModel = context.watch<AddExpenseViewModel>();
 
-    return Scaffold(
-      backgroundColor: colors.paper,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            ExpenseHeader(
-              groupName: widget.groupName,
-              totalController: _totalController,
-              onTotalChanged: (text) {
-                final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
-                viewModel.setTotalValue(centsDigitsToValue(digits));
-              },
-              onClose: () => Navigator.of(context).maybePop(),
-            ),
-            Expanded(child: _buildBody(context, viewModel)),
-          ],
+    // M6 do piloto: BACK/"x" com valor ou descrição preenchidos pergunta
+    // antes de descartar. O `pop(true)` de sucesso em `_submit` é um `pop`
+    // direto (não `maybePop`), então não passa por aqui.
+    return PopScope(
+      canPop: !viewModel.hasUnsavedInput,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final discard = await confirmDiscardDraft(context, title: 'Descartar a despesa?');
+        if (discard && context.mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
+        backgroundColor: colors.paper,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              ExpenseHeader(
+                groupName: widget.groupName,
+                payerName: viewModel.currentUserName,
+                totalController: _totalController,
+                onTotalChanged: (text) => viewModel.setTotalValue(parseMoneyInput(text)),
+                onClose: () => Navigator.of(context).maybePop(),
+              ),
+              Expanded(child: _buildBody(context, viewModel)),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: _Footer(
-        enabled: viewModel.canSubmit,
-        loading: viewModel.submitting,
-        onPressed: () => _submit(viewModel),
+        bottomNavigationBar: _Footer(
+          enabled: viewModel.canSubmit,
+          loading: viewModel.submitting,
+          onPressed: () => _submit(viewModel),
+        ),
       ),
     );
   }

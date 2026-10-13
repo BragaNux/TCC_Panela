@@ -91,7 +91,7 @@ class _CategoryRow extends StatelessWidget {
                     MoneyText(
                       progress.realizado,
                       size: 13.5,
-                      tone: over ? MoneyTone.pagar : MoneyTone.receber,
+                      tone: over ? MoneyTone.pagar : MoneyTone.neutral, // M4 do piloto: gasto não é verde
                     ),
                     Text(' de ', style: AppTypography.body.copyWith(fontSize: 11.5, color: colors.textMuted)),
                     MoneyText(progress.previsto, size: 13.5, tone: MoneyTone.neutral),

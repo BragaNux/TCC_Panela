@@ -48,8 +48,10 @@ class PlanViewModel extends ChangeNotifier {
   final String groupId;
   final String currentUserId;
 
-  /// Dispara `suggest()` assim que a tela carrega (card "Planejar com IA" do
-  /// Resumo da 1b abre a tela já com o bloco de IA em destaque).
+  /// Dispara `suggest()` assim que a tela carrega. Desde o piloto de
+  /// usabilidade (A2) nenhuma tela passa `true` — o card "Planejar com IA"
+  /// só abre a tela e a pessoa pede a sugestão lá dentro. Mantido para uso
+  /// futuro (ex.: atalho explícito "sugerir agora").
   final bool autoSuggest;
 
   final PlanRepository _planRepository;
@@ -120,6 +122,20 @@ class PlanViewModel extends ChangeNotifier {
   bool get estourou => plan.estourou;
   bool get hasContent => plan.hasContent;
 
+  /// Parte do teto (`orcamentoTotal`) que ainda não foi reservada em
+  /// envelopes — `null` sem teto definido ou quando os envelopes já cobrem
+  /// o teto todo (M7 do piloto: nada na tela falava em "reservar").
+  double? get unreservedAmount {
+    final teto = info?.orcamentoTotal;
+    if (teto == null || teto <= 0) return null;
+    final rest = teto - progress.somaItens;
+    return rest > 0.009 ? rest : null;
+  }
+
+  /// A IA de sugestão usa o nome e a descrição da panela; sem descrição a
+  /// sugestão tende a sair genérica (A2 do piloto) — a tela avisa.
+  bool get groupHasDescription => (group?.descricao ?? '').trim().isNotEmpty;
+
   /// Nome de exibição do responsável: "Você" pro usuário logado, senão o
   /// nome que a API já devolve junto do item.
   String? responsavelLabel(PlanItem item) {
@@ -167,6 +183,29 @@ class PlanViewModel extends ChangeNotifier {
         orcamentoTotal: orcamentoTotal,
       );
     });
+  }
+
+  /// Grava a descrição da panela (`PUT /api/groups/{id}`, mantendo o nome) —
+  /// é o contexto que a IA de sugestão usa. Devolve a mensagem de erro ou
+  /// `null`. Marca [changed] pra 1b recarregar a panela ao voltar.
+  Future<String?> saveGroupDescription(String descricao) async {
+    final g = group;
+    if (g == null) return 'Panela não carregada.';
+    if (readOnly) return readOnlyReason;
+    saving = true;
+    notifyListeners();
+    try {
+      group = await _groupRepository.updateGroup(groupId, nome: g.nome, descricao: descricao.trim());
+      changed = true;
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Não foi possível salvar a descrição. Tente de novo.';
+    } finally {
+      saving = false;
+      notifyListeners();
+    }
   }
 
   Future<String?> addItem(PlanItemInput input) {

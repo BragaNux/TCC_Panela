@@ -86,8 +86,10 @@ class CreateGroupHeader extends StatelessWidget {
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isCollapsed: true,
-                hintText: 'Churrasco do fim de semana',
-                hintStyle: titleStyle.on(colors.mutedOnInk),
+                // Pós-piloto (baixa): o exemplo em `mutedOnInk` cheio, grande,
+                // parecia texto já preenchido — "Ex.:" + opacidade menor.
+                hintText: 'Ex.: Churrasco do fim de semana',
+                hintStyle: titleStyle.on(colors.mutedOnInk.withValues(alpha: 0.55)),
               ),
             ),
           ),

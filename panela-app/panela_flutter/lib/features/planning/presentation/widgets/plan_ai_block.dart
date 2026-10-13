@@ -20,6 +20,7 @@ class PlanAiBlock extends StatelessWidget {
     required this.viewModel,
     required this.onSuggest,
     required this.onAccept,
+    this.onEditDescription,
   });
 
   final PlanViewModel viewModel;
@@ -27,6 +28,9 @@ class PlanAiBlock extends StatelessWidget {
   /// Nulos quando a panela está finalizada (escrita bloqueada).
   final VoidCallback? onSuggest;
   final VoidCallback? onAccept;
+
+  /// Abre o diálogo "Descrição da panela" (aviso de panela sem descrição).
+  final VoidCallback? onEditDescription;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,55 @@ class PlanAiBlock extends StatelessWidget {
                 ),
               ],
             ),
+            if (suggestions == null && !viewModel.groupHasDescription) ...[
+              // A2 do piloto: sem descrição a IA só tem o nome da panela e a
+              // sugestão sai genérica. Avisa e oferece preencher, sem
+              // bloquear o botão de sugerir.
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(10)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Icon(LucideIcons.info, size: 13, color: colors.textBody),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Esta panela está sem descrição. A IA usa a descrição pra entender o '
+                            'evento (tipo, quantas pessoas, duração) — vale preencher antes.',
+                            style: AppTypography.listRowSub.on(colors.textBody),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (onEditDescription != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: onEditDescription,
+                          style: TextButton.styleFrom(
+                            foregroundColor: colors.text,
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            minimumSize: const Size(0, AppSpacing.minTouchTarget),
+                          ),
+                          icon: const Icon(LucideIcons.pencil, size: 14),
+                          label: Text(
+                            'Descrever a panela',
+                            style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.text),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
             if (suggestions == null) ...[
               const SizedBox(height: 12),
               AppButton(
@@ -244,7 +297,7 @@ class _SuggestionValueField extends StatefulWidget {
 
 class _SuggestionValueFieldState extends State<_SuggestionValueField> {
   late final TextEditingController _controller =
-      TextEditingController(text: formatCentsDigits(digitsFromValue(widget.initial)));
+      TextEditingController(text: formatMoneyInput(widget.initial));
 
   @override
   void dispose() {
@@ -257,16 +310,13 @@ class _SuggestionValueFieldState extends State<_SuggestionValueField> {
     final colors = context.colors;
     return TextField(
       controller: _controller,
-      keyboardType: TextInputType.number,
-      inputFormatters: const [CentsInputFormatter()],
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: const [MoneyInputFormatter()],
       textAlign: TextAlign.right,
       style: AppTypography.moneyList.copyWith(fontSize: 14).on(colors.text),
       cursorColor: colors.receber,
       decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
-      onChanged: (text) {
-        final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
-        widget.onChanged(centsDigitsToValue(digits));
-      },
+      onChanged: (text) => widget.onChanged(parseMoneyInput(text)),
     );
   }
 }

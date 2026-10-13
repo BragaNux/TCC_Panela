@@ -34,6 +34,70 @@ Future<bool?> showPlanItemDialog(BuildContext context, PlanViewModel viewModel, 
   );
 }
 
+/// "Descrição da panela" — a IA de sugestão usa nome + descrição como
+/// contexto; aberto pelo aviso do bloco de IA quando a panela não tem
+/// descrição (A2 do piloto).
+Future<bool?> showEditGroupDescriptionDialog(BuildContext context, PlanViewModel viewModel) {
+  return showDialog<bool>(
+    context: context,
+    builder: (_) => _GroupDescriptionDialog(viewModel: viewModel),
+  );
+}
+
+class _GroupDescriptionDialog extends StatefulWidget {
+  const _GroupDescriptionDialog({required this.viewModel});
+
+  final PlanViewModel viewModel;
+
+  @override
+  State<_GroupDescriptionDialog> createState() => _GroupDescriptionDialogState();
+}
+
+class _GroupDescriptionDialogState extends State<_GroupDescriptionDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.viewModel.group?.descricao ?? '');
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_controller.text.trim().isEmpty) {
+      setState(() => _error = 'Escreva uma descrição curta.');
+      return;
+    }
+    setState(() => _error = null);
+    final error = await widget.viewModel.saveGroupDescription(_controller.text);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _DialogShell(
+      icon: LucideIcons.pencil,
+      title: 'Descrição da panela',
+      children: [
+        AppInput(
+          label: 'Do que se trata?',
+          controller: _controller,
+          hint: 'Ex.: aniversário da Bruna, 3 pessoas, sábado à noite',
+          errorText: _error,
+        ),
+        const SizedBox(height: 18),
+        _DialogActions(loading: widget.viewModel.saving, onSave: _submit),
+      ],
+    );
+  }
+}
+
 class _DialogShell extends StatelessWidget {
   const _DialogShell({required this.icon, required this.title, required this.children});
 
@@ -201,7 +265,7 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
     _localController = TextEditingController(text: info?.local ?? '');
     _dateController = TextEditingController(text: data == null ? '' : formatPlanDateInput(data));
     _timeController = TextEditingController(text: data == null ? '' : formatPlanTimeInput(data));
-    _budgetController = TextEditingController(text: teto == null ? '' : formatCentsDigits(digitsFromValue(teto)));
+    _budgetController = TextEditingController(text: teto == null ? '' : formatMoneyInput(teto));
   }
 
   @override
@@ -224,8 +288,8 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
       }
     }
 
-    final budgetDigits = _budgetController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    final teto = budgetDigits.isEmpty ? null : centsDigitsToValue(budgetDigits);
+    final budgetText = _budgetController.text;
+    final teto = isMoneyInputEmpty(budgetText) ? null : parseMoneyInput(budgetText);
     final local = _localController.text.trim();
 
     setState(() {
@@ -291,8 +355,8 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
         AppInput(
           label: 'Orçamento total',
           controller: _budgetController,
-          keyboardType: TextInputType.number,
-          inputFormatters: const [CentsInputFormatter()],
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: const [MoneyInputFormatter()],
           prefixIcon: LucideIcons.walletMinimal,
           hint: '0,00',
           helperText: 'Teto opcional — vazio usa a soma dos envelopes',
@@ -337,7 +401,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
     final item = widget.item;
     _descricaoController = TextEditingController(text: item?.descricao ?? '');
     _valorController = TextEditingController(
-      text: item == null ? '' : formatCentsDigits(digitsFromValue(item.valorPrevisto)),
+      text: item == null ? '' : formatMoneyInput(item.valorPrevisto),
     );
     _categoria = item?.categoria ?? planCategories.first.key;
     _responsavelUserId = item?.responsavelUserId;
@@ -356,8 +420,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
       setState(() => _descricaoError = 'Descreva o item.');
       return;
     }
-    final digits = _valorController.text.replaceAll(RegExp(r'[^0-9]'), '');
-    final valor = centsDigitsToValue(digits);
+    final valor = parseMoneyInput(_valorController.text);
 
     setState(() {
       _descricaoError = null;
@@ -429,10 +492,10 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
         ),
         const SizedBox(height: 14),
         AppInput(
-          label: 'Valor previsto',
+          label: _isEditing ? 'Valor previsto' : 'Valor a reservar',
           controller: _valorController,
-          keyboardType: TextInputType.number,
-          inputFormatters: const [CentsInputFormatter()],
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: const [MoneyInputFormatter()],
           hint: '0,00',
         ),
         const SizedBox(height: 14),
@@ -487,7 +550,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
             ],
           )
         else
-          _DialogActions(loading: loading, onSave: _submit, saveLabel: _isEditing ? 'Salvar' : 'Adicionar'),
+          _DialogActions(loading: loading, onSave: _submit, saveLabel: _isEditing ? 'Salvar' : 'Reservar'),
         if (_isEditing && !_confirmingDelete) ...[
           const SizedBox(height: 12),
           Center(

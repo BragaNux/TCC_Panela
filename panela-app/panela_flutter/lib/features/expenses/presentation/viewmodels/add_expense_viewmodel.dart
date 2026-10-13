@@ -14,9 +14,9 @@ import '../../data/expense_repository.dart';
 enum SplitMode { igual, porcentagem, valorFixo }
 
 /// Cor semântica do "restante" mostrado ao lado do título "Como dividir" —
-/// verde (`receber`) enquanto a cota ainda fecha ou falta atribuir valor,
-/// vermelho (`pagar`) quando a soma das cotas já estourou o valor total.
-enum RestanteTone { receber, pagar }
+/// verde (`receber`) quando a divisão fecha com o total, `pagar` quando
+/// falta ou passou, neutro (sem texto) enquanto não há valor.
+enum RestanteTone { receber, pagar, neutral }
 
 class RestanteInfo {
   const RestanteInfo({required this.label, required this.tone});
@@ -216,24 +216,37 @@ class AddExpenseViewModel extends ChangeNotifier {
   /// habilita quando fecha").
   bool get closes => remaining.abs() <= 0.01;
 
+  /// Algo já foi preenchido (valor ou descrição) — fechar a tela pede
+  /// confirmação antes de descartar (M6 do piloto).
+  bool get hasUnsavedInput => totalValue > 0.009 || descricao.trim().isNotEmpty;
+
   bool get canSubmit =>
       descricao.trim().isNotEmpty && totalValue > 0.009 && members.isNotEmpty && closes && !submitting;
 
   /// Texto + cor do "restante" ao lado do título "Como dividir".
+  ///
+  /// Pós-piloto (M3): o antigo "fecha em R$ 0,00" era igual com valor zero e
+  /// com o valor todo dividido — ambíguo. Agora: sem valor → neutro e vazio;
+  /// fechou → "dividido certinho" (verde, com ✓ desenhado pelo cartão);
+  /// falta → "faltam R$ X"; passou → "passou R$ X" (os dois em `pagar`). No
+  /// modo Porcentagem a diferença sai em pontos percentuais.
   RestanteInfo get restante {
-    final r = remaining;
-    if (r >= -0.01) {
-      // Ainda falta atribuir (ou já fecha certinho) — estado normal, verde.
-      final falta = r < 0 ? 0.0 : r;
-      return RestanteInfo(label: 'fecha em ${_moneyFormatter.format(falta)}', tone: RestanteTone.receber);
+    if (totalValue <= 0.009) {
+      return const RestanteInfo(label: '', tone: RestanteTone.neutral);
     }
-    // A soma das cotas passou do total — estado de alerta, vermelho.
+    if (closes) {
+      return const RestanteInfo(label: 'dividido certinho', tone: RestanteTone.receber);
+    }
+    final r = remaining;
+    final verb = r > 0 ? 'faltam' : 'passou';
     if (mode == SplitMode.porcentagem) {
       final totalPercent = members.fold(0.0, (sum, m) => sum + percentShareFor(m.userId));
-      final over = (totalPercent - 100).round();
-      return RestanteInfo(label: 'faltam $over%', tone: RestanteTone.pagar);
+      final diff = (100 - totalPercent).abs();
+      final rounded = (diff * 10).round() / 10;
+      final text = rounded == rounded.roundToDouble() ? rounded.round().toString() : rounded.toStringAsFixed(1);
+      return RestanteInfo(label: '$verb $text%', tone: RestanteTone.pagar);
     }
-    return RestanteInfo(label: 'faltam ${_moneyFormatter.format(-r)}', tone: RestanteTone.pagar);
+    return RestanteInfo(label: '$verb ${_moneyFormatter.format(r.abs())}', tone: RestanteTone.pagar);
   }
 
   // ---- Salvar --------------------------------------------------------------

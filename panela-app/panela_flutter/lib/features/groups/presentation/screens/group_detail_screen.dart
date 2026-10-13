@@ -7,7 +7,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/placeholder_screen.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../expenses/presentation/screens/add_expense_screen.dart';
 import '../../../planning/presentation/screens/plan_screen.dart';
@@ -19,7 +18,8 @@ import '../widgets/group_summary_tab.dart';
 
 /// "Panela aberta" (1b) — de 6 abas (app RN antigo) para 3: Resumo,
 /// Despesas, Pessoas. Config/Resumo-PDF/Convidar saíram da barra e viraram
-/// menu (⋯) no header, seguindo o handoff.
+/// menu (⋯) no header, seguindo o handoff — e depois do piloto de
+/// usabilidade o menu foi escondido até esses destinos existirem (M5).
 class GroupDetailScreen extends StatelessWidget {
   const GroupDetailScreen({super.key, required this.groupId});
 
@@ -99,12 +99,17 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
         bottom: false,
         child: Column(
           children: [
+            // Sem `onMore`: o menu ⋯ tinha só "Configurações da panela",
+            // "Resumo em PDF" e "Convidar para a panela", os três levando a
+            // telas ainda não implementadas (M5 do piloto) — o botão some até
+            // existir um destino real. O PDF (`GET /api/reports/group/{id}/
+            // pdf`) precisaria de pacote novo pra salvar/abrir arquivo no
+            // Android (`share_plus`/`open_filex`), fora deste lote.
             GroupHeader(
               viewModel: viewModel,
               tabIndex: _tabIndex,
               onTabChanged: (i) => setState(() => _tabIndex = i),
               onBack: () => Navigator.of(context).maybePop(),
-              onMore: () => _showMoreMenu(context),
             ),
             Expanded(
               child: IndexedStack(
@@ -112,14 +117,14 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
                 children: [
                   GroupSummaryTab(
                     viewModel: viewModel,
-                    onOpenPlan: () => _openPlan(context, viewModel, autoSuggest: false),
-                    onPlanWithAi: () => _openPlan(context, viewModel, autoSuggest: true),
+                    onOpenPlan: () => _openPlan(context, viewModel),
+                    // A2 do piloto: o card "Planejar com IA" só abre a tela;
+                    // a sugestão roda quando a pessoa toca "Sugerir itens
+                    // com IA" lá dentro (antes disparava sozinha).
+                    onPlanWithAi: () => _openPlan(context, viewModel),
                   ),
                   GroupExpensesTab(viewModel: viewModel),
-                  GroupPeopleTab(
-                    viewModel: viewModel,
-                    onInvite: () => _openPlaceholder(context, 'Convidar para a panela', LucideIcons.userPlus),
-                  ),
+                  GroupPeopleTab(viewModel: viewModel),
                 ],
               ),
             ),
@@ -128,7 +133,6 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
       ),
       bottomNavigationBar: _BottomActionBar(
         onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome),
-        onShare: () => _showComingSoon(context, 'Compartilhar panela'),
       ),
     );
   }
@@ -149,104 +153,22 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
 
   /// `PlanScreen` (RF03) fecha com `pop(true)` se alguma escrita no
   /// planejamento teve sucesso — mesmo gancho da "Nova despesa" acima.
-  Future<void> _openPlan(
-    BuildContext context,
-    GroupDetailViewModel viewModel, {
-    required bool autoSuggest,
-  }) async {
+  Future<void> _openPlan(BuildContext context, GroupDetailViewModel viewModel) async {
     final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => PlanScreen(groupId: viewModel.groupId, autoSuggest: autoSuggest)),
+      MaterialPageRoute(builder: (_) => PlanScreen(groupId: viewModel.groupId)),
     );
     if (changed == true) {
       viewModel.refresh();
     }
   }
-
-  void _openPlaceholder(BuildContext context, String title, IconData icon) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (innerContext) => PlaceholderScreen(
-          title: title,
-          icon: icon,
-          onBack: () => Navigator.of(innerContext).maybePop(),
-          backIcon: LucideIcons.x,
-        ),
-      ),
-    );
-  }
-
-  void _showComingSoon(BuildContext context, String label) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label ainda não está disponível.')),
-    );
-  }
-
-  void _showMoreMenu(BuildContext context) {
-    final colors = context.colors;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: colors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              _MoreMenuItem(
-                icon: LucideIcons.pencil,
-                label: 'Configurações da panela',
-                onTap: () => _selectMoreMenu(sheetContext, 'Configurações da panela', LucideIcons.pencil),
-              ),
-              _MoreMenuItem(
-                icon: LucideIcons.download,
-                label: 'Resumo em PDF',
-                onTap: () => _selectMoreMenu(sheetContext, 'Resumo em PDF', LucideIcons.download),
-              ),
-              _MoreMenuItem(
-                icon: LucideIcons.userPlus,
-                label: 'Convidar para a panela',
-                onTap: () => _selectMoreMenu(sheetContext, 'Convidar para a panela', LucideIcons.userPlus),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _selectMoreMenu(BuildContext sheetContext, String title, IconData icon) {
-    Navigator.of(sheetContext).pop();
-    _openPlaceholder(sheetContext, title, icon);
-  }
 }
 
-class _MoreMenuItem extends StatelessWidget {
-  const _MoreMenuItem({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ListTile(
-      leading: Icon(icon, size: 19, color: colors.textBody),
-      title: Text(label, style: AppTypography.listRowName.copyWith(fontSize: 14).on(colors.text)),
-      onTap: onTap,
-    );
-  }
-}
-
+/// Barra de ação fixa: só "Nova despesa". O botão compartilhar (`share-2`)
+/// do handoff saiu (M5 do piloto) — mostrava "ainda não está disponível".
 class _BottomActionBar extends StatelessWidget {
-  const _BottomActionBar({required this.onNewExpense, required this.onShare});
+  const _BottomActionBar({required this.onNewExpense});
 
   final VoidCallback onNewExpense;
-  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -259,39 +181,12 @@ class _BottomActionBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: 30),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'Nova despesa',
-                  icon: LucideIcons.plus,
-                  variant: AppButtonVariant.dark,
-                  height: 50,
-                  onPressed: onNewExpense,
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox(
-                width: 50,
-                height: 50,
-                child: Material(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.input),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(AppRadius.input),
-                    onTap: onShare,
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadius.input),
-                        border: Border.all(color: colors.lineStrong),
-                      ),
-                      child: Icon(LucideIcons.share2, size: 18, color: colors.textBody),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          child: AppButton(
+            label: 'Nova despesa',
+            icon: LucideIcons.plus,
+            variant: AppButtonVariant.dark,
+            height: 50,
+            onPressed: onNewExpense,
           ),
         ),
       ),

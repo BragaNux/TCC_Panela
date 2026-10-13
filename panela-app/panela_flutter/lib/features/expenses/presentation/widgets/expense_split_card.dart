@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -27,7 +28,11 @@ class ExpenseSplitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final restante = viewModel.restante;
-    final restanteColor = restante.tone == RestanteTone.receber ? colors.receber : colors.pagar;
+    final restanteColor = switch (restante.tone) {
+      RestanteTone.receber => colors.receber,
+      RestanteTone.pagar => colors.pagar,
+      RestanteTone.neutral => colors.textMuted,
+    };
 
     final shareParts = [
       for (final m in viewModel.members) _shareValueFor(m.userId),
@@ -41,6 +46,10 @@ class ExpenseSplitCard extends StatelessWidget {
             children: [
               Text('Como dividir', style: AppTypography.listRowName.copyWith(fontSize: 13).on(colors.text)),
               const Spacer(),
+              if (restante.tone == RestanteTone.receber) ...[
+                Icon(LucideIcons.check, size: 14, color: restanteColor),
+                const SizedBox(width: 4),
+              ],
               Text(
                 restante.label,
                 style: AppTypography.listRowTrailingLegend.copyWith(fontSize: 12).on(restanteColor),
@@ -138,12 +147,21 @@ class _ModeSegmented extends StatelessWidget {
 /// Layout comum das 3 variantes de linha: avatar 34 + nome + campo de
 /// valor (`minWidth 84, height 44`) + unidade numa coluna de 26px.
 class _ShareRowLayout extends StatelessWidget {
-  const _ShareRowLayout({required this.member, required this.index, required this.unit, required this.field});
+  const _ShareRowLayout({
+    required this.member,
+    required this.index,
+    required this.unit,
+    required this.field,
+    this.isYou = false,
+  });
 
   final GroupMember member;
   final int index;
   final String unit;
   final Widget field;
+
+  /// Linha do usuário logado mostra "Você", como no resto do app.
+  final bool isYou;
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +182,7 @@ class _ShareRowLayout extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              member.nome,
+              isYou ? 'Você' : member.nome,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.listRowSub.copyWith(fontSize: 13.5, fontWeight: FontWeight.w600).on(colors.text),
@@ -218,9 +236,10 @@ class _EqualShareRow extends StatelessWidget {
     return _ShareRowLayout(
       member: member,
       index: index,
+      isYou: member.userId == viewModel.currentUserId,
       unit: 'R\$',
       field: Text(
-        formatCentsDigits(digitsFromValue(value)),
+        formatMoneyInput(value),
         textAlign: TextAlign.right,
         style: AppTypography.moneyList.copyWith(fontSize: 15).on(colors.text),
       ),
@@ -278,6 +297,7 @@ class _PercentShareRowState extends State<_PercentShareRow> {
     return _ShareRowLayout(
       member: widget.member,
       index: widget.index,
+      isYou: widget.member.userId == widget.viewModel.currentUserId,
       unit: '%',
       field: TextField(
         controller: _controller,
@@ -318,7 +338,7 @@ class _FixedShareRowState extends State<_FixedShareRow> {
   void initState() {
     super.initState();
     final initial = widget.viewModel.fixedShareFor(widget.member.userId);
-    _controller = TextEditingController(text: formatCentsDigits(digitsFromValue(initial)));
+    _controller = TextEditingController(text: formatMoneyInput(initial));
   }
 
   @override
@@ -335,7 +355,7 @@ class _FixedShareRowState extends State<_FixedShareRow> {
     final userId = widget.member.userId;
 
     if (!vm.isFixedTouched(userId) && !_focusNode.hasFocus) {
-      final expected = formatCentsDigits(digitsFromValue(vm.fixedShareFor(userId)));
+      final expected = formatMoneyInput(vm.fixedShareFor(userId));
       if (_controller.text != expected) {
         _controller.text = expected;
       }
@@ -344,20 +364,18 @@ class _FixedShareRowState extends State<_FixedShareRow> {
     return _ShareRowLayout(
       member: widget.member,
       index: widget.index,
+      isYou: widget.member.userId == widget.viewModel.currentUserId,
       unit: 'R\$',
       field: TextField(
         controller: _controller,
         focusNode: _focusNode,
-        keyboardType: TextInputType.number,
-        inputFormatters: const [CentsInputFormatter()],
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: const [MoneyInputFormatter()],
         textAlign: TextAlign.right,
         style: AppTypography.moneyList.copyWith(fontSize: 15).on(colors.text),
         cursorColor: colors.receber,
         decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
-        onChanged: (text) {
-          final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
-          vm.setFixedShare(userId, centsDigitsToValue(digits));
-        },
+        onChanged: (text) => vm.setFixedShare(userId, parseMoneyInput(text)),
       ),
     );
   }
