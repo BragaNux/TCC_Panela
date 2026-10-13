@@ -242,6 +242,152 @@ public class AiService
         }
     }
 
+    // ----- Leitura de cupom/nota fiscal (foto -> sugestão de despesa) -----
+
+    /// <summary>
+    /// Lê a foto de um cupom/nota fiscal com o modelo de visão e devolve uma
+    /// sugestão de despesa. Nada é gravado, e a imagem não é persistida nem
+    /// registrada em log (LGPD): ela só trafega em memória até o provedor.
+    /// Sem chave de API não há fallback possível (a leitura depende da IA).
+    /// </summary>
+    public async Task<LeituraCupomResultado> ReadReceiptAsync(Guid groupId, byte[] imagem, string mediaType)
+    {
+        if (string.IsNullOrWhiteSpace(_apiKey))
+            return new LeituraCupomResultado(LeituraCupomStatus.Indisponivel);
+
+        var grupo = await _db.Groups.AsNoTracking().FirstOrDefaultAsync(g => g.Id == groupId);
+        var categorias = string.Join(", ", PlanService.CategoriasValidas);
+        var hoje = DateTime.UtcNow.ToString("yyyy-MM-dd");
+
+        var sb = new StringBuilder();
+        sb.AppendLine("Você lê fotos de cupons fiscais, notas fiscais e recibos brasileiros para lançar uma despesa num app de rateio entre amigos. Responda em português do Brasil.");
+        if (grupo != null)
+        {
+            sb.AppendLine($"A despesa é do grupo '{grupo.Nome}'.");
+            if (!string.IsNullOrWhiteSpace(grupo.Descricao))
+                sb.AppendLine($"Contexto do grupo (use só para ajudar a escolher a categoria): {grupo.Descricao}");
+        }
+        sb.AppendLine($"Data de hoje: {hoje}.");
+        sb.AppendLine();
+        sb.AppendLine("Extraia da imagem:");
+        sb.AppendLine("- \"descricao\": nome curto do estabelecimento (nome fantasia se houver, sem CNPJ, sem endereço, no máximo 60 caracteres).");
+        sb.AppendLine("- \"valor\": o VALOR TOTAL efetivamente PAGO, já com descontos e acréscimos (procure \"TOTAL\", \"VALOR A PAGAR\", \"VALOR PAGO\"). Nunca use o subtotal, o troco nem o valor recebido em dinheiro.");
+        sb.AppendLine("- \"data\": data da compra no formato AAAA-MM-DD, ou null se não estiver legível.");
+        sb.AppendLine($"- \"categoria\": exatamente uma de: {categorias}.");
+        sb.AppendLine("- \"itens\": até 15 itens principais, com o valor total de cada linha (não o unitário). Pode ser lista vazia se não der para ler.");
+        sb.AppendLine("- \"confianca\": \"alta\" se o total está nítido, \"media\" se precisou deduzir algo, \"baixa\" se está difícil de ler.");
+        sb.AppendLine("Se a imagem não for um cupom, nota ou recibo, ou se o total não estiver legível, responda com \"confianca\":\"baixa\" e \"valor\":null. Não invente valores.");
+        sb.AppendLine("Não use travessão (—) em nenhum texto.");
+        sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown, sem cercas de código e sem nenhum texto antes ou depois, exatamente neste formato:");
+        sb.AppendLine("{\"descricao\":\"Supermercado Bom Preço\",\"valor\":87.40,\"data\":\"2026-10-12\",\"categoria\":\"mercado\",\"itens\":[{\"descricao\":\"Carvão 5kg\",\"valor\":24.90}],\"confianca\":\"alta\"}");
+        sb.AppendLine("Números usam ponto decimal, sem símbolo de moeda.");
+
+        // Bloco de imagem antes do texto, como recomenda a API de visão.
+        var content = new object[]
+        {
+            new { type = "image", source = new { type = "base64", media_type = mediaType, data = Convert.ToBase64String(imagem) } },
+            new { type = "text", text = sb.ToString() }
+        };
+
+        var (raw, _) = await SendClaudeContentAsync(content, _model, 1500);
+        if (raw == null)
+            return new LeituraCupomResultado(LeituraCupomStatus.FalhaIa);
+
+        var (valido, leitura) = ParseReceipt(raw);
+        if (!valido)
+            return new LeituraCupomResultado(LeituraCupomStatus.FalhaIa);
+        if (leitura == null)
+            return new LeituraCupomResultado(LeituraCupomStatus.Ilegivel);
+        return new LeituraCupomResultado(LeituraCupomStatus.Ok, leitura);
+    }
+
+    /// <returns>
+    /// (false, null) se a resposta não é o JSON esperado; (true, null) se é
+    /// JSON válido mas sem valor total utilizável; (true, dto) caso contrário.
+    /// </returns>
+    private static (bool valido, LeituraCupomDto? leitura) ParseReceipt(string raw)
+    {
+        // Tolera cercas ```json ... ``` ou texto fora do objeto.
+        var start = raw.IndexOf('{');
+        var end = raw.LastIndexOf('}');
+        if (start < 0 || end <= start) return (false, null);
+        var json = raw.Substring(start, end - start + 1);
+
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return (false, null);
+
+            if (LerDecimal(root, "valor") is not decimal total || total <= 0) return (true, null);
+            total = Math.Round(total, 2, MidpointRounding.AwayFromZero);
+
+            var descricao = LerTexto(root, "descricao");
+            descricao = string.IsNullOrWhiteSpace(descricao) ? "Compra" : SemTravessao(descricao);
+            if (descricao.Length > 60) descricao = descricao[..60].TrimEnd();
+
+            var categoria = (LerTexto(root, "categoria") ?? "").ToLowerInvariant();
+            if (!PlanService.CategoriasValidas.Contains(categoria)) categoria = "outros";
+
+            var confianca = (LerTexto(root, "confianca") ?? "").ToLowerInvariant().Replace("é", "e");
+            if (confianca is not ("alta" or "media" or "baixa")) confianca = "media";
+
+            var itens = new List<ItemCupomDto>();
+            if (root.TryGetProperty("itens", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var el in arr.EnumerateArray())
+                {
+                    if (itens.Count >= 15) break;
+                    if (el.ValueKind != JsonValueKind.Object) continue;
+                    var d = LerTexto(el, "descricao");
+                    if (string.IsNullOrWhiteSpace(d) || LerDecimal(el, "valor") is not decimal vi || vi <= 0) continue;
+                    d = SemTravessao(d);
+                    if (d.Length > 200) d = d[..200];
+                    itens.Add(new ItemCupomDto(d, Math.Round(vi, 2, MidpointRounding.AwayFromZero)));
+                }
+            }
+
+            var data = NormalizarData(LerTexto(root, "data"));
+            return (true, new LeituraCupomDto(descricao, total, data, categoria, itens, confianca, "ia"));
+        }
+        catch
+        {
+            return (false, null);
+        }
+    }
+
+    private static string? LerTexto(JsonElement el, string prop)
+        => el.TryGetProperty(prop, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()?.Trim() : null;
+
+    private static decimal? LerDecimal(JsonElement el, string prop)
+    {
+        if (!el.TryGetProperty(prop, out var v)) return null;
+        if (v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var dec)) return dec;
+        if (v.ValueKind == JsonValueKind.String)
+        {
+            // Tolera "R$ 87,40" / "87,40" / "1.234,56" se o modelo devolver texto.
+            var s = (v.GetString() ?? "").Replace("R$", "").Trim();
+            if (s.Contains(',')) s = s.Replace(".", "").Replace(',', '.');
+            if (decimal.TryParse(s, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var p)) return p;
+        }
+        return null;
+    }
+
+    private static string? NormalizarData(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return null;
+        string[] formatos = { "yyyy-MM-dd", "dd/MM/yyyy", "dd/MM/yy" };
+        if (!DateOnly.TryParseExact(s, formatos, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d))
+            return null;
+        // Data no futuro ou muito antiga é quase certamente leitura errada:
+        // devolve null e a pessoa preenche.
+        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        if (d > hoje.AddDays(1) || d < hoje.AddYears(-5)) return null;
+        return d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string SemTravessao(string s) => s.Replace(" — ", ", ").Replace("—", "-").Trim();
+
     // Lista determinística por número de pessoas — permite testar o fluxo do
     // RF03 (sugerir → aceitar em lote) sem chave de IA. Valores per capita
     // são estimativas simples, não pretendem ser precisos.
@@ -277,7 +423,14 @@ public class AiService
         return txt;
     }
 
-    private async Task<(string? texto, string? erro)> SendClaudeAsync(string prompt, string model, int maxTokens)
+    private Task<(string? texto, string? erro)> SendClaudeAsync(string prompt, string model, int maxTokens)
+        => SendClaudeContentAsync(prompt, model, maxTokens);
+
+    /// <param name="content">
+    /// Conteúdo da mensagem do usuário: uma string (só texto) ou um array de
+    /// blocos (ex.: imagem + texto). Serializado pelo tipo em tempo de execução.
+    /// </param>
+    private async Task<(string? texto, string? erro)> SendClaudeContentAsync(object content, string model, int maxTokens)
     {
         var payload = new
         {
@@ -288,7 +441,7 @@ public class AiService
             thinking = new { type = "disabled" },
             messages = new[]
             {
-                new { role = "user", content = prompt }
+                new { role = "user", content }
             }
         };
 
