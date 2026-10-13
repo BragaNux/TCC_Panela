@@ -95,7 +95,9 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? colors.surfaceAlt : colors.ink,
         contentTextStyle: AppTypography.body.on(isDark ? colors.text : colors.textOnInk),
-        actionTextColor: colors.receber,
+        // No claro o SnackBar é `ink`: o verde #0e6b4d some ali (~2:1) — usa
+        // o verde claro do tema escuro, o mesmo que o handoff põe sobre `ink`.
+        actionTextColor: isDark ? colors.receber : AppColors.dark.receber,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.chip + 2),

@@ -163,7 +163,9 @@ void main() {
     });
 
     test('palavras-chave conhecidas continuam funcionando', () {
-      expect(iconForExpense('Churrasco'), LucideIcons.beef);
+      expect(iconForExpense('Churrasco'), LucideIcons.utensils);
+      expect(iconForExpense('Bolo e salgados'), LucideIcons.utensils);
+      expect(iconForExpense('Uber pra volta'), LucideIcons.car);
       expect(iconForExpense('Cerveja e gelo'), LucideIcons.cupSoda);
       expect(iconForExpense('Supermercado'), LucideIcons.shoppingBasket);
     });

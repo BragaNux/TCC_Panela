@@ -35,7 +35,9 @@ class _KindStyle {
       case NotificationKind.friendRequestAccepted:
         return _KindStyle(LucideIcons.userRoundCheck, colors.surfaceAlt, colors.textBody);
       case NotificationKind.memberJoined:
-        return _KindStyle(LucideIcons.userPlus, colors.receberBg, colors.receber);
+        // HE14: alguém entrar na panela é evento neutro (não é dinheiro a
+        // receber) — mesmo tom da amizade.
+        return _KindStyle(LucideIcons.userPlus, colors.surfaceAlt, colors.textBody);
       case NotificationKind.unknown:
         return _KindStyle(LucideIcons.bell, colors.surfaceAlt, colors.textBody);
     }

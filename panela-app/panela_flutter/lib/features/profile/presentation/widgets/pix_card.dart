@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/utils/pix_key.dart';
 
 /// Cartão Pix da tela Perfil (1f) — "a chave Pix é o que faz o app
 /// funcionar; ela vira o primeiro cartão". Borda `#cfe0d6` derivada de
@@ -50,7 +51,7 @@ class PixCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _temChave ? chavePix! : 'Nenhuma chave cadastrada',
+                      _temChave ? displayPixKey(chavePix!) : 'Nenhuma chave cadastrada',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.spaceGrotesk(

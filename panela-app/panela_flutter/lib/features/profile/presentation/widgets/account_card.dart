@@ -40,7 +40,7 @@ class AccountCard extends StatelessWidget {
           _Row(
             label: 'Status da conta',
             colors: colors,
-            trailing: const StatusBadge(label: 'Ativa', tone: StatusBadgeTone.receber),
+            trailing: const StatusBadge(label: 'Ativa', tone: StatusBadgeTone.neutral, dot: true),
           ),
         ],
       ),

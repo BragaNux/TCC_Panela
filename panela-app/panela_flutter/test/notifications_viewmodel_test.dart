@@ -325,9 +325,10 @@ void main() {
       );
 
       String msg(String id) => vm.displayMessage(vm.notifications.firstWhere((n) => n.id == id));
-      expect(msg('inv'), invite.message, reason: 'pendente: a instrução vale, e há botões');
-      expect(msg('ja-membro'), "Bruna Lima convidou você para o grupo 'Aniversário'. Você já está nessa panela.");
-      expect(msg('adiado'), "Bruna Lima convidou você para o grupo 'Praia'.");
+      expect(msg('inv'), panelaWording(invite.message), reason: 'pendente: a instrução vale, e há botões');
+      expect(msg('inv'), contains('Aceite ou recuse'));
+      expect(msg('ja-membro'), "Bruna Lima convidou você para a panela 'Aniversário'. Você já está nessa panela.");
+      expect(msg('adiado'), "Bruna Lima convidou você para a panela 'Praia'.");
       expect(msg('despesa'), "Nova despesa em 'Churrasco': Gelo por Gabriel Braga");
       // O destaque de nomes continua funcionando no texto reescrito.
       expect(highlightMessage(msg('ja-membro')).where((s) => s.bold).map((s) => s.text), ['Bruna Lima', 'Aniversário']);

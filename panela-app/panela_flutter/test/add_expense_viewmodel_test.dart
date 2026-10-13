@@ -34,7 +34,7 @@ class _FakeExpenseRepository extends ExpenseRepository {
   int calls = 0;
 
   @override
-  Future<void> createExpense({
+  Future<String?> createExpense({
     required String groupId,
     required String descricao,
     required double valor,
@@ -47,6 +47,7 @@ class _FakeExpenseRepository extends ExpenseRepository {
     lastValor = valor;
     lastSplits = splits;
     lastItemPlanejadoId = itemPlanejadoId;
+    return 'exp-$calls';
   }
 }
 
@@ -335,6 +336,35 @@ void main() {
       vm.setDescricao('');
       vm.setTotalValue(600);
       expect(vm.hasUnsavedInput, isTrue);
+    });
+  });
+
+  group('lote C (HE04/HE11)', () {
+    test('disabledReason explica por que Salvar está desabilitado, na ordem dos campos', () async {
+      final vm = await _buildViewModel();
+      expect(vm.disabledReason, 'Informe o valor');
+      vm.setTotalValue(90);
+      expect(vm.disabledReason, 'Escreva uma descrição');
+      vm.setDescricao('Decoração');
+      expect(vm.disabledReason, isNull);
+      expect(vm.canSubmit, isTrue);
+      vm.setMode(SplitMode.valorFixo);
+      vm.setFixedShare('u1', 10);
+      expect(vm.closes, isFalse);
+      expect(vm.disabledReason, 'A divisão ainda não fecha');
+    });
+
+    test('categoria: escolhida > envelope vinculado > inferida da descrição', () async {
+      final vm = await _buildViewModel(planItems: _planItems);
+      expect(vm.activeCategory, isNull);
+      vm.setDescricao('Uber pra volta');
+      expect(vm.activeCategory, 'transporte');
+      vm.selectItem('item-bebida');
+      expect(vm.activeCategory, 'bebida', reason: 'o envelope sugere a categoria');
+      vm.chooseCategory('hospedagem');
+      expect(vm.activeCategory, 'hospedagem');
+      vm.chooseCategory('hospedagem');
+      expect(vm.activeCategory, 'bebida', reason: 'tocar de novo desmarca');
     });
   });
 }

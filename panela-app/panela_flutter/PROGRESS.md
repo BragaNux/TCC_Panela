@@ -1709,3 +1709,98 @@ incluindo os do lote A); **sem emulador** — falta a passada visual.
   (fora do `fakeAsync` do `testWidgets`) com carga encadeada
   (`Future.wait`) fica preso em `loading` e o `pumpAndSettle` estoura —
   esperar as cargas terminarem no próprio `setUp`.
+
+## Correções pós-piloto (lote C) + validação
+
+Base: `imagens/testes_realizados_pela_ia/AVALIACAO_HEURISTICA.md` (achados
+HE) + pendências dos lotes A/B. `flutter analyze` limpo, `flutter test` com
+181 testes (161 + 20 novos: `test/post_pilot_c_test.dart` e casos novos em
+`add_expense_viewmodel_test`/`dashboard_viewmodel_test`). **Validado no
+emulador** (Pixel 10 Pro, API 37) contra a API local com o cenário de
+`scripts/teste-usabilidade.mjs reset` — 49 capturas em
+`imagens/testes_realizados_pela_ia/validacao_pos_piloto/`. Os lotes A e B
+também foram vistos rodando nessa passada.
+
+- **M1 (pendência do B)**: `GroupsListViewModel.load(silent:)` — a aba
+  Panelas não pisca mais o spinner. `GroupDetailViewModel.refresh()` também
+  ficou silencioso (volta da Nova despesa/Planejamento sem spinner).
+- **Acessibilidade**: tooltips "Voltar"/"Mais opções" no `GroupHeader`,
+  "Fechar" no `ExpenseHeader`/`CreateGroupHeader` (o `PlanHeader` usa
+  `ScreenHeader`, já tinha); checkbox das sugestões da IA com
+  `Semantics(checked)`; chips de categoria com `Semantics(selected)`.
+- **Card do Início**: "1 pessoa · 0 despesas · 2 convites pendentes"
+  (`OpenGroupSummary.pendingInviteCount`, `formatGroupMeta(pendentes:)`).
+- **HE01 — excluir despesa**: tocar no cartão da aba Despesas abre
+  `expense_detail_sheet.dart` (descrição, valor, pago por, data por extenso,
+  nº de pessoas, envelope) com "Excluir despesa" (`AppButtonVariant.danger`
+  novo: outline `pagar`) → confirmação "Excluir "X"? Os saldos serão
+  recalculados…" → `DELETE /api/expenses/{id}` (`GroupRepository.deleteExpense`)
+  → recarga silenciosa + SnackBar. Panela finalizada: sem botão (texto
+  explicando). **Não há edição** — o backend não tem endpoint; corrigir =
+  excluir e lançar de novo. O resumo de IA gerado é limpo ao excluir.
+- **HE02 — "Já paguei"**: o ✓ virou botão outline 44 com texto (mantém a
+  confirmação). `ExpenseRepository.createExpense` agora devolve o `id` (o
+  `POST` já devolvia), então o SnackBar "Pagamento registrado…" tem
+  **"Desfazer"** = `DELETE` na despesa de acerto
+  (`DashboardViewModel.undoLastSettlement`). Faixa de copiado diz "toque em
+  "Já paguei" quando enviar".
+- **HE03 — chave Pix**: `core/utils/pix_key.dart` (`checkPixKey`,
+  `displayPixKey`, `isValidCpf`/`isValidCnpj`). Detecta e-mail, CPF, CNPJ,
+  telefone (com/sem +55, com/sem máscara; fixo 8 dígitos começando 2–5,
+  celular 9 dígitos começando 9, DDD sem zero) e aleatória (UUID com/sem
+  hífen). Salva na forma canônica do DICT (`+55DDNNNNNNNNN`, CPF/CNPJ só
+  dígitos, e-mail minúsculo) e exibe formatada (Perfil, Pessoas, Início,
+  Amigos — `shortPixKey` passa por `displayPixKey` e tira o "+55 " se não
+  couber). Diálogo do Perfil: "Detectado: CPF · 529.982.247-25" abaixo do
+  campo; inválida → motivo em `pagar` e Salvar desabilitado. Ambiguidade
+  aceita: 11 dígitos sem máscara que passam no dígito verificador de CPF
+  viram CPF (celular só é escolhido se o CPF não fecha ou com "(" / "+").
+  Só o diálogo do Perfil valida — o campo Pix do cadastro (Login) não.
+- **HE11**: `core/widgets/disabled_reason.dart` acima de "Abrir panela"
+  ("Dê um nome para a panela") e "Salvar despesa" ("Informe o valor" →
+  "Escreva uma descrição" → "A divisão ainda não fecha"), via
+  `disabledReason` nos dois viewmodels.
+- **HE14 — verde neutro**: saiu de "Pix cadastrado"/"Pix: …" (Pessoas),
+  contador "N amigos" do Perfil (o handoff pedia #4ec294 — divergência
+  consciente), chip "Aberta" da **lista** de Panelas (o do header da 1b
+  continua verde, como no handoff), selo "Ativa" do Perfil e ícone de
+  "entrou na panela" das Novidades. O cartão "Sua chave Pix" do Perfil
+  continua com borda/rótulo verdes (definido no handoff, não apontado).
+- **HE10**: sugestões da IA com texto em até 3 linhas; botão "Adicionar N
+  itens · R$ X" (atualiza ao desmarcar/editar) empilhado com "Descartar
+  sugestões". `MoneyText.format()` novo pra rótulos de texto.
+- **HE04/HE21 — categorias**: lista única em
+  `core/utils/spend_categories.dart` (`planCategories`, `planCategoryFor`,
+  `categoryKeyForDescription`); `plan_format.dart` só reexporta. Comida
+  passou a usar `utensils` (bolo não é mais carne), "Outros" = `package`
+  também na aba Despesas. Nova despesa: 7 chips numa linha rolável;
+  destacado = escolhido à mão → categoria do envelope vinculado → inferido
+  da descrição; tocar preenche a descrição só se ela estiver vazia.
+- **HE12**: `panelaWording` (`notification_format.dart`) troca "grupo" por
+  "panela" fora das aspas, acertando gênero ("o grupo"→"a panela", "no
+  grupo"→"na panela", "Grupo 'X' foi finalizado"→"Panela 'X' foi
+  finalizada"), aplicado em `NotificationsViewModel.displayMessage`.
+
+**Corrigido durante a validação no emulador:**
+- Valor total da Nova despesa ficava "90" (lido certo, R$ 90 → cotas de
+  30,00, mas sem confirmar visualmente) — agora formata para "90,00" ao
+  sair do campo (`Focus.onFocusChange` no `ExpenseHeader`).
+- Ação "Desfazer" do SnackBar claro era `receber` #0e6b4d sobre `ink`
+  (~2:1, quase invisível) — `actionTextColor` no claro usa o verde do tema
+  escuro (#4ec294).
+- Chave Pix aparecia na forma canônica crua (`+5554999998888`) — agora
+  `displayPixKey`.
+- Diálogo Pix com "abc" mostrava o helper "É por aqui…" junto do erro —
+  helper some quando a chave é inválida sem tipo.
+
+**Armadilhas da validação por adb (Git Bash):** `adb shell uiautomator dump
+/sdcard/...` precisa de `MSYS_NO_PATHCONV=1` (o Git Bash reescreve
+`/sdcard` para `C:/Program Files/Git/sdcard`); `input text` com parênteses
+precisa ir entre aspas simples dentro de `adb shell "input text '(54)%s…'"`;
+`keyevent 111` (ESC) fecha diálogos do Flutter, não só o teclado. O Gboard
+do emulador está em modo flutuante e cobre a borda esquerda das capturas
+com o teclado aberto (é do IME, não do app).
+
+**Fica pra depois (não feito):** HE05/HE06/HE07/HE08/HE09/HE13/HE15–HE33 da
+avaliação; validação de chave Pix no cadastro; sinal de menos tipográfico
+(HE24).

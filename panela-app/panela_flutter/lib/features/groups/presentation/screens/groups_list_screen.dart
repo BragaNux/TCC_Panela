@@ -153,7 +153,9 @@ class _GroupCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 StatusBadge(
                   label: group.finalizado ? 'Encerrada' : 'Aberta',
-                  tone: group.finalizado ? StatusBadgeTone.neutral : StatusBadgeTone.receber,
+                  // HE14: na lista o chip é só estado (neutro); o verde fica no
+                  // chip do header da panela, que o handoff define.
+                  tone: StatusBadgeTone.neutral,
                   dot: !group.finalizado,
                 ),
               ],

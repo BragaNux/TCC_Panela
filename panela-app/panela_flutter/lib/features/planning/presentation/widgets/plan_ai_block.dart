@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
+import '../../../../core/widgets/money_text.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import 'plan_format.dart';
 
@@ -160,28 +161,25 @@ class PlanAiBlock extends StatelessWidget {
                   onValueChanged: (v) => viewModel.setSuggestionValue(i, v),
                 ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: 'Descartar',
-                      variant: AppButtonVariant.outline,
-                      height: 44,
-                      onPressed: viewModel.saving ? null : viewModel.clearSuggestions,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: AppButton(
-                      label: selectedCount == 1 ? 'Adicionar 1 item' : 'Adicionar $selectedCount itens',
-                      icon: LucideIcons.plus,
-                      height: 44,
-                      loading: viewModel.saving,
-                      onPressed: selectedCount == 0 ? null : onAccept,
-                    ),
-                  ),
-                ],
+              // HE10: o total vai no próprio botão ("Adicionar 4 itens ·
+              // R$ 1.110,00") e acompanha cada desmarcar/editar — empilhado
+              // com "Descartar" porque não cabe em 2/3 da largura.
+              AppButton(
+                label: selectedCount == 0
+                    ? 'Marque ao menos um item'
+                    : '${selectedCount == 1 ? 'Adicionar 1 item' : 'Adicionar $selectedCount itens'}'
+                        ' · ${MoneyText.format(viewModel.selectedSuggestionTotal)}',
+                icon: LucideIcons.plus,
+                height: 44,
+                loading: viewModel.saving,
+                onPressed: selectedCount == 0 ? null : onAccept,
+              ),
+              const SizedBox(height: 8),
+              AppButton(
+                label: 'Descartar sugestões',
+                variant: AppButtonVariant.outline,
+                height: 44,
+                onPressed: viewModel.saving ? null : viewModel.clearSuggestions,
               ),
             ],
             if (viewModel.suggestError != null) ...[
@@ -235,9 +233,11 @@ class _SuggestionRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // HE10: até 3 linhas — com 1–2 o "…" escondia justamente
+                    // o que a pessoa precisa ler antes de aceitar.
                     Text(
                       draft.descricao,
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.listRowName.copyWith(fontSize: 13.5, height: 1.3).on(colors.text),
                     ),
@@ -245,7 +245,7 @@ class _SuggestionRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         draft.justificativa,
-                        maxLines: 2,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.body.copyWith(fontSize: 11.5, height: 1.25, color: colors.textMuted),
                       ),
@@ -332,7 +332,10 @@ class _Checkbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return SizedBox(
+    return Semantics(
+      checked: checked,
+      label: 'Incluir sugestão',
+      child: SizedBox(
       width: AppSpacing.minTouchTarget - 12,
       height: AppSpacing.minTouchTarget - 12,
       child: Material(
@@ -354,6 +357,7 @@ class _Checkbox extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

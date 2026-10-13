@@ -116,7 +116,8 @@ class ProfileHeader extends StatelessWidget {
                     value: '${summary!.amigosCount}',
                     label: summary!.amigosCount == 1 ? 'amigo' : 'amigos',
                     colors: colors,
-                    valueColor: const Color(0xFF4EC294),
+                    // HE14: contagem é valor neutro — o handoff pedia #4ec294 aqui,
+                    // mas isso quebrava a regra "verde só pra a receber".
                   ),
                 ],
               ),
@@ -269,12 +270,11 @@ class _Avatar extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, required this.colors, this.valueColor});
+  const _Stat({required this.value, required this.label, required this.colors});
 
   final String value;
   final String label;
   final AppColors colors;
-  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -285,7 +285,7 @@ class _Stat extends StatelessWidget {
         Text(
           value,
           style: AppTypography.listRowName
-              .copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: valueColor ?? Colors.white),
+              .copyWith(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
         ),
         const SizedBox(height: 1),
         Text(label, style: AppTypography.listRowSub.copyWith(fontSize: 11).on(colors.mutedOnInk)),

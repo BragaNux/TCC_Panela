@@ -70,6 +70,13 @@ class GroupRepository {
     return data.map((e) => GroupExpense.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// `DELETE /api/expenses/{id}` — 204; 400 ("Não foi possível remover a
+  /// despesa") se a despesa não existe ou a panela está finalizada. Não há
+  /// endpoint de edição: corrigir = excluir e lançar de novo.
+  Future<void> deleteExpense(String expenseId) async {
+    await _client.delete('/api/expenses/$expenseId');
+  }
+
   /// `GET /api/reports/group/{id}/balances` devolve `Dictionary<Guid,
   /// decimal>` cru (sem nome) — chave é o `userId` como string.
   Future<Map<String, double>> fetchBalances(String groupId) async {

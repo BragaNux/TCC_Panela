@@ -11,6 +11,10 @@ enum AppButtonVariant {
   /// Botão escuro — `ink` sólido. Ex: "Nova despesa", "Abrir panela".
   dark,
 
+  /// Destrutivo — fundo `surface`, borda e rótulo `pagar`. Ex: "Excluir
+  /// despesa". Nunca verde: apagar não é ação primária.
+  danger,
+
   /// Secundário — fundo `surface`, borda `lineStrong`. Ex: ações "Recusar",
   /// "Ver contas".
   outline,
@@ -69,6 +73,10 @@ class AppButton extends StatelessWidget {
           bg = colors.surfaceAlt;
           border = Border.all(color: colors.lineStrong);
         }
+      case AppButtonVariant.danger:
+        bg = colors.surface;
+        fg = colors.pagar;
+        border = Border.all(color: colors.pagar.withValues(alpha: 0.6));
       case AppButtonVariant.outline:
         bg = colors.surface;
         fg = colors.text;

@@ -1,4 +1,4 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../../core/utils/spend_categories.dart';
 import 'package:flutter/widgets.dart';
 
 /// Nomes de dia da semana em maiúsculo, na forma curta que o handoff usa no
@@ -39,29 +39,22 @@ String formatExpenseDateHeader(DateTime date) {
 }
 
 /// Ícone de categoria por palavra-chave na descrição — o backend não
-/// devolve categoria (`GroupExpense` não tem esse campo, ver
-/// `group_models.dart`), então isto é uma aproximação só pra não deixar
-/// todo cartão de despesa com o mesmo ícone genérico.
-///
-/// Pós-piloto (11b): quando nenhuma palavra-chave casa, devolve o ícone
-/// genérico [kOtherExpenseIcon] ("outros") em vez de chutar Mercado —
-/// "Decoração" virava cesta de mercado e marcava o chip Mercado sozinho na
-/// Nova despesa (1c).
+/// devolve categoria de despesa, então a categoria é inferida
+/// (`categoryKeyForDescription`) dentro da **mesma** lista do planejamento
+/// (HE04/HE21: uma taxonomia e um ícone por categoria no app todo). Nada
+/// casou → ícone de "Outros" ([kOtherExpenseIcon]); "Decoração" não marca
+/// mais Mercado sozinho (pós-piloto 11b).
 IconData iconForExpense(String descricao) {
-  final d = descricao.toLowerCase();
-  bool any(List<String> words) => words.any(d.contains);
-
-  if (any(const ['carne', 'churrasco', 'carvão', 'carvao', 'picanha', 'linguiça', 'linguica', 'frango', 'açougue', 'acougue'])) {
-    return LucideIcons.beef;
-  }
-  if (any(const ['bebida', 'suco', 'refri', 'cerveja', 'vinho', 'água', 'agua', 'gelo', 'drink'])) {
-    return LucideIcons.cupSoda;
-  }
-  if (any(const ['mercado', 'compra', 'feira', 'padaria', 'hortifruti', 'atacad'])) {
-    return LucideIcons.shoppingBasket;
-  }
-  return kOtherExpenseIcon;
+  final key = categoryKeyForDescription(descricao);
+  return key == null ? kOtherExpenseIcon : planCategoryFor(key).icon;
 }
 
-/// Ícone de "outros" — despesa sem categoria reconhecida.
-const IconData kOtherExpenseIcon = LucideIcons.receipt;
+/// Ícone de "Outros" — despesa sem categoria reconhecida.
+final IconData kOtherExpenseIcon = planCategoryFor('outros').icon;
+
+/// "sábado, 22 de agosto de 2026" — data por extenso do detalhe da despesa.
+String formatExpenseDateLong(DateTime date) {
+  final weekday = _weekdays[date.weekday - 1].toLowerCase();
+  final month = _months[date.month - 1].toLowerCase();
+  return '$weekday, ${date.day} de $month de ${date.year}';
+}

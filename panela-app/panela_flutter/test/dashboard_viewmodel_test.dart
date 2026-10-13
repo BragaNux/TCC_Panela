@@ -12,6 +12,7 @@ import 'package:panela_flutter/core/utils/pix_brcode.dart';
 import 'package:panela_flutter/features/dashboard/data/dashboard_models.dart';
 import 'package:panela_flutter/features/dashboard/data/dashboard_repository.dart';
 import 'package:panela_flutter/features/dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
+import 'package:panela_flutter/features/dashboard/presentation/widgets/dashboard_format.dart';
 import 'package:panela_flutter/features/expenses/data/expense_models.dart';
 import 'package:panela_flutter/features/expenses/data/expense_repository.dart';
 import 'package:panela_flutter/features/groups/data/group_models.dart';
@@ -62,6 +63,10 @@ class _FakeGroupRepository extends GroupRepository {
   final Map<String, Map<String, double>> balances;
   final Set<String> failFor;
   final List<String> fetchedDetailsFor = [];
+  final List<String> deletedExpenses = [];
+
+  @override
+  Future<void> deleteExpense(String expenseId) async => deletedExpenses.add(expenseId);
 
   @override
   Future<List<Group>> fetchGroups() async => groups;
@@ -96,7 +101,7 @@ class _FakeExpenseRepository extends ExpenseRepository {
   bool fail = false;
 
   @override
-  Future<void> createExpense({
+  Future<String?> createExpense({
     required String groupId,
     required String descricao,
     required double valor,
@@ -112,6 +117,7 @@ class _FakeExpenseRepository extends ExpenseRepository {
     lastValor = valor;
     lastPagadorNome = pagadorNome;
     lastSplits = splits;
+    return 'exp-acerto-$calls';
   }
 }
 
@@ -458,6 +464,30 @@ void main() {
       expect(vm.actionError, error);
       expect(vm.pendencias.map((p) => p.key), contains(_pendenciaDevo.key));
       expect(vm.settlingKey, isNull);
+    });
+  });
+
+  group('lote C (HE02)', () {
+    test('"Já paguei" guarda o id do acerto e "Desfazer" apaga essa despesa', () async {
+      final groups = _FakeGroupRepository(groups: [_group('g1', 'Churrasco', day: 1)]);
+      final dashboard = _FakeDashboardRepository(summaries: [_summaryDevo]);
+      final vm = await _build(groupRepository: groups, dashboardRepository: dashboard);
+
+      expect(await vm.markAsPaid(_pendenciaDevo, pagadorNome: 'Eu'), isNull);
+      expect(vm.lastSettlementExpenseId, 'exp-acerto-1');
+
+      final callsBefore = dashboard.summaryCalls;
+      expect(await vm.undoLastSettlement(), isNull);
+      expect(groups.deletedExpenses, ['exp-acerto-1']);
+      expect(dashboard.summaryCalls, callsBefore + 1, reason: 'recarrega depois de desfazer');
+      expect(vm.lastSettlementExpenseId, isNull);
+      expect(await vm.undoLastSettlement(), isNotNull, reason: 'não desfaz duas vezes');
+    });
+
+    test('card do Início conta convites pendentes à parte', () {
+      expect(formatGroupMeta(pessoas: 1, despesas: 0), '1 pessoa · 0 despesas');
+      expect(formatGroupMeta(pessoas: 1, despesas: 0, pendentes: 2), '1 pessoa · 0 despesas · 2 convites pendentes');
+      expect(formatGroupMeta(pessoas: 3, despesas: 1, pendentes: 1), '3 pessoas · 1 despesa · 1 convite pendente');
     });
   });
 }

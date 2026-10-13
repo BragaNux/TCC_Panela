@@ -55,7 +55,7 @@ class GroupHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              _HeaderIconButton(icon: LucideIcons.arrowLeft, onPressed: onBack, colors: colors),
+              _HeaderIconButton(icon: LucideIcons.arrowLeft, tooltip: 'Voltar', onPressed: onBack, colors: colors),
               const Spacer(),
               StatusBadge(
                 label: group.finalizado ? 'Encerrada' : 'Aberta',
@@ -65,7 +65,7 @@ class GroupHeader extends StatelessWidget {
               ),
               const Spacer(),
               if (onMore != null)
-                _HeaderIconButton(icon: LucideIcons.moreHorizontal, onPressed: onMore!, colors: colors)
+                _HeaderIconButton(icon: LucideIcons.moreHorizontal, tooltip: 'Mais opções', onPressed: onMore!, colors: colors)
               else
                 const SizedBox(width: AppSpacing.minTouchTarget),
             ],
@@ -128,24 +128,30 @@ class GroupHeader extends StatelessWidget {
 }
 
 class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({required this.icon, required this.onPressed, required this.colors});
+  const _HeaderIconButton({required this.icon, required this.tooltip, required this.onPressed, required this.colors});
 
   final IconData icon;
+
+  /// Rótulo do botão só-ícone — também é o que o leitor de tela anuncia.
+  final String tooltip;
   final VoidCallback onPressed;
   final AppColors colors;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: AppSpacing.minTouchTarget,
-      height: AppSpacing.minTouchTarget,
-      child: Material(
-        color: colors.inkAlt,
-        borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-        child: InkWell(
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: AppSpacing.minTouchTarget,
+        height: AppSpacing.minTouchTarget,
+        child: Material(
+          color: colors.inkAlt,
           borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-          onTap: onPressed,
-          child: Icon(icon, size: 19, color: const Color(0xFFD9D6CB)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+            onTap: onPressed,
+            child: Icon(icon, size: 19, color: const Color(0xFFD9D6CB)),
+          ),
         ),
       ),
     );

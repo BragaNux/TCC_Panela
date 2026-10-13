@@ -24,10 +24,18 @@ class GroupsListViewModel extends ChangeNotifier {
   /// porque `GrupoDto` não traz esse valor pronto.
   Map<String, double> totals = {};
 
-  Future<void> load() async {
-    status = LoadStatus.loading;
-    errorMessage = null;
-    notifyListeners();
+  bool _disposed = false;
+
+  /// [silent]: recarrega sem voltar pra `loading` (a lista atual continua na
+  /// tela) e, se falhar, mantém o que já estava — usado quando a aba ganha
+  /// foco (`RootShell`) e no pull-to-refresh. Mesmo padrão de
+  /// `FriendsViewModel`/`ProfileViewModel`.
+  Future<void> load({bool silent = false}) async {
+    if (!silent) {
+      status = LoadStatus.loading;
+      errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       final fetched = await _repository.fetchGroups();
@@ -42,13 +50,23 @@ class GroupsListViewModel extends ChangeNotifier {
 
       groups = fetched;
       totals = Map.fromEntries(totalsEntries);
+      errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
-      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar suas panelas.';
-      status = LoadStatus.error;
+      if (!silent || status != LoadStatus.loaded) {
+        errorMessage = e is ApiException ? e.message : 'Não foi possível carregar suas panelas.';
+        status = LoadStatus.error;
+      }
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
-  Future<void> refresh() => load();
+  /// Recarrega sem piscar quando já há dado na tela.
+  Future<void> refresh() => load(silent: status == LoadStatus.loaded);
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

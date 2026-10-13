@@ -56,10 +56,14 @@ class GroupDetailViewModel extends ChangeNotifier {
   /// funcionando sem ele (mostra o CTA "Planejar esta panela").
   PlanSnapshot? plan;
 
-  Future<void> load() async {
-    status = LoadStatus.loading;
-    errorMessage = null;
-    notifyListeners();
+  /// [silent]: recarrega com a tela montada (sem voltar pra `loading`) e, se
+  /// falhar, mantém o que já estava — usado depois de excluir uma despesa.
+  Future<void> load({bool silent = false}) async {
+    if (!silent) {
+      status = LoadStatus.loading;
+      errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       final results = await Future.wait([
@@ -79,12 +83,56 @@ class GroupDetailViewModel extends ChangeNotifier {
       balances = results[3] as Map<String, double>;
       transactions = results[4] as List<SimplifiedTransaction>;
       plan = results[5] as PlanSnapshot?;
+      errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
-      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar a panela.';
-      status = LoadStatus.error;
+      if (!silent || status != LoadStatus.loaded) {
+        errorMessage = e is ApiException ? e.message : 'Não foi possível carregar a panela.';
+        status = LoadStatus.error;
+      }
     }
+    if (!_disposed) notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  // ---- Excluir despesa (HE01) ------------------------------------------
+
+  /// Id da despesa sendo excluída agora (spinner no botão do detalhe).
+  String? deletingExpenseId;
+
+  /// Panela finalizada não aceita exclusão (o backend devolve 400) — o
+  /// detalhe esconde o botão.
+  bool get canDeleteExpenses => !(group?.finalizado ?? false);
+
+  /// `DELETE /api/expenses/{id}` e recarrega a panela em silêncio (saldos,
+  /// acerto e totais recalculados pelo backend). Devolve `null` se deu certo
+  /// ou a mensagem de erro pra mostrar. Não existe endpoint de edição.
+  Future<String?> deleteExpense(GroupExpense expense) async {
+    if (deletingExpenseId != null) return null;
+    deletingExpenseId = expense.id;
     notifyListeners();
+    String? error;
+    try {
+      await _repository.deleteExpense(expense.id);
+      // O resumo de IA descrevia as contas antigas.
+      aiSummary = null;
+      await load(silent: true);
+    } catch (e) {
+      error = group?.finalizado == true
+          ? 'Esta panela está encerrada — as despesas não podem mais ser excluídas.'
+          : 'Não foi possível excluir a despesa. Tente de novo.';
+    } finally {
+      deletingExpenseId = null;
+      if (!_disposed) notifyListeners();
+    }
+    return error;
   }
 
   /// O planejamento não pode derrubar a tela inteira (é um complemento da
@@ -97,7 +145,9 @@ class GroupDetailViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> refresh() => load();
+  /// Com dado na tela (volta da Nova despesa/Planejamento) recarrega sem
+  /// piscar o spinner.
+  Future<void> refresh() => load(silent: status == LoadStatus.loaded);
 
   /// Pede o resumo em linguagem natural (`GET /api/ai/group/{id}/summary`).
   /// Só roda quando a pessoa toca "Gerar resumo" (custa uma chamada de IA).

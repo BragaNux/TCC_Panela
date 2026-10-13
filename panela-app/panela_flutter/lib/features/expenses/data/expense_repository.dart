@@ -22,7 +22,7 @@ class ExpenseRepository {
   /// [itemPlanejadoId] vincula a despesa a um envelope do planejamento
   /// (RF03) — precisa ser um item da mesma panela (400 caso contrário).
   /// Omitido do corpo quando nulo.
-  Future<void> createExpense({
+  Future<String?> createExpense({
     required String groupId,
     required String descricao,
     required double valor,
@@ -30,8 +30,8 @@ class ExpenseRepository {
     DateTime? data,
     List<ExpenseSplitInput>? splits,
     String? itemPlanejadoId,
-  }) {
-    return _client.post('/api/expenses', {
+  }) async {
+    final response = await _client.post('/api/expenses', {
       'groupId': groupId,
       'descricao': descricao,
       'valor': valor,
@@ -40,5 +40,7 @@ class ExpenseRepository {
       'splits': splits?.map((s) => s.toJson()).toList(),
       'itemPlanejadoId': ?itemPlanejadoId,
     });
+    // `Ok(new { e.Id, ... })` — o id permite desfazer um acerto (DELETE).
+    return response is Map<String, dynamic> ? response['id'] as String? : null;
   }
 }

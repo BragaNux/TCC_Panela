@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/disabled_reason.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
@@ -102,6 +103,7 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
         ),
         bottomNavigationBar: _Footer(
           enabled: viewModel.canSubmit,
+          disabledReason: viewModel.status == LoadStatus.loaded ? viewModel.disabledReason : null,
           loading: viewModel.submitting,
           onPressed: () => _submit(viewModel),
         ),
@@ -149,12 +151,18 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
       children: [
         ExpenseDescriptionCard(
           controller: _descricaoController,
-          descricao: viewModel.descricao,
+          activeCategory: viewModel.activeCategory,
           onChanged: viewModel.setDescricao,
-          onCategoryTap: (fillText) {
-            _descricaoController.text = fillText;
-            _descricaoController.selection = TextSelection.collapsed(offset: fillText.length);
-            viewModel.setDescricao(fillText);
+          onCategoryTap: (category) {
+            viewModel.chooseCategory(category.key);
+            // Só preenche a descrição se ela estiver vazia — não apaga o que
+            // a pessoa já escreveu.
+            if (_descricaoController.text.trim().isEmpty) {
+              final fillText = category.label;
+              _descricaoController.text = fillText;
+              _descricaoController.selection = TextSelection.collapsed(offset: fillText.length);
+              viewModel.setDescricao(fillText);
+            }
           },
         ),
         if (viewModel.hasPlanItems) ...[
@@ -189,9 +197,10 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.enabled, required this.loading, required this.onPressed});
+  const _Footer({required this.enabled, this.disabledReason, required this.loading, required this.onPressed});
 
   final bool enabled;
+  final String? disabledReason;
   final bool loading;
   final VoidCallback onPressed;
 
@@ -206,11 +215,17 @@ class _Footer extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: 16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
-          child: AppButton(
-            label: 'Salvar despesa',
-            height: 52,
-            loading: loading,
-            onPressed: enabled ? onPressed : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DisabledReason(reason: disabledReason),
+              AppButton(
+                label: 'Salvar despesa',
+                height: 52,
+                loading: loading,
+                onPressed: enabled ? onPressed : null,
+              ),
+            ],
           ),
         ),
       ),

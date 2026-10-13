@@ -107,7 +107,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final pagadorNome = context.read<AuthViewModel>().user?.nome ?? 'Você';
     final error = await viewModel.markAsPaid(pendencia, pagadorNome: pagadorNome);
     if (!mounted) return;
-    _snack(error ?? 'Pagamento registrado — ${pendencia.nome} já vê o acerto na panela.');
+    if (error != null) {
+      _snack(error);
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('Pagamento registrado — ${pendencia.nome} já vê o acerto na panela.'),
+        duration: const Duration(seconds: 6),
+        action: viewModel.lastSettlementExpenseId == null
+            ? null
+            : SnackBarAction(
+                label: 'Desfazer',
+                onPressed: () async {
+                  final undoError = await viewModel.undoLastSettlement();
+                  messenger.showSnackBar(SnackBar(content: Text(undoError ?? 'Pagamento desfeito.')));
+                },
+              ),
+      ),
+    );
   }
 
   @override

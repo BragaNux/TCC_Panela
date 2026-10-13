@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
+import 'expense_detail_sheet.dart';
 import 'expense_format.dart';
 
 /// Aba "Despesas" de `GroupDetailScreen` (1b): divisores de data + cartão
@@ -47,7 +48,10 @@ class GroupExpensesTab extends StatelessWidget {
             ),
           ),
           for (final expense in entry.value) ...[
-            AppCard(child: _ExpenseRow(viewModel: viewModel, expense: expense)),
+            AppCard(
+              onTap: () => showExpenseDetailSheet(context, viewModel: viewModel, expense: expense),
+              child: _ExpenseRow(viewModel: viewModel, expense: expense),
+            ),
             const SizedBox(height: 10),
           ],
           const SizedBox(height: 6),

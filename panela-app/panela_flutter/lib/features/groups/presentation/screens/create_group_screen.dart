@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/disabled_reason.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../friends/presentation/widgets/send_invite_dialog.dart';
 import '../viewmodels/create_group_viewmodel.dart';
@@ -145,6 +146,7 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
           summary: viewModel.summaryLabel,
           split: viewModel.splitLabel,
           enabled: viewModel.canSubmit,
+          disabledReason: viewModel.disabledReason,
           loading: viewModel.submitting,
           onPressed: () => _submit(viewModel),
         ),
@@ -160,6 +162,7 @@ class _Footer extends StatelessWidget {
     required this.summary,
     required this.split,
     required this.enabled,
+    this.disabledReason,
     required this.loading,
     required this.onPressed,
   });
@@ -167,6 +170,7 @@ class _Footer extends StatelessWidget {
   final String summary;
   final String split;
   final bool enabled;
+  final String? disabledReason;
   final bool loading;
   final VoidCallback onPressed;
 
@@ -204,6 +208,7 @@ class _Footer extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 11),
+              DisabledReason(reason: disabledReason),
               AppButton(
                 label: 'Abrir panela',
                 icon: LucideIcons.cookingPot,

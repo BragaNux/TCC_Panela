@@ -50,6 +50,10 @@ class MoneyText extends StatelessWidget {
     decimalDigits: 2,
   );
 
+  /// "R$ 1.110,00" — mesmo formato do widget, pra rótulos de texto (botões,
+  /// SnackBars) que não podem ser um `MoneyText`. Sempre sem sinal.
+  static String format(double value) => _formatter.format(value.abs());
+
   Color _resolveColor(AppColors colors) {
     switch (tone) {
       case MoneyTone.receber:

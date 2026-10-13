@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
+import '../../../../core/utils/spend_categories.dart';
 import '../../../groups/data/group_models.dart';
 import '../../../groups/data/group_repository.dart';
 import '../../../planning/data/plan_models.dart';
@@ -131,6 +132,22 @@ class AddExpenseViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Categoria (HE04) ----------------------------------------------------
+
+  /// Categoria escolhida à mão num chip (chave de `planCategories`). Só UI
+  /// local — o backend não guarda categoria de despesa.
+  String? chosenCategory;
+
+  void chooseCategory(String key) {
+    chosenCategory = chosenCategory == key ? null : key;
+    notifyListeners();
+  }
+
+  /// Chip destacado: o que a pessoa escolheu; senão a categoria do envelope
+  /// vinculado (sugestão); senão a inferida da descrição.
+  String? get activeCategory =>
+      chosenCategory ?? selectedItem?.categoria ?? categoryKeyForDescription(descricao);
+
   // ---- Campos simples --------------------------------------------------
 
   void setTotalValue(double value) {
@@ -222,6 +239,17 @@ class AddExpenseViewModel extends ChangeNotifier {
 
   bool get canSubmit =>
       descricao.trim().isNotEmpty && totalValue > 0.009 && members.isNotEmpty && closes && !submitting;
+
+  /// Por que "Salvar despesa" está desabilitado (HE11) — mostrado acima do
+  /// botão. `null` = pode salvar (ou já está salvando).
+  String? get disabledReason {
+    if (submitting) return null;
+    if (totalValue <= 0.009) return 'Informe o valor';
+    if (descricao.trim().isEmpty) return 'Escreva uma descrição';
+    if (members.isEmpty) return 'Ninguém na panela para dividir';
+    if (!closes) return 'A divisão ainda não fecha';
+    return null;
+  }
 
   /// Texto + cor do "restante" ao lado do título "Como dividir".
   ///

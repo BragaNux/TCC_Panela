@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/utils/pix_key.dart';
 import '../../../../core/widgets/app_input.dart';
 import '../viewmodels/profile_viewmodel.dart';
 
@@ -160,7 +161,7 @@ class _DialogActions extends StatelessWidget {
   const _DialogActions({required this.loading, required this.onSave, this.saveLabel = 'Salvar'});
 
   final bool loading;
-  final VoidCallback onSave;
+  final VoidCallback? onSave;
   final String saveLabel;
 
   @override
@@ -181,7 +182,7 @@ class _DialogActions extends StatelessWidget {
             label: saveLabel,
             height: 48,
             loading: loading,
-            onPressed: loading ? null : onSave,
+            onPressed: loading || onSave == null ? null : onSave,
           ),
         ),
       ],
@@ -283,13 +284,19 @@ class _EditPixDialogState extends State<_EditPixDialog> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    setState(() => _localError = null);
-    final chave = _chaveController.text.trim();
+  /// Validação ao vivo (HE03): tipo detectado + motivo do bloqueio.
+  PixKeyCheck get _check => checkPixKey(_chaveController.text);
 
+  Future<void> _submit() async {
+    final check = _check;
+    if (!check.isValid) return;
+    setState(() => _localError = null);
+
+    // Salva na forma canônica (CPF só dígitos, telefone +55DD…, e-mail
+    // minúsculo) — é o que vai no BR Code que os amigos copiam.
     final ok = await widget.viewModel.updateProfile(
       nome: widget.currentNome,
-      chavePix: chave.isEmpty ? null : chave,
+      chavePix: check.isEmpty ? null : check.normalized,
     );
     if (!mounted) return;
     if (ok) {
@@ -302,6 +309,18 @@ class _EditPixDialogState extends State<_EditPixDialog> {
   @override
   Widget build(BuildContext context) {
     final loading = widget.viewModel.savingProfile;
+    final check = _check;
+    final colors = context.colors;
+
+    // Inválida sem tipo reconhecido: só o motivo (abaixo), sem helper.
+    final String? helper;
+    if (check.isEmpty) {
+      helper = (widget.currentChavePix ?? '').trim().isEmpty
+          ? 'É por aqui que seus amigos te pagam'
+          : 'Deixe em branco para remover a chave';
+    } else {
+      helper = check.detectedLabel;
+    }
 
     return _DialogShell(
       icon: LucideIcons.qrCode,
@@ -311,12 +330,36 @@ class _EditPixDialogState extends State<_EditPixDialog> {
           label: 'Chave Pix',
           controller: _chaveController,
           prefixIcon: LucideIcons.qrCode,
-          hint: 'E-mail, telefone, CPF ou aleatória',
+          hint: 'E-mail, telefone, CPF, CNPJ ou aleatória',
+          // Sem `errorText` pro inválido: a borda vermelha a cada letra
+          // digitada assusta — o motivo aparece em texto abaixo.
           errorText: _localError,
-          helperText: _localError == null ? 'É por aqui que seus amigos te pagam' : null,
+          helperText: _localError == null ? helper : null,
+          onChanged: (_) => setState(() => _localError = null),
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
         ),
+        if (!check.isValid) ...[
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(LucideIcons.circleAlert, size: 14, color: colors.pagar),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  check.error!,
+                  style: AppTypography.body.copyWith(fontSize: 12.5, height: 1.35).on(colors.pagar),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 18),
-        _DialogActions(loading: loading, onSave: _submit),
+        _DialogActions(loading: loading, onSave: check.isValid ? _submit : null),
       ],
     );
   }

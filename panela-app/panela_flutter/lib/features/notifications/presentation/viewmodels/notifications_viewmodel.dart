@@ -101,7 +101,11 @@ class NotificationsViewModel extends ChangeNotifier {
   /// sem botões (achado do piloto). Nesses casos ela sai; se você já é
   /// membro, a frase diz isso. Convite pendente e os outros tipos passam
   /// intactos.
-  String displayMessage(AppNotification n) {
+  ///
+  /// Em toda mensagem, "grupo" vira "panela" (HE12 — `panelaWording`).
+  String displayMessage(AppNotification n) => panelaWording(_displayMessageRaw(n));
+
+  String _displayMessageRaw(AppNotification n) {
     if (n.kind != NotificationKind.groupInvite || isPendingInvite(n)) return n.message;
     final base = n.message.replaceFirst(_inviteInstruction, '').trimRight();
     final alreadyMember = n.groupId != null && memberGroupIds.contains(n.groupId);

@@ -13,7 +13,7 @@ import 'dashboard_format.dart';
 
 /// Um cartão da seção "Resolver agora" (1a): uma pendência entre você e uma
 /// pessoa numa panela. Quando **você deve**: "Copiar código Pix" (ou "Pedir a
-/// chave" sem Pix cadastrado) + botão `check` de marcar como pago. Quando
+/// chave" sem Pix cadastrado) + "Já paguei" (marca como pago). Quando
 /// **te devem**: "Lembrar".
 class PendingSettlementCard extends StatelessWidget {
   const PendingSettlementCard({
@@ -130,7 +130,7 @@ class PendingSettlementCard extends StatelessWidget {
                         ),
                 ),
                 const SizedBox(width: 8),
-                _CheckButton(
+                _PaidButton(
                   busy: busy,
                   disabledReason: markPaidDisabledReason,
                   onTap: busy ? null : onMarkPaid,
@@ -156,7 +156,7 @@ class PendingSettlementCard extends StatelessWidget {
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(
-                      'Código copiado — marque como pago quando enviar',
+                      'Código copiado — toque em "Já paguei" quando enviar',
                       style: AppTypography.listRowName.copyWith(fontSize: 12.5).on(colors.receber),
                     ),
                   ),
@@ -170,9 +170,10 @@ class PendingSettlementCard extends StatelessWidget {
   }
 }
 
-/// Botão 44×44 outline com `check` ("marcar como pago").
-class _CheckButton extends StatelessWidget {
-  const _CheckButton({required this.busy, required this.disabledReason, required this.onTap});
+/// "Já paguei" (HE02: antes era um ✓ solto, sem rótulo, colado no botão
+/// primário) — outline 44 com texto, abre a confirmação do acerto.
+class _PaidButton extends StatelessWidget {
+  const _PaidButton({required this.busy, required this.disabledReason, required this.onTap});
 
   final bool busy;
   final String? disabledReason;
@@ -180,40 +181,22 @@ class _CheckButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final dimmed = busy || disabledReason != null;
-
-    final button = SizedBox(
-      width: 44,
-      height: 44,
-      child: Material(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: colors.lineStrong),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: busy
-                ? Center(
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: colors.receber),
-                    ),
-                  )
-                : Icon(LucideIcons.check, size: 17, color: colors.textBody),
-          ),
-        ),
+    final dimmed = disabledReason != null;
+    final button = Opacity(
+      opacity: dimmed ? 0.45 : 1,
+      child: AppButton(
+        label: 'Já paguei',
+        variant: AppButtonVariant.outline,
+        height: 44,
+        expand: false,
+        loading: busy,
+        // Desabilitado "por motivo" ainda recebe o toque, pra quem chamou
+        // explicar num SnackBar.
+        onPressed: onTap,
       ),
     );
-
-    final child = Opacity(opacity: dimmed ? 0.45 : 1, child: button);
-    // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
-    return Tooltip(message: disabledReason ?? 'Marcar como pago', child: child);
+    if (disabledReason == null) return button;
+    return Tooltip(message: disabledReason, child: button);
   }
 }
 

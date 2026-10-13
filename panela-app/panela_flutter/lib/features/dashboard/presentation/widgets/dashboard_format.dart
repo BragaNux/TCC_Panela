@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../../../../core/utils/pix_key.dart';
+
 /// Saudação do header do Início pela hora local: "Bom dia," até 11h59,
 /// "Boa tarde," até 17h59, "Boa noite," depois.
 String greetingFor(DateTime now) {
@@ -16,16 +18,21 @@ final _brl = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$', decimalDigits
 String formatBrl(double value) => _brl.format(value.abs());
 
 /// "6 pessoas · 4 despesas" do cartão de panela aberta.
-String formatGroupMeta({required int pessoas, required int despesas}) {
+String formatGroupMeta({required int pessoas, required int despesas, int pendentes = 0}) {
   final p = pessoas == 1 ? '1 pessoa' : '$pessoas pessoas';
   final d = despesas == 1 ? '1 despesa' : '$despesas despesas';
-  return '$p · $d';
+  if (pendentes <= 0) return '$p · $d';
+  final c = pendentes == 1 ? '1 convite pendente' : '$pendentes convites pendentes';
+  return '$p · $d · $c';
 }
 
 /// Chave Pix encurtada pra caber num sub de linha ou num `SnackBar`
 /// ("bruna.lima@exem…") — chaves curtas passam inteiras.
 String shortPixKey(String chave, {int max = 18}) {
-  final key = chave.trim();
+  // Forma legível (CPF com pontos, telefone com DDD entre parênteses); o
+  // "+55 " sai quando não cabe — o DDD já deixa claro que é telefone.
+  var key = displayPixKey(chave);
+  if (key.length > max && key.startsWith('+55 ')) key = key.substring(4);
   if (key.length <= max) return key;
   return '${key.substring(0, max - 1)}…';
 }

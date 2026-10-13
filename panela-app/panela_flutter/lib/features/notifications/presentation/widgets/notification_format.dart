@@ -116,3 +116,56 @@ TimeBucket bucketFor(DateTime createdAt, DateTime now) {
   if (daysAgo < 7) return TimeBucket.estaSemana;
   return TimeBucket.antes;
 }
+
+/// HE12 da avaliação heurística: o backend escreve "grupo" nas mensagens
+/// ("convidou você para o grupo 'X'", "entrou no grupo 'X'", "Grupo 'X' foi
+/// finalizado"), e o resto do app diz "panela". Troca só **fora** das aspas
+/// (o nome da panela pode conter "grupo") e acerta o gênero nos casos
+/// simples ("o grupo" → "a panela", "no grupo" → "na panela", "foi
+/// finalizado" → "foi finalizada" quando o sujeito é a panela).
+String panelaWording(String message) {
+  final parts = message.split("'");
+  for (var i = 0; i < parts.length; i += 2) {
+    parts[i] = _swapGrupo(parts[i]);
+  }
+  var out = parts.join("'");
+  out = out.replaceFirstMapped(
+    RegExp(r"^(Panela '[^']*' foi )finalizado\b"),
+    (m) => '${m[1]}finalizada',
+  );
+  return out;
+}
+
+const _grupoSwaps = <String, String>{
+  'dos grupos': 'das panelas',
+  'nos grupos': 'nas panelas',
+  'os grupos': 'as panelas',
+  'do grupo': 'da panela',
+  'no grupo': 'na panela',
+  'ao grupo': 'à panela',
+  'pelo grupo': 'pela panela',
+  'deste grupo': 'desta panela',
+  'neste grupo': 'nesta panela',
+  'este grupo': 'esta panela',
+  'desse grupo': 'dessa panela',
+  'nesse grupo': 'nessa panela',
+  'esse grupo': 'essa panela',
+  'um grupo': 'uma panela',
+  'o grupo': 'a panela',
+  'grupos': 'panelas',
+  'grupo': 'panela',
+};
+
+String _swapGrupo(String text) {
+  if (!text.toLowerCase().contains('grupo')) return text;
+  final pattern = RegExp(
+    r'\b(' + _grupoSwaps.keys.map(RegExp.escape).join('|') + r')\b',
+    caseSensitive: false,
+  );
+  return text.replaceAllMapped(pattern, (m) {
+    final found = m[0]!;
+    final replacement = _grupoSwaps[found.toLowerCase()]!;
+    final capitalized = found[0] != found[0].toLowerCase();
+    return capitalized ? replacement[0].toUpperCase() + replacement.substring(1) : replacement;
+  });
+}

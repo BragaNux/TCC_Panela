@@ -76,6 +76,26 @@ class DashboardViewModel extends ChangeNotifier {
   String? settlingKey;
   String? actionError;
 
+  /// Id da despesa de acerto criada pelo último "Já paguei" (o `POST
+  /// /api/expenses` devolve o id) — o acerto é uma despesa comum, então
+  /// "Desfazer" é um `DELETE` nela. `null` = nada a desfazer.
+  String? lastSettlementExpenseId;
+
+  /// Desfaz o último acerto (HE02): `DELETE /api/expenses/{id}` + recarga
+  /// silenciosa. Devolve `null` se deu certo ou a mensagem de erro.
+  Future<String?> undoLastSettlement() async {
+    final id = lastSettlementExpenseId;
+    if (id == null) return 'Nada para desfazer.';
+    lastSettlementExpenseId = null;
+    try {
+      await _groupRepository.deleteExpense(id);
+      await load(silent: true);
+      return null;
+    } catch (_) {
+      return 'Não foi possível desfazer o pagamento.';
+    }
+  }
+
   List<Pendencia> get pendencias => summary.pendencias;
   bool get hasPendencias => pendencias.isNotEmpty;
   bool get hasUnread => unreadCount > 0;
@@ -165,6 +185,7 @@ class DashboardViewModel extends ChangeNotifier {
         return OpenGroupSummary(
           group: group,
           activeMemberCount: members.where((m) => m.isActive).length,
+          pendingInviteCount: members.where((m) => m.isPending).length,
           expenseCount: expenses.length,
           total: sumExpenses(expenses),
           saldoUsuario: balances[currentUserId] ?? 0,
@@ -246,10 +267,11 @@ class DashboardViewModel extends ChangeNotifier {
 
     settlingKey = pendencia.key;
     actionError = null;
+    lastSettlementExpenseId = null;
     notifyListeners();
 
     try {
-      await _expenseRepository.createExpense(
+      lastSettlementExpenseId = await _expenseRepository.createExpense(
         groupId: resolution.group!.id,
         descricao: 'Acerto Pix → ${pendencia.nome}',
         valor: pendencia.valor,

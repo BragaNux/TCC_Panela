@@ -88,6 +88,7 @@ class OpenGroupSummary {
   const OpenGroupSummary({
     required this.group,
     required this.activeMemberCount,
+    this.pendingInviteCount = 0,
     required this.expenseCount,
     required this.total,
     required this.saldoUsuario,
@@ -99,6 +100,10 @@ class OpenGroupSummary {
   /// Só membros com `status == 1` (Active) — `GET .../members` agora inclui
   /// convidados pendentes (`status: 0`), que não contam como "pessoas".
   final int activeMemberCount;
+
+  /// Convidados que ainda não aceitaram (`status == 0`) — aparecem como
+  /// "· N convite(s) pendente(s)" no cartão do Início.
+  final int pendingInviteCount;
   final int expenseCount;
   final double total;
 

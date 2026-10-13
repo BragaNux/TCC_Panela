@@ -1,38 +1,7 @@
-import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Uma das 7 categorias fixas de item planejado (`PlanService.CategoriasValidas`).
-class PlanCategory {
-  const PlanCategory({required this.key, required this.label, required this.icon});
-
-  /// Valor exato que o backend aceita (`comida`, `bebida`, ...).
-  final String key;
-  final String label;
-  final IconData icon;
-}
-
-/// Mapeamento categoria → rótulo/ícone. As três primeiras reusam os mesmos
-/// ícones dos chips de "Nova despesa" (1c) e da inferência por palavra-chave
-/// de `expense_format.dart` (`beef`/`cupSoda`/`shoppingBasket`), pra não
-/// existir uma segunda taxonomia visual no app.
-const planCategories = [
-  PlanCategory(key: 'comida', label: 'Comida', icon: LucideIcons.beef),
-  PlanCategory(key: 'bebida', label: 'Bebida', icon: LucideIcons.cupSoda),
-  PlanCategory(key: 'mercado', label: 'Mercado', icon: LucideIcons.shoppingBasket),
-  PlanCategory(key: 'transporte', label: 'Transporte', icon: LucideIcons.car),
-  PlanCategory(key: 'hospedagem', label: 'Hospedagem', icon: LucideIcons.bedDouble),
-  PlanCategory(key: 'ingresso', label: 'Ingresso', icon: LucideIcons.ticket),
-  PlanCategory(key: 'outros', label: 'Outros', icon: LucideIcons.package),
-];
-
-/// Categoria pela chave da API; qualquer valor desconhecido cai em "Outros".
-PlanCategory planCategoryFor(String key) {
-  final k = key.trim().toLowerCase();
-  for (final c in planCategories) {
-    if (c.key == k) return c;
-  }
-  return planCategories.last;
-}
+// As 7 categorias moram em `core/utils/spend_categories.dart` (lista única
+// do app, compartilhada com a Nova despesa — HE04).
+export '../../../../core/utils/spend_categories.dart';
 
 const _months = [
   'janeiro',

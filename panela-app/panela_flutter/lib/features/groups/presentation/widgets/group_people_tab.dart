@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/list_row.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/utils/pix_key.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 
@@ -105,8 +106,9 @@ class _MemberRow extends StatelessWidget {
     late final String subtitle;
     late final Color subtitleColor;
     if (member.temChavePix) {
-      subtitle = isYou ? 'Pix: ${member.chavePix}' : 'Pix cadastrado';
-      subtitleColor = colors.receber;
+      subtitle = isYou ? 'Pix: ${displayPixKey(member.chavePix!)}' : 'Pix cadastrado';
+      // HE14: ter chave é informação neutra, não "a receber".
+      subtitleColor = colors.textMuted;
     } else {
       subtitle = 'Sem chave Pix';
       subtitleColor = colors.pagar;

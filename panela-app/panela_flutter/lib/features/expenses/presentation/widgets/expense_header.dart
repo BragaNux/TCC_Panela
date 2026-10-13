@@ -48,16 +48,19 @@ class ExpenseHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 40,
-                height: 40,
-                child: Material(
-                  color: colors.inkAlt,
-                  borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-                  child: InkWell(
+              Tooltip(
+                message: 'Fechar',
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Material(
+                    color: colors.inkAlt,
                     borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-                    onTap: onClose,
-                    child: const Icon(LucideIcons.x, size: 18, color: Color(0xFFD9D6CB)),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+                      onTap: onClose,
+                      child: const Icon(LucideIcons.x, size: 18, color: Color(0xFFD9D6CB)),
+                    ),
                   ),
                 ),
               ),
@@ -103,20 +106,37 @@ class ExpenseHeader extends StatelessWidget {
                     ),
                   ),
                   IntrinsicWidth(
-                    child: TextField(
-                      controller: totalController,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: const [MoneyInputFormatter()],
-                      onChanged: onTotalChanged,
-                      style: AppTypography.moneyInputHero.on(colors.textOnInk),
-                      cursorColor: _kAccentOnInk,
-                      textAlign: TextAlign.left,
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        isCollapsed: true,
-                        hintText: '0,00',
-                        hintStyle: AppTypography.moneyInputHero.on(colors.mutedOnInk),
+                    // Ao sair do campo, "90" vira "90,00" — confirma que o valor foi
+                    // lido em reais (validação pós-piloto, lote C).
+                    child: Focus(
+                      skipTraversal: true,
+                      canRequestFocus: false,
+                      onFocusChange: (hasFocus) {
+                        if (hasFocus) return;
+                        final value = parseMoneyInput(totalController.text);
+                        if (value <= 0) return;
+                        final formatted = formatMoneyInput(value);
+                        if (formatted == totalController.text) return;
+                        totalController.value = TextEditingValue(
+                          text: formatted,
+                          selection: TextSelection.collapsed(offset: formatted.length),
+                        );
+                      },
+                      child: TextField(
+                        controller: totalController,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: const [MoneyInputFormatter()],
+                        onChanged: onTotalChanged,
+                        style: AppTypography.moneyInputHero.on(colors.textOnInk),
+                        cursorColor: _kAccentOnInk,
+                        textAlign: TextAlign.left,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          isCollapsed: true,
+                          hintText: '0,00',
+                          hintStyle: AppTypography.moneyInputHero.on(colors.mutedOnInk),
+                        ),
                       ),
                     ),
                   ),
@@ -140,10 +160,7 @@ class ExpenseHeader extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text('Pago por ', style: AppTypography.listRowSub.on(colors.mutedOnInk)),
-              Text(
-                'você',
-                style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk),
-              ),
+              Text('você', style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk)),
             ],
           ),
         ],

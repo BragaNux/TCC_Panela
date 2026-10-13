@@ -56,7 +56,11 @@ class OpenGroupCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      formatGroupMeta(pessoas: summary.activeMemberCount, despesas: summary.expenseCount),
+                      formatGroupMeta(
+                        pessoas: summary.activeMemberCount,
+                        despesas: summary.expenseCount,
+                        pendentes: summary.pendingInviteCount,
+                      ),
                       style: AppTypography.metaSmall.copyWith(fontSize: 12).on(colors.textMuted),
                     ),
                   ],

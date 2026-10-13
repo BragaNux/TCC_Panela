@@ -108,6 +108,9 @@ class CreateGroupViewModel extends ChangeNotifier {
   /// opcional; a lista de amigos pode até ter falhado).
   bool get canSubmit => nome.trim().isNotEmpty && !submitting;
 
+  /// Por que "Abrir panela" está desabilitado (HE11). `null` = pode abrir.
+  String? get disabledReason => !submitting && nome.trim().isEmpty ? 'Dê um nome para a panela' : null;
+
   /// `POST /api/groups`. Devolve a panela criada (pra tela navegar direto
   /// pra `GroupDetailScreen`) ou `null` em erro — a mensagem fica em
   /// [submitError].
