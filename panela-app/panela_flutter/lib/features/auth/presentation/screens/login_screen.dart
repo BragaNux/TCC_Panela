@@ -117,8 +117,25 @@ class _LoginScreenState extends State<LoginScreen> {
               Container(
                 width: double.infinity,
                 decoration: colors.inkHeader,
+                clipBehavior: Clip.hardEdge,
                 padding: EdgeInsets.fromLTRB(28, topInset + (keyboardOpen ? 14 : 52), 28, keyboardOpen ? 16 : 30),
-                child: Column(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Marca grande e apagada no canto: dá textura ao bloco escuro
+                    // sem competir com o texto (o fundo liso parecia vazio).
+                    if (!keyboardOpen)
+                      Positioned(
+                        right: -70,
+                        bottom: -60,
+                        child: IgnorePointer(
+                          child: Opacity(
+                            opacity: 0.08,
+                            child: Image.asset('assets/images/panela_icon_sem_fundo_sem_escrita.png', width: 240, height: 240),
+                          ),
+                        ),
+                      ),
+                    Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Image.asset(
@@ -140,6 +157,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ],
                 ),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
@@ -151,6 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (!isLogin) ...[
                       AppInput(
                         label: 'Nome completo',
+                        hint: 'Como seus amigos te chamam',
                         controller: _nomeController,
                         textInputAction: TextInputAction.next,
                         scrollPadding: _fieldScrollPadding,
@@ -159,6 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     AppInput(
                       label: 'E-mail',
+                      hint: 'voce@email.com',
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       prefixIcon: LucideIcons.mail,
@@ -168,6 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 14),
                     AppInput(
                       label: 'Senha',
+                      hint: isLogin ? 'Sua senha' : 'Mínimo de 6 caracteres',
                       controller: _passwordController,
                       obscureText: true,
                       prefixIcon: LucideIcons.lock,
