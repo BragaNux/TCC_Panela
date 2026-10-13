@@ -156,7 +156,8 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(controller.text, '600');
     expect(last, '600');
-    expect(find.text('Pago por '), findsOneWidget);
+    expect(find.text('Pago por você', findRichText: true), findsOneWidget);
+    expect(find.text('Ler cupom'), findsOneWidget);
   });
 
   testWidgets('Planejamento: "ainda não reservado", "Reservar valor" e aviso sem descrição', (tester) async {

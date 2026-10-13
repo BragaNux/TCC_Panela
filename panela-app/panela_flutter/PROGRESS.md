@@ -1944,7 +1944,8 @@ troca seca.
 - *Nova despesa*: agora modal; esqueleto e `EmptyState` de erro; chips de
   categoria e envelope e o segmentado Igual/Porcentagem/Valor fixo com
   cross-fade; **faixa dos chips com 44 px** (chip de 34 centralizado, tocar
-  logo acima ou abaixo também escolhe). O botão "ler cupom" não foi criado.
+  logo acima ou abaixo também escolhe). O botão "Ler cupom" veio depois (ver
+  "Ler cupom" no fim do arquivo).
 - *Nova panela*: amigos carregando viram 2 linhas-fantasma em vez do
   spinner; checkbox com tokens de motion.
 - *Planejamento*: carregando mostra o header real ("Planejamento" + voltar)
@@ -1984,3 +1985,105 @@ troca seca.
 - O Gboard do emulador está flutuante e aparece nas capturas com o teclado
   aberto (é do IME); o campo do diálogo da chave Pix não tem autofoco, então
   a automação precisa tocar no campo antes de digitar.
+
+## Ler cupom
+
+Foto do cupom/nota fiscal preenche a **Nova despesa** (1c) com IA. Backend
+(só leitura daqui): `POST /api/ai/group/{groupId}/receipt`, multipart campo
+`file` (JPEG/PNG/WebP até 5 MB, tipo detectado pelos bytes), devolve
+`LeituraCupomDto` (`descricao`, `valor` = total pago já com desconto, `data`
+"yyyy-MM-dd" ou null, `categoria` = uma das 7 chaves de `planCategories`,
+`itens[]`, `confianca` alta/media/baixa, `fonte`). Não grava nada nem guarda a
+foto. `flutter analyze` limpo, `flutter test` com **223** testes (204 + 19 em
+`test/receipt_scan_test.dart`). **Validado no emulador** (Pixel 10 Pro) contra
+a API local com chave de IA, cenário `teste-usabilidade.mjs reset`; capturas em
+`imagens/testes_realizados_pela_ia/ler_cupom/`.
+
+**Código**:
+- `expenses/data/receipt_models.dart` (`ReceiptReading`, `ReceiptItem`,
+  `ReceiptConfidence`, `parseReceiptDate`: data inválida ou "2026-02-31" vira
+  null; confiança desconhecida vira `baixa`).
+- `expenses/data/receipt_repository.dart` (`ReceiptRepository.readReceipt`):
+  `http.MultipartRequest` + `TokenStorage`, como `ProfileRepository.uploadPhoto`.
+  **Um `http.Client` por leitura** (`clientFactory`): "Cancelar" completa um
+  `Future` que fecha esse cliente e aborta o envio (`ReceiptCancelled`).
+  Timeout de 60 s. Erro = `ApiException` com `statusCode`; rede/timeout sem
+  status.
+- `AddExpenseViewModel`: `receiptStatus` (`idle|reading|done|error`),
+  `receiptPhoto` (bytes só para a miniatura), `receipt`, `receiptError`;
+  `scanReceipt(bytes)` **não aplica** a leitura, só guarda; `applyReceipt(
+  overwrite:)` preenche valor, descrição e `chosenCategory` (com `overwrite:
+  false` só os campos vazios; a categoria acompanha a descrição);
+  `receiptNeedsOverwriteConfirmation` (há valor/descrição **diferentes** do
+  que o último cupom aplicou: ler um segundo cupom sem ter mexido não
+  pergunta); `cancelReceipt`, `clearReceipt` (tira o cartão e a data, mantém
+  os campos); `expenseDate` vai em `POST /api/expenses` (`data`) enquanto o
+  cartão "Lido do cupom" estiver na tela. Mensagens: 422/400/403/404 = a do
+  backend; 503 = "Leitura de cupom indisponível no momento."; 502, outros 5xx
+  e rede = "Não deu pra ler agora. Tente de novo."; foto > 5 MB nem é enviada.
+  `clock` injetável (data no futuro é ignorada).
+- `expense_header.dart`: botão "Ler cupom" (`scanText`, `inkAlt` + borda
+  `mutedOnInk` 35%, 40 px, desabilitado a 50% durante a leitura) à direita de
+  "Pago por você", que virou um `Text.rich` encolhível (reticências).
+- `widgets/receipt_sheets.dart`: `showReceiptSourceSheet` ("Tirar foto" /
+  "Escolher da galeria" + linha LGPD com `shieldCheck`),
+  `confirmReceiptOverwrite` ("Usar os dados do cupom?" com o resumo do cupom;
+  "Usar dados do cupom" `dark` / "Manter o que digitei" outline),
+  `showReceiptPhoto` (foto com `InteractiveViewer`), `shrinkReceiptImage`.
+- `widgets/receipt_card.dart`: `ReceiptCard` no topo do formulário, visual de
+  bloco de IA (tracejado, `sparkles` em `ia`, sem verde). Lendo: miniatura +
+  "Lendo o cupom…" + `Skeleton` + "Cancelar". Pronto: "Lido do cupom",
+  descrição, "Compra em dd/mm/aaaa · N itens", "Confiança X", faixa `pagarBg`
+  "Confira os valores antes de salvar." quando média/baixa, "Ver os N itens"
+  recolhível (`AnimatedSize` + chevron girando) com "Total pago", "x" remove a
+  leitura, tocar a miniatura amplia. Erro: ícone `pagar`, mensagem, "Tentar
+  outra foto". Troca de estado com `AnimatedSize` + `AnimatedSwitcher`, tudo
+  via `AppMotion.durationOf` (zero com reduzir movimento).
+- Tela: `_scanReceipt` = tira o foco → sheet → `pickImage(maxWidth: 1600,
+  imageQuality: 80)` → `shrinkReceiptImage` → `scanReceipt` → (confirmação se
+  preciso) → `applyReceipt` → `_syncFieldsFrom` (os `TextEditingController`
+  são da tela). **Nada é salvo automaticamente.**
+
+**Decisões**:
+- A pergunta de sobrescrita vem **depois** da leitura (mostrando o que o
+  cupom diz), não antes de tirar a foto.
+- Data: a tela não tem campo de data, então a do cupom só aparece no cartão e
+  vai no payload como **meio-dia local convertido para UTC** (meia-noite UTC
+  viraria o dia anterior em Brasília). Sem cartão (removido/cancelado), sem
+  `data` (o backend usa agora). A aba Despesas agrupa a despesa no dia do
+  cupom ("SEGUNDA, 12 DE OUTUBRO").
+- Compressão: `imageQuality` não vale para PNG; se ainda passar de 5 MB, o
+  `dart:ui` reduz a largura (1200/900/700) e recodifica em PNG (é o único
+  codificador sem pacote novo). Se nada adiantar, o viewmodel avisa.
+- Câmera via `image_picker` usa o app de câmera do sistema por intent: **sem**
+  permissão `CAMERA` no manifesto (declarar obrigaria pedir em tempo de
+  execução). Não tratamos `retrieveLostData` (Android matando a activity
+  durante a câmera): no pior caso a pessoa tira a foto de novo.
+
+**Validação no emulador** (capturas `01`..`15`): botão no header; sheet com a
+linha LGPD; galeria → "Lendo o cupom…" com miniatura e esqueleto → **R$ 210,00**
+(não 223,24), "Supermercado Bom Preço", chip Mercado, "Compra em 12/10/2026 · 7
+itens", confiança alta, divisão 70/70/70 "dividido certinho"; itens expandidos
+batendo com o cupom + "Total pago R$ 210,00"; foto ampliada; editar a descrição
+e ler de novo → diálogo → "Manter o que digitei" manteve "… do sitio"; salvar →
+aba Despesas com a despesa em 12/10 e `GET /api/expenses/group/{id}` com
+`date: 2026-10-12T12:00:00Z` (emulador em UTC); câmera (cena virtual) → 422
+"Não consegui ler um valor nesse cupom…" + "Tentar outra foto"; "Cancelar" no
+meio da leitura → cartão some, campos ficam, nenhuma resposta tardia aparece.
+Depois: Sair, `reset`, app no Login em tema claro. Não vi o cartão no tema
+escuro (só tokens de tema, mesmo padrão do bloco de IA da 1b).
+
+**Armadilhas**:
+- **Seletor de fotos do Android 13+** ordena por data da foto: o
+  `cupom_exemplo.png` empurrado por `adb push` ficou lá embaixo, atrás de
+  screenshots antigos. `adb shell touch` no arquivo + `MEDIA_SCANNER_SCAN_FILE`
+  põe ele no topo. O seletor abre em modo de seleção: tocar a foto e depois o
+  botão de confirmar (canto inferior direito).
+- **`screencap` em `/sdcard/` entra na galeria** (o media scanner indexa) e
+  polui o seletor. Capturar em `/data/local/tmp/`.
+- `adb pull` com destino `"$OUT\$1.png"` no Bash gerou um arquivo chamado
+  literalmente `ler_cupom$1.png`; use barras normais (`C:/…/$1.png`).
+- `find.text('Pago por ')` deixou de achar o texto depois do `Text.rich`:
+  o teste agora usa `find.text('Pago por você', findRichText: true)`.
+- O `cupom_exemplo.png` continua em `/sdcard/Pictures/` no emulador (útil pra
+  demonstrar).

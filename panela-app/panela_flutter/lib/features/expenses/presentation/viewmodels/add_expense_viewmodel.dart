@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
@@ -10,6 +12,8 @@ import '../../../planning/data/plan_models.dart';
 import '../../../planning/data/plan_repository.dart';
 import '../../data/expense_models.dart';
 import '../../data/expense_repository.dart';
+import '../../data/receipt_models.dart';
+import '../../data/receipt_repository.dart';
 
 /// As 3 opções do segmented "Como dividir" (1c).
 enum SplitMode { igual, porcentagem, valorFixo }
@@ -18,6 +22,10 @@ enum SplitMode { igual, porcentagem, valorFixo }
 /// verde (`receber`) quando a divisão fecha com o total, `pagar` quando
 /// falta ou passou, neutro (sem texto) enquanto não há valor.
 enum RestanteTone { receber, pagar, neutral }
+
+/// Estado do "Ler cupom": nada, lendo (com a miniatura e "Cancelar"),
+/// leitura pronta (cartão "Lido do cupom") ou erro (com "Tentar outra foto").
+enum ReceiptScanStatus { idle, reading, done, error }
 
 class RestanteInfo {
   const RestanteInfo({required this.label, required this.tone});
@@ -42,9 +50,13 @@ class AddExpenseViewModel extends ChangeNotifier {
     ExpenseRepository? expenseRepository,
     GroupRepository? groupRepository,
     PlanRepository? planRepository,
+    ReceiptRepository? receiptRepository,
+    DateTime Function()? clock,
   })  : _expenseRepository = expenseRepository ?? ExpenseRepository(),
         _groupRepository = groupRepository ?? GroupRepository(),
-        _planRepository = planRepository ?? PlanRepository() {
+        _planRepository = planRepository ?? PlanRepository(),
+        _receiptRepository = receiptRepository ?? ReceiptRepository(),
+        _clock = clock ?? DateTime.now {
     load();
   }
 
@@ -54,6 +66,8 @@ class AddExpenseViewModel extends ChangeNotifier {
   final ExpenseRepository _expenseRepository;
   final GroupRepository _groupRepository;
   final PlanRepository _planRepository;
+  final ReceiptRepository _receiptRepository;
+  final DateTime Function() _clock;
 
   static final _moneyFormatter = NumberFormat.currency(
     locale: 'pt_BR',
@@ -327,6 +341,7 @@ class AddExpenseViewModel extends ChangeNotifier {
         descricao: descricao.trim(),
         valor: totalValue,
         pagadorNome: currentUserName,
+        data: expenseDate,
         splits: _buildSplits(),
         itemPlanejadoId: selectedItemId,
       );
@@ -341,5 +356,167 @@ class AddExpenseViewModel extends ChangeNotifier {
       submitting = false;
       notifyListeners();
     }
+  }
+
+  // ---- Ler cupom -----------------------------------------------------------
+
+  ReceiptScanStatus receiptStatus = ReceiptScanStatus.idle;
+
+  /// Bytes da foto enviada (já comprimida), só para a miniatura.
+  Uint8List? receiptPhoto;
+  ReceiptReading? receipt;
+  String? receiptError;
+
+  /// Cada leitura ganha um número; resposta de uma leitura cancelada ou
+  /// substituída por outra é ignorada.
+  int _scanSeq = 0;
+  Completer<void>? _receiptCancel;
+
+  /// O que a última leitura aplicada pôs nos campos: se a pessoa não mexeu
+  /// depois, ler outro cupom pode sobrescrever sem perguntar.
+  double? _appliedTotal;
+  String? _appliedDescricao;
+
+  bool get readingReceipt => receiptStatus == ReceiptScanStatus.reading;
+
+  /// A data do cupom só vale se não estiver no futuro (leitura errada da IA).
+  bool get receiptDateUsable {
+    final d = receipt?.data;
+    if (d == null) return false;
+    final now = _clock();
+    return !d.isAfter(DateTime(now.year, now.month, now.day));
+  }
+
+  /// Data enviada em `POST /api/expenses`: a do cupom (meio-dia local, em
+  /// UTC, para não virar o dia anterior no fuso de Brasília) enquanto o
+  /// cartão "Lido do cupom" estiver na tela; senão `null` (o backend usa
+  /// "agora").
+  DateTime? get expenseDate {
+    if (receiptStatus != ReceiptScanStatus.done || !receiptDateUsable) return null;
+    final d = receipt!.data!;
+    return DateTime(d.year, d.month, d.day, 12).toUtc();
+  }
+
+  /// A pessoa já digitou valor ou descrição (diferentes do que o último
+  /// cupom preencheu): aplicar uma leitura nova precisa perguntar antes.
+  bool get receiptNeedsOverwriteConfirmation {
+    if (!hasUnsavedInput) return false;
+    final sameAsApplied = _appliedTotal != null &&
+        (totalValue - _appliedTotal!).abs() < 0.005 &&
+        descricao == _appliedDescricao;
+    return !sameAsApplied;
+  }
+
+  /// Envia a foto para a IA. Devolve a leitura (ainda **não** aplicada nos
+  /// campos, ver [applyReceipt]) ou `null` se deu erro ou foi cancelada.
+  Future<ReceiptReading?> scanReceipt(Uint8List bytes, {String filename = 'cupom.jpg'}) async {
+    if (!(_receiptCancel?.isCompleted ?? true)) _receiptCancel!.complete();
+    final seq = ++_scanSeq;
+    receiptPhoto = bytes;
+    receipt = null;
+    receiptError = null;
+
+    if (bytes.length > ReceiptRepository.maxBytes) {
+      receiptStatus = ReceiptScanStatus.error;
+      receiptError = 'A foto ficou grande demais (máximo 5 MB). Tente outra foto.';
+      notifyListeners();
+      return null;
+    }
+
+    final cancel = Completer<void>();
+    _receiptCancel = cancel;
+    receiptStatus = ReceiptScanStatus.reading;
+    notifyListeners();
+
+    try {
+      final reading = await _receiptRepository.readReceipt(
+        groupId: groupId,
+        bytes: bytes,
+        filename: filename,
+        cancel: cancel.future,
+      );
+      if (seq != _scanSeq) return null;
+      receipt = reading;
+      receiptStatus = ReceiptScanStatus.done;
+      return reading;
+    } on ReceiptCancelled {
+      return null;
+    } on ApiException catch (e) {
+      if (seq != _scanSeq) return null;
+      receiptError = receiptErrorMessage(e);
+      receiptStatus = ReceiptScanStatus.error;
+      return null;
+    } catch (_) {
+      if (seq != _scanSeq) return null;
+      receiptError = receiptRetryMessage;
+      receiptStatus = ReceiptScanStatus.error;
+      return null;
+    } finally {
+      if (seq == _scanSeq && !_disposed) {
+        _receiptCancel = null;
+        notifyListeners();
+      }
+    }
+  }
+
+  static const receiptRetryMessage = 'Não deu pra ler agora. Tente de novo.';
+
+  /// Mensagem amigável por status: 422 (não leu o valor) e 400/403/404 usam
+  /// a mensagem de negócio do backend; 503 = sem chave de IA; 502, outros
+  /// 5xx e falha de rede (sem status) = tentar de novo.
+  static String receiptErrorMessage(ApiException e) {
+    final status = e.statusCode;
+    if (status == 503) return 'Leitura de cupom indisponível no momento.';
+    if (status == null || status >= 500) return receiptRetryMessage;
+    return e.message;
+  }
+
+  /// "Cancelar" enquanto lê: aborta o envio e volta ao formulário como
+  /// estava.
+  void cancelReceipt() {
+    if (!readingReceipt) return;
+    _scanSeq++;
+    if (!(_receiptCancel?.isCompleted ?? true)) _receiptCancel!.complete();
+    _receiptCancel = null;
+    clearReceipt();
+  }
+
+  /// Tira o cartão do cupom (e a data dele do payload); os campos ficam como
+  /// estão.
+  void clearReceipt() {
+    receiptStatus = ReceiptScanStatus.idle;
+    receiptPhoto = null;
+    receipt = null;
+    receiptError = null;
+    notifyListeners();
+  }
+
+  /// Preenche valor total, descrição e categoria com a leitura. Com
+  /// [overwrite] falso, só os campos vazios (a pessoa escolheu "Manter o que
+  /// digitei"). Nada é salvo: a pessoa revisa e toca "Salvar despesa".
+  void applyReceipt({bool overwrite = true}) {
+    final r = receipt;
+    if (r == null) return;
+    if (r.valor > 0 && (overwrite || totalValue <= 0.009)) {
+      totalValue = (r.valor * 100).round() / 100;
+    }
+    if (r.descricao.isNotEmpty && (overwrite || descricao.trim().isEmpty)) {
+      descricao = r.descricao;
+      // A categoria acompanha a descrição: se a descrição digitada ficou, o
+      // chip continua o que a pessoa tinha.
+      chosenCategory = planCategoryFor(r.categoria).key;
+    }
+    _appliedTotal = totalValue;
+    _appliedDescricao = descricao;
+    notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    if (!(_receiptCancel?.isCompleted ?? true)) _receiptCancel!.complete();
+    super.dispose();
   }
 }

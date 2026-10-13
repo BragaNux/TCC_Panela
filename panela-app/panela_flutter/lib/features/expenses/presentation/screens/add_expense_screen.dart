@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
@@ -14,7 +15,10 @@ import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
+import '../../data/receipt_repository.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
+import '../widgets/receipt_card.dart';
+import '../widgets/receipt_sheets.dart';
 import '../widgets/expense_description_card.dart';
 import '../widgets/expense_envelope_card.dart';
 import '../widgets/expense_header.dart';
@@ -64,6 +68,64 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
     super.dispose();
   }
 
+  final _picker = ImagePicker();
+
+  /// "Ler cupom": escolhe a origem, tira/escolhe a foto já comprimida
+  /// (`maxWidth 1600`, `imageQuality 80`), manda pra IA e, com a leitura em
+  /// mãos, preenche os campos (perguntando antes se a pessoa já tinha
+  /// digitado algo). Nada é salvo aqui.
+  Future<void> _scanReceipt(AddExpenseViewModel viewModel) async {
+    FocusScope.of(context).unfocus();
+    final source = await showReceiptSourceSheet(context);
+    if (source == null || !mounted) return;
+
+    XFile? file;
+    try {
+      file = await _picker.pickImage(source: source, maxWidth: 1600, imageQuality: 80);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            source == ImageSource.camera
+                ? 'Não foi possível abrir a câmera. Tente escolher da galeria.'
+                : 'Não foi possível abrir a galeria.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (file == null || !mounted) return;
+
+    var bytes = await file.readAsBytes();
+    bytes = await shrinkReceiptImage(bytes, maxBytes: ReceiptRepository.maxBytes);
+    if (!mounted) return;
+
+    final reading = await viewModel.scanReceipt(bytes, filename: file.name.isEmpty ? 'cupom.jpg' : file.name);
+    if (reading == null || !mounted) return;
+
+    var overwrite = true;
+    if (viewModel.receiptNeedsOverwriteConfirmation) {
+      overwrite = await confirmReceiptOverwrite(context, reading);
+      if (!mounted) return;
+    }
+    viewModel.applyReceipt(overwrite: overwrite);
+    _syncFieldsFrom(viewModel);
+  }
+
+  /// Leva para os campos de texto o que o viewmodel tem depois de aplicar o
+  /// cupom (os controllers são da tela, não do viewmodel).
+  void _syncFieldsFrom(AddExpenseViewModel viewModel) {
+    final total = viewModel.totalValue > 0.009 ? formatMoneyInput(viewModel.totalValue) : '';
+    if (parseMoneyInput(_totalController.text) != viewModel.totalValue || _totalController.text.isEmpty) {
+      _totalController.value = TextEditingValue(text: total, selection: TextSelection.collapsed(offset: total.length));
+    }
+    if (_descricaoController.text != viewModel.descricao) {
+      final d = viewModel.descricao;
+      _descricaoController.value = TextEditingValue(text: d, selection: TextSelection.collapsed(offset: d.length));
+    }
+  }
+
   Future<void> _submit(AddExpenseViewModel viewModel) async {
     final ok = await viewModel.submit();
     if (ok && mounted) {
@@ -96,6 +158,9 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
             totalController: _totalController,
             onTotalChanged: (text) => viewModel.setTotalValue(parseMoneyInput(text)),
             onClose: () => Navigator.of(context).maybePop(),
+            onScanReceipt: viewModel.status == LoadStatus.loaded && !viewModel.readingReceipt
+                ? () => _scanReceipt(viewModel)
+                : null,
           ),
           body: _buildBody(context, viewModel),
         ),
@@ -132,6 +197,20 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 24),
       children: [
+        ReceiptCard(
+          status: viewModel.receiptStatus,
+          photo: viewModel.receiptPhoto,
+          reading: viewModel.receipt,
+          error: viewModel.receiptError,
+          dateUsed: viewModel.receiptDateUsable,
+          onCancel: viewModel.cancelReceipt,
+          onDismiss: viewModel.clearReceipt,
+          onRetry: () => _scanReceipt(viewModel),
+          onPhotoTap: () {
+            final photo = viewModel.receiptPhoto;
+            if (photo != null) showReceiptPhoto(context, photo);
+          },
+        ),
         ExpenseDescriptionCard(
           controller: _descricaoController,
           activeCategory: viewModel.activeCategory,

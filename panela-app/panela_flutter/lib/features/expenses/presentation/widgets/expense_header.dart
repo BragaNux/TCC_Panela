@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/member_avatar.dart';
@@ -23,7 +24,12 @@ class ExpenseHeader extends StatelessWidget {
     required this.totalController,
     required this.onTotalChanged,
     required this.onClose,
+    this.onScanReceipt,
   });
+
+  /// "Ler cupom" (foto do cupom preenche a despesa com IA). `null` deixa o
+  /// botão desabilitado (ex.: enquanto uma leitura está em andamento).
+  final VoidCallback? onScanReceipt;
 
   final String groupName;
 
@@ -159,11 +165,78 @@ class ExpenseHeader extends StatelessWidget {
                 foregroundColor: Colors.white,
               ),
               const SizedBox(width: 8),
-              Text('Pago por ', style: AppTypography.listRowSub.on(colors.mutedOnInk)),
-              Text('você', style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk)),
+              // Encolhe (reticências) antes de empurrar o "Ler cupom" pra
+              // fora em tela estreita / fonte grande.
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: 'Pago por ', style: AppTypography.listRowSub.on(colors.mutedOnInk)),
+                      TextSpan(
+                        text: 'você',
+                        style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              _ScanReceiptButton(onTap: onScanReceipt),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Botão secundário "Ler cupom" sobre a faixa `ink`: mesmo preenchimento
+/// `inkAlt` do "fechar", com borda clara pra ler como ação (não como
+/// rótulo). Nada de verde: é atalho de preenchimento, não a ação primária
+/// (que continua sendo "Salvar despesa").
+class _ScanReceiptButton extends StatelessWidget {
+  const _ScanReceiptButton({required this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final radius = BorderRadius.circular(AppRadius.chip + 2);
+    final enabled = onTap != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: 'Ler cupom: preencher a despesa com a foto do cupom',
+      excludeSemantics: true,
+      child: AnimatedOpacity(
+        opacity: enabled ? 1 : 0.5,
+        duration: AppMotion.durationOf(context, AppMotion.fast),
+        child: Material(
+          color: colors.inkAlt,
+          shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: colors.mutedOnInk.withValues(alpha: 0.35))),
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(LucideIcons.scanText, size: 16, color: Color(0xFFD9D6CB)),
+                  const SizedBox(width: 7),
+                  Text(
+                    'Ler cupom',
+                    style: AppTypography.metaSmall.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
