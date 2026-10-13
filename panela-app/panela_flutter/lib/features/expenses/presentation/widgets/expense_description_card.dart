@@ -68,31 +68,163 @@ class ExpenseDescriptionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          // Quebra em linhas em vez de rolar de lado: rolagem horizontal não
-          // é descoberta e deixava um chip cortado na borda. Cada chip fica
-          // numa faixa de 44 de altura (alvo de toque mínimo).
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final category in planCategories)
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onCategoryTap(category),
-                  child: SizedBox(
-                    height: AppSpacing.minTouchTarget,
-                    child: Center(
-                      widthFactor: 1,
-                      child: _CategoryChip(
-                        category: category,
-                        active: activeCategory == category.key,
-                        onTap: () => onCategoryTap(category),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          _CategoryStrip(
+            activeCategory: activeCategory,
+            onCategoryTap: onCategoryTap,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Linha rolável de categorias com dica de "tem mais": a borda do lado que
+/// ainda tem chips esmaece (o chip parcialmente visível some no esmaecido em
+/// vez de aparecer cortado) e mostra uma seta; some quando chega ao fim.
+class _CategoryStrip extends StatefulWidget {
+  const _CategoryStrip({required this.activeCategory, required this.onCategoryTap});
+
+  final String? activeCategory;
+  final ValueChanged<PlanCategory> onCategoryTap;
+
+  @override
+  State<_CategoryStrip> createState() => _CategoryStripState();
+}
+
+class _CategoryStripState extends State<_CategoryStrip> {
+  final _controller = ScrollController();
+  bool _moreLeft = false;
+  bool _moreRight = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _update() {
+    if (!_controller.hasClients) return;
+    final p = _controller.position;
+    final left = p.pixels > 4;
+    final right = p.pixels < p.maxScrollExtent - 4;
+    if (left != _moreLeft || right != _moreRight) {
+      setState(() {
+        _moreLeft = left;
+        _moreRight = right;
+      });
+    }
+  }
+
+  void _scrollBy(double dx) {
+    final p = _controller.position;
+    _controller.animateTo(
+      (p.pixels + dx).clamp(0.0, p.maxScrollExtent),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    const fade = 44.0;
+
+    return SizedBox(
+      height: AppSpacing.minTouchTarget,
+      child: Stack(
+        children: [
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) {
+              final l = fade / rect.width;
+              return LinearGradient(
+                colors: [
+                  _moreLeft ? Colors.transparent : Colors.black,
+                  Colors.black,
+                  Colors.black,
+                  _moreRight ? Colors.transparent : Colors.black,
+                ],
+                stops: [0, l, 1 - l, 1],
+              ).createShader(rect);
+            },
+            child: ListView.separated(
+              controller: _controller,
+              scrollDirection: Axis.horizontal,
+              itemCount: planCategories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, i) {
+                final category = planCategories[i];
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => widget.onCategoryTap(category),
+                  child: Center(
+                    child: _CategoryChip(
+                      category: category,
+                      active: widget.activeCategory == category.key,
+                      onTap: () => widget.onCategoryTap(category),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          if (_moreRight)
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: _ScrollHint(
+                icon: Icons.chevron_right_rounded,
+                color: colors.textMuted,
+                label: 'Mais categorias',
+                onTap: () => _scrollBy(160),
+              ),
+            ),
+          if (_moreLeft)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: _ScrollHint(
+                icon: Icons.chevron_left_rounded,
+                color: colors.textMuted,
+                label: 'Categorias anteriores',
+                onTap: () => _scrollBy(-160),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScrollHint extends StatelessWidget {
+  const _ScrollHint({required this.icon, required this.color, required this.label, required this.onTap});
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: 32,
+          child: Center(child: Icon(icon, size: 22, color: color)),
+        ),
       ),
     );
   }
