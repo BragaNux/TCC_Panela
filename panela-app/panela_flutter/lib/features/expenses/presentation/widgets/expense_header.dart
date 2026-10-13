@@ -90,14 +90,19 @@ class ExpenseHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 26),
-          Text('VALOR TOTAL', style: AppTypography.heroLabel.on(colors.mutedOnInk)),
-          const SizedBox(height: 6),
+          // Bloco do valor centralizado e com o sublinhado na largura toda: o
+          // valor colado à esquerda, com o traço só do tamanho do número,
+          // parecia "preso no canto" (feedback do autor).
+          Center(child: Text('VALOR TOTAL', style: AppTypography.heroLabel.on(colors.mutedOnInk))),
+          const SizedBox(height: 10),
           Container(
+            width: double.infinity,
             decoration: const BoxDecoration(
               border: Border(bottom: BorderSide(color: _kAccentOnInk, width: 2)),
             ),
-            padding: const EdgeInsets.only(bottom: 8),
-            child: IntrinsicWidth(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -136,7 +141,7 @@ class ExpenseHeader extends StatelessWidget {
                         onChanged: onTotalChanged,
                         style: AppTypography.moneyInputHero.on(colors.textOnInk),
                         cursorColor: _kAccentOnInk,
-                        textAlign: TextAlign.left,
+                        textAlign: TextAlign.center,
                         decoration: InputDecoration(
                           border: InputBorder.none,
                           isCollapsed: true,
