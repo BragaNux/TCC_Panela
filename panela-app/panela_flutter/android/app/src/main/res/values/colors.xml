@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#f4f1ea</color>
+    <!-- Fundo da janela (NormalTheme) = paper do redesign, igual ao splash e
+         ao primeiro frame do Flutter: evita o branco padrão de
+         Theme.Light aparecer entre o splash nativo e o app. -->
+    <color name="panela_window_background">#f4f1ea</color>
+</resources>

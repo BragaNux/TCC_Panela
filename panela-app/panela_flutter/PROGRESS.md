@@ -609,6 +609,46 @@ não só o widget tree) as 3 abas, o menu "⋯", "Nova despesa" e o botão
 voltar — todos os valores batendo com o que a API devolveu (ver
 "Armadilhas" sobre um bug real encontrado nesse processo).
 
+- **Identidade de inicialização (nome, ícone, splash, loader de abertura)**:
+  - Nome **"Panela"** em `android:label`, `CFBundleDisplayName`/`CFBundleName`,
+    `web/manifest.json` (`name`/`short_name`/`description`) e `<title>`/
+    `apple-mobile-web-app-title` do `web/index.html`. `applicationId`/bundle
+    id **não mudaram** (`host.panela.panela_flutter` /
+    `host.panela.panelaFlutter`) — pacote pro `adb`: `host.panela.panela_flutter`.
+  - Fontes em `assets/branding/` (copiadas do Expo, nada referencia fora do
+    projeto): `icon_foreground.png` (= `adaptive-icon.png` do Expo, 1024²,
+    transparente, marca ~424px centralizada), `app_icon.png` (gerado: marca
+    do foreground ampliada 1.25× sobre `paper #f4f1ea`, opaco, 1024² — iOS,
+    ícone legado Android e web) e `icon_monochrome.png` (silhueta branca do
+    foreground, pro ícone temático do Android 13+).
+  - `flutter_launcher_icons ^0.14.4` e `flutter_native_splash ^2.4.7` como
+    **dev_dependencies**, config no fim do `pubspec.yaml`. Regerar:
+    `dart run flutter_launcher_icons` e `dart run flutter_native_splash:create`.
+    Ícone adaptativo: fundo `#f4f1ea`, `adaptive_icon_foreground_inset: 0`
+    (o default 16% encolhia a marca, que já tem respiro no PNG, pra ~28% do
+    ícone). Sobrescreve `ic_launcher` (`android: true`), não cria um
+    `launcher_icon` paralelo.
+  - Splash nativo: `paper #f4f1ea` / `#191a15` (escuro) com a marca
+    `icon_foreground.png`, inclusive `android_12:` (ícone + cor nos dois
+    temas). `NormalTheme` (fundo da janela depois do splash) aponta pra
+    `@color/panela_window_background` (`values/` e `values-night/colors.xml`)
+    em vez do `?android:colorBackground` branco do template.
+  - `core/widgets/panela_loader.dart`: `PanelaLoader` (marca pulsando —
+    porte do `PanelaLoader.tsx` do Expo, que era o único "loader animado" do
+    app antigo; **o Expo não tinha animação de abertura**, só splash
+    estático) e `PanelaSplashScreen` (tela cheia `paper` + loader de 176dp,
+    marca ≈ 119dp = mesmo tamanho/posição da marca do splash do Android 12).
+    O pulso começa em escala 1 / opacidade 1 (igual ao splash nativo) e vai
+    a 0.94 / 0.7, 700ms por meia-volta, `repeat(reverse)`; parado com
+    `MediaQuery.disableAnimations`. Rótulo opcional 13px `textMuted`.
+  - `AuthGate` mostra `PanelaSplashScreen` no `bootstrapping` (antes era
+    `CircularProgressIndicator` solto) e troca de tela com `AnimatedSwitcher`
+    (fade 320ms; zero com reduzir movimento) — vale também pra login ⇄
+    logout. Os demais loaders do app continuam como estavam.
+  - Teste: `test/panela_loader_test.dart` (4: começa em 1/1 e pulsa; parado
+    com reduzir movimento; rótulo + semântica; `AuthGate` mostra a splash
+    Flutter no bootstrap e vai pro Login).
+
 ## Armadilhas encontradas (não repetir)
 
 - **`ShareBar` invisível**: `Row` com `crossAxisAlignment` padrão
@@ -918,6 +958,41 @@ voltar — todos os valores batendo com o que a API devolveu (ver
   `_SearchBar`/`_MarkAllButton`/ícones `#d9d6cb` sobre ink, `#82857a` do
   1e, sublinhado `#4ec294` dos heróis editáveis (1c/1h) e os fixos de
   `PlanHeader` — todos "sobre ink", iguais nos dois temas.
+
+- **Identidade de inicialização — o que pegou**: (1) `flutter_launcher_icons`
+  com `android: "nome"` cria um ícone **paralelo** e troca o
+  `android:icon` do manifesto, deixando o `ic_launcher` do template órfão —
+  use `android: true`. (2) `adaptive_icon_foreground_inset` default (16%)
+  encolhe de novo um foreground que já vem com respiro (o do Expo) — `0`.
+  (3) `flutter_native_splash` **reformata o `Info.plist` inteiro**
+  (indentação), por isso o diff dele é grande; o conteúdo real que mudou foi
+  `UIStatusBarHidden`/nome. (4) Os PNGs do Expo: `icon.png` e
+  `adaptive-icon.png` 1024² (ok), `panela_icon_sem_fundo_sem_escrita.png`
+  500² (só usado dentro do app, no loader/login), `splashscreen_logo.png`
+  **208×154 com sombra** — pequeno demais pra splash, por isso o splash usa
+  o foreground 1024². `icon.png` tem fundo **branco opaco** (não dá pra só
+  trocar a cor de fundo sem halo) — o `app_icon.png` foi recomposto a partir
+  do foreground transparente. (5) O bootstrap da sessão é só uma leitura do
+  `shared_preferences` (milissegundos) — num cold start real o
+  `PanelaLoader` mal aparece; pra validar no emulador foi preciso um
+  `Future.delayed` **temporário** no `_bootstrap` (removido). Não deixar
+  atraso artificial no código. (6) O splash nativo segue o tema do **SO**;
+  se o usuário escolheu tema claro no app com o SO escuro (ou vice-versa),
+  a troca splash → primeiro frame inverte a cor — não tem como o splash
+  nativo ler o `shared_preferences` do Flutter. (7) Validação com `adb`
+  no Git Bash: `MSYS_NO_PATHCONV=1` é necessário pros caminhos do device
+  (`/sdcard/...`), mas quebra o caminho do host no `adb pull` — use caminho
+  Windows (`C:\...`) no destino. Capturas em rajada saem melhor com o loop
+  **dentro** do device (`adb shell 'monkey ...; for i in ...; do screencap
+  -p /sdcard/s$i.png; done'`) do que com `adb exec-out` repetido.
+- **Status bar escura sobre a faixa `ink` no tema claro (achado, não
+  corrigido)**: no Android, com o SO em tema claro, os ícones/relógio da
+  status bar ficam **escuros** em cima do herói `ink` do Login (e
+  provavelmente dos outros headers `ink`) — quase invisíveis. Não aparece
+  no Chrome (não tem status bar). Correção provável: `AnnotatedRegion<
+  SystemUiOverlayStyle>` com ícones claros nas telas de header `ink` (ou
+  `appBarTheme.systemOverlayStyle` global). Ver captura
+  `imagens/testes_realizados_pela_ia/branding/04_login_claro_apos_fade.png`.
 
 ## Onde paramos
 
@@ -1449,6 +1524,20 @@ domínio, sem Clean Architecture formal): feita em sessão separada
 arquivo (`Controllers/Groups/GroupsController.cs`,
 `Services/Groups/GroupService.cs`, `DTOs/Groups/GroupDtos.cs` etc.) já
 são os novos.
+
+**Concluído (pós-migração)**: identidade de inicialização — nome "Panela"
+(Android/iOS/web), ícone (adaptativo `paper` + marca do Expo, monocromático,
+iOS, web), splash nativo claro/escuro (inclusive Android 12+), fundo da
+janela `paper` (sem branco entre splash e Flutter) e `PanelaLoader` de marca
+no bootstrap do `AuthGate` com fade pra tela seguinte (ver "O que já existe"
+e "Armadilhas"). Validado no emulador Android (Pixel 10 Pro, API 37) em
+claro e escuro com `adb screencap` — marca do loader casa pixel a pixel com a
+do splash nativo (mesma caixa 358px, mesmo centro, mesmo fundo
+`#f4f1ea`/`#191a15`), pulso visível, gaveta mostra "Panela" com o ícone
+novo. Capturas em `imagens/testes_realizados_pela_ia/branding/`.
+`flutter analyze` limpo, `flutter test` com **105** testes (4 novos).
+Próximo polimento sugerido: status bar clara sobre headers `ink` (ver
+"Armadilhas").
 
 ## Como continuar em outra máquina
 
