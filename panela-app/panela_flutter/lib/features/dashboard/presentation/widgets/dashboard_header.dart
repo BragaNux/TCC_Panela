@@ -97,7 +97,7 @@ class DashboardHeader extends StatelessWidget {
           Text('SEU SALDO ENTRE AMIGOS', style: AppTypography.overline.on(colors.mutedOnInk)),
           const SizedBox(height: 8),
           if (summary == null)
-            Text('—', style: AppTypography.moneyHero.on(_heroWhite))
+            Text('…', style: AppTypography.moneyHero.on(_heroWhite))
           else
             MoneyText(
               summary!.saldoLiquido,
@@ -221,7 +221,7 @@ class _HeroCard extends StatelessWidget {
           Text(label, style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w500).on(labelColor)),
           const SizedBox(height: 5),
           if (value == null)
-            Text('—', style: AppTypography.moneyCard.copyWith(fontSize: 19).on(valueColor))
+            Text('…', style: AppTypography.moneyCard.copyWith(fontSize: 19).on(valueColor))
           else
             MoneyText(value!, size: 19, style: TextStyle(color: valueColor)),
         ],

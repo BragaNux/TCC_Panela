@@ -68,7 +68,7 @@ class _ConfirmSettlementDialog extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Isso registra um acerto na panela "$grupoNome" — a pendência some daqui e do saldo de vocês dois.',
+              'Isso registra um acerto na panela "$grupoNome". A pendência some daqui e do saldo de vocês dois.',
               style: AppTypography.body.copyWith(fontSize: 12.5).on(colors.textMuted),
             ),
             const SizedBox(height: 18),

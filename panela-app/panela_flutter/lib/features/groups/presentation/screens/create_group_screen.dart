@@ -66,7 +66,7 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
       // reforça que a seleção não se perdeu.
       final label = invitedCount == 1 ? '1 convite enviado' : '$invitedCount convites enviados';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Panela aberta. $label — cada pessoa entra quando aceitar.')),
+        SnackBar(content: Text('Panela aberta. $label. Cada pessoa entra quando aceitar.')),
       );
     }
 

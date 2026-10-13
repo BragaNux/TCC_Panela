@@ -115,7 +115,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       SnackBar(
-        content: Text('Pagamento registrado — ${pendencia.nome} já vê o acerto na panela.'),
+        content: Text('Pagamento registrado. ${pendencia.nome} já vê o acerto na panela.'),
         duration: const Duration(seconds: 6),
         action: viewModel.lastSettlementExpenseId == null
             ? null
@@ -221,7 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 busy: viewModel.settlingKey == pendencias[i].key,
                 markPaidDisabledReason: pendencias[i].voceDeve &&
                         viewModel.resolveGroupFor(pendencias[i]).status == GroupResolutionStatus.ambiguous
-                    ? 'Panela ambígua — registre o acerto por dentro da panela certa'
+                    ? 'Panela ambígua. Registre o acerto por dentro da panela certa'
                     : null,
                 onCopyPix: () => _copyPix(viewModel, pendencias[i]),
                 onAskPixKey: () => _askPixKey(pendencias[i]),
@@ -249,7 +249,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                'Nenhuma panela aberta — toque no "+" pra abrir uma.',
+                'Nenhuma panela aberta. Toque no "+" pra abrir uma.',
                 textAlign: TextAlign.center,
                 style: AppTypography.body.on(colors.textMuted),
               ),

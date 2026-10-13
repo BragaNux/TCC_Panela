@@ -67,7 +67,7 @@ class PlanAiBlock extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'A IA monta os envelopes a partir do nome e da descrição da panela — '
+                        'A IA monta os envelopes a partir do nome e da descrição da panela, e '
                         'você revisa os valores antes de adicionar.',
                         style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                       ),
@@ -98,7 +98,7 @@ class PlanAiBlock extends StatelessWidget {
                         Expanded(
                           child: Text(
                             'Esta panela está sem descrição. A IA usa a descrição pra entender o '
-                            'evento (tipo, quantas pessoas, duração) — vale preencher antes.',
+                            'evento (tipo, quantas pessoas, duração). Vale preencher antes.',
                             style: AppTypography.listRowSub.on(colors.textBody),
                           ),
                         ),

@@ -169,7 +169,7 @@ class _PlanBody extends StatelessWidget {
   Future<void> _editDescription(BuildContext context, PlanViewModel viewModel) async {
     final saved = await showEditGroupDescriptionDialog(context, viewModel);
     if (saved == true && context.mounted) {
-      _toast(context, 'Descrição salva — a IA vai usá-la na próxima sugestão.');
+      _toast(context, 'Descrição salva. A IA vai usá-la na próxima sugestão.');
     }
   }
 

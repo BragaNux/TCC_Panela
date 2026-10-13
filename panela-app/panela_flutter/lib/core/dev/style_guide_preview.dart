@@ -43,7 +43,7 @@ class _StyleGuidePreviewState extends State<StyleGuidePreview> {
                 children: [
                   ScreenHeader(
                     title: 'Style Guide (dev)',
-                    subtitle: 'Conferência de tokens — não é tela final',
+                    subtitle: 'Conferência de tokens (não é tela final)',
                     onBack: () => Navigator.of(context).maybePop(),
                     trailing: Switch(
                       value: _dark,

@@ -26,14 +26,14 @@ class PlanCategoryCard extends StatelessWidget {
           Text('Por categoria', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
           const SizedBox(height: 4),
           Text(
-            'Previsto vs. realizado por tipo de gasto — só conta o que foi vinculado a um envelope.',
+            'Previsto vs. realizado por tipo de gasto. Só conta o que foi vinculado a um envelope.',
             style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
           ),
           if (categories.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
-                'Sem envelopes ainda — as categorias aparecem aqui conforme você adiciona itens.',
+                'Sem envelopes ainda. As categorias aparecem aqui conforme você adiciona itens.',
                 style: AppTypography.body.copyWith(fontSize: 12.5, color: colors.textMuted),
               ),
             )

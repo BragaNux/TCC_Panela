@@ -56,9 +56,9 @@ final _uuidRe = RegExp(
 final _numericRe = RegExp(r'^\+?[0-9\s.\-/()]+$');
 final _cpfMaskRe = RegExp(r'^\d{3}\.\d{3}\.\d{3}-\d{2}$');
 
-const _phoneError = 'Telefone inválido — use DDD + número, ex.: (54) 99999-8888.';
+const _phoneError = 'Telefone inválido. Use DDD + número, ex.: (54) 99999-8888.';
 const _unknownError =
-    'Não parece uma chave Pix — use e-mail, CPF, CNPJ, telefone com DDD ou chave aleatória.';
+    'Não parece uma chave Pix. Use e-mail, CPF, CNPJ, telefone com DDD ou chave aleatória.';
 
 PixKeyCheck checkPixKey(String raw) {
   final value = raw.trim();
@@ -70,7 +70,7 @@ PixKeyCheck checkPixKey(String raw) {
     }
     return const PixKeyCheck._(
       type: PixKeyType.email,
-      error: 'E-mail incompleto — confira o que vem antes e depois do @.',
+      error: 'E-mail incompleto. Confira o que vem antes e depois do @.',
     );
   }
 
@@ -93,7 +93,7 @@ PixKeyCheck checkPixKey(String raw) {
         ? PixKeyCheck._(type: PixKeyType.cnpj, normalized: digits)
         : const PixKeyCheck._(
             type: PixKeyType.cnpj,
-            error: 'CNPJ inválido — os dígitos verificadores não conferem.',
+            error: 'CNPJ inválido: os dígitos verificadores não conferem.',
           );
   }
 
@@ -107,7 +107,7 @@ PixKeyCheck checkPixKey(String raw) {
     }
     return const PixKeyCheck._(
       type: PixKeyType.cpf,
-      error: 'CPF inválido — os dígitos verificadores não conferem.',
+      error: 'CPF inválido: os dígitos verificadores não conferem.',
     );
   }
 

@@ -126,7 +126,7 @@ class GroupDetailViewModel extends ChangeNotifier {
       await load(silent: true);
     } catch (e) {
       error = group?.finalizado == true
-          ? 'Esta panela está encerrada — as despesas não podem mais ser excluídas.'
+          ? 'Esta panela está encerrada, então as despesas não podem mais ser excluídas.'
           : 'Não foi possível excluir a despesa. Tente de novo.';
     } finally {
       deletingExpenseId = null;

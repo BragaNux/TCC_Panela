@@ -295,7 +295,7 @@ public static class GroupReportExtensions
         var totals = (grupo.Members ?? new List<Member>())
             .Select(m => new
             {
-                Nome = m.User?.Nome ?? "—",
+                Nome = m.User?.Nome ?? "Não informado",
                 Total = grupo.Expenses?.Where(e => e.PayerId == m.UserId).Sum(e => e.Amount) ?? 0
             })
             .OrderByDescending(x => x.Total)
@@ -346,7 +346,7 @@ public static class GroupReportExtensions
 
             AddRow("Nome do Grupo:", grupo.Nome);
             AddRow("Status:", grupo.Finalizado ? "Finalizado" : "Ativo");
-            AddRow("Criado por:", grupo.Creator?.Nome ?? "—");
+            AddRow("Criado por:", grupo.Creator?.Nome ?? "Não informado");
             AddRow("Data de Criação:", grupo.CriadoEm.ToString("dd/MM/yyyy"));
             if (!string.IsNullOrWhiteSpace(grupo.Descricao))
                 AddRow("Descrição:", grupo.Descricao);
@@ -393,7 +393,7 @@ public static class GroupReportExtensions
                 {
                     r.AutoItem().Width(8).Height(8).Background(saldo >= 0 ? Brand.Primary : Brand.Danger);
                     r.ConstantItem(6);
-                    r.RelativeItem().Text(membro.User?.Nome ?? "—").FontSize(10).FontColor(Brand.TextPrimary);
+                    r.RelativeItem().Text(membro.User?.Nome ?? "Não informado").FontSize(10).FontColor(Brand.TextPrimary);
                 });
                 table.Cell().Background(bgColor).Padding(8).Text(membro.UserId == grupo.CreatorId ? "Admin" : "Membro").FontSize(10).FontColor(Brand.TextSecondary);
                 table.Cell().Background(bgColor).Padding(8).Text(PdfFormat.Money(totalPago)).FontSize(10).FontColor(Brand.TextPrimary);

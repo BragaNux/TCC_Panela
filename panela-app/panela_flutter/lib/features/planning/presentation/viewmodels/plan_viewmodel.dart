@@ -111,7 +111,7 @@ class PlanViewModel extends ChangeNotifier {
   bool get readOnly => group?.finalizado ?? false;
 
   String? get readOnlyReason =>
-      readOnly ? 'Panela encerrada — o planejamento fica só pra consulta.' : null;
+      readOnly ? 'Panela encerrada: o planejamento fica só pra consulta.' : null;
 
   List<PlanItem> get items => plan.itens;
   PlanInfo? get info => plan.plano;

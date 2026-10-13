@@ -41,6 +41,6 @@ String shortPixKey(String chave, {int max = 18}) {
 /// que foi copiado (código copia-e-cola, não só a chave), pra quem, o valor
 /// e a chave de destino — achado M8 do piloto.
 String pixCopiedMessage({required String nome, required double valor, required String chave}) {
-  return 'Código Pix de ${formatBrl(valor)} para $nome copiado (chave ${shortPixKey(chave)}) — '
-      'cole no app do seu banco.';
+  return 'Código Pix de ${formatBrl(valor)} para $nome copiado (chave ${shortPixKey(chave)}). '
+      'Cole no app do seu banco.';
 }

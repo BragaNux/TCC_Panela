@@ -99,7 +99,7 @@ void main() {
     await tester.longPress(find.byType(ProfileHeader));
     await tester.pumpAndSettle();
 
-    expect(find.text('Conferência de tokens — não é tela final'), findsOneWidget);
+    expect(find.text('Conferência de tokens (não é tela final)'), findsOneWidget);
     expect(find.text('Beatriz Nunes'), findsOneWidget);
   });
 }

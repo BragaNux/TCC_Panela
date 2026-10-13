@@ -258,7 +258,7 @@ class DashboardViewModel extends ChangeNotifier {
     final resolution = resolveGroupFor(pendencia);
     switch (resolution.status) {
       case GroupResolutionStatus.ambiguous:
-        return 'Você tem mais de uma panela chamada "${pendencia.grupoNome}" — registre o acerto por dentro da panela certa.';
+        return 'Você tem mais de uma panela chamada "${pendencia.grupoNome}". Registre o acerto por dentro da panela certa.';
       case GroupResolutionStatus.notFound:
         return 'Não achei a panela "${pendencia.grupoNome}" na sua lista.';
       case GroupResolutionStatus.found:

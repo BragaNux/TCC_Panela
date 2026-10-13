@@ -63,7 +63,7 @@ class PendingSettlementCard extends StatelessWidget {
       subtitle = '${pendencia.grupoNome} · Pix: ${shortPixKey(pendencia.chavePix!)}';
       subtitleColor = colors.textMuted;
     } else {
-      subtitle = 'Sem chave Pix — cobre no grupo';
+      subtitle = 'Sem chave Pix: cobre na panela';
       subtitleColor = colors.pagar;
     }
 
@@ -156,7 +156,7 @@ class PendingSettlementCard extends StatelessWidget {
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(
-                      'Código copiado — toque em "Já paguei" quando enviar',
+                      'Código copiado. Toque em "Já paguei" quando enviar',
                       style: AppTypography.listRowName.copyWith(fontSize: 12.5).on(colors.receber),
                     ),
                   ),
@@ -217,7 +217,7 @@ class NothingToSettleCard extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Nada pra resolver — tudo em dia',
+                'Nada pra resolver, tudo em dia',
                 style: AppTypography.listRowName.copyWith(fontSize: 13.5).on(colors.textBody),
               ),
             ),

@@ -60,7 +60,7 @@ public class AiService
             sb.AppendLine($"- {p.UserNome} deve RECEBER R${p.Saldo:0.00}");
         foreach (var n in negativos)
             sb.AppendLine($"- {n.UserNome} deve PAGAR R${Math.Abs(n.Saldo):0.00}");
-        sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas).");
+        sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas) e sem travessão (—): use vírgula, ponto ou dois-pontos.");
 
         return await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
     }
@@ -94,13 +94,13 @@ public class AiService
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("Você é um assistente especialista em planejamento de eventos e divisão de despesas em grupo. Responda SEMPRE em português do Brasil.");
+        sb.AppendLine("Você é um assistente especialista em planejamento de eventos e divisão de despesas em grupo. Responda SEMPRE em português do Brasil. Não use travessão (—) no texto; use vírgula, ponto ou dois-pontos.");
         sb.AppendLine($"O grupo '{nomeGrupo}' está planejando o seguinte evento: {descricaoEvento}");
         sb.AppendLine($"Número de participantes: {qtdPessoas} pessoas.");
 
         if (!string.IsNullOrWhiteSpace(grupo?.Descricao))
         {
-            sb.AppendLine($"Descrição do grupo definida pelo criador (use como contexto real para o plano — pode conter detalhes como objetivo, prazo, local, quantidade de dias, etc.): {grupo!.Descricao}");
+            sb.AppendLine($"Descrição do grupo definida pelo criador (use como contexto real para o plano; pode conter detalhes como objetivo, prazo, local, quantidade de dias, etc.): {grupo!.Descricao}");
         }
 
         if (nomesMembros.Count > 0)
@@ -122,15 +122,15 @@ public class AiService
 
         sb.AppendLine();
         sb.AppendLine("Monte um plano completo, prático e bem organizado com EXATAMENTE estas seções, usando os títulos abaixo:");
-        sb.AppendLine("🛒 LISTA DE COMPRAS — itens com quantidade estimada para o número de pessoas E preço unitário/total estimado em R$ (preços realistas de supermercado brasileiro).");
-        sb.AppendLine("💰 ORÇAMENTO — custo total estimado do evento e valor que cada pessoa deve contribuir (total dividido pelo número de participantes).");
+        sb.AppendLine("🛒 LISTA DE COMPRAS: itens com quantidade estimada para o número de pessoas E preço unitário/total estimado em R$ (preços realistas de supermercado brasileiro).");
+        sb.AppendLine("💰 ORÇAMENTO: custo total estimado do evento e valor que cada pessoa deve contribuir (total dividido pelo número de participantes).");
         if (nomesMembros.Count > 0)
-            sb.AppendLine("📋 DISTRIBUIÇÃO DE TAREFAS — atribua de forma equilibrada cada compra/tarefa a um dos membros reais listados acima, pelo nome.");
+            sb.AppendLine("📋 DISTRIBUIÇÃO DE TAREFAS: atribua de forma equilibrada cada compra/tarefa a um dos membros reais listados acima, pelo nome.");
         else
-            sb.AppendLine("📋 DISTRIBUIÇÃO DE TAREFAS — sugira como dividir as compras e tarefas entre os participantes.");
-        sb.AppendLine("💡 DICAS — 2 a 3 dicas práticas e específicas para esse tipo de evento dar certo.");
+            sb.AppendLine("📋 DISTRIBUIÇÃO DE TAREFAS: sugira como dividir as compras e tarefas entre os participantes.");
+        sb.AppendLine("💡 DICAS: 2 a 3 dicas práticas e específicas para esse tipo de evento dar certo.");
         sb.AppendLine();
-        sb.AppendLine("Seja específico com quantidades e preços (ex: 2,5kg de picanha a R$55/kg = R$137,50). Não invente nomes de pessoas — use somente os nomes reais informados.");
+        sb.AppendLine("Seja específico com quantidades e preços (ex: 2,5kg de picanha a R$55/kg = R$137,50). Não invente nomes de pessoas: use somente os nomes reais informados.");
         sb.AppendLine("Use emojis nos títulos das seções para ficar visual, mas seja direto e objetivo no conteúdo.");
         sb.AppendLine("Não use markdown (não use **, #, sublinhados); para listas, comece cada linha com '- '.");
 
@@ -184,10 +184,10 @@ public class AiService
             sb.AppendLine($"Orçamento total do grupo: R$ {teto:0.00}. Ainda disponível para novos itens: R$ {disponivel:0.00}. A SOMA dos valorPrevisto sugeridos NÃO pode passar de R$ {disponivel:0.00}; se o valor for apertado, sugira menos itens e mais simples.");
         }
         sb.AppendLine();
-        sb.AppendLine("Sugira de 3 a 8 itens de gasto para o orçamento coletivo do evento. \"valorPrevisto\" é o valor TOTAL do item para o grupo inteiro em reais (BRL) — nunca preço unitário, por pessoa ou por km —, usando preços realistas do mercado brasileiro atual.");
+        sb.AppendLine("Sugira de 3 a 8 itens de gasto para o orçamento coletivo do evento. \"valorPrevisto\" é o valor TOTAL do item para o grupo inteiro em reais (BRL), nunca preço unitário, por pessoa ou por km, usando preços realistas do mercado brasileiro atual.");
         sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown, sem cercas de código e sem nenhum texto antes ou depois, exatamente neste formato:");
         sb.AppendLine("{\"itens\":[{\"descricao\":\"Carne para o churrasco\",\"categoria\":\"comida\",\"valorPrevisto\":350.00,\"justificativa\":\"~400g por pessoa a R$ 45/kg\"}]}");
-        sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa.");
+        sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa, sem travessão (—).");
 
         var raw = await TryCallClaudeAsync(sb.ToString(), _model, 1200);
         var itens = raw == null ? null : ParsePlanItems(raw);

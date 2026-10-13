@@ -115,7 +115,7 @@ class CreateGroupPeopleCard extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'Você ainda não tem amigos por aqui — convide alguém por e-mail e, '
+                  'Você ainda não tem amigos por aqui. Convide alguém por e-mail e, '
                   'quando a pessoa aceitar, ela aparece nesta lista.',
                   style: AppTypography.listRowSub.copyWith(height: 1.5).on(colors.textMuted),
                 ),

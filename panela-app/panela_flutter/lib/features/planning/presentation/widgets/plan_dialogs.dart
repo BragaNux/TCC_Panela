@@ -359,7 +359,7 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
           inputFormatters: const [MoneyInputFormatter()],
           prefixIcon: LucideIcons.walletMinimal,
           hint: '0,00',
-          helperText: 'Teto opcional — vazio usa a soma dos envelopes',
+          helperText: 'Teto opcional. Vazio usa a soma dos envelopes',
         ),
         if (_submitError != null) ...[
           const SizedBox(height: 10),

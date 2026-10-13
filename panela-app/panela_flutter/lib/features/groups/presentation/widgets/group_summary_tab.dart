@@ -183,7 +183,7 @@ class _BudgetCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Data, local, orçamento e envelopes por categoria — antes de gastar.',
+                          'Data, local, orçamento e envelopes por categoria, antes de gastar.',
                           style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                         ),
                       ],
@@ -206,7 +206,7 @@ class _BudgetCard extends StatelessWidget {
     final worst = p.categoriaMaisEstourada;
     final String detail;
     if (count == 0) {
-      detail = 'Sem envelopes ainda — toque pra adicionar';
+      detail = 'Sem envelopes ainda. Toque pra adicionar';
     } else {
       final envelopes = count == 1 ? '1 envelope' : '$count envelopes';
       if (worst != null) {
@@ -364,14 +364,14 @@ class _SuggestedSettlementSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'O mínimo de transferências para zerar a panela — sem esperar finalizar.',
+          'O mínimo de transferências para zerar a panela, sem esperar finalizar.',
           style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
         ),
         if (transactions.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Text(
-              'Tudo certo por aqui — ninguém deve nada no momento.',
+              'Tudo certo por aqui. Ninguém deve nada no momento.',
               style: AppTypography.body.copyWith(fontSize: 12.5, color: colors.textMuted),
             ),
           )

@@ -93,7 +93,7 @@ class CreateGroupViewModel extends ChangeNotifier {
 
   /// Linha esquerda do rodapé (textos exatos do `Panela Redesenho.dc.html`).
   String get summaryLabel {
-    if (selectedCount == 0) return 'Só você por enquanto — pode convidar depois';
+    if (selectedCount == 0) return 'Só você por enquanto. Dá pra convidar depois';
     return selectedCount == 1 ? 'Você + 1 pessoa' : 'Você + $selectedCount pessoas';
   }
 

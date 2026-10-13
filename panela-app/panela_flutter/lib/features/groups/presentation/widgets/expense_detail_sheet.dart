@@ -116,7 +116,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
               )
             else
               Text(
-                'Panela encerrada — as despesas não podem mais ser excluídas.',
+                'Panela encerrada: as despesas não podem mais ser excluídas.',
                 textAlign: TextAlign.center,
                 style: AppTypography.body.copyWith(fontSize: 12.5).on(colors.textMuted),
               ),
@@ -133,7 +133,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
     if (!context.mounted) return;
     if (error == null) {
       Navigator.of(context).pop();
-      onDeleted('Despesa "${expense.descricao}" excluída — saldos recalculados.');
+      onDeleted('Despesa "${expense.descricao}" excluída. Saldos recalculados.');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
     }

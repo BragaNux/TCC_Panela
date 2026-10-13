@@ -41,7 +41,7 @@ class CreateGroupDescriptionCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Objetivo, prazo, local, quantas pessoas — a IA usa isso para sugerir quantidades e custos.',
+            'Objetivo, prazo, local, quantas pessoas: a IA usa isso para sugerir quantidades e custos.',
             style: AppTypography.listRowSub.copyWith(height: 1.5).on(colors.textMuted),
           ),
           const SizedBox(height: 10),

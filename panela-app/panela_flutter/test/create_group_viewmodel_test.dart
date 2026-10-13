@@ -89,7 +89,7 @@ void main() {
 
       expect(vm.totalPeople, 1);
       expect(vm.peopleCountLabel, '1 pessoa');
-      expect(vm.summaryLabel, 'Só você por enquanto — pode convidar depois');
+      expect(vm.summaryLabel, 'Só você por enquanto. Dá pra convidar depois');
       expect(vm.splitLabel, 'divisão igual entre 1');
     });
 
