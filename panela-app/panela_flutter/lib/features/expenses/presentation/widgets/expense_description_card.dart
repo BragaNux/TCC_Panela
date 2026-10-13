@@ -68,32 +68,29 @@ class ExpenseDescriptionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          // Rolagem lateral até a borda do cartão (sem cortar o último chip
-          // no padding de 15). A faixa tem 44 de altura (alvo de toque
-          // mínimo) com o chip de 34 centralizado: tocar logo acima ou abaixo
-          // do chip também escolhe a categoria.
-          SizedBox(
-            height: AppSpacing.minTouchTarget,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              itemCount: planCategories.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final category = planCategories[i];
-                return GestureDetector(
+          // Quebra em linhas em vez de rolar de lado: rolagem horizontal não
+          // é descoberta e deixava um chip cortado na borda. Cada chip fica
+          // numa faixa de 44 de altura (alvo de toque mínimo).
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final category in planCategories)
+                GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onCategoryTap(category),
-                  child: Center(
-                    child: _CategoryChip(
-                      category: category,
-                      active: activeCategory == category.key,
-                      onTap: () => onCategoryTap(category),
+                  child: SizedBox(
+                    height: AppSpacing.minTouchTarget,
+                    child: Center(
+                      widthFactor: 1,
+                      child: _CategoryChip(
+                        category: category,
+                        active: activeCategory == category.key,
+                        onTap: () => onCategoryTap(category),
+                      ),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+            ],
           ),
         ],
       ),
