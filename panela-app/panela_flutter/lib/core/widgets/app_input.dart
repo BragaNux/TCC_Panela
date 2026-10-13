@@ -23,6 +23,9 @@ class AppInput extends StatefulWidget {
     this.onChanged,
     this.enabled = true,
     this.inputFormatters,
+    this.textInputAction,
+    this.onSubmitted,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
 
   final String label;
@@ -44,6 +47,16 @@ class AppInput extends StatefulWidget {
   /// de dinheiro dentro de um diálogo — primeiro uso: valor previsto e
   /// orçamento total do planejamento).
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Tecla de ação do teclado (`next` pula pro próximo campo; `done` com
+  /// [onSubmitted] envia o formulário — ex: Login).
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+
+  /// Margem que o `Scrollable` ancestral garante visível em volta do campo
+  /// quando ele ganha foco — um `bottom` maior deixa à vista também o botão
+  /// logo abaixo (ex: "Entrar" com o teclado aberto).
+  final EdgeInsets scrollPadding;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -121,6 +134,9 @@ class _AppInputState extends State<AppInput> {
                   obscureText: widget.obscureText && _obscured,
                   keyboardType: widget.keyboardType,
                   inputFormatters: widget.inputFormatters,
+                  textInputAction: widget.textInputAction,
+                  onSubmitted: widget.onSubmitted,
+                  scrollPadding: widget.scrollPadding,
                   onChanged: widget.onChanged,
                   style: AppTypography.input.on(widget.enabled ? colors.text : colors.textMuted),
                   cursorColor: colors.receber,
@@ -138,6 +154,7 @@ class _AppInputState extends State<AppInput> {
                   height: 44,
                   child: IconButton(
                     padding: EdgeInsets.zero,
+                    tooltip: _obscured ? 'Mostrar senha' : 'Ocultar senha',
                     icon: Icon(
                       _obscured ? LucideIcons.eye : LucideIcons.eyeOff,
                       size: 18,

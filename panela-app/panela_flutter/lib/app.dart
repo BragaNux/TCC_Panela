@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/navigation/auth_gate.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/system_ui.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/presentation/viewmodels/auth_viewmodel.dart';
 
@@ -32,11 +33,12 @@ class PanelaApp extends StatelessWidget {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: theme.mode,
-          // Toda tela abre numa faixa `ink` (escura nos dois temas), então os
-          // ícones da status bar são sempre claros; telas sem essa faixa
-          // (o splash do bootstrap) sobrescrevem com o próprio AnnotatedRegion.
+          // As telas com header `ink` ficam dentro de `SafeArea`, então o que
+          // aparece atrás da status bar é o `paper` do tema — ícones seguem o
+          // tema (escuros no claro). Quem pinta `ink` atrás dela (o Login,
+          // full-bleed) sobrescreve com o próprio AnnotatedRegion.
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+            value: statusBarStyleFor(Theme.of(context).brightness),
             child: child!,
           ),
           home: const AuthGate(),

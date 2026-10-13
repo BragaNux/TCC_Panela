@@ -9,6 +9,7 @@ import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../data/dashboard_models.dart';
+import 'dashboard_format.dart';
 
 /// Um cartão da seção "Resolver agora" (1a): uma pendência entre você e uma
 /// pessoa numa panela. Quando **você deve**: "Copiar código Pix" (ou "Pedir a
@@ -58,7 +59,8 @@ class PendingSettlementCard extends StatelessWidget {
       subtitle = pendencia.grupoNome;
       subtitleColor = colors.textMuted;
     } else if (pendencia.temChavePix) {
-      subtitle = '${pendencia.grupoNome} · chave Pix cadastrada';
+      // A chave de destino aparece (encurtada) antes de copiar — achado M8.
+      subtitle = '${pendencia.grupoNome} · Pix: ${shortPixKey(pendencia.chavePix!)}';
       subtitleColor = colors.textMuted;
     } else {
       subtitle = 'Sem chave Pix — cobre no grupo';
@@ -210,7 +212,8 @@ class _CheckButton extends StatelessWidget {
     );
 
     final child = Opacity(opacity: dimmed ? 0.45 : 1, child: button);
-    return disabledReason == null ? child : Tooltip(message: disabledReason!, child: child);
+    // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
+    return Tooltip(message: disabledReason ?? 'Marcar como pago', child: child);
   }
 }
 

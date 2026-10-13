@@ -46,6 +46,51 @@ Future<bool?> showEditPixDialog(
   );
 }
 
+/// "Sair da conta?" — o botão "Sair" do header deslogava direto (achado do
+/// piloto). Devolve `true` quando a pessoa confirma.
+Future<bool?> showConfirmLogoutDialog(BuildContext context) {
+  return showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      final colors = dialogContext.colors;
+      return _DialogShell(
+        icon: LucideIcons.logOut,
+        title: 'Sair da conta?',
+        iconBackground: colors.pagarBg,
+        iconColor: colors.pagar,
+        children: [
+          Text(
+            'Você vai precisar entrar de novo com e-mail e senha. Suas panelas e despesas continuam salvas.',
+            style: AppTypography.body.on(colors.textBody),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'Cancelar',
+                  variant: AppButtonVariant.outline,
+                  height: 48,
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppButton(
+                  label: 'Sair',
+                  variant: AppButtonVariant.dark,
+                  height: 48,
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
 Future<bool?> showEditPasswordDialog(BuildContext context, ProfileViewModel viewModel) {
   return showDialog<bool>(
     context: context,
@@ -58,11 +103,17 @@ class _DialogShell extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.children,
+    this.iconBackground,
+    this.iconColor,
   });
 
   final IconData icon;
   final String title;
   final List<Widget> children;
+
+  /// Padrão `receberBg`/`receber` (editar dado); o "Sair" usa o tom `pagar`.
+  final Color? iconBackground;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -84,8 +135,8 @@ class _DialogShell extends StatelessWidget {
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: colors.receberBg, borderRadius: BorderRadius.circular(11)),
-                  child: Icon(icon, size: 17, color: colors.receber),
+                  decoration: BoxDecoration(color: iconBackground ?? colors.receberBg, borderRadius: BorderRadius.circular(11)),
+                  child: Icon(icon, size: 17, color: iconColor ?? colors.receber),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

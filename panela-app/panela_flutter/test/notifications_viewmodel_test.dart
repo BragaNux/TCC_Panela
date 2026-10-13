@@ -302,6 +302,37 @@ void main() {
       expect(pending('despesa'), isFalse);
     });
 
+    test('displayMessage: convite resolvido perde o "Aceite ou recuse"; pendente fica intacto', () async {
+      final vm = await _build(
+        items: [
+          invite,
+          _n(
+            'ja-membro',
+            type: 'group_invite',
+            message: "Bruna Lima convidou você para o grupo 'Aniversário'. Aceite ou recuse o convite.",
+            groupId: 'g-churrasco',
+          ),
+          _n(
+            'adiado',
+            type: 'group_invite',
+            message: "Bruna Lima convidou você para o grupo 'Praia'. Aceite ou recuse o convite.",
+            groupId: 'g-praia',
+            isRead: true,
+          ),
+          _n('despesa', groupId: 'g-churrasco'),
+        ],
+        groupRepository: _FakeGroupRepository(groups: [_group('g-churrasco', 'Aniversário')]),
+      );
+
+      String msg(String id) => vm.displayMessage(vm.notifications.firstWhere((n) => n.id == id));
+      expect(msg('inv'), invite.message, reason: 'pendente: a instrução vale, e há botões');
+      expect(msg('ja-membro'), "Bruna Lima convidou você para o grupo 'Aniversário'. Você já está nessa panela.");
+      expect(msg('adiado'), "Bruna Lima convidou você para o grupo 'Praia'.");
+      expect(msg('despesa'), "Nova despesa em 'Churrasco': Gelo por Gabriel Braga");
+      // O destaque de nomes continua funcionando no texto reescrito.
+      expect(highlightMessage(msg('ja-membro')).where((s) => s.bold).map((s) => s.text), ['Bruna Lima', 'Aniversário']);
+    });
+
     test('falha em GET /api/groups não derruba a lista (convite continua pendente)', () async {
       final vm = await _build(items: [invite], groupRepository: _FakeGroupRepository(fails: true));
       expect(vm.status, LoadStatus.loaded);

@@ -1,3 +1,6 @@
+import '../../../../core/utils/pix_brcode.dart';
+import '../../data/friend_models.dart';
+
 /// "há 2 dias" / "há 1 dia" / "agora" — formatado à mão (mesmo motivo de
 /// `expense_format.dart`: evita depender de `intl`'s `timeago` ou de
 /// `initializeDateFormatting`, que exigiria estado assíncrono). Usado pela
@@ -25,4 +28,13 @@ String formatPanelasJuntas(int count) {
   if (count == 0) return 'Nenhuma panela juntos ainda';
   if (count == 1) return '1 panela juntos';
   return '$count panelas juntas';
+}
+
+/// BR Code copia-e-cola pra pagar [friend] — mesma ação do "Copiar código
+/// Pix" do Início, com a chave dele e o valor que você deve (o saldo já vem
+/// agregado entre as panelas em comum). `null` se ele não tem chave ou se
+/// você não deve nada a ele.
+String? pixCodeForFriend(Friend friend) {
+  if (!friend.temChavePix || friend.saldo >= 0) return null;
+  return buildPixBrCode(chave: friend.chavePix!, nome: friend.nome, valor: friend.saldo.abs());
 }

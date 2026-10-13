@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../dashboard/presentation/widgets/dashboard_format.dart';
 import '../../data/friend_models.dart';
 import 'friend_format.dart';
 
@@ -17,19 +18,17 @@ class FriendRow extends StatelessWidget {
   const FriendRow({
     super.key,
     required this.friend,
-    this.onPagarPix,
+    this.onCopiarPix,
     this.onCobrar,
-    this.onVerContas,
   });
 
   final Friend friend;
 
-  /// Só chamado quando `friend.saldo < 0` (você deve).
-  final VoidCallback? onPagarPix;
+  /// "Copiar código Pix" — só quando `friend.saldo < 0` (você deve).
+  final VoidCallback? onCopiarPix;
 
   /// Só chamado quando `friend.saldo > 0` (te devem).
   final VoidCallback? onCobrar;
-  final VoidCallback? onVerContas;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +52,12 @@ class FriendRow extends StatelessWidget {
     final String subtitle;
     final Color subtitleColor;
     if (open) {
-      if (friend.temChavePix) {
+      if (friend.temChavePix && voceDeve) {
+        // Quem vai pagar vê a chave de destino (encurtada) antes de copiar
+        // o código — achado M8 do piloto.
+        subtitle = 'Pix: ${shortPixKey(friend.chavePix!, max: 24)}';
+        subtitleColor = colors.textMuted;
+      } else if (friend.temChavePix) {
         subtitle = '${formatPanelasJuntas(friend.panelasJuntas)} · Pix cadastrado';
         subtitleColor = colors.textMuted;
       } else {
@@ -126,34 +130,22 @@ class FriendRow extends StatelessWidget {
           ),
         ),
         if (open) ...[
-          Row(
-            children: [
-              Expanded(
-                child: voceDeve
-                    ? AppButton(
-                        label: 'Pagar com Pix',
-                        icon: LucideIcons.qrCode,
-                        height: 40,
-                        onPressed: onPagarPix,
-                      )
-                    : AppButton(
-                        label: 'Cobrar',
-                        icon: LucideIcons.bellRing,
-                        variant: AppButtonVariant.outline,
-                        height: 40,
-                        onPressed: onCobrar,
-                      ),
-              ),
-              const SizedBox(width: 8),
-              AppButton(
-                label: 'Ver contas',
-                variant: AppButtonVariant.outline,
-                height: 40,
-                expand: false,
-                onPressed: onVerContas,
-              ),
-            ],
-          ),
+          // Uma ação só: "Ver contas" saiu (levava a um placeholder — achado
+          // M5 do piloto; filtrar Panelas por amigo não existe ainda).
+          voceDeve
+              ? AppButton(
+                  label: 'Copiar código Pix',
+                  icon: LucideIcons.qrCode,
+                  height: 40,
+                  onPressed: onCopiarPix,
+                )
+              : AppButton(
+                  label: 'Cobrar',
+                  icon: LucideIcons.bellRing,
+                  variant: AppButtonVariant.outline,
+                  height: 40,
+                  onPressed: onCobrar,
+                ),
           const SizedBox(height: 14),
         ],
       ],

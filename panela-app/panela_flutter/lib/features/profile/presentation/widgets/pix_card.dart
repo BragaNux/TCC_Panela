@@ -68,46 +68,53 @@ class PixCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              SizedBox(
-                width: 44,
-                height: 44,
-                child: Material(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(13),
-                  child: InkWell(
+              Tooltip(
+                message: _temChave ? 'Editar chave Pix' : 'Cadastrar chave Pix',
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Material(
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(13),
-                    onTap: onEdit,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: colors.lineStrong),
-                        borderRadius: BorderRadius.circular(13),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(13),
+                      onTap: onEdit,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: colors.lineStrong),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(LucideIcons.pencil, size: 16, color: colors.textBody),
                       ),
-                      child: Icon(LucideIcons.pencil, size: 16, color: colors.textBody),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 13),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(color: colors.receberBg, borderRadius: BorderRadius.circular(11)),
-            child: Row(
-              children: [
-                Icon(LucideIcons.checkCircle2, size: 15, color: colors.receber),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    'Visível para os membros das suas panelas',
-                    style: AppTypography.listRowSub.copyWith(fontSize: 12, fontWeight: FontWeight.w600).on(
-                          colors.receber,
-                        ),
+          // Só faz sentido dizer quem vê a chave quando há chave (achado do
+          // piloto: aparecia com check verde mesmo sem chave cadastrada).
+          if (_temChave) ...[
+            const SizedBox(height: 13),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(color: colors.receberBg, borderRadius: BorderRadius.circular(11)),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.checkCircle2, size: 15, color: colors.receber),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      'Visível para os membros das suas panelas',
+                      style: AppTypography.listRowSub.copyWith(fontSize: 12, fontWeight: FontWeight.w600).on(
+                            colors.receber,
+                          ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

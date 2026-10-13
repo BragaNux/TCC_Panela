@@ -38,10 +38,15 @@ class FriendsViewModel extends ChangeNotifier {
   bool sendingInvite = false;
   String? inviteError;
 
-  Future<void> load() async {
-    status = LoadStatus.loading;
-    errorMessage = null;
-    notifyListeners();
+  /// [silent]: recarrega sem voltar pra `loading` (a lista atual continua na
+  /// tela) e, se falhar, mantém o que já estava — usado quando a aba ganha
+  /// foco e no pull-to-refresh.
+  Future<void> load({bool silent = false}) async {
+    if (!silent) {
+      status = LoadStatus.loading;
+      errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       final results = await Future.wait([
@@ -50,15 +55,21 @@ class FriendsViewModel extends ChangeNotifier {
       ]);
       friends = results[0] as List<Friend>;
       pendingRequests = results[1] as List<FriendRequestInfo>;
+      errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
-      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar seus amigos.';
-      status = LoadStatus.error;
+      if (!silent || status != LoadStatus.loaded) {
+        errorMessage = e is ApiException ? e.message : 'Não foi possível carregar seus amigos.';
+        status = LoadStatus.error;
+      }
     }
     _safeNotify();
   }
 
-  Future<void> refresh() => load();
+  /// Recarrega sem piscar quando já há dado (aba ganhando foco, puxar pra
+  /// atualizar, volta de navegação) — saldo por amigo muda a cada despesa
+  /// lançada em qualquer panela.
+  Future<void> refresh() => load(silent: status == LoadStatus.loaded);
 
   void setSearchQuery(String value) {
     searchQuery = value;

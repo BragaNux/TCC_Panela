@@ -202,6 +202,7 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
       if (widgets.isNotEmpty) widgets.add(const SizedBox(height: 10));
       widgets.add(_ReadGroupCard(
         items: run,
+        messageFor: viewModel.displayMessage,
         subtitleFor: _subtitleFor,
         onOpen: (n) => _open(viewModel, n),
       ));
@@ -218,6 +219,7 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
       widgets.add(UnreadNotificationCard(
         child: NotificationRow(
           notification: n,
+          message: viewModel.displayMessage(n),
           subtitle: _subtitleFor(n),
           padding: const EdgeInsets.all(15),
           // Convite pendente: as ações são "Entrar"/"Depois"; tocar o cartão
@@ -243,9 +245,15 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
 }
 
 class _ReadGroupCard extends StatelessWidget {
-  const _ReadGroupCard({required this.items, required this.subtitleFor, required this.onOpen});
+  const _ReadGroupCard({
+    required this.items,
+    required this.messageFor,
+    required this.subtitleFor,
+    required this.onOpen,
+  });
 
   final List<AppNotification> items;
+  final String Function(AppNotification) messageFor;
   final String Function(AppNotification) subtitleFor;
   final void Function(AppNotification) onOpen;
 
@@ -261,6 +269,7 @@ class _ReadGroupCard extends StatelessWidget {
               decoration: i == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
               child: NotificationRow(
                 notification: items[i],
+                message: messageFor(items[i]),
                 subtitle: subtitleFor(items[i]),
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 onTap: items[i].groupId == null ? null : () => onOpen(items[i]),

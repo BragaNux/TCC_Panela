@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:panela_flutter/core/navigation/root_shell.dart';
 import 'package:panela_flutter/core/theme/app_theme.dart';
 import 'package:panela_flutter/features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'package:panela_flutter/features/profile/presentation/widgets/profile_header.dart';
 
 void main() {
   setUp(() {
@@ -80,7 +81,7 @@ void main() {
     expect(find.text('Nova panela'), findsNothing);
   });
 
-  testWidgets('Profile tab links to the dev style guide', (WidgetTester tester) async {
+  testWidgets('Profile header long-press opens the dev style guide (debug only, no visible link)', (WidgetTester tester) async {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
@@ -90,11 +91,12 @@ void main() {
     // A aba Perfil (`ProfileScreen`) já bate em rede de verdade pelo resumo
     // (`ProfileViewModel`/`ApiClient`, mesmo padrão de `FriendsScreen`) — sem
     // sessão salva, o botão "Sair" ainda aparece (não depende de dado
-    // carregado) e o atalho de dev pro style guide fica sempre visível,
-    // fora do fluxo de carregamento/erro.
+    // carregado). O link "Style Guide (dev)" visível saiu depois do piloto;
+    // em debug (testes rodam em debug) o atalho é um long-press no header.
     expect(find.text('Sair'), findsOneWidget);
+    expect(find.text('Style Guide (dev)'), findsNothing);
 
-    await tester.tap(find.text('Style Guide (dev)'));
+    await tester.longPress(find.byType(ProfileHeader));
     await tester.pumpAndSettle();
 
     expect(find.text('Conferência de tokens — não é tela final'), findsOneWidget);

@@ -60,9 +60,14 @@ class NotificationRow extends StatelessWidget {
     this.busy = false,
     this.onAccept,
     this.onLater,
+    this.message,
   });
 
   final AppNotification notification;
+
+  /// Texto a exibir no lugar de `notification.message` — ex: convite já
+  /// resolvido sem o "Aceite ou recuse" (`NotificationsViewModel.displayMessage`).
+  final String? message;
   final String subtitle;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
@@ -103,7 +108,7 @@ class NotificationRow extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       children: [
-                        for (final span in highlightMessage(notification.message))
+                        for (final span in highlightMessage(message ?? notification.message))
                           TextSpan(text: span.text, style: span.bold ? strong : null),
                       ],
                     ),

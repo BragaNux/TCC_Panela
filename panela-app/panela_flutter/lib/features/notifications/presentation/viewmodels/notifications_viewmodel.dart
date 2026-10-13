@@ -94,6 +94,22 @@ class NotificationsViewModel extends ChangeNotifier {
         !memberGroupIds.contains(n.groupId);
   }
 
+  /// Texto exibido da notificação. O backend grava o convite de panela como
+  /// "{X} convidou você para o grupo '{G}'. Aceite ou recuse o convite." e
+  /// nunca atualiza a mensagem — num convite já resolvido (você já está na
+  /// panela, ou ele foi lido/adiado) a instrução fica enganosa, ainda mais
+  /// sem botões (achado do piloto). Nesses casos ela sai; se você já é
+  /// membro, a frase diz isso. Convite pendente e os outros tipos passam
+  /// intactos.
+  String displayMessage(AppNotification n) {
+    if (n.kind != NotificationKind.groupInvite || isPendingInvite(n)) return n.message;
+    final base = n.message.replaceFirst(_inviteInstruction, '').trimRight();
+    final alreadyMember = n.groupId != null && memberGroupIds.contains(n.groupId);
+    return alreadyMember ? '$base Você já está nessa panela.' : base;
+  }
+
+  static final _inviteInstruction = RegExp(r'\s*Aceite ou recuse o convite\.?\s*$', caseSensitive: false);
+
   Future<void> load({bool silent = false}) async {
     if (!silent) {
       status = LoadStatus.loading;

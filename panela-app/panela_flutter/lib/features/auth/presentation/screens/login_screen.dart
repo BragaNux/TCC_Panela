@@ -1,19 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/system_ui.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
-import '../../../../core/widgets/placeholder_screen.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 enum _AuthMode { login, register }
 
+/// Margem extra que o scroll garante abaixo do campo focado: o suficiente
+/// pra o botão "Entrar"/"Criar conta" (54) e um erro logo acima dele ficarem
+/// visíveis sobre o teclado, não só o campo.
+const _fieldScrollPadding = EdgeInsets.fromLTRB(20, 20, 20, 140);
+
 /// Tela 1g do handoff: login e cadastro numa tela só, alternados por um
 /// segmented control — "o cadastro a um toque".
+///
+/// Herói `ink` e formulário moram num único scroll: com o teclado aberto o
+/// `Scaffold` encolhe o corpo e o herói perde a frase de efeito, sobrando
+/// espaço pras abas, o campo focado e o botão (achado do piloto: o herói
+/// fixo empurrava o botão pra baixo do teclado e cortava as abas).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -40,7 +51,21 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// Troca Entrar ⇄ Criar conta limpando qualquer erro da aba anterior (o
+  /// "E-mail ou senha inválidos" do login não vale no cadastro).
+  void _setMode(_AuthMode mode) {
+    if (mode == _mode) return;
+    context.read<AuthViewModel>().clearError();
+    setState(() {
+      _mode = mode;
+      _localError = null;
+    });
+  }
+
   Future<void> _submit() async {
+    final viewModel = context.read<AuthViewModel>();
+    if (viewModel.submitting) return;
+
     final nome = _nomeController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -51,93 +76,83 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _localError = null);
 
-    final viewModel = context.read<AuthViewModel>();
-    final ok = _mode == _AuthMode.login
-        ? await viewModel.login(email: email, password: password)
-        : await viewModel.register(
-            nome: nome,
-            email: email,
-            password: password,
-            chavePix: _chavePixController.text.trim().isEmpty ? null : _chavePixController.text.trim(),
-          );
-
-    if (!ok && mounted) {
-      // AuthViewModel.errorMessage já guarda o motivo — o build() abaixo
-      // escuta o viewmodel e mostra automaticamente.
+    // O erro, se houver, fica em AuthViewModel.errorMessage — o build()
+    // escuta o viewmodel e mostra sozinho.
+    if (_mode == _AuthMode.login) {
+      await viewModel.login(email: email, password: password);
+    } else {
+      final pix = _chavePixController.text.trim();
+      await viewModel.register(
+        nome: nome,
+        email: email,
+        password: password,
+        chavePix: pix.isEmpty ? null : pix,
+      );
     }
-  }
-
-  void _openForgotPassword() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const PlaceholderScreen(
-          title: 'Esqueci a senha',
-          icon: LucideIcons.keyRound,
-          backIcon: LucideIcons.arrowLeft,
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final topInset = MediaQuery.of(context).padding.top;
+    final media = MediaQuery.of(context);
+    final topInset = media.padding.top;
+    final keyboardOpen = media.viewInsets.bottom > 0;
     final viewModel = context.watch<AuthViewModel>();
     final error = _localError ?? viewModel.errorMessage;
+    final isLogin = _mode == _AuthMode.login;
 
-    return Scaffold(
-      backgroundColor: colors.paper,
-      resizeToAvoidBottomInset: true,
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: colors.inkHeader,
-            padding: EdgeInsets.fromLTRB(28, topInset + 52, 28, 30),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Image.asset(
-                  'assets/images/panela_icon_sem_fundo_sem_escrita.png',
-                  width: 56,
-                  height: 56,
+    // O herói `ink` vai até o topo (atrás da status bar): ícones claros
+    // aqui, nos dois temas — o resto do app usa o estilo do tema.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: statusBarOverInk,
+      child: Scaffold(
+        backgroundColor: colors.paper,
+        resizeToAvoidBottomInset: true,
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: double.infinity,
+                decoration: colors.inkHeader,
+                padding: EdgeInsets.fromLTRB(28, topInset + (keyboardOpen ? 14 : 52), 28, keyboardOpen ? 16 : 30),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Image.asset(
+                      'assets/images/panela_icon_sem_fundo_sem_escrita.png',
+                      width: keyboardOpen ? 36 : 56,
+                      height: keyboardOpen ? 36 : 56,
+                    ),
+                    if (!keyboardOpen) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        'Divida a conta sem cobrar ninguém no grupo.',
+                        style: AppTypography.display.on(colors.textOnInk),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Registre despesas, acompanhe o saldo e resolva tudo direto pelo Pix.',
+                        style: AppTypography.body.on(colors.mutedOnInk),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  'Divida a conta sem cobrar ninguém no grupo.',
-                  style: AppTypography.display.on(colors.textOnInk),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Registre despesas, acompanhe o saldo e resolva tudo direto pelo Pix.',
-                  style: AppTypography.body.on(colors.mutedOnInk),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: colors.paper,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
               ),
-              child: SingleChildScrollView(
+              Padding(
                 padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Segmented(
-                      mode: _mode,
-                      onChanged: (mode) => setState(() {
-                        _mode = mode;
-                        _localError = null;
-                      }),
-                    ),
+                    _Segmented(mode: _mode, onChanged: _setMode),
                     const SizedBox(height: 20),
-                    if (_mode == _AuthMode.register) ...[
-                      AppInput(label: 'Nome completo', controller: _nomeController),
+                    if (!isLogin) ...[
+                      AppInput(
+                        label: 'Nome completo',
+                        controller: _nomeController,
+                        textInputAction: TextInputAction.next,
+                        scrollPadding: _fieldScrollPadding,
+                      ),
                       const SizedBox(height: 14),
                     ],
                     AppInput(
@@ -145,6 +160,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       prefixIcon: LucideIcons.mail,
+                      textInputAction: TextInputAction.next,
+                      scrollPadding: _fieldScrollPadding,
                     ),
                     const SizedBox(height: 14),
                     AppInput(
@@ -152,31 +169,26 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _passwordController,
                       obscureText: true,
                       prefixIcon: LucideIcons.lock,
+                      // No login a senha é o último campo: Enter envia. No
+                      // cadastro ainda vem a chave Pix.
+                      textInputAction: isLogin ? TextInputAction.done : TextInputAction.next,
+                      onSubmitted: isLogin ? (_) => _submit() : null,
+                      scrollPadding: _fieldScrollPadding,
                     ),
-                    if (_mode == _AuthMode.register) ...[
+                    if (!isLogin) ...[
                       const SizedBox(height: 14),
-                      _ChavePixField(controller: _chavePixController),
+                      _ChavePixField(controller: _chavePixController, onSubmitted: (_) => _submit()),
                     ],
-                    if (_mode == _AuthMode.login) ...[
-                      const SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: GestureDetector(
-                          onTap: _openForgotPassword,
-                          child: Text(
-                            'Esqueci a senha',
-                            style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.receber),
-                          ),
-                        ),
-                      ),
-                    ],
+                    // "Esqueci a senha" saiu: não existe fluxo de recuperação
+                    // (nem tela, nem endpoint) — o link levava a um
+                    // placeholder (achado M5 do piloto).
                     if (error != null) ...[
                       const SizedBox(height: 14),
                       Text(error, style: AppTypography.listRowSub.on(colors.pagar)),
                     ],
                     const SizedBox(height: 20),
                     AppButton(
-                      label: _mode == _AuthMode.login ? 'Entrar' : 'Criar conta',
+                      label: isLogin ? 'Entrar' : 'Criar conta',
                       height: 54,
                       loading: viewModel.submitting,
                       onPressed: _submit,
@@ -184,22 +196,22 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 16),
                     Center(
                       child: GestureDetector(
-                        onTap: () => setState(() {
-                          _mode = _mode == _AuthMode.login ? _AuthMode.register : _AuthMode.login;
-                          _localError = null;
-                        }),
-                        child: Text(
-                          _mode == _AuthMode.login ? 'Não tem conta? Criar conta' : 'Já tem conta? Entrar',
-                          style: AppTypography.listRowSub.on(colors.textMuted),
+                        onTap: () => _setMode(isLogin ? _AuthMode.register : _AuthMode.login),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
+                            isLogin ? 'Não tem conta? Criar conta' : 'Já tem conta? Entrar',
+                            style: AppTypography.listRowSub.on(colors.textMuted),
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -234,18 +246,22 @@ class _Segmented extends StatelessWidget {
   Widget _segmentItem(BuildContext context, {required String label, required bool active, required VoidCallback onTap}) {
     final colors = context.colors;
     return Expanded(
-      child: Material(
-        color: active ? colors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(11),
-        child: InkWell(
+      child: Semantics(
+        selected: active,
+        button: true,
+        child: Material(
+          color: active ? colors.surface : Colors.transparent,
           borderRadius: BorderRadius.circular(11),
-          onTap: onTap,
-          child: Center(
-            child: Text(
-              label,
-              style: AppTypography.listRowSub
-                  .copyWith(fontSize: 13.5, fontWeight: active ? FontWeight.w600 : FontWeight.w500)
-                  .on(active ? colors.text : colors.textMuted),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(11),
+            onTap: onTap,
+            child: Center(
+              child: Text(
+                label,
+                style: AppTypography.listRowSub
+                    .copyWith(fontSize: 13.5, fontWeight: active ? FontWeight.w600 : FontWeight.w500)
+                    .on(active ? colors.text : colors.textMuted),
+              ),
             ),
           ),
         ),
@@ -255,9 +271,10 @@ class _Segmented extends StatelessWidget {
 }
 
 class _ChavePixField extends StatelessWidget {
-  const _ChavePixField({required this.controller});
+  const _ChavePixField({required this.controller, this.onSubmitted});
 
   final TextEditingController controller;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -300,6 +317,9 @@ class _ChavePixField extends StatelessWidget {
               controller: controller,
               style: AppTypography.input.on(colors.text),
               cursorColor: colors.receber,
+              textInputAction: TextInputAction.done,
+              onSubmitted: onSubmitted,
+              scrollPadding: _fieldScrollPadding,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isCollapsed: true,

@@ -151,33 +151,37 @@ class _BellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 44,
-      height: 44,
-      child: Material(
-        color: colors.inkAlt,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+    // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
+    return Tooltip(
+      message: hasUnread ? 'Novidades, há itens não lidos' : 'Novidades',
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Material(
+          color: colors.inkAlt,
           borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Stack(
-            children: [
-              const Center(child: Icon(LucideIcons.bell, size: 19, color: _bellIcon)),
-              if (hasUnread)
-                Positioned(
-                  top: 8,
-                  right: 9,
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: _bellDot,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.inkAlt, width: 1.5),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Stack(
+              children: [
+                const Center(child: Icon(LucideIcons.bell, size: 19, color: _bellIcon)),
+                if (hasUnread)
+                  Positioned(
+                    top: 8,
+                    right: 9,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: _bellDot,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.inkAlt, width: 1.5),
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

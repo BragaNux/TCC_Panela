@@ -78,29 +78,33 @@ class AppTabBar extends StatelessWidget {
     final color = active ? colors.receber : colors.textMuted;
 
     return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.chip),
-        onTap: () => onTap(index),
-        child: Container(
-          height: 56,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: active ? colors.surfaceAlt : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.chip),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(spec.icon, size: 21, color: color),
-              const SizedBox(height: 3),
-              Text(
-                spec.label,
-                style: AppTypography.listRowTrailingLegend.copyWith(
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                  color: color,
+      child: Semantics(
+        selected: active,
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+          onTap: () => onTap(index),
+          child: Container(
+            height: 56,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: active ? colors.surfaceAlt : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.chip),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(spec.icon, size: 21, color: color),
+                const SizedBox(height: 3),
+                Text(
+                  spec.label,
+                  style: AppTypography.listRowTrailingLegend.copyWith(
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                    color: color,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -111,26 +115,30 @@ class AppTabBar extends StatelessWidget {
     final colors = context.colors;
     return Expanded(
       child: Center(
-        child: Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            boxShadow: [
-              BoxShadow(
-                color: colors.ink.withValues(alpha: 0.28),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Material(
-            color: colors.ink,
-            borderRadius: BorderRadius.circular(17),
-            child: InkWell(
+        // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
+        child: Tooltip(
+          message: 'Nova panela',
+          child: Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(17),
-              onTap: onCreatePressed,
-              child: Icon(LucideIcons.plus, size: 24, color: colors.textOnInk),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.ink.withValues(alpha: 0.28),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Material(
+              color: colors.ink,
+              borderRadius: BorderRadius.circular(17),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(17),
+                onTap: onCreatePressed,
+                child: Icon(LucideIcons.plus, size: 24, color: colors.textOnInk),
+              ),
             ),
           ),
         ),

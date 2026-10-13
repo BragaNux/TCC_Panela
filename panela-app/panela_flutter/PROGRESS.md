@@ -1550,3 +1550,162 @@ Próximo polimento sugerido: status bar clara sobre headers `ink` (ver
 4. Ler este arquivo (`PROGRESS.md`) e o
    `design_handoff_panela_redesign/README.md` pra retomar o contexto.
 5. Seguir a partir de "Onde paramos" acima.
+
+## Correções pós-piloto (lote A)
+
+Lote de correções do teste piloto de usabilidade de 2026-10-13
+(`imagens/testes_realizados_pela_ia/RELATORIO_PILOTO.md`), escopo
+`groups`/`planning`/`expenses` + `money_input_formatter.dart` (o lote de
+navegação/auth/amigos/perfil/notificações foi feito em paralelo por outra
+sessão). Validado com `flutter analyze` + `flutter test` (161 testes) e um
+teste de fumaça de layout a 360 de largura (`post_pilot_widgets_test.dart`);
+**ainda não visto no emulador** — o coordenador valida tudo junto.
+
+- **A1 — Resumo por IA (RF07)**: bloco "Entender as contas com IA" na aba
+  Resumo da 1b (`group_ai_summary_card.dart`), acima de "Planejar com IA",
+  no padrão de bloco de IA do handoff. Só chama `GET /api/ai/group/{id}/
+  summary` quando a pessoa toca "Gerar resumo"; o texto fica no card, com
+  "Gerar de novo"; erro vira mensagem amigável e preserva o resumo anterior.
+  Estado em `GroupDetailViewModel` (`aiSummary`/`aiSummaryLoading`/
+  `aiSummaryError`/`generateAiSummary`), repo `fetchAiSummary`. O nome evita
+  "Resumo" sozinho porque a aba já se chama assim.
+- **A2 — Planejar com IA**: o card abre a `PlanScreen` **sem** disparar a
+  sugestão (o `autoSuggest` continua existindo no viewmodel, mas ninguém
+  passa `true`); texto do card neutro. Sem descrição na panela, o bloco de IA
+  avisa que a IA usa a descrição e oferece "Descrever a panela" (diálogo →
+  `PUT /api/groups/{id}` mantendo o nome, `GroupRepository.updateGroup`,
+  `PlanViewModel.saveGroupDescription`). A sugestão continuar genérica/
+  "10 convidados" com descrição vazia é do backend (fallback/prompt) — ver B5.
+- **A3 — Convites pendentes**: `GET .../members` já devolve pendentes
+  (`status 0`) depois dos ativos — a armadilha antiga "só devolve ativos"
+  (seção acima) **não vale mais**. `GroupDetailViewModel.members` continua só
+  com ativos (saldo/divisão); `pendingMembers` alimenta a seção "CONVITES
+  PENDENTES" da aba Pessoas (selo neutro, e-mail, sem saldo) e o contador
+  novo do header ("1 pessoa · 2 convites pendentes"). A lista de Panelas não
+  tem contador de pessoas; o card do Início (`dashboard`, fora deste escopo)
+  ainda conta só ativos.
+- **A4 — Valor em reais**: `CentsInputFormatter` (preenchia pelos centavos:
+  "600" → R$ 6,00) virou `MoneyInputFormatter` — dígitos são reais, vírgula
+  ou ponto digitado abre até 2 casas, milhar formatado enquanto digita,
+  cursor preservado (inclusive digitando no meio), backspace logo após um
+  "." de milhar apaga o dígito anterior. Helpers novos: `parseMoneyInput`,
+  `formatMoneyInput`, `isMoneyInputEmpty` (os antigos `centsDigitsToValue`/
+  `formatCentsDigits`/`digitsFromValue` saíram — todos os usos estavam neste
+  escopo). Teclado `numberWithOptions(decimal: true)` pra ter vírgula.
+  Limitação aceita: digitar "1.250" à mão vira "1,25" (o "." digitado é lido
+  como decimal) — o milhar já aparece sozinho, ninguém precisa digitá-lo.
+- **M2**: linha "Pago por você" (avatar) no herói da Nova despesa; as cotas
+  mostram "Você" em vez do nome completo do usuário logado.
+- **M3**: "Como dividir" — sem valor: nada; fechou: ✓ "dividido certinho"
+  (`receber`); falta: "faltam R$ X"; passou: "passou R$ X" (ambos `pagar`;
+  em Porcentagem a diferença sai em %). `RestanteTone.neutral` novo.
+- **M4**: "SUA PARTE" (header 1b) e "REALIZADO" (PlanScreen) neutros
+  (`textOnInk`); realizado só fica `pagar` quando estoura. Pelo mesmo motivo
+  o realizado do card Orçamento, das linhas de envelope e de "Por categoria"
+  deixou de ser verde. (Barras de progresso continuam verdes.)
+- **M5**: menu ⋯ da panela removido (os 3 itens eram placeholder), rodapé
+  "Convidar para a panela" da aba Pessoas e botão `share-2` removidos.
+  `GroupHeader.onMore` agora é opcional (`null` esconde). PDF não foi
+  implementado: abrir/compartilhar o arquivo no Android pede pacote novo
+  (`share_plus`/`open_filex`/`path_provider`), fora deste lote.
+- **M6**: `PopScope` + `confirmDiscardDraft` ("Descartar a panela?"/
+  "Descartar a despesa?", botões empilhados "Continuar editando"/
+  "Descartar") na Nova panela (nome/descrição/alguém marcado) e na Nova
+  despesa (valor/descrição). O sucesso usa `pop`/`pushReplacement` direto,
+  que não passa pelo `PopScope`. O diálogo mora em
+  `groups/presentation/widgets/discard_draft_dialog.dart` (core estava fora
+  do escopo) — promover pra `core/widgets` se um terceiro formulário usar.
+- **M7**: card Envelopes com subtítulo "Reserve uma parte do orçamento…",
+  linha "R$ X ainda não reservado em envelopes" (`unreservedAmount`, só com
+  teto e envelopes somando menos), botão "Reservar valor", diálogo novo com
+  "Valor a reservar"/"Reservar".
+- **Baixa**: hint do nome da panela "Ex.: …" com `mutedOnInk` a 55%;
+  `iconForExpense` devolve `kOtherExpenseIcon` (`receipt`, "outros") quando
+  nada casa — "Decoração" não marca mais o chip Mercado (palavras-chave de
+  mercado agora explícitas); pilha de avatares do header com sobreposição 6
+  (era 9, o "+N" cortava a última inicial) e a linha do herói agora encolhe
+  os valores (`FittedBox`) em vez de estourar em tela estreita.
+- **Armadilha**: em `flutter test` o texto usa a fonte de teste (cada glifo
+  é um quadrado do tamanho da fonte), bem mais larga que Archivo — o herói
+  da 1b "estourava" 145px a 360 de largura já antes deste lote, só no teste.
+  Teste de fumaça de layout com texto real precisa de folga ou de layout
+  que encolha (foi o que motivou o `FittedBox` acima).
+
+## Correções pós-piloto (lote B)
+
+Escopo: navegação, auth, Amigos, Perfil, Novidades, Início, tema e
+`core/widgets` (o lote A — panela/planejamento/despesa — foi feito em
+paralelo por outro agente). Base: `imagens/testes_realizados_pela_ia/RELATORIO_PILOTO.md`.
+Validado só com `flutter analyze` (limpo) e `flutter test` (161 passando,
+incluindo os do lote A); **sem emulador** — falta a passada visual.
+
+- **M1 — abas desatualizadas**: os viewmodels das 4 abas (`Dashboard`,
+  `GroupsList`, `Friends`, `Profile`) moram no `RootShell` e toda aba que
+  ganha foco recebe `refresh()`. `FriendsViewModel`/`ProfileViewModel`
+  ganharam `load(silent:)` (mesmo padrão do Início: refresh com dado na tela
+  não volta pra `loading`; se falhar, mantém o dado). `FriendsScreen`/
+  `ProfileScreen` não criam mais o próprio viewmodel — esperam o do shell.
+  `RootShell` aceita os 4 viewmodels por parâmetro (`@visibleForTesting`).
+  **Pendente no escopo de `groups`**: `GroupsListViewModel.refresh()` ainda
+  passa por `loading` (a lista pisca o spinner a cada volta pra aba
+  Panelas) — falta o mesmo `load(silent:)` lá. "1 panelas" do piloto era
+  esse cache velho (o backend conta certo: membros ativos).
+- **Status bar** (armadilha corrigida): a premissa do commit `f5ea75c`
+  ("toda tela abre numa faixa `ink`") estava errada — todas as telas com
+  header `ink` ficam dentro de `SafeArea(bottom: false)`, então **atrás da
+  status bar fica o `paper`** (creme no claro), e os ícones claros sumiam em
+  todas as capturas do piloto. Agora o `builder` do `MaterialApp` usa
+  `statusBarStyleFor(brightness)` (`core/theme/system_ui.dart`: escuros no
+  claro, claros no escuro) e só o Login — o único full-bleed, herói `ink`
+  atrás da status bar — sobrescreve com `statusBarOverInk`. Se um dia os
+  headers passarem a ir até o topo (tirar o `SafeArea`), cada tela precisa
+  do `AnnotatedRegion(statusBarOverInk)`.
+- **M5**: "Esqueci a senha" saiu do Login (sem fluxo de recuperação);
+  "Ver contas" saiu de Amigos (cada conta aberta tem uma ação só); o link
+  "Style Guide (dev)" saiu do Perfil — em `kDebugMode`, long-press no header
+  do Perfil abre o style guide.
+- **M8 — Pix**: Amigos agora usa a mesma ação do Início: "Copiar código
+  Pix" gera o BR Code com o valor devido (`pixCodeForFriend` em
+  `friend_format.dart`, saldo agregado do amigo). O sub da linha mostra a
+  chave de destino (`Pix: bruna@…`), no Início também (`grupo · Pix: …`), e
+  o `SnackBar` dos dois lugares é `pixCopiedMessage` ("Código Pix de
+  R$ 60,00 para Bruna Lima copiado (chave …) — cole no app do seu banco.").
+- **Login**: herói + formulário num único `SingleChildScrollView`; com o
+  teclado aberto o herói encolhe (só a marca) e os campos têm
+  `scrollPadding` inferior de 140 pra o botão aparecer junto do campo
+  focado. `AppInput` ganhou `textInputAction`/`onSubmitted`/`scrollPadding`;
+  e-mail `next`, senha `done` (Enter envia; no cadastro a chave Pix é o
+  `done`). Erro some ao trocar Entrar ⇄ Criar conta
+  (`AuthViewModel.clearError`), e "Email" do backend vira "E-mail".
+- **Perfil**: "1 panela"/"1 amigo" no singular; faixa "Visível para os
+  membros…" só com chave cadastrada; "Sair" pede confirmação
+  (`showConfirmLogoutDialog`, ícone no tom `pagar`, botão `dark` — sem verde).
+- **BACK do Android**: `PopScope` no `RootShell` — fora da aba Saldo volta
+  pra Saldo; em Saldo o sistema sai.
+- **Novidades**: o caso do piloto era convite **já aceito** ("Aniversário
+  da Bruna" estava em `GET /api/groups`) com a mensagem fixa do backend
+  "…Aceite ou recuse o convite.". `NotificationsViewModel.displayMessage`
+  tira a instrução de convites não pendentes e, se você já é membro,
+  acrescenta "Você já está nessa panela.". O backend não foi tocado.
+  As de `friend_request` ("Você recebeu uma solicitação de amizade de X")
+  ficaram como estão: os convites de amizade pendentes têm ação na aba
+  Amigos, e a notificação não diz se ainda está pendente.
+- **Tema escuro**: `AppButton.dark` no escuro agora é `surfaceAlt` +
+  borda `lineStrong` (antes `ink` #0f100c, um "buraco" mais escuro que o
+  fundo). Rótulo `textOnInk` em ~12:1.
+- **Acessibilidade** (tooltip = rótulo do TalkBack): sino do Início, "+"
+  da tab bar ("Nova panela"), ✓ "Marcar como pago", voltar/fechar do
+  `ScreenHeader`, "Adicionar amigo", lápis da chave Pix, câmera do Perfil,
+  olho da senha no `AppInput`; abas da tab bar e do segmented do Login com
+  `Semantics(selected:)`. **Fora deste escopo** (ficam pro lote de
+  `groups`/`expenses`/`planning`): compartilhar e "⋯" da panela, ícones do
+  `GroupHeader`/`ExpenseHeader`/`CreateGroupHeader`/`PlanHeader` que não
+  usam `ScreenHeader`.
+- Testes novos: `test/root_shell_test.dart` (refresh por aba, refresh
+  silencioso, BACK, Perfil, Amigos), `test/post_pilot_format_test.dart`
+  (status bar, Pix), mais casos em `auth_flow_test.dart` (erro limpo, Enter
+  envia, `textInputAction`, teclado aberto) e `notifications_viewmodel_test.dart`
+  (`displayMessage`). **Armadilha de teste**: viewmodel criado no `setUp`
+  (fora do `fakeAsync` do `testWidgets`) com carga encadeada
+  (`Future.wait`) fica preso em `loading` e o `pumpAndSettle` estoura —
+  esperar as cargas terminarem no próprio `setUp`.

@@ -30,6 +30,7 @@ class ProfileHeader extends StatelessWidget {
     required this.onSair,
     required this.onPickPhoto,
     this.summary,
+    this.onDevLongPress,
   });
 
   final String userId;
@@ -41,6 +42,10 @@ class ProfileHeader extends StatelessWidget {
   final VoidCallback onPickPhoto;
   final ProfileSummary? summary;
 
+  /// Só em debug (`kDebugMode`): long-press no header abre o style guide de
+  /// dev — atalho discreto no lugar do link visível que existia no rodapé.
+  final VoidCallback? onDevLongPress;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -48,7 +53,7 @@ class ProfileHeader extends StatelessWidget {
 
     final avatarUrl = '${ApiConfig.baseUrl}/avatars/$userId.jpg${avatarVersion > 0 ? '?v=$avatarVersion' : ''}';
 
-    return Container(
+    final header = Container(
       width: double.infinity,
       decoration: colors.inkHeader,
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, topInset + 12, AppSpacing.lg, 24),
@@ -99,13 +104,17 @@ class ProfileHeader extends StatelessWidget {
               decoration: const BoxDecoration(border: Border(top: BorderSide(color: _kStatsDivider))),
               child: Row(
                 children: [
-                  _Stat(value: '${summary!.panelasCount}', label: 'panelas', colors: colors),
+                  _Stat(
+                    value: '${summary!.panelasCount}',
+                    label: summary!.panelasCount == 1 ? 'panela' : 'panelas',
+                    colors: colors,
+                  ),
                   const SizedBox(width: 22),
                   _StatMoney(value: summary!.totalMovimentado, label: 'movimentados', colors: colors),
                   const SizedBox(width: 22),
                   _Stat(
                     value: '${summary!.amigosCount}',
-                    label: 'amigos',
+                    label: summary!.amigosCount == 1 ? 'amigo' : 'amigos',
                     colors: colors,
                     valueColor: const Color(0xFF4EC294),
                   ),
@@ -116,6 +125,9 @@ class ProfileHeader extends StatelessWidget {
         ],
       ),
     );
+
+    if (onDevLongPress == null) return header;
+    return GestureDetector(onLongPress: onDevLongPress, child: header);
   }
 }
 
@@ -217,21 +229,24 @@ class _Avatar extends StatelessWidget {
           Positioned(
             right: -4,
             bottom: -4,
-            child: Material(
-              // Frame 1f: fundo `#f4f1ea` fixo (= `textOnInk`), não `paper` —
-              // no escuro `paper` (#191a15) sumia sobre a faixa `ink`.
-              color: colors.textOnInk,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-                side: BorderSide(color: colors.ink, width: 2),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: uploading ? null : onTap,
-                child: SizedBox(
-                  width: 30,
-                  height: 30,
-                  child: Icon(LucideIcons.camera, size: 14, color: colors.ink),
+            child: Tooltip(
+              message: 'Trocar foto de perfil',
+              child: Material(
+                // Frame 1f: fundo `#f4f1ea` fixo (= `textOnInk`), não `paper` —
+                // no escuro `paper` (#191a15) sumia sobre a faixa `ink`.
+                color: colors.textOnInk,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: colors.ink, width: 2),
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: uploading ? null : onTap,
+                  child: SizedBox(
+                    width: 30,
+                    height: 30,
+                    child: Icon(LucideIcons.camera, size: 14, color: colors.ink),
+                  ),
                 ),
               ),
             ),

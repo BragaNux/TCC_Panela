@@ -15,6 +15,7 @@ import '../../../notifications/presentation/screens/notifications_screen.dart';
 import '../../data/dashboard_models.dart';
 import '../viewmodels/dashboard_viewmodel.dart';
 import '../widgets/confirm_settlement_dialog.dart';
+import '../widgets/dashboard_format.dart';
 import '../widgets/dashboard_header.dart';
 import '../widgets/open_group_card.dart';
 import '../widgets/pending_settlement_card.dart';
@@ -72,7 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     viewModel.markCopied(pendencia);
-    _snack('Código Pix copiado — cole no app do seu banco.');
+    _snack(pixCopiedMessage(nome: pendencia.nome, valor: pendencia.valor, chave: pendencia.chavePix!));
   }
 
   void _askPixKey(Pendencia pendencia) {

@@ -5,10 +5,12 @@ import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/dashboard/presentation/viewmodels/dashboard_viewmodel.dart';
 import '../../features/friends/presentation/screens/friends_screen.dart';
+import '../../features/friends/presentation/viewmodels/friends_viewmodel.dart';
 import '../../features/groups/presentation/screens/create_group_screen.dart';
 import '../../features/groups/presentation/screens/groups_list_screen.dart';
 import '../../features/groups/presentation/viewmodels/groups_list_viewmodel.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import '../theme/app_colors.dart';
 import 'app_tab_bar.dart';
 
@@ -17,13 +19,34 @@ import 'app_tab_bar.dart';
 /// em vez de ser uma quinta aba. Login/registro entram antes deste shell,
 /// condicionados ao token de auth (`AuthGate`).
 ///
-/// Os viewmodels das abas "Saldo" (`DashboardViewModel`) e "Panelas"
-/// (`GroupsListViewModel`) moram aqui (não dentro das telas) de propósito: o
-/// `IndexedStack` mantém as abas vivas, então elas não recarregam sozinhas —
-/// quando a rota modal do "+" fecha com `true` (panela criada) ou a aba Saldo
-/// volta a ganhar foco, o shell manda recarregar.
+/// Os viewmodels das **quatro** abas moram aqui (não dentro das telas) de
+/// propósito: o `IndexedStack` mantém as abas vivas, então elas não
+/// recarregam sozinhas. Toda aba que ganha foco recebe um `refresh()` (sem
+/// piscar quando já há dado) — achado M1 do piloto: depois de lançar uma
+/// despesa dentro de uma panela, Panelas/Amigos/Perfil seguiam com o total,
+/// o saldo e o "movimentados" antigos. A rota modal do "+" também recarrega
+/// as listas quando fecha com `true` (panela criada).
+///
+/// BACK do Android numa aba que não é Saldo volta pra Saldo; em Saldo, sai.
 class RootShell extends StatefulWidget {
-  const RootShell({super.key});
+  const RootShell({
+    super.key,
+    this.dashboardViewModel,
+    this.groupsListViewModel,
+    this.friendsViewModel,
+    this.profileViewModel,
+  });
+
+  /// Injeção pra testes: quando passados, o shell usa estes viewmodels em
+  /// vez de criar os seus (e não os descarta — quem criou, descarta).
+  @visibleForTesting
+  final DashboardViewModel? dashboardViewModel;
+  @visibleForTesting
+  final GroupsListViewModel? groupsListViewModel;
+  @visibleForTesting
+  final FriendsViewModel? friendsViewModel;
+  @visibleForTesting
+  final ProfileViewModel? profileViewModel;
 
   @override
   State<RootShell> createState() => _RootShellState();
@@ -32,34 +55,51 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   static const _dashboardTab = 0;
   static const _groupsTab = 1;
+  static const _friendsTab = 2;
+  static const _profileTab = 3;
 
   int _index = _dashboardTab;
-  late final GroupsListViewModel _groupsListViewModel = GroupsListViewModel();
   late final DashboardViewModel _dashboardViewModel;
+  late final GroupsListViewModel _groupsListViewModel;
+  late final FriendsViewModel _friendsViewModel;
+  late final ProfileViewModel _profileViewModel;
 
   @override
   void initState() {
     super.initState();
-    // `read` (não `watch`) de propósito: o id do usuário logado não muda
-    // durante a sessão. Pode ser nulo só fora do `AuthGate` (ex: teste de
-    // widget do shell isolado) — o dashboard trata como "sem saldo próprio".
-    final userId = context.read<AuthViewModel>().user?.id ?? '';
-    _dashboardViewModel = DashboardViewModel(currentUserId: userId);
+    // `read` (não `watch`) de propósito: o usuário logado não muda durante a
+    // sessão. O id pode ser nulo só fora do `AuthGate` (ex: teste de widget
+    // do shell isolado) — o dashboard trata como "sem saldo próprio".
+    final auth = context.read<AuthViewModel>();
+    _dashboardViewModel = widget.dashboardViewModel ?? DashboardViewModel(currentUserId: auth.user?.id ?? '');
+    _groupsListViewModel = widget.groupsListViewModel ?? GroupsListViewModel();
+    _friendsViewModel = widget.friendsViewModel ?? FriendsViewModel();
+    _profileViewModel = widget.profileViewModel ?? ProfileViewModel(authViewModel: auth);
   }
 
   @override
   void dispose() {
-    _groupsListViewModel.dispose();
-    _dashboardViewModel.dispose();
+    if (widget.dashboardViewModel == null) _dashboardViewModel.dispose();
+    if (widget.groupsListViewModel == null) _groupsListViewModel.dispose();
+    if (widget.friendsViewModel == null) _friendsViewModel.dispose();
+    if (widget.profileViewModel == null) _profileViewModel.dispose();
     super.dispose();
   }
 
   void _selectTab(int index) {
     if (index == _index) return;
-    // A aba Saldo agrega dado de todas as panelas — qualquer despesa/acerto
-    // feito por outra aba pode tê-lo mudado, então recarrega (sem piscar) ao
-    // voltar pra ela.
-    if (index == _dashboardTab) _dashboardViewModel.refresh();
+    // Toda aba mostra agregado de várias panelas — qualquer despesa/acerto
+    // feito em outro lugar pode tê-lo mudado.
+    switch (index) {
+      case _dashboardTab:
+        _dashboardViewModel.refresh();
+      case _groupsTab:
+        _groupsListViewModel.refresh();
+      case _friendsTab:
+        _friendsViewModel.refresh();
+      case _profileTab:
+        _profileViewModel.refresh();
+    }
     setState(() => _index = index);
   }
 
@@ -76,6 +116,7 @@ class _RootShellState extends State<RootShell> {
     if (created == true) {
       _groupsListViewModel.refresh();
       _dashboardViewModel.refresh();
+      _profileViewModel.refresh();
     }
   }
 
@@ -87,22 +128,32 @@ class _RootShellState extends State<RootShell> {
       providers: [
         ChangeNotifierProvider.value(value: _groupsListViewModel),
         ChangeNotifierProvider.value(value: _dashboardViewModel),
+        ChangeNotifierProvider.value(value: _friendsViewModel),
+        ChangeNotifierProvider.value(value: _profileViewModel),
       ],
-      child: Scaffold(
-        backgroundColor: colors.paper,
-        body: IndexedStack(
-          index: _index,
-          children: [
-            DashboardScreen(onViewAllGroups: () => _selectTab(_groupsTab)),
-            const GroupsListScreen(),
-            const FriendsScreen(),
-            const ProfileScreen(),
-          ],
-        ),
-        bottomNavigationBar: AppTabBar(
-          currentIndex: _index,
-          onTap: _selectTab,
-          onCreatePressed: _openCreateGroup,
+      // BACK fora da aba Saldo volta pra ela em vez de fechar o app (achado
+      // do piloto); em Saldo, `canPop` libera e o sistema sai normalmente.
+      child: PopScope(
+        canPop: _index == _dashboardTab,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _selectTab(_dashboardTab);
+        },
+        child: Scaffold(
+          backgroundColor: colors.paper,
+          body: IndexedStack(
+            index: _index,
+            children: [
+              DashboardScreen(onViewAllGroups: () => _selectTab(_groupsTab)),
+              const GroupsListScreen(),
+              const FriendsScreen(),
+              const ProfileScreen(),
+            ],
+          ),
+          bottomNavigationBar: AppTabBar(
+            currentIndex: _index,
+            onTap: _selectTab,
+            onCreatePressed: _openCreateGroup,
+          ),
         ),
       ),
     );

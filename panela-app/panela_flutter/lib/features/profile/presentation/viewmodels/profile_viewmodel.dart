@@ -41,22 +41,32 @@ class ProfileViewModel extends ChangeNotifier {
   /// vez de mostrar a foto antiga em cache.
   int avatarVersion = 0;
 
-  Future<void> load() async {
-    status = LoadStatus.loading;
-    errorMessage = null;
-    notifyListeners();
+  /// [silent]: recarrega sem voltar pra `loading` e, se falhar, mantém o
+  /// resumo atual — usado quando a aba ganha foco e no pull-to-refresh.
+  Future<void> load({bool silent = false}) async {
+    if (!silent) {
+      status = LoadStatus.loading;
+      errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       summary = await _repository.fetchSummary();
+      errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
-      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar seu perfil.';
-      status = LoadStatus.error;
+      if (!silent || status != LoadStatus.loaded) {
+        errorMessage = e is ApiException ? e.message : 'Não foi possível carregar seu perfil.';
+        status = LoadStatus.error;
+      }
     }
     _safeNotify();
   }
 
-  Future<void> refresh() => load();
+  /// Recarrega sem piscar quando já há dado. "panelas" e "movimentados"
+  /// mudam com qualquer panela criada/despesa lançada em outra aba — o
+  /// `RootShell` chama isto quando a aba Perfil ganha foco.
+  Future<void> refresh() => load(silent: status == LoadStatus.loaded);
 
   Future<bool> updateProfile({required String nome, String? chavePix}) async {
     savingProfile = true;

@@ -101,6 +101,61 @@ void main() {
     await tester.tap(find.text('Entrar').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Email ou senha inválidos'), findsOneWidget);
+    // O backend diz "Email"; a tela normaliza pro "E-mail" do resto do app.
+    expect(find.text('E-mail ou senha inválidos'), findsOneWidget);
+  });
+
+  testWidgets('switching to Criar conta clears the login error (pilot B4)', (tester) async {
+    await tester.pumpWidget(harness(shouldFail: true));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'bea@example.com');
+    await tester.enterText(find.byType(TextField).at(1), 'senhaerrada');
+    await tester.ensureVisible(find.text('Entrar').last);
+    await tester.tap(find.text('Entrar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('E-mail ou senha inválidos'), findsOneWidget);
+
+    await tester.tap(find.text('Criar conta').first); // a aba do segmented
+    await tester.pumpAndSettle();
+    expect(find.text('E-mail ou senha inválidos'), findsNothing);
+  });
+
+  testWidgets('keyboard Enter on the password field submits the login', (tester) async {
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'bea@example.com');
+    await tester.enterText(find.byType(TextField).at(1), 'senha123');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saldo'), findsWidgets); // já no RootShell
+  });
+
+  testWidgets('e-mail uses "next" and there is no dead-end "Esqueci a senha" link', (tester) async {
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+
+    final email = tester.widget<TextField>(find.byType(TextField).first);
+    final senha = tester.widget<TextField>(find.byType(TextField).at(1));
+    expect(email.textInputAction, TextInputAction.next);
+    expect(senha.textInputAction, TextInputAction.done);
+    expect(find.text('Esqueci a senha'), findsNothing);
+  });
+
+  testWidgets('with the keyboard open the hero collapses and Entrar stays reachable', (tester) async {
+    tester.view.physicalSize = const Size(412 * 3, 915 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 3);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(harness());
+    await tester.pumpAndSettle();
+
+    // Frase de efeito some com o teclado aberto; abas e botão continuam.
+    expect(find.text('Divida a conta sem cobrar ninguém no grupo.'), findsNothing);
+    await tester.ensureVisible(find.text('Entrar').last);
+    expect(tester.takeException(), isNull); // sem overflow
   });
 }

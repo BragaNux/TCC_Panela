@@ -21,3 +21,19 @@ String formatGroupMeta({required int pessoas, required int despesas}) {
   final d = despesas == 1 ? '1 despesa' : '$despesas despesas';
   return '$p · $d';
 }
+
+/// Chave Pix encurtada pra caber num sub de linha ou num `SnackBar`
+/// ("bruna.lima@exem…") — chaves curtas passam inteiras.
+String shortPixKey(String chave, {int max = 18}) {
+  final key = chave.trim();
+  if (key.length <= max) return key;
+  return '${key.substring(0, max - 1)}…';
+}
+
+/// Confirmação de "Copiar código Pix", igual no Início e em Amigos: diz o
+/// que foi copiado (código copia-e-cola, não só a chave), pra quem, o valor
+/// e a chave de destino — achado M8 do piloto.
+String pixCopiedMessage({required String nome, required double valor, required String chave}) {
+  return 'Código Pix de ${formatBrl(valor)} para $nome copiado (chave ${shortPixKey(chave)}) — '
+      'cole no app do seu banco.';
+}

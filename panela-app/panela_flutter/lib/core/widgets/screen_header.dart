@@ -111,16 +111,21 @@ class _HeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: AppSpacing.minTouchTarget,
-      height: AppSpacing.minTouchTarget,
-      child: Material(
-        color: colors.inkAlt,
-        borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-        child: InkWell(
+    // Botão só-ícone: o tooltip é também o rótulo do leitor de tela. "x" é
+    // fechar (telas modais); qualquer outro ícone, voltar.
+    return Tooltip(
+      message: icon == LucideIcons.x ? 'Fechar' : 'Voltar',
+      child: SizedBox(
+        width: AppSpacing.minTouchTarget,
+        height: AppSpacing.minTouchTarget,
+        child: Material(
+          color: colors.inkAlt,
           borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-          onTap: onPressed,
-          child: Icon(icon, size: 19, color: const Color(0xFFD9D6CB)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+            onTap: onPressed,
+            child: Icon(icon, size: 19, color: const Color(0xFFD9D6CB)),
+          ),
         ),
       ),
     );

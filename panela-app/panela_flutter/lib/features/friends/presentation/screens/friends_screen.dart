@@ -9,10 +9,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/placeholder_screen.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../dashboard/presentation/widgets/dashboard_format.dart';
 import '../../data/friend_models.dart';
 import '../viewmodels/friends_viewmodel.dart';
+import '../widgets/friend_format.dart';
 import '../widgets/friend_row.dart';
 import '../widgets/pending_invites_card.dart';
 import '../widgets/send_invite_dialog.dart';
@@ -24,16 +25,15 @@ const _mutedOnDarkBar = Color(0xFF82857A);
 
 /// Aba "Amigos" (1e): saldo acumulado por amigo, convites pendentes no
 /// topo, busca local por nome/e-mail.
+///
+/// Espera um `FriendsViewModel` provido acima — é o `RootShell` quem cria e
+/// mantém (e manda recarregar quando a aba ganha foco), como faz com as
+/// outras abas.
 class FriendsScreen extends StatelessWidget {
   const FriendsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => FriendsViewModel(),
-      child: const _FriendsBody(),
-    );
-  }
+  Widget build(BuildContext context) => const _FriendsBody();
 }
 
 class _FriendsBody extends StatefulWidget {
@@ -67,37 +67,29 @@ class _FriendsBodyState extends State<_FriendsBody> {
     }
   }
 
-  Future<void> _pagarComPix(Friend friend) async {
-    if (!friend.temChavePix) {
+  /// "Copiar código Pix" — mesma ação do Início: BR Code copia-e-cola com a
+  /// chave do amigo e o valor que você deve a ele (achado M8 do piloto: aqui
+  /// era "Pagar com Pix" e só copiava a chave).
+  Future<void> _copiarCodigoPix(Friend friend) async {
+    final code = pixCodeForFriend(friend);
+    if (code == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('${friend.nome} ainda não cadastrou uma chave Pix.')),
       );
       return;
     }
-    await Clipboard.setData(ClipboardData(text: friend.chavePix!));
+    await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Chave Pix de ${friend.nome} copiada.')),
+      SnackBar(
+        content: Text(pixCopiedMessage(nome: friend.nome, valor: friend.saldo.abs(), chave: friend.chavePix!)),
+      ),
     );
   }
 
   void _cobrar(Friend friend) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('${friend.nome} foi lembrado(a) da conta em aberto.')),
-    );
-  }
-
-  void _verContas(Friend friend) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PlaceholderScreen(
-          title: 'Contas com ${friend.nome}',
-          subtitle: 'Panelas em comum',
-          icon: LucideIcons.receipt,
-          onBack: () => Navigator.of(context).maybePop(),
-          backIcon: LucideIcons.arrowLeft,
-        ),
-      ),
     );
   }
 
@@ -241,9 +233,8 @@ class _FriendsBodyState extends State<_FriendsBody> {
                           : BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
                       child: FriendRow(
                         friend: open[i],
-                        onPagarPix: () => _pagarComPix(open[i]),
+                        onCopiarPix: () => _copiarCodigoPix(open[i]),
                         onCobrar: () => _cobrar(open[i]),
-                        onVerContas: () => _verContas(open[i]),
                       ),
                     ),
                 ],
@@ -283,16 +274,19 @@ class _InviteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return SizedBox(
-      width: 44,
-      height: 44,
-      child: Material(
-        color: colors.receberSolid,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+    return Tooltip(
+      message: 'Adicionar amigo',
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Material(
+          color: colors.receberSolid,
           borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Icon(LucideIcons.userPlus, size: 20, color: colors.textOnInk),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Icon(LucideIcons.userPlus, size: 20, color: colors.textOnInk),
+          ),
         ),
       ),
     );

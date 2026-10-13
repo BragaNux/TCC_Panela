@@ -72,12 +72,21 @@ class AuthViewModel extends ChangeNotifier {
       _status = AuthStatus.authenticated;
       return true;
     } on AuthException catch (e) {
-      _errorMessage = e.message;
+      // O backend escreve "Email"; o resto do app usa "E-mail".
+      _errorMessage = e.message.replaceAll(RegExp(r'\bEmail\b'), 'E-mail');
       return false;
     } finally {
       _submitting = false;
       notifyListeners();
     }
+  }
+
+  /// Some com a mensagem de erro do último login/registro — ex: ao trocar
+  /// entre as abas "Entrar"/"Criar conta" (o erro de uma não vale pra outra).
+  void clearError() {
+    if (_errorMessage == null) return;
+    _errorMessage = null;
+    notifyListeners();
   }
 
   Future<void> logout() async {

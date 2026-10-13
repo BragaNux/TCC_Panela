@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -24,16 +25,14 @@ import '../widgets/settings_list.dart';
 /// o primeiro cartão. Header `ink` com foto/stats + botão "Sair", cartão
 /// Pix, lista de configuração (nome/e-mail, senha, tema escuro — ligado ao
 /// `ThemeController` provido em `PanelaApp`) e cartão da conta.
+///
+/// Espera um `ProfileViewModel` provido acima — é o `RootShell` quem cria e
+/// mantém (e manda recarregar o resumo quando a aba ganha foco).
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => ProfileViewModel(authViewModel: context.read<AuthViewModel>()),
-      child: const _ProfileBody(),
-    );
-  }
+  Widget build(BuildContext context) => const _ProfileBody();
 }
 
 class _ProfileBody extends StatelessWidget {
@@ -93,6 +92,17 @@ class _ProfileBody extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showConfirmLogoutDialog(context);
+    if (confirmed == true && context.mounted) {
+      await context.read<AuthViewModel>().logout();
+    }
+  }
+
+  void _openStyleGuide(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StyleGuidePreview()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -112,11 +122,13 @@ class _ProfileBody extends StatelessWidget {
               avatarVersion: viewModel.avatarVersion,
               uploadingPhoto: viewModel.uploadingPhoto,
               summary: viewModel.summary,
-              onSair: () => context.read<AuthViewModel>().logout(),
+              onSair: () => _confirmLogout(context),
+              // Atalho de dev pro style guide: só em debug, por long-press no
+              // header — o link visível saiu (achado do piloto).
+              onDevLongPress: kDebugMode ? () => _openStyleGuide(context) : null,
               onPickPhoto: () => _pickAndUploadPhoto(context, viewModel),
             ),
             Expanded(child: _buildBody(context, viewModel, user)),
-            _StyleGuideLink(colors: colors),
           ],
         ),
       ),
@@ -198,36 +210,6 @@ class _ProfileBody extends StatelessWidget {
           const SizedBox(height: 14),
           AccountCard(createdAt: user.createdAt),
         ],
-      ),
-    );
-  }
-}
-
-/// Atalho de desenvolvimento pro style guide de tokens/componentes — não é
-/// uma das 9 telas do handoff, então fica num canto discreto (rodapé fixo,
-/// fora do fluxo de carregamento/erro do perfil) em vez de disputar espaço
-/// com o cartão Pix.
-class _StyleGuideLink extends StatelessWidget {
-  const _StyleGuideLink({required this.colors});
-
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Center(
-        child: TextButton(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const StyleGuidePreview()),
-            );
-          },
-          child: Text(
-            'Style Guide (dev)',
-            style: AppTypography.listRowSub.on(colors.textMuted),
-          ),
-        ),
       ),
     );
   }

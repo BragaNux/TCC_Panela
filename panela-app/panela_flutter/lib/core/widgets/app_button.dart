@@ -60,9 +60,15 @@ class AppButton extends StatelessWidget {
       case AppButtonVariant.dark:
         bg = colors.ink;
         fg = colors.textOnInk;
-        // No escuro `ink` (#0f100c) some sobre `paper`/`surface` — a borda
-        // `lineStrong` é quem separa, mesma regra dos cartões.
-        if (isDark) border = Border.all(color: colors.lineStrong);
+        // No escuro `ink` (#0f100c) vira um "buraco" mais escuro que o
+        // `paper`/`surface` em volta — só a borda não bastou (achado do
+        // piloto: "Nova despesa" preto sobre quase preto). No escuro o botão
+        // sobe pra `surfaceAlt` (#2b2d24, um degrau acima do cartão) com a
+        // borda `lineStrong`; o rótulo `textOnInk` fica em ~12:1.
+        if (isDark) {
+          bg = colors.surfaceAlt;
+          border = Border.all(color: colors.lineStrong);
+        }
       case AppButtonVariant.outline:
         bg = colors.surface;
         fg = colors.text;
