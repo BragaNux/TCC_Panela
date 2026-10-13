@@ -10,7 +10,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_controller.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/data/auth_models.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
@@ -148,33 +150,18 @@ class _ProfileBody extends StatelessWidget {
     }
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      return const SkeletonList(count: 3, card: SkeletonCard(lines: 2, trailing: false));
     }
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.user, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                viewModel.errorMessage ?? 'Não foi possível carregar seu perfil.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                label: 'Tentar de novo',
-                variant: AppButtonVariant.outline,
-                expand: false,
-                height: 44,
-                onPressed: viewModel.refresh,
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.user,
+          error: true,
+          message: viewModel.errorMessage ?? 'Não foi possível carregar seu perfil.',
+          actionLabel: 'Tentar de novo',
+          actionIcon: LucideIcons.rotateCw,
+          onAction: viewModel.refresh,
         ),
       );
     }
@@ -188,14 +175,14 @@ class _ProfileBody extends StatelessWidget {
     final themeController = context.watch<ThemeController>();
     final darkThemeOn = themeController.isDark(MediaQuery.platformBrightnessOf(context));
 
-    return RefreshIndicator(
+    return EntranceGroup(
+      child: RefreshIndicator(
       color: colors.receber,
       onRefresh: viewModel.refresh,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, AppSpacing.lg),
-        children: [
+        children: staggered(gap: 14, [
           PixCard(chavePix: user.chavePix, onEdit: () => _editPix(context, viewModel, user)),
-          const SizedBox(height: 14),
           SettingsList(
             passwordSubtitle: passwordSubtitle,
             onEditName: () => _editName(context, viewModel, user),
@@ -203,9 +190,9 @@ class _ProfileBody extends StatelessWidget {
             darkThemeOn: darkThemeOn,
             onToggleTheme: themeController.setDark,
           ),
-          const SizedBox(height: 14),
           AccountCard(createdAt: user.createdAt),
-        ],
+        ]),
+      ),
       ),
     );
   }

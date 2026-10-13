@@ -1859,3 +1859,128 @@ limpo, `flutter test` com 189 testes (181 + 8 novos:
 dois temas — no escuro é o mesmo "buraco" escuro que o `AppButton.dark`
 tinha (é widget próprio do `AppTabBar`, não usa `AppButton`); avaliar se
 deve seguir a mesma inversão.
+
+## Refinamento visual e motion
+
+Passada de acabamento e animação antes do teste de usabilidade com pessoas.
+**Nenhum fluxo, rótulo de tarefa ou ordem de tela mudou.** `flutter analyze`
+limpo, `flutter test` com **204** testes (189 + 15 novos em
+`test/app_motion_test.dart`). Validado no emulador (Pixel 10 Pro, API 37)
+contra a API local com o cenário `scripts/teste-usabilidade.mjs reset`, nos
+dois temas e com "Remover animações" ligado, percorrendo as 8 tarefas do
+roteiro. Capturas em `imagens/testes_realizados_pela_ia/refinamento_visual/`
+(`antes/` = prints de `imagens/telas/`; `depois/`; `rajadas/` com quadros no
+meio das transições; `videos/`).
+
+**Tokens de movimento** (`core/theme/app_motion.dart`, `AppMotion`):
+`fast` 150 ms (toque, chip, aba ativa), `medium` 220 ms (troca de aba,
+entrada de item), `slow` 300 ms (contador, barra), `page` 300 ms e
+`pageReverse` 250 ms (rotas), `staggerStep` 35 ms com no máximo 6 itens
+escalonados (o último termina em ~395 ms), `entranceOffset` 10 px,
+`pressedScale` 0,98. Curvas: `standard` = `easeOutCubic`, `emphasized` = M3
+emphasized decelerate `Cubic(0.05, 0.7, 0.1, 1)`, `exit` = `easeInCubic`.
+`AppMotion.durationOf(context, d)` devolve zero com reduzir movimento: **use
+sempre ele, nunca uma `Duration` solta.**
+
+**Transições de rota**: `PanelaPageTransitionsBuilder` está no
+`pageTransitionsTheme` de `AppTheme` (todas as plataformas), então todo
+`MaterialPageRoute` sai igual sem mudar as chamadas. `fullscreenDialog: true`
+sobe de baixo (Nova panela e agora também **Nova despesa**, que passou a abrir
+como modal; ela já fechava no "x"). Rota empilhada (panela, planejamento,
+novidades) entra da direita com 8% de deslocamento e fade, e a tela de trás
+recua 5%. O `MaterialPageRoute` não anima a tela de trás quando a de cima é
+`fullscreenDialog`, por isso o modal não empurra nada. Com reduzir movimento,
+troca seca.
+
+**Widgets novos em `core/widgets/`**:
+- `motion.dart`: `PressScale` (escala 0,98 com o dedo em cima; é um
+  `Listener`, não rouba toque nem rolagem e solta ao passar do touch slop);
+  `FadeIndexedStack` (`IndexedStack` com fade + leve subida só na página que
+  ficou visível, sem mudar a forma da árvore: o estado das abas continua
+  vivo); `EntranceGroup` + `Entrance` + `staggered()` (entrada escalonada,
+  ver armadilha); `AnimatedNumber`; `GrowIn` (0 até o valor na primeira vez,
+  depois anima entre valores); `AnimatedInkSurface` (`Material` com
+  cross-fade de cor, para chips e segmentados).
+- `skeleton.dart`: `Skeleton` (um controlador de pulso lento por área,
+  `RepaintBoundary`, semântica "Carregando", parado com reduzir movimento),
+  `SkeletonBox` (`onInk` para a faixa escura), `SkeletonCard`,
+  `SkeletonList`. Shimmer de gradiente foi descartado: o pulso é mais
+  discreto e não precisa de pacote.
+- `empty_state.dart`: `EmptyState` (ladrilho 56/18 `surfaceAlt` com ícone,
+  título opcional, mensagem `textMuted` até 300 px, ação outline 44;
+  `error: true` usa `pagarBg`/`pagar`). Neutro: estado vazio não leva verde.
+- `AnimatedMoneyText` (em `money_text.dart`): conta do valor antigo ao novo
+  em 300 ms; o primeiro build já mostra o valor certo; a cor segue o valor
+  final; algarismos tabulares do Space Grotesk.
+- `AppCard` usa `PressScale` quando tem `onTap` e aceita `borderColor`.
+  `AppButton` usa `PressScale` e faz cross-fade de fundo e rótulo ao
+  habilitar ou desabilitar ("Salvar despesa" acendendo quando a divisão
+  fecha).
+- `ShareBar` é revelada da esquerda por recorte (`RevealClipper`), sem mudar
+  o layout dos segmentos (o teste de altura continua valendo).
+  `PlanProgressBar` cresce do zero e anima entre valores e cores.
+
+**Por tela**:
+- *Shell e abas*: `FadeIndexedStack` nas 4 abas; `AppTabBar` com pílula,
+  cor e ícone animados (150 ms) e "+" com `PressScale` 0,94. `AuthGate` usa
+  `AppMotion.slow`.
+- *Início*: esqueleto no lugar do spinner; herói "…" vira o valor com fade e
+  depois **conta** a cada mudança (ex.: após "Já paguei"); cartões "Você
+  deve"/"Vão te pagar" idem; ponto do sino entra com escala; cartões entram
+  escalonados; faixa "Código copiado" abre com `AnimatedSize` + fade; total
+  das panelas abertas anima; "ver todas" com alvo de 44 px (os 12 px a mais
+  saíram dos espaçamentos da seção); vazio e erro com `EmptyState`.
+- *Panelas*: esqueleto, entrada escalonada, total animado, `EmptyState` no
+  vazio (aponta para o "+") e no erro.
+- *Panela aberta*: `GroupDetailSkeleton` (faixa `ink` com as mesmas alturas
+  da pronta, voltar funcional, lugar da barra "Nova despesa" reservado) no
+  lugar do spinner; as 3 abas ganharam **indicador deslizante** (a lingueta
+  ativa desliza 220 ms; antes cada aba fazia fade do próprio fundo e no meio
+  as duas ficavam cinza sobre o `ink`) e troca de conteúdo com
+  `FadeIndexedStack`; totais do herói e do "Orçamento" contam; barras de
+  "Quem pagou o quê" crescem; cartões entram escalonados; Despesas vazia com
+  `EmptyState`; o cartão "Entender as contas com IA" cresce com
+  `AnimatedSize` e o texto gerado entra com fade.
+- *Nova despesa*: agora modal; esqueleto e `EmptyState` de erro; chips de
+  categoria e envelope e o segmentado Igual/Porcentagem/Valor fixo com
+  cross-fade; **faixa dos chips com 44 px** (chip de 34 centralizado, tocar
+  logo acima ou abaixo também escolhe). O botão "ler cupom" não foi criado.
+- *Nova panela*: amigos carregando viram 2 linhas-fantasma em vez do
+  spinner; checkbox com tokens de motion.
+- *Planejamento*: carregando mostra o header real ("Planejamento" + voltar)
+  com esqueleto embaixo; blocos entram escalonados; PLANEJADO/REALIZADO
+  contam; barras crescem.
+- *Amigos, Novidades, Perfil*: esqueleto, entrada escalonada, `EmptyState`
+  (Amigos vazio ganhou o atalho "Adicionar amigo", a mesma ação do botão do
+  header; busca sem resultado com ícone `searchX`; Novidades vazia mantém o
+  tracejado do handoff).
+- *Login*: segmentado Entrar/Criar conta com cross-fade.
+- *SnackBar*: tema com `insetPadding` 14/10 e elevação 2.
+
+**Pacotes**: nenhum.
+
+**Armadilhas**:
+- **`dart format lib` reformata o projeto inteiro** (o código não segue o
+  estilo do formatador). Formate só arquivos novos.
+- **`Entrance` usa o relógio de frames**
+  (`SchedulerBinding.currentSystemFrameTimeStamp`), não `DateTime.now()`: o
+  `EntranceGroup` guarda quando nasceu e só itens montados até 600 ms depois
+  animam. Assim refresh silencioso, item que volta ao rolar ou item novo não
+  repetem a entrada, e nos testes o `pump(duração)` avança o relógio. Ponha o
+  `EntranceGroup` exatamente onde a tela troca de "carregando" para
+  "conteúdo".
+- **Teste de reduzir movimento**: o `MediaQuery` com `disableAnimations`
+  precisa ir no `builder` do `MaterialApp` (acima do `Navigator`); dentro do
+  `home`, as rotas não enxergam e a transição continua animando.
+- **Steam ocupa `127.0.0.1:8080` nesta máquina** (`steamwebhelper.exe`). O
+  Docker escuta em `0.0.0.0:8080`, então `curl localhost:8080` no host
+  funciona, mas o `10.0.2.2:8080` do emulador cai no `127.0.0.1` do host e
+  quem responde é o Steam: o login mostra "Erro inesperado (404)". Saída sem
+  mexer no Steam: `ApiConfig` aceita
+  `--dart-define=PANELA_API_URL=http://<IP da rede local>:8080` (aqui
+  `192.168.100.10`). **O APK deixado no emulador foi gerado assim**; se o IP
+  mudar, refaça o build com o IP novo, ou feche o Steam e faça o build sem o
+  `--dart-define` (volta ao `10.0.2.2`).
+- O Gboard do emulador está flutuante e aparece nas capturas com o teclado
+  aberto (é do IME); o campo do diálogo da chave Pix não tem autofoco, então
+  a automação precisa tocar no campo antes de digitar.

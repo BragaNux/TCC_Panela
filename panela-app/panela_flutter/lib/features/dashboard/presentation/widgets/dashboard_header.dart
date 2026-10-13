@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/member_avatar.dart';
@@ -76,10 +77,7 @@ class DashboardHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      greetingFor(DateTime.now()),
-                      style: AppTypography.listRowSub.on(colors.mutedOnInk),
-                    ),
+                    Text(greetingFor(DateTime.now()), style: AppTypography.listRowSub.on(colors.mutedOnInk)),
                     Text(
                       userName.isEmpty ? 'Você' : userName,
                       maxLines: 1,
@@ -96,19 +94,26 @@ class DashboardHeader extends StatelessWidget {
           const SizedBox(height: 24),
           Text('SEU SALDO ENTRE AMIGOS', style: AppTypography.overline.on(colors.mutedOnInk)),
           const SizedBox(height: 8),
-          if (summary == null)
-            Text('…', style: AppTypography.moneyHero.on(_heroWhite))
-          else
-            MoneyText(
-              summary!.saldoLiquido,
-              size: 44,
-              signed: true,
-              style: AppTypography.moneyHero.on(_heroWhite),
-            ),
+          // "…" → valor com fade curto; depois disso, cada mudança do saldo
+          // (ex.: "Já paguei") conta do valor antigo ao novo.
+          _FadeSwap(
+            child: summary == null
+                ? Text('…', key: const ValueKey('loading'), style: AppTypography.moneyHero.on(_heroWhite))
+                : AnimatedMoneyText(
+                    summary!.saldoLiquido,
+                    key: const ValueKey('value'),
+                    size: 44,
+                    signed: true,
+                    style: AppTypography.moneyHero.on(_heroWhite),
+                  ),
+          ),
           const SizedBox(height: 8),
-          Text(
-            summary == null ? 'Carregando seu saldo…' : saldoPhrase,
-            style: AppTypography.meta.copyWith(height: 1.5).on(_heroPhrase),
+          _FadeSwap(
+            child: Text(
+              summary == null ? 'Carregando seu saldo…' : saldoPhrase,
+              key: ValueKey(summary == null ? '' : saldoPhrase),
+              style: AppTypography.meta.copyWith(height: 1.5).on(_heroPhrase),
+            ),
           ),
           const SizedBox(height: 20),
           Row(
@@ -166,10 +171,13 @@ class _BellButton extends StatelessWidget {
             child: Stack(
               children: [
                 const Center(child: Icon(LucideIcons.bell, size: 19, color: _bellIcon)),
-                if (hasUnread)
-                  Positioned(
-                    top: 8,
-                    right: 9,
+                Positioned(
+                  top: 8,
+                  right: 9,
+                  child: AnimatedScale(
+                    scale: hasUnread ? 1 : 0,
+                    duration: AppMotion.durationOf(context, AppMotion.medium),
+                    curve: AppMotion.emphasized,
                     child: Container(
                       width: 7,
                       height: 7,
@@ -180,6 +188,7 @@ class _BellButton extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -220,12 +229,41 @@ class _HeroCard extends StatelessWidget {
         children: [
           Text(label, style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w500).on(labelColor)),
           const SizedBox(height: 5),
-          if (value == null)
-            Text('…', style: AppTypography.moneyCard.copyWith(fontSize: 19).on(valueColor))
-          else
-            MoneyText(value!, size: 19, style: TextStyle(color: valueColor)),
+          _FadeSwap(
+            child: value == null
+                ? Text(
+                    '…',
+                    key: const ValueKey('loading'),
+                    style: AppTypography.moneyCard.copyWith(fontSize: 19).on(valueColor),
+                  )
+                : AnimatedMoneyText(
+                    value!,
+                    key: const ValueKey('value'),
+                    size: 19,
+                    style: TextStyle(color: valueColor),
+                  ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Troca de conteúdo do herói com fade curto (alinhado à esquerda, sem
+/// "pular" de altura). Com reduzir movimento, troca seca.
+class _FadeSwap extends StatelessWidget {
+  const _FadeSwap({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: AppMotion.durationOf(context, AppMotion.medium),
+      switchInCurve: AppMotion.standard,
+      switchOutCurve: AppMotion.exit,
+      layoutBuilder: (current, previous) => Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+      child: child,
     );
   }
 }

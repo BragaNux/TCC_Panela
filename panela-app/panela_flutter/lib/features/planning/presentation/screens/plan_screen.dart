@@ -8,6 +8,9 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
@@ -71,7 +74,11 @@ class _PlanBody extends StatelessWidget {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      // Título e voltar reais desde o primeiro frame; só o conteúdo é esqueleto.
+      return InkHeaderLayout(
+        header: ScreenHeader(title: 'Planejamento', onBack: onBack),
+        body: const SkeletonList(count: 3, card: SkeletonCard(lines: 3, footer: true)),
+      );
     }
 
     if (viewModel.status == LoadStatus.error || viewModel.group == null) {
@@ -121,33 +128,29 @@ class _PlanBody extends StatelessWidget {
 
     return InkHeaderLayout(
       header: PlanHeader(viewModel: viewModel, onBack: onBack),
-      body: ListView(
+      body: EntranceGroup(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 32),
-        children: [
-          if (readOnly) ...[
-            _ReadOnlyBanner(reason: viewModel.readOnlyReason!),
-            const SizedBox(height: 12),
-          ],
+        children: staggered(gap: 12, [
+          if (readOnly) _ReadOnlyBanner(reason: viewModel.readOnlyReason!),
           PlanEventCard(
             info: viewModel.info,
             onEdit: readOnly ? null : () => _editEvent(context, viewModel),
           ),
-          const SizedBox(height: 12),
           PlanItemsCard(
             viewModel: viewModel,
             onAddItem: readOnly ? null : () => _editItem(context, viewModel, null),
             onEditItem: readOnly ? null : (item) => _editItem(context, viewModel, item),
           ),
-          const SizedBox(height: 12),
           PlanAiBlock(
             viewModel: viewModel,
             onSuggest: readOnly ? null : viewModel.suggest,
             onAccept: readOnly ? null : () => _acceptSuggestions(context, viewModel),
             onEditDescription: readOnly ? null : () => _editDescription(context, viewModel),
           ),
-          const SizedBox(height: 12),
           PlanCategoryCard(categories: viewModel.progress.porCategoria),
-        ],
+        ]),
+      ),
       ),
     );
   }

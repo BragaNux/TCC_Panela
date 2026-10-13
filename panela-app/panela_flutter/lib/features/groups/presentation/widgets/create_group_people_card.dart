@@ -6,6 +6,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/member_avatar.dart';
+import '../../../../core/theme/app_motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../friends/data/friend_models.dart';
 import '../viewmodels/create_group_viewmodel.dart';
 
@@ -68,19 +70,35 @@ class CreateGroupPeopleCard extends StatelessWidget {
 
     switch (viewModel.friendsStatus) {
       case LoadStatus.loading:
+        // Duas linhas-fantasma no formato das linhas de amigo (avatar +
+        // nome/e-mail + checkbox) em vez de um spinner solto.
         return [
-          _Divided(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: colors.receber),
+          for (var i = 0; i < 2; i++)
+            const _Divided(
+              child: Skeleton(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    children: [
+                      SkeletonBox(width: 40, height: 40, radius: 13),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FractionallySizedBox(widthFactor: 0.5, child: SkeletonBox(height: 13)),
+                            SizedBox(height: 7),
+                            FractionallySizedBox(widthFactor: 0.7, child: SkeletonBox(height: 10)),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      SkeletonBox(width: 26, height: 26, radius: 9),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
         ];
       case LoadStatus.error:
         return [
@@ -274,7 +292,8 @@ class _Checkbox extends StatelessWidget {
     final colors = context.colors;
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
+      duration: AppMotion.durationOf(context, AppMotion.fast),
+      curve: AppMotion.standard,
       width: 26,
       height: 26,
       alignment: Alignment.center,

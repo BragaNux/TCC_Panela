@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../widgets/motion.dart';
 
 class _TabSpec {
   const _TabSpec(this.icon, this.label);
@@ -24,12 +26,7 @@ const _tabs = [
 /// era `Tabs.Screen` e ficava com o ícone "selecionado" e o pulso
 /// permanentemente ativos.
 class AppTabBar extends StatelessWidget {
-  const AppTabBar({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
-    required this.onCreatePressed,
-  });
+  const AppTabBar({super.key, required this.currentIndex, required this.onTap, required this.onCreatePressed});
 
   /// Índice entre 0 e 3, referente às 4 abas reais (o "+" não conta).
   final int currentIndex;
@@ -76,6 +73,7 @@ class AppTabBar extends StatelessWidget {
     final spec = _tabs[index];
     final active = index == currentIndex;
     final color = active ? colors.receber : colors.textMuted;
+    final duration = AppMotion.durationOf(context, AppMotion.fast);
 
     return Expanded(
       child: Semantics(
@@ -84,7 +82,9 @@ class AppTabBar extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.chip),
           onTap: () => onTap(index),
-          child: Container(
+          child: AnimatedContainer(
+            duration: duration,
+            curve: AppMotion.standard,
             height: 56,
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: BoxDecoration(
@@ -94,13 +94,28 @@ class AppTabBar extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(spec.icon, size: 21, color: color),
-                const SizedBox(height: 3),
-                Text(
-                  spec.label,
-                  style: AppTypography.listRowTrailingLegend.copyWith(
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                    color: color,
+                TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: color),
+                  duration: duration,
+                  curve: AppMotion.standard,
+                  builder: (context, c, _) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedScale(
+                        scale: active ? 1.06 : 1,
+                        duration: duration,
+                        curve: AppMotion.standard,
+                        child: Icon(spec.icon, size: 21, color: c),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        spec.label,
+                        style: AppTypography.listRowTrailingLegend.copyWith(
+                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                          color: c,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -119,27 +134,26 @@ class AppTabBar extends StatelessWidget {
         // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
         child: Tooltip(
           message: 'Nova panela',
-          child: Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.ink.withValues(alpha: 0.28),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              // No escuro `ink` some sobre a barra; inverte como o AppButton.dark.
-              color: isDark ? colors.text : colors.ink,
-              borderRadius: BorderRadius.circular(17),
-              child: InkWell(
+          child: PressScale(
+            scale: 0.94,
+            child: Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(17),
-                onTap: onCreatePressed,
-                child: Icon(LucideIcons.plus, size: 24, color: isDark ? colors.ink : colors.textOnInk),
+                boxShadow: [
+                  BoxShadow(color: colors.ink.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
+                ],
+              ),
+              child: Material(
+                // No escuro `ink` some sobre a barra; inverte como o AppButton.dark.
+                color: isDark ? colors.text : colors.ink,
+                borderRadius: BorderRadius.circular(17),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(17),
+                  onTap: onCreatePressed,
+                  child: Icon(LucideIcons.plus, size: 24, color: isDark ? colors.ink : colors.textOnInk),
+                ),
               ),
             ),
           ),

@@ -8,6 +8,8 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../data/dashboard_models.dart';
 import 'dashboard_format.dart';
 
@@ -145,9 +147,21 @@ class PendingSettlementCard extends StatelessWidget {
               height: 44,
               onPressed: onRemind,
             ),
-          if (copied && voceDeve) ...[
-            const SizedBox(height: 10),
-            Container(
+          // A faixa "Código copiado" abre com altura e fade (não empurra o
+          // resto do Início de uma vez).
+          AnimatedSize(
+            duration: AppMotion.durationOf(context, AppMotion.medium),
+            curve: AppMotion.standard,
+            alignment: Alignment.topCenter,
+            child: !(copied && voceDeve)
+                ? const SizedBox(width: double.infinity)
+                : GrowIn(
+                    value: 1,
+                    builder: (context, t) => Opacity(
+                      opacity: t.clamp(0.0, 1.0),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(color: colors.receberBg, borderRadius: BorderRadius.circular(10)),
               child: Row(
@@ -163,7 +177,10 @@ class PendingSettlementCard extends StatelessWidget {
                 ],
               ),
             ),
-          ],
+                      ),
+                    ),
+                  ),
+          ),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/presentation/widgets/plan_format.dart';
@@ -20,12 +21,7 @@ import 'group_ai_summary_card.dart';
 /// quê, acerto sugerido e os dois blocos de IA — "Entender as contas com IA"
 /// (resumo, RF07) e "Planejar com IA" (abre a `PlanScreen`, RF03).
 class GroupSummaryTab extends StatelessWidget {
-  const GroupSummaryTab({
-    super.key,
-    required this.viewModel,
-    required this.onOpenPlan,
-    required this.onPlanWithAi,
-  });
+  const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenPlan, required this.onPlanWithAi});
 
   final GroupDetailViewModel viewModel;
 
@@ -45,9 +41,8 @@ class GroupSummaryTab extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      children: [
+      children: staggered(gap: 12, [
         _BudgetCard(plan: viewModel.plan, onTap: onOpenPlan),
-        const SizedBox(height: 12),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,11 +71,8 @@ class GroupSummaryTab extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
         AppCard(child: _SuggestedSettlementSection(viewModel: viewModel)),
-        const SizedBox(height: 12),
         GroupAiSummaryCard(viewModel: viewModel),
-        const SizedBox(height: 12),
         DashedBorder(
           color: colors.lineStrong,
           child: Material(
@@ -131,7 +123,7 @@ class GroupSummaryTab extends StatelessWidget {
             ),
           ),
         ),
-      ],
+      ]),
     );
   }
 }
@@ -227,7 +219,10 @@ class _BudgetCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Orçamento', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
+              Text(
+                'Orçamento',
+                style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+              ),
               const Spacer(),
               if (over) const StatusBadge(label: 'Estourou', tone: StatusBadgeTone.pagar),
             ],
@@ -239,7 +234,7 @@ class _BudgetCard extends StatelessWidget {
             children: [
               // Gasto não é "a receber": neutro, e `pagar` só quando estourou
               // (mesma correção M4 do "REALIZADO" da PlanScreen).
-              MoneyText(p.realizadoTotal, size: 20, tone: over ? MoneyTone.pagar : MoneyTone.neutral),
+              AnimatedMoneyText(p.realizadoTotal, size: 20, tone: over ? MoneyTone.pagar : MoneyTone.neutral),
               Text(' de ', style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted)),
               MoneyText(p.planejadoTotal, size: 14, tone: MoneyTone.neutral),
             ],
@@ -313,13 +308,16 @@ class _PaidByRow extends StatelessWidget {
               const SizedBox(height: 5),
               SizedBox(
                 width: double.infinity,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: fraction,
-                    child: Container(
-                      height: 5,
-                      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+                child: GrowIn(
+                  value: fraction,
+                  builder: (context, v) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: FractionallySizedBox(
+                      widthFactor: v.clamp(0.0, 1.0),
+                      child: Container(
+                        height: 5,
+                        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+                      ),
                     ),
                   ),
                 ),
@@ -379,7 +377,9 @@ class _SuggestedSettlementSection extends StatelessWidget {
           for (final t in transactions)
             Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: colors.divider)),
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -392,7 +392,13 @@ class _SuggestedSettlementSection extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.listRowName
                                 .copyWith(fontSize: 13.5)
-                                .on(_partyColor(colors, isCurrentUser: t.devedorId == viewModel.currentUserId, isDevedor: true)),
+                                .on(
+                                  _partyColor(
+                                    colors,
+                                    isCurrentUser: t.devedorId == viewModel.currentUserId,
+                                    isDevedor: true,
+                                  ),
+                                ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -405,7 +411,13 @@ class _SuggestedSettlementSection extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.listRowName
                                 .copyWith(fontSize: 13.5)
-                                .on(_partyColor(colors, isCurrentUser: t.credorId == viewModel.currentUserId, isDevedor: false)),
+                                .on(
+                                  _partyColor(
+                                    colors,
+                                    isCurrentUser: t.credorId == viewModel.currentUserId,
+                                    isDevedor: false,
+                                  ),
+                                ),
                           ),
                         ),
                       ],

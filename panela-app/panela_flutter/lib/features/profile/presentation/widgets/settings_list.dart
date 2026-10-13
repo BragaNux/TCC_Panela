@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/app_motion.dart';
 
 /// Lista de configuração da tela Perfil (1f): "Nome e e-mail" · "Senha" ·
 /// "Tema escuro". Linhas de 14px vertical, separadas por `divider`, ícone
@@ -147,7 +148,7 @@ class ThemeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: AppMotion.durationOf(context, AppMotion.fast),
       curve: Curves.easeOut,
       width: 46,
       height: 28,

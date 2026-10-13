@@ -7,7 +7,9 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/screens/group_detail_screen.dart';
@@ -48,18 +50,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// devolveu `true` (aceitou convite de panela), a aba Panelas também
   /// precisa saber da panela nova — o viewmodel dela mora no `RootShell`.
   Future<void> _openNotifications(DashboardViewModel viewModel) async {
-    final groupsChanged = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-    );
+    final groupsChanged = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const NotificationsScreen()));
     if (!mounted) return;
     viewModel.refresh();
     if (groupsChanged == true) context.read<GroupsListViewModel>().refresh();
   }
 
   Future<void> _openGroup(DashboardViewModel viewModel, String groupId) async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: groupId)),
-    );
+    await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: groupId)));
     // Qualquer coisa pode ter mudado lá dentro (despesa nova, acerto,
     // panela encerrada) — recarrega sem piscar.
     if (mounted) viewModel.refresh();
@@ -89,7 +89,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final resolution = viewModel.resolveGroupFor(pendencia);
     switch (resolution.status) {
       case GroupResolutionStatus.ambiguous:
-        _snack('Panela ambígua: você tem mais de uma "${pendencia.grupoNome}". Registre o acerto por dentro da panela certa.');
+        _snack(
+          'Panela ambígua: você tem mais de uma "${pendencia.grupoNome}". Registre o acerto por dentro da panela certa.',
+        );
         return;
       case GroupResolutionStatus.notFound:
         _snack('Não achei a panela "${pendencia.grupoNome}" na sua lista.');
@@ -156,33 +158,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      return const SkeletonList(
+        count: 3,
+        header: SkeletonBox(width: 120, height: 15),
+        card: SkeletonCard(footer: true),
+      );
     }
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.walletMinimal, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                viewModel.errorMessage ?? 'Não foi possível carregar seu saldo.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                label: 'Tentar de novo',
-                variant: AppButtonVariant.outline,
-                expand: false,
-                height: 44,
-                onPressed: viewModel.refresh,
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.walletMinimal,
+          error: true,
+          message: viewModel.errorMessage ?? 'Não foi possível carregar seu saldo.',
+          actionLabel: 'Tentar de novo',
+          actionIcon: LucideIcons.rotateCw,
+          onAction: viewModel.refresh,
         ),
       );
     }
@@ -190,79 +181,87 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final pendencias = viewModel.pendencias;
     final open = viewModel.openGroups;
 
-    return RefreshIndicator(
-      color: colors.receber,
-      onRefresh: viewModel.refresh,
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          if (viewModel.errorMessage != null) ...[
-            // Erro de um refresh silencioso: mantém o dado antigo na tela e
-            // só avisa (o erro "cheio" acima é pra quando não há nada).
-            Text(viewModel.errorMessage!, style: AppTypography.listRowSub.on(colors.pagar)),
-            const SizedBox(height: 12),
-          ],
-          _SectionTitle(
-            title: 'Resolver agora',
-            trailing: Text(
-              viewModel.pendenciasCountLabel,
-              style: AppTypography.metaSmall.copyWith(fontSize: 12, fontWeight: FontWeight.w500).on(colors.textMuted),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (pendencias.isEmpty)
-            const NothingToSettleCard()
-          else
-            for (var i = 0; i < pendencias.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
-              PendingSettlementCard(
-                pendencia: pendencias[i],
-                copied: viewModel.copiedFor.contains(pendencias[i].key),
-                busy: viewModel.settlingKey == pendencias[i].key,
-                markPaidDisabledReason: pendencias[i].voceDeve &&
-                        viewModel.resolveGroupFor(pendencias[i]).status == GroupResolutionStatus.ambiguous
-                    ? 'Panela ambígua. Registre o acerto por dentro da panela certa'
-                    : null,
-                onCopyPix: () => _copyPix(viewModel, pendencias[i]),
-                onAskPixKey: () => _askPixKey(pendencias[i]),
-                onMarkPaid: () => _markPaid(viewModel, pendencias[i]),
-                onRemind: () => _remind(pendencias[i]),
-              ),
+    return EntranceGroup(
+      child: RefreshIndicator(
+        color: colors.receber,
+        onRefresh: viewModel.refresh,
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            if (viewModel.errorMessage != null) ...[
+              // Erro de um refresh silencioso: mantém o dado antigo na tela e
+              // só avisa (o erro "cheio" acima é pra quando não há nada).
+              Text(viewModel.errorMessage!, style: AppTypography.listRowSub.on(colors.pagar)),
+              const SizedBox(height: 12),
             ],
-          const SizedBox(height: 20),
-          _SectionTitle(
-            title: 'Panelas abertas',
-            trailing: InkWell(
-              onTap: widget.onViewAllGroups,
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: Text(
-                  'ver todas',
-                  style: AppTypography.metaSmall.copyWith(fontSize: 12, fontWeight: FontWeight.w500).on(colors.receber),
+            _SectionTitle(
+              title: 'Resolver agora',
+              trailing: Text(
+                viewModel.pendenciasCountLabel,
+                style: AppTypography.metaSmall.copyWith(fontSize: 12, fontWeight: FontWeight.w500).on(colors.textMuted),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (pendencias.isEmpty)
+              const Entrance(index: 0, child: NothingToSettleCard())
+            else
+              for (var i = 0; i < pendencias.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                Entrance(
+                  index: i,
+                  child: PendingSettlementCard(
+                    pendencia: pendencias[i],
+                    copied: viewModel.copiedFor.contains(pendencias[i].key),
+                    busy: viewModel.settlingKey == pendencias[i].key,
+                    markPaidDisabledReason:
+                        pendencias[i].voceDeve &&
+                            viewModel.resolveGroupFor(pendencias[i]).status == GroupResolutionStatus.ambiguous
+                        ? 'Panela ambígua. Registre o acerto por dentro da panela certa'
+                        : null,
+                    onCopyPix: () => _copyPix(viewModel, pendencias[i]),
+                    onAskPixKey: () => _askPixKey(pendencias[i]),
+                    onMarkPaid: () => _markPaid(viewModel, pendencias[i]),
+                    onRemind: () => _remind(pendencias[i]),
+                  ),
+                ),
+              ],
+            // O link tem 44 de altura (alvo de toque); os 12 px que ele cresce
+            // acima e abaixo do texto saem dos espaçamentos da seção.
+            const SizedBox(height: 8),
+            _SectionTitle(
+              title: 'Panelas abertas',
+              trailing: InkWell(
+                onTap: widget.onViewAllGroups,
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+                  child: Text(
+                    'ver todas',
+                    style: AppTypography.metaSmall
+                        .copyWith(fontSize: 12, fontWeight: FontWeight.w500)
+                        .on(colors.receber),
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          if (open.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'Nenhuma panela aberta. Toque no "+" pra abrir uma.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-            )
-          else
-            for (var i = 0; i < open.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
-              OpenGroupCard(
-                summary: open[i],
-                onTap: () => _openGroup(viewModel, open[i].group.id),
-              ),
-            ],
-        ],
+            if (open.isEmpty)
+              const Entrance(
+                index: 1,
+                child: EmptyState(
+                  icon: LucideIcons.cookingPot,
+                  message: 'Nenhuma panela aberta. Toque no "+" pra abrir uma.',
+                ),
+              )
+            else
+              for (var i = 0; i < open.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                Entrance(
+                  index: pendencias.length + i,
+                  child: OpenGroupCard(summary: open[i], onTap: () => _openGroup(viewModel, open[i].group.id)),
+                ),
+              ],
+          ],
+        ),
       ),
     );
   }

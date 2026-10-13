@@ -12,6 +12,7 @@ import '../../features/groups/presentation/viewmodels/groups_list_viewmodel.dart
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import '../theme/app_colors.dart';
+import '../widgets/motion.dart';
 import 'app_tab_bar.dart';
 
 /// Equivalente ao `RootNavigator` do app RN: shell com as 4 abas reais
@@ -104,12 +105,9 @@ class _RootShellState extends State<RootShell> {
   }
 
   Future<void> _openCreateGroup() async {
-    final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => const CreateGroupScreen(),
-      ),
-    );
+    final created = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const CreateGroupScreen()));
     // `CreateGroupScreen` faz `pushReplacement(..., result: true)` pra
     // `GroupDetailScreen` ao salvar — o future acima completa nesse momento,
     // então as listas já estão frescas quando o usuário voltar pra aba.
@@ -140,7 +138,7 @@ class _RootShellState extends State<RootShell> {
         },
         child: Scaffold(
           backgroundColor: colors.paper,
-          body: IndexedStack(
+          body: FadeIndexedStack(
             index: _index,
             children: [
               DashboardScreen(onViewAllGroups: () => _selectTab(_groupsTab)),
@@ -149,11 +147,7 @@ class _RootShellState extends State<RootShell> {
               const ProfileScreen(),
             ],
           ),
-          bottomNavigationBar: AppTabBar(
-            currentIndex: _index,
-            onTap: _selectTab,
-            onCreatePressed: _openCreateGroup,
-          ),
+          bottomNavigationBar: AppTabBar(currentIndex: _index, onTap: _selectTab, onCreatePressed: _openCreateGroup),
         ),
       ),
     );

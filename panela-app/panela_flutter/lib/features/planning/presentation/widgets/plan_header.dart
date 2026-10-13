@@ -65,7 +65,7 @@ class _HeroStat extends StatelessWidget {
       children: [
         Text(label, style: AppTypography.heroLabel.on(colors.mutedOnInk)),
         const SizedBox(height: 3),
-        MoneyText(
+        AnimatedMoneyText(
           value,
           size: 24,
           tone: MoneyTone.neutral,

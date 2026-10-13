@@ -10,6 +10,7 @@ import '../../../../core/theme/system_ui.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
+import '../../../../core/widgets/motion.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 enum _AuthMode { login, register }
@@ -250,8 +251,8 @@ class _Segmented extends StatelessWidget {
       child: Semantics(
         selected: active,
         button: true,
-        child: Material(
-          color: active ? colors.surface : Colors.transparent,
+        child: AnimatedInkSurface(
+          color: active ? colors.surface : colors.surface.withValues(alpha: 0),
           borderRadius: BorderRadius.circular(11),
           child: InkWell(
             borderRadius: BorderRadius.circular(11),

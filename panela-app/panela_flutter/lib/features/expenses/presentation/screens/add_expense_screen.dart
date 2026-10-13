@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/disabled_reason.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
@@ -111,33 +113,18 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      return const SkeletonList(count: 2, card: SkeletonCard(leading: false, lines: 3, footer: true));
     }
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.receipt, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                viewModel.errorMessage ?? 'Não foi possível carregar os membros da panela.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                label: 'Tentar de novo',
-                variant: AppButtonVariant.outline,
-                expand: false,
-                height: 44,
-                onPressed: viewModel.load,
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.receipt,
+          error: true,
+          message: viewModel.errorMessage ?? 'Não foi possível carregar os membros da panela.',
+          actionLabel: 'Tentar de novo',
+          actionIcon: LucideIcons.rotateCw,
+          onAction: viewModel.load,
         ),
       );
     }

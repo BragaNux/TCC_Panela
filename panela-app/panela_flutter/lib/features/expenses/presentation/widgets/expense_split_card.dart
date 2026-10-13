@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/share_bar.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../groups/data/group_models.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
 
@@ -120,8 +121,8 @@ class _ModeSegmented extends StatelessWidget {
     final active = mode == value;
 
     return Expanded(
-      child: Material(
-        color: active ? colors.surface : Colors.transparent,
+      child: AnimatedInkSurface(
+        color: active ? colors.surface : colors.surface.withValues(alpha: 0),
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),

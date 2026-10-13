@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../theme/app_motion.dart';
 import '../widgets/panela_loader.dart';
 import 'root_shell.dart';
 
@@ -15,7 +16,7 @@ import 'root_shell.dart';
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
-  static const transition = Duration(milliseconds: 320);
+  static const transition = AppMotion.slow;
 
   @override
   Widget build(BuildContext context) {

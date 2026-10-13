@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/list_row.dart';
 import '../../../../core/widgets/member_avatar.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/utils/pix_key.dart';
 import '../../data/group_models.dart';
@@ -42,8 +43,11 @@ class GroupPeopleTab extends StatelessWidget {
             ),
           )
         else
-          _RowsCard(
-            children: [for (final m in members) _MemberRow(viewModel: viewModel, member: m)],
+          Entrance(
+            index: 0,
+            child: _RowsCard(
+              children: [for (final m in members) _MemberRow(viewModel: viewModel, member: m)],
+            ),
           ),
         if (pending.isNotEmpty) ...[
           const SizedBox(height: 18),
@@ -54,7 +58,10 @@ class GroupPeopleTab extends StatelessWidget {
               style: AppTypography.heroLabel.on(colors.textMuted),
             ),
           ),
-          _RowsCard(children: [for (final m in pending) _PendingRow(member: m)]),
+          Entrance(
+            index: 1,
+            child: _RowsCard(children: [for (final m in pending) _PendingRow(member: m)]),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
             child: Text(
@@ -82,7 +89,11 @@ class _RowsCard extends StatelessWidget {
         children: [
           for (var i = 0; i < children.length; i++)
             Container(
-              decoration: i == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
+              decoration: i == 0
+                  ? null
+                  : BoxDecoration(
+                      border: Border(top: BorderSide(color: colors.divider)),
+                    ),
               child: children[i],
             ),
         ],

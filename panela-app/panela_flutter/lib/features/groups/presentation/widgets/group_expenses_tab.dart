@@ -5,6 +5,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
@@ -24,18 +26,16 @@ class GroupExpensesTab extends StatelessWidget {
     final byDay = viewModel.expensesByDay;
 
     if (byDay.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            'Nenhuma despesa lançada ainda nesta panela.',
-            textAlign: TextAlign.center,
-            style: AppTypography.body.on(colors.textMuted),
-          ),
+      return const Center(
+        child: EmptyState(
+          icon: LucideIcons.receiptText,
+          title: 'Sem despesas por enquanto',
+          message: 'Nenhuma despesa lançada ainda nesta panela.',
         ),
       );
     }
 
+    var order = 0;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
@@ -48,9 +48,12 @@ class GroupExpensesTab extends StatelessWidget {
             ),
           ),
           for (final expense in entry.value) ...[
-            AppCard(
-              onTap: () => showExpenseDetailSheet(context, viewModel: viewModel, expense: expense),
-              child: _ExpenseRow(viewModel: viewModel, expense: expense),
+            Entrance(
+              index: order++,
+              child: AppCard(
+                onTap: () => showExpenseDetailSheet(context, viewModel: viewModel, expense: expense),
+                child: _ExpenseRow(viewModel: viewModel, expense: expense),
+              ),
             ),
             const SizedBox(height: 10),
           ],

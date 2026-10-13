@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_motion.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 
@@ -85,9 +86,7 @@ class AppTheme {
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: colors.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
       ),
       // `SnackBar`: no claro é a faixa `ink` clássica; no escuro `ink` some
       // sobre `paper`, então vira `surfaceAlt` com borda `lineStrong` (a
@@ -99,6 +98,9 @@ class AppTheme {
         // o verde claro do tema escuro, o mesmo que o handoff põe sobre `ink`.
         actionTextColor: isDark ? colors.receber : AppColors.dark.receber,
         behavior: SnackBarBehavior.floating,
+        // Mesmo respiro lateral dos cartões, sem sombra pesada do Material.
+        elevation: 2,
+        insetPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.chip + 2),
           side: isDark ? BorderSide(color: colors.lineStrong) : BorderSide.none,
@@ -112,10 +114,7 @@ class AppTheme {
         ),
         textStyle: AppTypography.listRowSub.on(isDark ? colors.text : colors.textOnInk),
       ),
-      listTileTheme: ListTileThemeData(
-        iconColor: colors.textBody,
-        textColor: colors.text,
-      ),
+      listTileTheme: ListTileThemeData(iconColor: colors.textBody, textColor: colors.text),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.receber,
         linearTrackColor: colors.surfaceAlt,
@@ -128,8 +127,18 @@ class AppTheme {
         ),
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: colors.receber),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: colors.receber)),
+      // Uma transição só pro app inteiro (ver `PanelaPageTransitionsBuilder`):
+      // modal sobe de baixo, rota empilhada entra da direita com fade curto.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PanelaPageTransitionsBuilder(),
+          TargetPlatform.iOS: PanelaPageTransitionsBuilder(),
+          TargetPlatform.macOS: PanelaPageTransitionsBuilder(),
+          TargetPlatform.windows: PanelaPageTransitionsBuilder(),
+          TargetPlatform.linux: PanelaPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: PanelaPageTransitionsBuilder(),
+        },
       ),
       splashColor: colors.text.withValues(alpha: 0.06),
       highlightColor: colors.text.withValues(alpha: 0.04),

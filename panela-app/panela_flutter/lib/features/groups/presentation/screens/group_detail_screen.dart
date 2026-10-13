@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../expenses/presentation/screens/add_expense_screen.dart';
 import '../../../planning/presentation/screens/plan_screen.dart';
@@ -53,10 +55,7 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Scaffold(
-        backgroundColor: colors.paper,
-        body: Center(child: CircularProgressIndicator(color: colors.receber)),
-      );
+      return const GroupDetailSkeleton();
     }
 
     if (viewModel.status == LoadStatus.error || viewModel.group == null) {
@@ -64,28 +63,13 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
         backgroundColor: colors.paper,
         body: SafeArea(
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(LucideIcons.cookingPot, size: 28, color: colors.textMuted),
-                  const SizedBox(height: 10),
-                  Text(
-                    viewModel.errorMessage ?? 'Não foi possível carregar a panela.',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.body.on(colors.textMuted),
-                  ),
-                  const SizedBox(height: 16),
-                  AppButton(
-                    label: 'Tentar de novo',
-                    variant: AppButtonVariant.outline,
-                    expand: false,
-                    height: 44,
-                    onPressed: viewModel.refresh,
-                  ),
-                ],
-              ),
+            child: EmptyState(
+              icon: LucideIcons.cookingPot,
+              error: true,
+              message: viewModel.errorMessage ?? 'Não foi possível carregar a panela.',
+              actionLabel: 'Tentar de novo',
+              actionIcon: LucideIcons.rotateCw,
+              onAction: viewModel.refresh,
             ),
           ),
         ),
@@ -109,20 +93,22 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
           onTabChanged: (i) => setState(() => _tabIndex = i),
           onBack: () => Navigator.of(context).maybePop(),
         ),
-        body: IndexedStack(
-          index: _tabIndex,
-          children: [
-            GroupSummaryTab(
-              viewModel: viewModel,
-              onOpenPlan: () => _openPlan(context, viewModel),
-              // A2 do piloto: o card "Planejar com IA" só abre a tela;
-              // a sugestão roda quando a pessoa toca "Sugerir itens
-              // com IA" lá dentro (antes disparava sozinha).
-              onPlanWithAi: () => _openPlan(context, viewModel),
-            ),
-            GroupExpensesTab(viewModel: viewModel),
-            GroupPeopleTab(viewModel: viewModel),
-          ],
+        body: EntranceGroup(
+          child: FadeIndexedStack(
+            index: _tabIndex,
+            children: [
+              GroupSummaryTab(
+                viewModel: viewModel,
+                onOpenPlan: () => _openPlan(context, viewModel),
+                // A2 do piloto: o card "Planejar com IA" só abre a tela;
+                // a sugestão roda quando a pessoa toca "Sugerir itens
+                // com IA" lá dentro (antes disparava sozinha).
+                onPlanWithAi: () => _openPlan(context, viewModel),
+              ),
+              GroupExpensesTab(viewModel: viewModel),
+              GroupPeopleTab(viewModel: viewModel),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _BottomActionBar(
@@ -138,7 +124,11 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
     String groupName,
   ) async {
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => AddExpenseScreen(groupId: groupId, groupName: groupName)),
+      MaterialPageRoute(
+        // Modal: sobe de baixo e fecha no "x" (mesma família da Nova panela).
+        fullscreenDialog: true,
+        builder: (_) => AddExpenseScreen(groupId: groupId, groupName: groupName),
+      ),
     );
     if (saved == true) {
       viewModel.refresh();
@@ -148,9 +138,9 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
   /// `PlanScreen` (RF03) fecha com `pop(true)` se alguma escrita no
   /// planejamento teve sucesso — mesmo gancho da "Nova despesa" acima.
   Future<void> _openPlan(BuildContext context, GroupDetailViewModel viewModel) async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => PlanScreen(groupId: viewModel.groupId)),
-    );
+    final changed = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => PlanScreen(groupId: viewModel.groupId)));
     if (changed == true) {
       viewModel.refresh();
     }
@@ -169,7 +159,10 @@ class _BottomActionBar extends StatelessWidget {
     final colors = context.colors;
 
     return DecoratedBox(
-      decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.line)),
+      ),
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: 30),
@@ -181,6 +174,89 @@ class _BottomActionBar extends StatelessWidget {
             variant: AppButtonVariant.dark,
             height: 50,
             onPressed: onNewExpense,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Carregando a panela: a mesma silhueta da tela pronta (faixa `ink` com
+/// título, herói e abas; cartões no corpo) em vez de um spinner solto, pra
+/// a transição de entrada já mostrar "onde as coisas vão ficar". O voltar é
+/// real desde o primeiro frame.
+class GroupDetailSkeleton extends StatelessWidget {
+  const GroupDetailSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final topInset = MediaQuery.paddingOf(context).top;
+
+    return Scaffold(
+      backgroundColor: colors.paper,
+      body: InkHeaderLayout(
+        header: Container(
+          width: double.infinity,
+          decoration: colors.inkHeader,
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, topInset + 12, AppSpacing.lg, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Tooltip(
+                message: 'Voltar',
+                child: SizedBox(
+                  width: AppSpacing.minTouchTarget,
+                  height: AppSpacing.minTouchTarget,
+                  child: Material(
+                    color: colors.inkAlt,
+                    borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: const Icon(LucideIcons.arrowLeft, size: 19, color: Color(0xFFD9D6CB)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Skeleton(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Mesmas alturas da faixa pronta (título 29, sub 17, herói 46,
+                    // abas 44): a tela não "pula" quando o dado chega.
+                    SkeletonBox(width: 210, height: 28, radius: 8, onInk: true),
+                    SizedBox(height: 6),
+                    SkeletonBox(width: 80, height: 13, onInk: true),
+                    SizedBox(height: 14),
+                    Row(
+                      children: [
+                        SkeletonBox(width: 110, height: 44, radius: 8, onInk: true),
+                        SizedBox(width: 28),
+                        SkeletonBox(width: 110, height: 44, radius: 8, onInk: true),
+                      ],
+                    ),
+                    SizedBox(height: 20),
+                    SkeletonBox(width: double.infinity, height: 44, radius: 14, onInk: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        body: const SkeletonList(count: 3, card: SkeletonCard(footer: true)),
+      ),
+      // Reserva o lugar da barra "Nova despesa" (mesma altura), sem botão
+      // ativo enquanto a panela não carregou.
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
+        child: const SafeArea(
+          top: false,
+          minimum: EdgeInsets.only(bottom: 30),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
+            child: Skeleton(child: SkeletonBox(width: double.infinity, height: 50, radius: AppRadius.button)),
           ),
         ),
       ),

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import 'motion.dart';
 
 enum AppButtonVariant {
   /// Ação primária — `receber` sólido. Ex: "Salvar despesa", "Copiar Pix".
@@ -94,7 +96,7 @@ class AppButton extends StatelessWidget {
       fg = fg.withValues(alpha: 0.7);
     }
 
-    final content = Row(
+    Widget content(Color fg) => Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -102,10 +104,7 @@ class AppButton extends StatelessWidget {
           SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation(fg),
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation(fg)),
           ),
           const SizedBox(width: 10),
         ] else if (icon != null) ...[
@@ -117,33 +116,43 @@ class AppButton extends StatelessWidget {
             label,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: AppTypography.listRowSub.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: fg,
-            ),
+            style: AppTypography.listRowSub.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: fg),
           ),
         ),
       ],
     );
 
-    return SizedBox(
-      height: height,
-      width: expand ? double.infinity : null,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.button),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          onTap: disabled ? null : onPressed,
-          child: Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            decoration: BoxDecoration(
-              border: border,
+    // Habilitar/desabilitar (ex.: "Salvar despesa" quando a divisão fecha)
+    // troca a cor com um cross-fade curto em vez de um salto.
+    final colorDuration = AppMotion.durationOf(context, AppMotion.fast);
+
+    return PressScale(
+      enabled: !disabled,
+      child: SizedBox(
+        height: height,
+        width: expand ? double.infinity : null,
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: bg),
+          duration: colorDuration,
+          curve: AppMotion.standard,
+          builder: (context, animatedBg, _) => Material(
+            color: animatedBg,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.button),
+              onTap: disabled ? null : onPressed,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                decoration: BoxDecoration(border: border, borderRadius: BorderRadius.circular(AppRadius.button)),
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: fg),
+                  duration: colorDuration,
+                  curve: AppMotion.standard,
+                  builder: (context, animatedFg, _) => content(animatedFg ?? fg),
+                ),
+              ),
             ),
-            child: content,
           ),
         ),
       ),

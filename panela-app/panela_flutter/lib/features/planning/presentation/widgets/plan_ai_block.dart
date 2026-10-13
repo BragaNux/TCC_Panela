@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import 'plan_format.dart';
 
@@ -345,7 +346,8 @@ class _Checkbox extends StatelessWidget {
           onTap: onTap,
           child: Center(
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
+              duration: AppMotion.durationOf(context, AppMotion.fast),
+              curve: AppMotion.standard,
               width: 24,
               height: 24,
               decoration: BoxDecoration(

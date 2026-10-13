@@ -7,8 +7,10 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../dashboard/presentation/widgets/dashboard_format.dart';
@@ -123,59 +125,35 @@ class _FriendsBodyState extends State<_FriendsBody> {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      return const SkeletonList(
+        count: 4,
+        header: SkeletonBox(width: 110, height: 11),
+        card: SkeletonCard(lines: 2),
+      );
     }
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.usersRound, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                viewModel.errorMessage ?? 'Não foi possível carregar seus amigos.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                label: 'Tentar de novo',
-                variant: AppButtonVariant.outline,
-                expand: false,
-                height: 44,
-                onPressed: viewModel.refresh,
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.usersRound,
+          error: true,
+          message: viewModel.errorMessage ?? 'Não foi possível carregar seus amigos.',
+          actionLabel: 'Tentar de novo',
+          actionIcon: LucideIcons.rotateCw,
+          onAction: viewModel.refresh,
         ),
       );
     }
 
     if (viewModel.friends.isEmpty && viewModel.pendingRequests.isEmpty) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.usersRound, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                'Você ainda não tem amigos por aqui.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Toque no botão acima para convidar alguém.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(fontSize: 12.5).on(colors.textMuted),
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.usersRound,
+          title: 'Você ainda não tem amigos por aqui.',
+          message: 'Toque no botão acima para convidar alguém.',
+          actionLabel: 'Adicionar amigo',
+          actionIcon: LucideIcons.userPlus,
+          onAction: () => _openInviteDialog(viewModel),
         ),
       );
     }
@@ -184,7 +162,8 @@ class _FriendsBodyState extends State<_FriendsBody> {
     final settled = viewModel.settledFriends;
     final noMatches = open.isEmpty && settled.isEmpty;
 
-    return RefreshIndicator(
+    return EntranceGroup(
+      child: RefreshIndicator(
       color: colors.receber,
       onRefresh: viewModel.refresh,
       child: ListView(
@@ -199,26 +178,24 @@ class _FriendsBodyState extends State<_FriendsBody> {
             const SizedBox(height: 18),
           ],
           if (viewModel.pendingRequests.isNotEmpty) ...[
-            PendingInvitesCard(
-              requests: viewModel.pendingRequests,
-              onAccept: viewModel.acceptRequest,
-              onReject: viewModel.rejectRequest,
+            Entrance(
+              index: 0,
+              child: PendingInvitesCard(
+                requests: viewModel.pendingRequests,
+                onAccept: viewModel.acceptRequest,
+                onReject: viewModel.rejectRequest,
+              ),
             ),
             const SizedBox(height: 18),
           ],
           if (noMatches)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text(
-                'Nenhum amigo encontrado para essa busca.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-            ),
+            const EmptyState(icon: LucideIcons.searchX, message: 'Nenhum amigo encontrado para essa busca.'),
           if (open.isNotEmpty) ...[
             Text('CONTAS ABERTAS', style: AppTypography.label.on(colors.textMuted)),
             const SizedBox(height: 10),
-            AppCard(
+            Entrance(
+              index: 1,
+              child: AppCard(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
               child: Column(
                 children: [
@@ -236,12 +213,15 @@ class _FriendsBodyState extends State<_FriendsBody> {
                 ],
               ),
             ),
+            ),
             const SizedBox(height: 18),
           ],
           if (settled.isNotEmpty) ...[
             Text('EM DIA', style: AppTypography.label.on(colors.textMuted)),
             const SizedBox(height: 10),
-            AppCard(
+            Entrance(
+              index: 2,
+              child: AppCard(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
               child: Column(
                 children: [
@@ -255,8 +235,10 @@ class _FriendsBodyState extends State<_FriendsBody> {
                 ],
               ),
             ),
+            ),
           ],
         ],
+      ),
       ),
     );
   }

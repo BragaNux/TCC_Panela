@@ -71,7 +71,7 @@ class OpenGroupCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MoneyText(summary.total, size: 16, tone: MoneyTone.neutral),
+                  AnimatedMoneyText(summary.total, size: 16, tone: MoneyTone.neutral),
                   const SizedBox(height: 2),
                   Text(
                     status,

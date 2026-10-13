@@ -5,6 +5,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/presentation/widgets/plan_format.dart';
 
@@ -80,7 +81,7 @@ class _EnvelopeChip extends StatelessWidget {
     final category = planCategoryFor(item.categoria);
     final fg = active ? colors.receber : colors.textBody;
 
-    return Material(
+    return AnimatedInkSurface(
       color: active ? colors.receberBg : colors.surfaceAlt,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(

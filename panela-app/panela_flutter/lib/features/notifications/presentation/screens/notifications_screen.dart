@@ -6,8 +6,10 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
@@ -126,40 +128,30 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      return const SkeletonList(
+        count: 4,
+        header: SkeletonBox(width: 60, height: 11),
+        card: SkeletonCard(lines: 3),
+      );
     }
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.bell, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                viewModel.errorMessage ?? 'Não foi possível carregar as novidades.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                label: 'Tentar de novo',
-                variant: AppButtonVariant.outline,
-                expand: false,
-                height: 44,
-                onPressed: viewModel.refresh,
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.bell,
+          error: true,
+          message: viewModel.errorMessage ?? 'Não foi possível carregar as novidades.',
+          actionLabel: 'Tentar de novo',
+          actionIcon: LucideIcons.rotateCw,
+          onAction: viewModel.refresh,
         ),
       );
     }
 
     final sections = viewModel.sections;
 
-    return RefreshIndicator(
+    return EntranceGroup(
+      child: RefreshIndicator(
       color: colors.receber,
       onRefresh: viewModel.refresh,
       child: ListView(
@@ -175,11 +167,20 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
           else
             for (var s = 0; s < sections.length; s++) ...[
               if (s > 0) const SizedBox(height: 18),
-              Text(sections[s].label, style: AppTypography.label.on(colors.textMuted)),
-              const SizedBox(height: 10),
-              ..._buildSection(viewModel, sections[s]),
+              Entrance(
+                index: s,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(sections[s].label, style: AppTypography.label.on(colors.textMuted)),
+                    const SizedBox(height: 10),
+                    ..._buildSection(viewModel, sections[s]),
+                  ],
+                ),
+              ),
             ],
         ],
+      ),
       ),
     );
   }
@@ -326,24 +327,14 @@ class _EmptyState extends StatelessWidget {
     final colors = context.colors;
     return DashedBorder(
       color: colors.lineStrong,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 26),
-        child: Column(
-          children: [
-            Icon(LucideIcons.bellOff, size: 28, color: colors.textMuted),
-            const SizedBox(height: 10),
-            Text(
-              'Nenhuma novidade por aqui',
-              textAlign: TextAlign.center,
-              style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.textBody),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Quando algo mudar nas suas panelas, aparece aqui.',
-              textAlign: TextAlign.center,
-              style: AppTypography.meta.on(colors.textMuted),
-            ),
-          ],
+      child: const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: EmptyState(
+            icon: LucideIcons.bellOff,
+            title: 'Nenhuma novidade por aqui',
+            message: 'Quando algo mudar nas suas panelas, aparece aqui.',
+          ),
         ),
       ),
     );

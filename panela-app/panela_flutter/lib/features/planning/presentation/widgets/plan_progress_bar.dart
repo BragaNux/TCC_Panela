@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
+import '../../../../core/widgets/motion.dart';
 
 /// Barra de 5px "realizado sobre previsto": trilho `surfaceAlt` e
 /// preenchimento proporcional em `receber` (dentro do previsto) ou `pagar`
@@ -10,6 +12,9 @@ import '../../../../core/theme/app_colors.dart';
 ///
 /// Usada nas linhas de envelope e de categoria da `PlanScreen` e no card
 /// "Orçamento" do Resumo da panela.
+///
+/// O preenchimento cresce do zero ao aparecer e anima entre valores quando o
+/// realizado muda ([GrowIn]); a troca verde → terracota também é suave.
 class PlanProgressBar extends StatelessWidget {
   const PlanProgressBar({super.key, required this.fraction, required this.over, this.height = 5});
 
@@ -36,12 +41,18 @@ class PlanProgressBar extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             ColoredBox(color: colors.surfaceAlt),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: visible,
-                heightFactor: 1,
-                child: ColoredBox(color: over ? colors.pagar : colors.receber),
+            GrowIn(
+              value: visible,
+              builder: (context, v) => Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(
+                  widthFactor: v.clamp(0.0, 1.0),
+                  heightFactor: 1,
+                  child: AnimatedContainer(
+                    duration: AppMotion.durationOf(context, AppMotion.medium),
+                    color: over ? colors.pagar : colors.receber,
+                  ),
+                ),
               ),
             ),
           ],

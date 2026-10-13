@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/member_avatar.dart';
@@ -10,7 +11,6 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
-
 
 /// Faixa `ink` de `GroupDetailScreen` (1b): voltar/status/menu, nome da
 /// panela, total/sua parte + pilha de avatares, e as 3 abas (Resumo,
@@ -31,6 +31,7 @@ class GroupHeader extends StatelessWidget {
   final int tabIndex;
   final ValueChanged<int> onTabChanged;
   final VoidCallback onBack;
+
   /// Menu ⋯ da panela — `null` esconde o botão (pós-piloto M5: os três
   /// itens que ele tinha levavam a telas ainda não implementadas).
   final VoidCallback? onMore;
@@ -65,7 +66,12 @@ class GroupHeader extends StatelessWidget {
               ),
               const Spacer(),
               if (onMore != null)
-                _HeaderIconButton(icon: LucideIcons.moreHorizontal, tooltip: 'Mais opções', onPressed: onMore!, colors: colors)
+                _HeaderIconButton(
+                  icon: LucideIcons.moreHorizontal,
+                  tooltip: 'Mais opções',
+                  onPressed: onMore!,
+                  colors: colors,
+                )
               else
                 const SizedBox(width: AppSpacing.minTouchTarget),
             ],
@@ -112,14 +118,11 @@ class GroupHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              _TabButton(label: 'Resumo', selected: tabIndex == 0, onTap: () => onTabChanged(0), colors: colors),
-              const SizedBox(width: 6),
-              _TabButton(label: 'Despesas', selected: tabIndex == 1, onTap: () => onTabChanged(1), colors: colors),
-              const SizedBox(width: 6),
-              _TabButton(label: 'Pessoas', selected: tabIndex == 2, onTap: () => onTabChanged(2), colors: colors),
-            ],
+          _TabsBar(
+            labels: const ['Resumo', 'Despesas', 'Pessoas'],
+            index: tabIndex,
+            onTap: onTabChanged,
+            colors: colors,
           ),
         ],
       ),
@@ -184,7 +187,7 @@ class _HeroStat extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: MoneyText(
+          child: AnimatedMoneyText(
             value,
             size: 24,
             tone: MoneyTone.neutral,
@@ -218,99 +221,135 @@ class _AvatarStack extends StatelessWidget {
     final children = <Widget>[];
 
     for (var i = 0; i < visibleMembers.length; i++) {
-      children.add(Positioned(
-        left: i * (_size - _overlap),
-        child: MemberAvatar(
-          name: visibleMembers[i].nome,
-          size: _size,
-          radius: _size / 2,
-          backgroundColor: colors.share[i % colors.share.length],
-          foregroundColor: Colors.white,
-          fontSize: 11,
-          borderColor: colors.ink,
+      children.add(
+        Positioned(
+          left: i * (_size - _overlap),
+          child: MemberAvatar(
+            name: visibleMembers[i].nome,
+            size: _size,
+            radius: _size / 2,
+            backgroundColor: colors.share[i % colors.share.length],
+            foregroundColor: Colors.white,
+            fontSize: 11,
+            borderColor: colors.ink,
+          ),
         ),
-      ));
+      );
     }
 
     if (remaining > 0) {
-      children.add(Positioned(
-        left: visibleMembers.length * (_size - _overlap),
-        child: Container(
-          width: _size,
-          height: _size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: colors.inkAlt,
-            borderRadius: BorderRadius.circular(_size / 2),
-            border: Border.all(color: colors.ink, width: 2),
-          ),
-          child: Text(
-            '+$remaining',
-            style: GoogleFonts.archivo(fontSize: 10.5, fontWeight: FontWeight.w600, color: colors.mutedOnInk),
-          ),
-        ),
-      ));
-    }
-
-    return SizedBox(width: width, height: _size, child: Stack(children: children));
-  }
-}
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({required this.label, required this.selected, required this.onTap, required this.colors});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    const radius = BorderRadius.only(topLeft: Radius.circular(14), topRight: Radius.circular(14));
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    // Claro (handoff 1b): ativa `surface` com rótulo `text`; inativa
-    // transparente com `textOnInk` a 72%.
-    // Escuro: `surface` (#22241d) sobre o `ink` (#0f100c) quase sumia nas
-    // prints finais. A ativa vira uma "lingueta" da área de conteúdo — mesma
-    // cor do fundo dela (`paper`, o `Scaffold` da tela), contorno
-    // `lineStrong` em cima e dos lados (sem a base, pra emendar no conteúdo)
-    // e rótulo `text` (~15:1); a inativa usa `mutedOnInk`.
-    final activeBg = isDark ? colors.paper : colors.surface;
-    final inactiveFg = isDark ? colors.mutedOnInk : colors.textOnInk.withValues(alpha: 0.72);
-    final edge = BorderSide(color: colors.lineStrong);
-
-    return Expanded(
-      child: Semantics(
-        selected: selected,
-        button: true,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: selected ? activeBg : Colors.transparent,
-            borderRadius: radius,
-            border: selected && isDark ? Border(top: edge, left: edge, right: edge) : null,
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: radius,
-              onTap: onTap,
-              child: SizedBox(
-                height: 44,
-                child: Center(
-                  child: Text(
-                    label,
-                    style: AppTypography.meta.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? colors.text : inactiveFg,
-                    ),
-                  ),
-                ),
-              ),
+      children.add(
+        Positioned(
+          left: visibleMembers.length * (_size - _overlap),
+          child: Container(
+            width: _size,
+            height: _size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.inkAlt,
+              borderRadius: BorderRadius.circular(_size / 2),
+              border: Border.all(color: colors.ink, width: 2),
+            ),
+            child: Text(
+              '+$remaining',
+              style: GoogleFonts.archivo(fontSize: 10.5, fontWeight: FontWeight.w600, color: colors.mutedOnInk),
             ),
           ),
         ),
+      );
+    }
+
+    return SizedBox(
+      width: width,
+      height: _size,
+      child: Stack(children: children),
+    );
+  }
+}
+
+/// As 3 abas da panela. A aba ativa é uma "lingueta" (handoff: fundo
+/// `surface` no claro; no escuro, `paper` com contorno `lineStrong` sem a
+/// base, emendando no conteúdo) que **desliza** até a aba tocada
+/// ([AppMotion.medium], [AppMotion.emphasized]) enquanto o rótulo troca de
+/// cor. Antes cada aba fazia fade do próprio fundo e, no meio da troca, as
+/// duas ficavam cinza sobre o `ink`.
+class _TabsBar extends StatelessWidget {
+  const _TabsBar({required this.labels, required this.index, required this.onTap, required this.colors});
+
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onTap;
+  final AppColors colors;
+
+  static const _gap = 6.0;
+  static const _height = 44.0;
+  static const _radius = BorderRadius.only(topLeft: Radius.circular(14), topRight: Radius.circular(14));
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = isDark ? colors.paper : colors.surface;
+    final inactiveFg = isDark ? colors.mutedOnInk : colors.textOnInk.withValues(alpha: 0.72);
+    final edge = BorderSide(color: colors.lineStrong);
+    final duration = AppMotion.durationOf(context, AppMotion.medium);
+
+    return SizedBox(
+      height: _height,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final tabWidth = (constraints.maxWidth - _gap * (labels.length - 1)) / labels.length;
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: duration,
+                curve: AppMotion.emphasized,
+                left: index * (tabWidth + _gap),
+                top: 0,
+                bottom: 0,
+                width: tabWidth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: activeBg,
+                    borderRadius: _radius,
+                    border: isDark ? Border(top: edge, left: edge, right: edge) : null,
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < labels.length; i++) ...[
+                    if (i > 0) const SizedBox(width: _gap),
+                    Expanded(
+                      child: Semantics(
+                        selected: i == index,
+                        button: true,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            borderRadius: _radius,
+                            onTap: () => onTap(i),
+                            child: Center(
+                              child: AnimatedDefaultTextStyle(
+                                duration: duration,
+                                curve: AppMotion.emphasized,
+                                style: AppTypography.meta.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: i == index ? colors.text : inactiveFg,
+                                ),
+                                child: Text(labels[i]),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

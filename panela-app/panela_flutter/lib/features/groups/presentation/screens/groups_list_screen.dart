@@ -6,8 +6,10 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -52,58 +54,36 @@ class GroupsListScreen extends StatelessWidget {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return Center(child: CircularProgressIndicator(color: colors.receber));
+      return const SkeletonList(card: SkeletonCard(leading: false));
     }
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.cookingPot, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                viewModel.errorMessage ?? 'Não foi possível carregar suas panelas.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppButton(
-                label: 'Tentar de novo',
-                variant: AppButtonVariant.outline,
-                expand: false,
-                height: 44,
-                onPressed: viewModel.refresh,
-              ),
-            ],
-          ),
+        child: EmptyState(
+          icon: LucideIcons.cookingPot,
+          error: true,
+          message: viewModel.errorMessage ?? 'Não foi possível carregar suas panelas.',
+          actionLabel: 'Tentar de novo',
+          actionIcon: LucideIcons.rotateCw,
+          onAction: viewModel.refresh,
         ),
       );
     }
 
     if (viewModel.groups.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(LucideIcons.cookingPot, size: 28, color: colors.textMuted),
-              const SizedBox(height: 10),
-              Text(
-                'Você ainda não faz parte de nenhuma panela.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.on(colors.textMuted),
-              ),
-            ],
-          ),
+      // A ação é o "+" da barra de abas (único caminho pra criar), então o
+      // estado vazio só aponta pra ele.
+      return const Center(
+        child: EmptyState(
+          icon: LucideIcons.cookingPot,
+          title: 'Nenhuma panela ainda',
+          message: 'Você ainda não faz parte de nenhuma panela. Toque no "+" para abrir a primeira.',
         ),
       );
     }
 
-    return RefreshIndicator(
+    return EntranceGroup(
+      child: RefreshIndicator(
       color: colors.receber,
       onRefresh: viewModel.refresh,
       child: ListView.separated(
@@ -113,8 +93,9 @@ class GroupsListScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final group = viewModel.groups[index];
           final total = viewModel.totals[group.id] ?? 0;
-          return _GroupCard(group: group, total: total);
+          return Entrance(index: index, child: _GroupCard(group: group, total: total));
         },
+      ),
       ),
     );
   }
@@ -158,7 +139,7 @@ class _GroupCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          MoneyText(total, size: 16, tone: MoneyTone.neutral),
+          AnimatedMoneyText(total, size: 16, tone: MoneyTone.neutral),
         ],
       ),
     );

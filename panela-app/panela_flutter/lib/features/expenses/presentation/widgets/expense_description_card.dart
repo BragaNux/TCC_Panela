@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/spend_categories.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/motion.dart';
 
 /// Cartão "Descrição" de `AddExpenseScreen` (1c).
 ///
@@ -65,11 +67,13 @@ class ExpenseDescriptionCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 5),
           // Rolagem lateral até a borda do cartão (sem cortar o último chip
-          // no padding de 15).
+          // no padding de 15). A faixa tem 44 de altura (alvo de toque
+          // mínimo) com o chip de 34 centralizado: tocar logo acima ou abaixo
+          // do chip também escolhe a categoria.
           SizedBox(
-            height: 34,
+            height: AppSpacing.minTouchTarget,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -77,10 +81,16 @@ class ExpenseDescriptionCard extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
                 final category = planCategories[i];
-                return _CategoryChip(
-                  category: category,
-                  active: activeCategory == category.key,
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => onCategoryTap(category),
+                  child: Center(
+                    child: _CategoryChip(
+                      category: category,
+                      active: activeCategory == category.key,
+                      onTap: () => onCategoryTap(category),
+                    ),
+                  ),
                 );
               },
             ),
@@ -105,7 +115,7 @@ class _CategoryChip extends StatelessWidget {
     return Semantics(
       selected: active,
       button: true,
-      child: Material(
+      child: AnimatedInkSurface(
         color: active ? colors.receberBg : colors.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
