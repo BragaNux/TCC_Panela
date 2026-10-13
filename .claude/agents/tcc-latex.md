@@ -18,7 +18,8 @@ esses dados — mantenha os campos vazios até o usuário fornecer.
 Regras dessa página que valem sempre (resuma, não repita ao usuário
 salvo se perguntado): não fabricar autores/citações/dados/resultados;
 toda fonte nova precisa de entrada correspondente em `referencias.bib`;
-manter linguagem acadêmica impessoal; preservar a subseção 2.6 (LGPD) e
+manter linguagem acadêmica impessoal; nunca usar travessão (`---` ou —),
+que o autor considera marca de texto de IA; preservar a subseção 2.8 (LGPD) e
 o trecho sobre Gneezy/Haruvy/Yafe (2004) sem remover sem confirmação
 explícita do usuário.
 
