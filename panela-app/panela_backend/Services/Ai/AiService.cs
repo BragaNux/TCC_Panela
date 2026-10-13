@@ -166,8 +166,25 @@ public class AiService
             sb.AppendLine($"Descrição do grupo definida pelo criador (contexto real): {grupo!.Descricao}");
         if (!string.IsNullOrWhiteSpace(contextoAdicional))
             sb.AppendLine($"Informações adicionais: {contextoAdicional}");
+
+        // Sem o teto e o que já foi reservado, a IA sugeria valores muito acima
+        // do orçamento definido pelo grupo e repetia envelopes existentes.
+        var plano = await _db.PlanosEvento.AsNoTracking().FirstOrDefaultAsync(p => p.GroupId == groupId);
+        var reservados = await _db.ItensPlanejados.AsNoTracking()
+            .Where(i => i.GroupId == groupId)
+            .Select(i => new { i.Descricao, i.ValorPrevisto })
+            .ToListAsync();
+        var totalReservado = reservados.Sum(i => i.ValorPrevisto);
+        if (reservados.Count > 0)
+            sb.AppendLine("Itens já reservados (não repita): " +
+                string.Join("; ", reservados.Select(i => $"{i.Descricao} R$ {i.ValorPrevisto:0.00}")) + ".");
+        if (plano?.OrcamentoTotal is decimal teto && teto > 0)
+        {
+            var disponivel = Math.Max(0, teto - totalReservado);
+            sb.AppendLine($"Orçamento total do grupo: R$ {teto:0.00}. Ainda disponível para novos itens: R$ {disponivel:0.00}. A SOMA dos valorPrevisto sugeridos NÃO pode passar de R$ {disponivel:0.00}; se o valor for apertado, sugira menos itens e mais simples.");
+        }
         sb.AppendLine();
-        sb.AppendLine("Sugira de 4 a 8 itens de gasto para o orçamento coletivo do evento, com o valor TOTAL estimado para o grupo inteiro em reais (BRL), usando preços realistas do mercado brasileiro atual.");
+        sb.AppendLine("Sugira de 3 a 8 itens de gasto para o orçamento coletivo do evento. \"valorPrevisto\" é o valor TOTAL do item para o grupo inteiro em reais (BRL) — nunca preço unitário, por pessoa ou por km —, usando preços realistas do mercado brasileiro atual.");
         sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown, sem cercas de código e sem nenhum texto antes ou depois, exatamente neste formato:");
         sb.AppendLine("{\"itens\":[{\"descricao\":\"Carne para o churrasco\",\"categoria\":\"comida\",\"valorPrevisto\":350.00,\"justificativa\":\"~400g por pessoa a R$ 45/kg\"}]}");
         sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa.");
