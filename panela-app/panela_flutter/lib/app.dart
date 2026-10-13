@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/navigation/auth_gate.dart';
@@ -31,6 +32,13 @@ class PanelaApp extends StatelessWidget {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: theme.mode,
+          // Toda tela abre numa faixa `ink` (escura nos dois temas), então os
+          // ícones da status bar são sempre claros; telas sem essa faixa
+          // (o splash do bootstrap) sobrescrevem com o próprio AnnotatedRegion.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+            child: child!,
+          ),
           home: const AuthGate(),
         ),
       ),
