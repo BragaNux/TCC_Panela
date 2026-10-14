@@ -2290,3 +2290,22 @@ ideias. Backend `810c629`, app `6198b8e`.
   (`adb shell am force-stop com.google.android.gms`) resolveu.
   `using System.Text.RegularExpressions` no `ExpenseService` conflita com o
   modelo `Group`; usar o nome qualificado.
+
+## Revisão do autor: data por partes, R$, reservas, despesa só sua (2026-10-14)
+
+Backend `514a9d8`, app `4e79fae`.
+- **Data e hora do evento por partes** (`core/widgets/date_parts_field.dart`:
+  `DatePartsField`/`TimePartsField`, `DateParts`/`TimeParts`): um campo por
+  parte, pula sozinho, apagar em parte vazia volta, toque seleciona a parte;
+  calendário/relógio do Material em pt-BR (`flutter_localizations`, locale
+  fixo `pt_BR`; `intl` fixado em ^0.20.2, que é o que o SDK exige). As
+  funções de data em texto (`parsePlanDateInput` etc.) saíram.
+- `AppInput.prefixText` ("R$" no orçamento e no valor da reserva).
+- Nova despesa: reservas em duas colunas, largura toda, com "R$ X de R$ Y"
+  e barrinha; interruptor "Dividir com a panela" (desligado = só você).
+- Bug do "+R$ 165,50": a lista aproximava o impacto por `amount /
+  participantes` e a cota 0% contava. API devolve `minhaParte`; cotas zero
+  não são gravadas nem enviadas; só quem está na divisão é notificado.
+- Armadilha: em `node -e`, `'R$'` dentro do texto de substituição de
+  `String.replace` vira o padrão `$'` e duplica o arquivo; usar
+  split/join (scratchpad `edlit.js`).
