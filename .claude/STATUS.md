@@ -1,8 +1,8 @@
 # Status: 2026-10-14 (ideias do Pierre no ar)
 
 ## Onde parei
-Tudo do dia está commitado. Pushado até `665ecb1`; depois disso, 3 commits
-locais (ideias do Pierre + este checkpoint). Push só quando o autor pedir.
+Tudo do dia está commitado. Pushado até `665ecb1`; depois disso, commits
+locais (ideias do Pierre + checkpoints). Push só quando o autor pedir.
 1. **Login** (boas-vindas com o cupom cortado em 3 + folha) e **push FCM**
    prontos e pushados. Detalhes em `panela_flutter/PROGRESS.md`.
 2. **Resumo da IA e sugestões do planejamento abrem numa folha própria**
@@ -19,15 +19,12 @@ locais (ideias do Pierre + este checkpoint). Push só quando o autor pedir.
 7. **Ideias do Pierre** (escolhidas pelo autor): alerta de reserva/orçamento
    (80% e 100%) por push, categoria e reserva escolhidas pela descrição
    (IA quando as palavras-chave não reconhecem) e resumo de fechamento por
-   pessoa. Validado no emulador, menos a IA de categoria (ver Bloqueios).
+   pessoa. Tudo validado no emulador.
 
 242 testes, `flutter analyze` limpo.
 
 ## Bloqueios
-**Chave da Anthropic recusada (401 Unauthorized)**: toda a IA está fora
-(resumo, sugestões, cupom e a categoria nova). Renovar a linha
-`ANTHROPIC_API_KEY` em `panela-app/.env` e subir a API de novo; aí validar
-a categoria por IA na Nova despesa ("Posto Shell").
+Nenhum técnico. Chave da Anthropic renovada em 2026-10-14 (a antiga dava 401).
 
 API local no banco **`panela_teste`** (cenário do teste,
 `node scripts/teste-usabilidade.mjs reset` volta ao saldo −120). Chaves em
