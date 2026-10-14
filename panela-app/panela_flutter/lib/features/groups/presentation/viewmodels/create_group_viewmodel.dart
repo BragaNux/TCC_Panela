@@ -93,12 +93,13 @@ class CreateGroupViewModel extends ChangeNotifier {
 
   /// Linha esquerda do rodapé (textos exatos do `Panela Redesenho.dc.html`).
   String get summaryLabel {
-    if (selectedCount == 0) return 'Só você por enquanto. Dá pra convidar depois';
+    if (selectedCount == 0) return 'Só você por enquanto. Dá pra convidar depois.';
     return selectedCount == 1 ? 'Você + 1 pessoa' : 'Você + $selectedCount pessoas';
   }
 
-  /// Linha direita do rodapé.
-  String get splitLabel => 'divisão igual entre $totalPeople';
+  /// Linha direita do rodapé. Vazia com só você ("divisão igual entre 1"
+  /// não diz nada; o rodapé esconde a coluna).
+  String get splitLabel => totalPeople <= 1 ? '' : 'divisão igual entre $totalPeople';
 
   /// Algo já foi preenchido/selecionado — fechar a tela pergunta antes de
   /// descartar (M6 do piloto).

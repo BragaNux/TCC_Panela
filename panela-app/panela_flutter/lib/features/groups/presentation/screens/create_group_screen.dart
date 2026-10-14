@@ -186,18 +186,20 @@ class _Footer extends StatelessWidget {
                   Expanded(
                     child: Text(
                       summary,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.metaSmall.copyWith(fontSize: 12).on(colors.textMuted),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    split,
-                    style: AppTypography.moneyList
-                        .copyWith(fontSize: 12, fontWeight: FontWeight.w600)
-                        .on(colors.textMuted),
-                  ),
+                  if (split.isNotEmpty) ...[
+                    const SizedBox(width: 10),
+                    Text(
+                      split,
+                      style: AppTypography.moneyList
+                          .copyWith(fontSize: 12, fontWeight: FontWeight.w600)
+                          .on(colors.textMuted),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 11),

@@ -89,8 +89,8 @@ void main() {
 
       expect(vm.totalPeople, 1);
       expect(vm.peopleCountLabel, '1 pessoa');
-      expect(vm.summaryLabel, 'Só você por enquanto. Dá pra convidar depois');
-      expect(vm.splitLabel, 'divisão igual entre 1');
+      expect(vm.summaryLabel, 'Só você por enquanto. Dá pra convidar depois.');
+      expect(vm.splitLabel, isEmpty); // "divisão igual entre 1" não diz nada
     });
 
     test('1 amigo marcado usa singular; 2+ usa plural', () async {
