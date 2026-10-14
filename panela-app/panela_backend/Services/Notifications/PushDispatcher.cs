@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
@@ -96,6 +97,9 @@ public class PushDispatcher : BackgroundService
                     ChannelId = "panela_novidades",
                     Color = "#0E6B4D",
                     Icon = "ic_notification",
+                    // Sem isso o Android mostrava a hora como "2032y" (há 2032 anos):
+                    // o horário que chegava no aparelho não era o do envio.
+                    EventTimestamp = DateTime.UtcNow,
                 },
             },
         };
@@ -142,9 +146,18 @@ public class PushDispatcher : BackgroundService
             body = "Panela '" + body["Grupo '".Length..];
             body = body.Replace("' foi finalizado", "' foi finalizada");
         }
+        // Despesa nova: "Nova despesa em 'X': Pizza por Bruna" vira título com
+        // a panela e corpo só com o que muda (sem repetir "Nova despesa").
+        var despesa = Regex.Match(message, @"^Nova despesa em '(?<grupo>.*)': (?<desc>.*) por (?<quem>.+)$");
+        if (type == "new_expense" && despesa.Success)
+        {
+            title = $"Nova despesa em {despesa.Groups["grupo"].Value}";
+            body = $"{despesa.Groups["desc"].Value}, paga por {despesa.Groups["quem"].Value}.";
+        }
         if (valor is decimal v && v != 0)
         {
             var reais = Math.Abs(v).ToString("N2", CultureInfo.GetCultureInfo("pt-BR"));
+            if (!body.EndsWith('.')) body += ".";
             body += $" Sua parte: R$ {reais}.";
         }
         return (title, body);
