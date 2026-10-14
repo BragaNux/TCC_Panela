@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/app_haptics.dart';
+import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -56,24 +58,20 @@ class GroupHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              _HeaderIconButton(icon: LucideIcons.arrowLeft, tooltip: 'Voltar', onPressed: onBack, colors: colors),
+              InkIconButton(icon: LucideIcons.arrowLeft, tooltip: 'Voltar', onPressed: onBack),
               const Spacer(),
+              // Sem o menu ⋯, o status fica no canto direito (centralizado
+              // entre o voltar e um vazio ele parecia um título solto).
               StatusBadge(
                 label: group.finalizado ? 'Encerrada' : 'Aberta',
                 tone: group.finalizado ? StatusBadgeTone.neutral : StatusBadgeTone.receber,
                 dot: !group.finalizado,
                 onDark: true,
               ),
-              const Spacer(),
-              if (onMore != null)
-                _HeaderIconButton(
-                  icon: LucideIcons.moreHorizontal,
-                  tooltip: 'Mais opções',
-                  onPressed: onMore!,
-                  colors: colors,
-                )
-              else
-                const SizedBox(width: AppSpacing.minTouchTarget),
+              if (onMore != null) ...[
+                const SizedBox(width: 10),
+                InkIconButton(icon: LucideIcons.moreHorizontal, tooltip: 'Mais opções', onPressed: onMore),
+              ],
             ],
           ),
           const SizedBox(height: 18),
@@ -125,37 +123,6 @@ class GroupHeader extends StatelessWidget {
             colors: colors,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({required this.icon, required this.tooltip, required this.onPressed, required this.colors});
-
-  final IconData icon;
-
-  /// Rótulo do botão só-ícone — também é o que o leitor de tela anuncia.
-  final String tooltip;
-  final VoidCallback onPressed;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: SizedBox(
-        width: AppSpacing.minTouchTarget,
-        height: AppSpacing.minTouchTarget,
-        child: Material(
-          color: colors.inkAlt,
-          borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-            onTap: onPressed,
-            child: Icon(icon, size: 19, color: const Color(0xFFD9D6CB)),
-          ),
-        ),
       ),
     );
   }
@@ -327,7 +294,10 @@ class _TabsBar extends StatelessWidget {
                           type: MaterialType.transparency,
                           child: InkWell(
                             borderRadius: _radius,
-                            onTap: () => onTap(i),
+                            onTap: () {
+                              if (i != index) AppHaptics.selection();
+                              onTap(i);
+                            },
                             child: Center(
                               child: AnimatedDefaultTextStyle(
                                 duration: duration,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -15,7 +16,6 @@ import 'dashboard_format.dart';
 // `StatusBadge.onDark` e do `_SearchBar` de Amigos.
 const _heroWhite = Color(0xFFFFFFFF);
 const _heroPhrase = Color(0xFFA8AB9F);
-const _bellIcon = Color(0xFFD9D6CB);
 const _bellDot = Color(0xFFE0603C);
 const _deveBg = Color(0xFF2A1D18);
 const _deveBorder = Color(0xFF4A2C20);
@@ -157,40 +157,25 @@ class _BellButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
-    return Tooltip(
-      message: hasUnread ? 'Novidades, há itens não lidos' : 'Novidades',
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Material(
-          color: colors.inkAlt,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: Stack(
-              children: [
-                const Center(child: Icon(LucideIcons.bell, size: 19, color: _bellIcon)),
-                Positioned(
-                  top: 8,
-                  right: 9,
-                  child: AnimatedScale(
-                    scale: hasUnread ? 1 : 0,
-                    duration: AppMotion.durationOf(context, AppMotion.medium),
-                    curve: AppMotion.emphasized,
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: _bellDot,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.inkAlt, width: 1.5),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+    return InkIconButton(
+      icon: LucideIcons.bell,
+      tooltip: hasUnread ? 'Novidades, há itens não lidos' : 'Novidades',
+      onPressed: onTap,
+      radius: 14,
+      overlay: Positioned(
+        top: 8,
+        right: 9,
+        child: AnimatedScale(
+          scale: hasUnread ? 1 : 0,
+          duration: AppMotion.durationOf(context, AppMotion.medium),
+          curve: AppMotion.emphasized,
+          child: Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: _bellDot,
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.inkAlt, width: 1.5),
             ),
           ),
         ),

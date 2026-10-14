@@ -29,10 +29,22 @@ class AuthGate extends StatelessWidget {
     };
 
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // "Fade through": a tela que entra também assenta de 98,5% pra 100%,
+    // então entrar no app (ou sair dele) tem cara de troca de lugar, não de
+    // corte seco.
     return AnimatedSwitcher(
       duration: reduceMotion ? Duration.zero : transition,
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.985, end: 1).animate(
+            CurvedAnimation(parent: animation, curve: AppMotion.emphasized),
+          ),
+          child: child,
+        ),
+      ),
       child: child,
     );
   }

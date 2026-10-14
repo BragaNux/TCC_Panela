@@ -6,25 +6,24 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../../core/widgets/motion.dart';
-import '../../../../core/widgets/skeleton.dart';
-import '../../../../core/widgets/money_text.dart';
-import '../../../../core/widgets/screen_header.dart';
-import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
+import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../../dashboard/data/dashboard_models.dart';
+import '../../../dashboard/presentation/widgets/open_group_card.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/groups_list_viewmodel.dart';
 import 'group_detail_screen.dart';
 
-/// Aba "Panelas" — lista de grupos do usuário.
+/// Aba "Panelas": todas as panelas do usuário, abertas primeiro.
 ///
-/// **Não é uma das 9 telas desenhadas** no handoff de redesign (sem frame
-/// em `Panela Redesenho.dc.html`); é só o suficiente pra validar
-/// `GroupDetailScreen` (1b) de ponta a ponta contra o backend real — cards
-/// básicos com nome + total, usando os tokens de design já existentes. Ver
-/// `PROGRESS.md`.
+/// Não tem frame próprio no handoff; usa o mesmo cartão de "Panelas abertas"
+/// do Início (pessoas, despesas, total, "você deve"/"sobra pra você" e a
+/// barra de quem pagou o quê), com o selo "Encerrada" nas finalizadas. Antes
+/// era só nome + total, e a pessoa precisava abrir cada panela pra saber
+/// como estava nela.
 ///
 /// Espera um `GroupsListViewModel` provido acima (é `RootShell` quem cria e
 /// mantém — assim a rota modal "Nova panela" consegue pedir `refresh()`
@@ -41,20 +40,30 @@ class GroupsListScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: colors.paper,
       body: InkHeaderLayout(
-        header: const ScreenHeader(
-          title: 'Panelas',
-          subtitle: 'Suas panelas abertas e finalizadas',
-        ),
+        header: ScreenHeader(title: 'Panelas', subtitle: _subtitle(viewModel)),
         body: _buildBody(context, viewModel),
       ),
     );
+  }
+
+  /// "2 abertas · 1 encerrada" (o subtítulo fixo dizia sempre a mesma coisa).
+  String _subtitle(GroupsListViewModel viewModel) {
+    if (viewModel.status != LoadStatus.loaded) return 'Suas panelas abertas e encerradas';
+    final open = viewModel.openGroups.length;
+    final closed = viewModel.closedGroups.length;
+    if (open + closed == 0) return 'Nenhuma panela ainda';
+    final parts = [
+      if (open > 0) open == 1 ? '1 aberta' : '$open abertas',
+      if (closed > 0) closed == 1 ? '1 encerrada' : '$closed encerradas',
+    ];
+    return parts.join(' · ');
   }
 
   Widget _buildBody(BuildContext context, GroupsListViewModel viewModel) {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return const SkeletonList(card: SkeletonCard(leading: false));
+      return const SkeletonList(card: SkeletonCard(leading: false, footer: true));
     }
 
     if (viewModel.status == LoadStatus.error) {
@@ -82,66 +91,73 @@ class GroupsListScreen extends StatelessWidget {
       );
     }
 
+    final open = viewModel.openGroups;
+    final closed = viewModel.closedGroups;
+    var index = 0;
+    final children = <Widget>[];
+
+    void section(String label, List<Group> groups) {
+      if (groups.isEmpty) return;
+      if (children.isNotEmpty) children.add(const SizedBox(height: 22));
+      children.add(Entrance(index: index++, child: _SectionLabel('$label · ${groups.length}')));
+      for (final group in groups) {
+        children
+          ..add(const SizedBox(height: 10))
+          ..add(
+            Entrance(
+              index: index++,
+              child: OpenGroupCard(
+                summary: viewModel.summaries[group.id] ?? _emptySummary(group),
+                onTap: () => _openGroup(context, viewModel, group),
+              ),
+            ),
+          );
+      }
+    }
+
+    section('ABERTAS', open);
+    section('ENCERRADAS', closed);
+
     return EntranceGroup(
       child: RefreshIndicator(
-      color: colors.receber,
-      onRefresh: viewModel.refresh,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        itemCount: viewModel.groups.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
-        itemBuilder: (context, index) {
-          final group = viewModel.groups[index];
-          final total = viewModel.totals[group.id] ?? 0;
-          return Entrance(index: index, child: _GroupCard(group: group, total: total));
-        },
-      ),
+        color: colors.receber,
+        onRefresh: viewModel.refresh,
+        child: ListView(
+          // Sempre rolável: o "puxar pra atualizar" funciona com 1 cartão só.
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 22, AppSpacing.lg, AppSpacing.xl),
+          children: children,
+        ),
       ),
     );
   }
+
+  Future<void> _openGroup(BuildContext context, GroupsListViewModel viewModel, Group group) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: group.id)));
+    // Despesa nova, acerto ou panela encerrada lá dentro mudam o cartão.
+    viewModel.refresh();
+  }
+
+  static OpenGroupSummary _emptySummary(Group group) => OpenGroupSummary(
+        group: group,
+        activeMemberCount: 0,
+        expenseCount: 0,
+        total: 0,
+        saldoUsuario: 0,
+        paidShares: const [],
+      );
 }
 
-class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, required this.total});
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
 
-  final Group group;
-  final double total;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return AppCard(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: group.id)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  group.nome,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.listRowName.copyWith(fontSize: 14.5).on(colors.text),
-                ),
-                const SizedBox(height: 6),
-                StatusBadge(
-                  label: group.finalizado ? 'Encerrada' : 'Aberta',
-                  // HE14: na lista o chip é só estado (neutro); o verde fica no
-                  // chip do header da panela, que o handoff define.
-                  tone: StatusBadgeTone.neutral,
-                  dot: !group.finalizado,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          AnimatedMoneyText(total, size: 16, tone: MoneyTone.neutral),
-        ],
-      ),
+    return Semantics(
+      header: true,
+      child: Text(text, style: AppTypography.label.on(context.colors.textMuted)),
     );
   }
 }

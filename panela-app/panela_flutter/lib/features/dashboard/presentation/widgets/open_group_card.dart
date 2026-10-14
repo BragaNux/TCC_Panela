@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -63,6 +64,11 @@ class OpenGroupCard extends StatelessWidget {
                       ),
                       style: AppTypography.metaSmall.copyWith(fontSize: 12).on(colors.textMuted),
                     ),
+                    // Só aparece na aba Panelas (o Início lista só abertas).
+                    if (summary.group.finalizado) ...[
+                      const SizedBox(height: 8),
+                      const StatusBadge(label: 'Encerrada', tone: StatusBadgeTone.neutral),
+                    ],
                   ],
                 ),
               ),

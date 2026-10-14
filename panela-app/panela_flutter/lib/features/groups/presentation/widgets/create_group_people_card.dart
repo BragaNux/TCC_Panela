@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/app_haptics.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -210,7 +211,10 @@ class _FriendRow extends StatelessWidget {
     final colors = context.colors;
 
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        AppHaptics.selection();
+        onTap();
+      },
       child: _PersonRow(
         avatar: MemberAvatar(
           name: friend.nome,

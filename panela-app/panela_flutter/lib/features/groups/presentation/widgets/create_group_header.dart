@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -46,22 +47,7 @@ class CreateGroupHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              Tooltip(
-                message: 'Fechar',
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Material(
-                    color: colors.inkAlt,
-                    borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-                      onTap: onClose,
-                      child: const Icon(LucideIcons.x, size: 19, color: Color(0xFFD9D6CB)),
-                    ),
-                  ),
-                ),
-              ),
+              InkIconButton(icon: LucideIcons.x, tooltip: 'Fechar', onPressed: onClose),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('Nova panela', style: AppTypography.listRowName.on(colors.textOnInk)),

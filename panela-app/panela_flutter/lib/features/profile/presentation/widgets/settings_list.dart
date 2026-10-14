@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -67,7 +68,10 @@ class SettingsList extends StatelessWidget {
             icon: LucideIcons.moon,
             title: 'Tema escuro',
             subtitle: darkThemeOn ? 'Ligado' : 'Desligado',
-            onTap: () => onToggleTheme(!darkThemeOn),
+            onTap: () {
+              AppHaptics.selection();
+              onToggleTheme(!darkThemeOn);
+            },
             colors: colors,
             showDivider: true,
             trailing: ThemeSwitch(value: darkThemeOn, colors: colors),

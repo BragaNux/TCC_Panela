@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -132,6 +134,17 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
     );
     if (saved == true) {
       viewModel.refresh();
+      if (!context.mounted) return;
+      // Antes a tela só recarregava em silêncio: sem confirmação, quem
+      // estava no Resumo nem via a despesa nova.
+      AppSnackBar.show(
+        context,
+        'Despesa salva. Os saldos já foram atualizados.',
+        tone: SnackTone.success,
+        action: _tabIndex == 1
+            ? null
+            : SnackBarAction(label: 'Ver', onPressed: () => setState(() => _tabIndex = 1)),
+      );
     }
   }
 
@@ -203,21 +216,10 @@ class GroupDetailSkeleton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Tooltip(
-                message: 'Voltar',
-                child: SizedBox(
-                  width: AppSpacing.minTouchTarget,
-                  height: AppSpacing.minTouchTarget,
-                  child: Material(
-                    color: colors.inkAlt,
-                    borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: const Icon(LucideIcons.arrowLeft, size: 19, color: Color(0xFFD9D6CB)),
-                    ),
-                  ),
-                ),
+              InkIconButton(
+                icon: LucideIcons.arrowLeft,
+                tooltip: 'Voltar',
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
               const SizedBox(height: 18),
               const Skeleton(

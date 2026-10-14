@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'ink_icon_button.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -52,10 +53,11 @@ class ScreenHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (onBack != null) ...[
-                _HeaderIconButton(
+                // "x" é fechar (telas modais); qualquer outro ícone, voltar.
+                InkIconButton(
                   icon: backIcon,
-                  onPressed: onBack!,
-                  colors: colors,
+                  tooltip: backIcon == LucideIcons.x ? 'Fechar' : 'Voltar',
+                  onPressed: onBack,
                 ),
                 const SizedBox(width: 12),
               ],
@@ -98,36 +100,3 @@ class ScreenHeader extends StatelessWidget {
   }
 }
 
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
-    required this.icon,
-    required this.onPressed,
-    required this.colors,
-  });
-
-  final IconData icon;
-  final VoidCallback onPressed;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    // Botão só-ícone: o tooltip é também o rótulo do leitor de tela. "x" é
-    // fechar (telas modais); qualquer outro ícone, voltar.
-    return Tooltip(
-      message: icon == LucideIcons.x ? 'Fechar' : 'Voltar',
-      child: SizedBox(
-        width: AppSpacing.minTouchTarget,
-        height: AppSpacing.minTouchTarget,
-        child: Material(
-          color: colors.inkAlt,
-          borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.chip + 2),
-            onTap: onPressed,
-            child: Icon(icon, size: 19, color: const Color(0xFFD9D6CB)),
-          ),
-        ),
-      ),
-    );
-  }
-}

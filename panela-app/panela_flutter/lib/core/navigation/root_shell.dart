@@ -73,7 +73,8 @@ class _RootShellState extends State<RootShell> {
     // do shell isolado) — o dashboard trata como "sem saldo próprio".
     final auth = context.read<AuthViewModel>();
     _dashboardViewModel = widget.dashboardViewModel ?? DashboardViewModel(currentUserId: auth.user?.id ?? '');
-    _groupsListViewModel = widget.groupsListViewModel ?? GroupsListViewModel();
+    _groupsListViewModel =
+        widget.groupsListViewModel ?? GroupsListViewModel(currentUserId: auth.user?.id ?? '');
     _friendsViewModel = widget.friendsViewModel ?? FriendsViewModel();
     _profileViewModel = widget.profileViewModel ?? ProfileViewModel(authViewModel: auth);
   }

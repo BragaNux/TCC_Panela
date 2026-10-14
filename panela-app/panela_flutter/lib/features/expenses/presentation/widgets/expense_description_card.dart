@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -161,14 +162,19 @@ class _CategoryStripState extends State<_CategoryStrip> {
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
                 final category = planCategories[i];
+                void select() {
+                  if (widget.activeCategory != category.key) AppHaptics.selection();
+                  widget.onCategoryTap(category);
+                }
+
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => widget.onCategoryTap(category),
+                  onTap: select,
                   child: Center(
                     child: _CategoryChip(
                       category: category,
                       active: widget.activeCategory == category.key,
-                      onTap: () => widget.onCategoryTap(category),
+                      onTap: select,
                     ),
                   ),
                 );

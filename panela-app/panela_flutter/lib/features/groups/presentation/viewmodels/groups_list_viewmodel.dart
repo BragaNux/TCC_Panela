@@ -2,27 +2,41 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
+import '../../../dashboard/data/dashboard_models.dart';
 import '../../data/expense_aggregates.dart';
 import '../../data/group_models.dart';
 import '../../data/group_repository.dart';
 
-/// Estado da aba "Panelas" — esta lista **não é uma das 9 telas
-/// desenhadas** no redesign (sem frame no handoff), só o suficiente pra
-/// navegar até a `GroupDetailScreen` de verdade. Ver `PROGRESS.md`.
+/// Estado da aba "Panelas". A lista não tem frame próprio no handoff; os
+/// cartões são os mesmos de "Panelas abertas" do Início (1a): pessoas,
+/// despesas, total, a sua situação na panela e quem pagou o quê
+/// ([OpenGroupSummary]), separados em abertas e encerradas.
 class GroupsListViewModel extends ChangeNotifier {
-  GroupsListViewModel({GroupRepository? repository}) : _repository = repository ?? GroupRepository() {
+  GroupsListViewModel({GroupRepository? repository, this.currentUserId = ''})
+      : _repository = repository ?? GroupRepository() {
     load();
   }
 
   final GroupRepository _repository;
 
+  /// Usuário logado: o saldo dele em cada panela vira a linha "você deve" /
+  /// "sobra pra você" do cartão. Vazio (testes do shell isolado) → saldo 0.
+  final String currentUserId;
+
   LoadStatus status = LoadStatus.loading;
   String? errorMessage;
   List<Group> groups = [];
 
-  /// Total gasto por grupo (`groupId` → soma das despesas), buscado à parte
-  /// porque `GrupoDto` não traz esse valor pronto.
-  Map<String, double> totals = {};
+  /// Resumo por panela (`groupId` → cartão). Cada pedaço (membros, despesas,
+  /// saldos) é buscado à parte e cai pra vazio sozinho se falhar: uma panela
+  /// com problema não derruba a lista.
+  Map<String, OpenGroupSummary> summaries = {};
+
+  /// Total gasto por grupo (`groupId` → soma das despesas).
+  Map<String, double> get totals => {for (final e in summaries.entries) e.key: e.value.total};
+
+  List<Group> get openGroups => groups.where((g) => !g.finalizado).toList();
+  List<Group> get closedGroups => groups.where((g) => g.finalizado).toList();
 
   bool _disposed = false;
 
@@ -39,17 +53,10 @@ class GroupsListViewModel extends ChangeNotifier {
 
     try {
       final fetched = await _repository.fetchGroups();
-      final totalsEntries = await Future.wait(fetched.map((g) async {
-        try {
-          final expenses = await _repository.fetchExpenses(g.id);
-          return MapEntry(g.id, sumExpenses(expenses));
-        } catch (_) {
-          return MapEntry(g.id, 0.0);
-        }
-      }));
+      final entries = await Future.wait(fetched.map((g) async => MapEntry(g.id, await _summaryOf(g))));
 
       groups = fetched;
-      totals = Map.fromEntries(totalsEntries);
+      summaries = Map.fromEntries(entries);
       errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
@@ -59,6 +66,34 @@ class GroupsListViewModel extends ChangeNotifier {
       }
     }
     if (!_disposed) notifyListeners();
+  }
+
+  Future<OpenGroupSummary> _summaryOf(Group group) async {
+    Future<T> attempt<T>(Future<T> Function() fetch, T fallback) async {
+      try {
+        return await fetch();
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    final results = await Future.wait<Object>([
+      attempt<List<GroupMember>>(() => _repository.fetchMembers(group.id), const []),
+      attempt<List<GroupExpense>>(() => _repository.fetchExpenses(group.id), const []),
+      attempt<Map<String, double>>(() => _repository.fetchBalances(group.id), const {}),
+    ]);
+    final members = results[0] as List<GroupMember>;
+    final expenses = results[1] as List<GroupExpense>;
+    final balances = results[2] as Map<String, double>;
+    return OpenGroupSummary(
+      group: group,
+      activeMemberCount: members.where((m) => m.isActive).length,
+      pendingInviteCount: members.where((m) => m.isPending).length,
+      expenseCount: expenses.length,
+      total: sumExpenses(expenses),
+      saldoUsuario: balances[currentUserId] ?? 0,
+      paidShares: paidSharesDesc(expenses),
+    );
   }
 
   /// Recarrega sem piscar quando já há dado na tela.
