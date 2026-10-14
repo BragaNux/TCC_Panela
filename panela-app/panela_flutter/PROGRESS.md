@@ -2241,3 +2241,24 @@ surpreender. Plano e pesquisa em `.claude/PLANO_LOGIN.md`. Como ficou:
 - Rebuild da API mantendo o banco do teste:
   `DATABASE_URL=postgresql://postgres:postgres@postgres:5432/panela_teste
   docker compose -f docker-compose.dev.yml up -d --build api`.
+
+## Resultados da IA em folha própria + "reserva" (2026-10-14)
+
+- **Folha de IA** (`core/widgets/ai_sheet.dart`, `showAiSheet`): o resumo
+  da panela e as sugestões do planejamento cresciam como texto corrido
+  dentro do cartão. Agora o cartão é só a porta de entrada e o resultado
+  abre numa folha: cabeçalho com `sparkles` em `iaBg`, estado "pensando"
+  (`AiThinking`: ícone pulsando, frases de progresso trocando a cada 1,6 s,
+  linhas-fantasma), erro com "Tentar de novo" (`AiSheetError`) e rodapé fixo
+  com as ações. `body`/`footer` reconstroem com o viewmodel; `footer`
+  devolvendo `null` some com a linha divisória (senão sobra um traço vazio
+  durante o carregamento).
+- Resumo: citação com barra `ia`, `SelectableText`, "Copiar" que vira
+  "Copiado" no próprio botão (o SnackBar ficaria atrás da folha) e "Gerar de
+  novo". Sugestões: lista editável com "Adicionar N itens · R$ X" fixo; o
+  aviso "N reservas adicionadas" roda depois de a folha fechar. Fechar sem
+  decidir mantém o resultado: o cartão vira "Ver resumo" / "Ver sugestões
+  (N)".
+- **"Envelope" virou "reserva"** em todos os textos (o autor achou pouco
+  intuitivo; casa com o botão "Reservar valor"). Nomes internos de classe
+  (`ExpenseEnvelopeCard` etc.) ficaram como estavam.
