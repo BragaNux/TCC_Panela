@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/dev/style_guide_preview.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -48,9 +49,7 @@ class _ProfileBody extends StatelessWidget {
       file = await picker.pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1024);
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível abrir o seletor de imagens neste dispositivo.')),
-      );
+      AppSnackBar.show(context, 'Não foi possível abrir o seletor de imagens neste dispositivo.', tone: SnackTone.error);
       return;
     }
     if (file == null) return;
@@ -58,8 +57,10 @@ class _ProfileBody extends StatelessWidget {
     final bytes = await file.readAsBytes();
     final ok = await viewModel.uploadPhoto(bytes: bytes, filename: file.name);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Foto atualizada.' : (viewModel.photoError ?? 'Não foi possível atualizar a foto.'))),
+    AppSnackBar.show(
+      context,
+      ok ? 'Foto atualizada.' : (viewModel.photoError ?? 'Não foi possível atualizar a foto.'),
+      tone: ok ? SnackTone.success : SnackTone.error,
     );
   }
 
@@ -72,7 +73,7 @@ class _ProfileBody extends StatelessWidget {
       currentChavePix: user.chavePix,
     );
     if (ok == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nome atualizado.')));
+      AppSnackBar.show(context, 'Nome atualizado.', tone: SnackTone.success);
     }
   }
 
@@ -84,14 +85,14 @@ class _ProfileBody extends StatelessWidget {
       currentChavePix: user.chavePix,
     );
     if (ok == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Chave Pix atualizada.')));
+      AppSnackBar.show(context, 'Chave Pix atualizada.', tone: SnackTone.success);
     }
   }
 
   Future<void> _editPassword(BuildContext context, ProfileViewModel viewModel) async {
     final ok = await showEditPasswordDialog(context, viewModel);
     if (ok == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Senha atualizada.')));
+      AppSnackBar.show(context, 'Senha atualizada.', tone: SnackTone.success);
     }
   }
 

@@ -7,6 +7,7 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -41,8 +42,8 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message, {SnackTone tone = SnackTone.info}) {
+    AppSnackBar.show(context, message, tone: tone);
   }
 
   /// Sino → "Novidades" (1i). Ao voltar, recarrega o Início de qualquer
@@ -74,15 +75,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     viewModel.markCopied(pendencia);
-    _snack(pixCopiedMessage(nome: pendencia.nome, valor: pendencia.valor, chave: pendencia.chavePix!));
+    _snack(
+      pixCopiedMessage(nome: pendencia.nome, valor: pendencia.valor, chave: pendencia.chavePix!),
+      tone: SnackTone.success,
+    );
   }
 
-  void _askPixKey(Pendencia pendencia) {
-    _snack('${pendencia.nome} foi lembrado(a) de cadastrar a chave Pix.');
+  /// Copia um pedido de chave Pix pronto (ver `askPixKeyMessage`).
+  Future<void> _askPixKey(Pendencia pendencia) async {
+    await Clipboard.setData(ClipboardData(text: askPixKeyMessage(nome: pendencia.nome)));
+    if (!mounted) return;
+    _snack('Pedido copiado. Cole na conversa com ${firstName(pendencia.nome)}.', tone: SnackTone.success);
   }
 
-  void _remind(Pendencia pendencia) {
-    _snack('${pendencia.nome} foi lembrado(a) da conta em aberto.');
+  /// Copia um lembrete pronto, com a sua chave Pix (ver `reminderMessage`).
+  Future<void> _remind(Pendencia pendencia) async {
+    final minhaChave = context.read<AuthViewModel>().user?.chavePix;
+    await Clipboard.setData(
+      ClipboardData(
+        text: reminderMessage(
+          nome: pendencia.nome,
+          valor: pendencia.valor,
+          grupoNome: pendencia.grupoNome,
+          minhaChavePix: minhaChave,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _snack('Lembrete copiado. Cole na conversa com ${firstName(pendencia.nome)}.', tone: SnackTone.success);
   }
 
   Future<void> _markPaid(DashboardViewModel viewModel, Pendencia pendencia) async {
@@ -90,11 +110,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     switch (resolution.status) {
       case GroupResolutionStatus.ambiguous:
         _snack(
+          tone: SnackTone.error,
           'Panela ambígua: você tem mais de uma "${pendencia.grupoNome}". Registre o acerto por dentro da panela certa.',
         );
         return;
       case GroupResolutionStatus.notFound:
-        _snack('Não achei a panela "${pendencia.grupoNome}" na sua lista.');
+        _snack('Não achei a panela "${pendencia.grupoNome}" na sua lista.', tone: SnackTone.error);
         return;
       case GroupResolutionStatus.found:
         break;
@@ -111,24 +132,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final error = await viewModel.markAsPaid(pendencia, pagadorNome: pagadorNome);
     if (!mounted) return;
     if (error != null) {
-      _snack(error);
+      _snack(error, tone: SnackTone.error);
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text('Pagamento registrado. ${pendencia.nome} já vê o acerto na panela.'),
-        duration: const Duration(seconds: 6),
-        action: viewModel.lastSettlementExpenseId == null
-            ? null
-            : SnackBarAction(
-                label: 'Desfazer',
-                onPressed: () async {
-                  final undoError = await viewModel.undoLastSettlement();
-                  messenger.showSnackBar(SnackBar(content: Text(undoError ?? 'Pagamento desfeito.')));
-                },
-              ),
-      ),
+    AppSnackBar.showOn(
+      messenger,
+      'Pagamento registrado. ${pendencia.nome} já vê o acerto na panela.',
+      tone: SnackTone.success,
+      duration: const Duration(seconds: 6),
+      action: viewModel.lastSettlementExpenseId == null
+          ? null
+          : SnackBarAction(
+              label: 'Desfazer',
+              onPressed: () async {
+                final undoError = await viewModel.undoLastSettlement();
+                AppSnackBar.showOn(
+                  messenger,
+                  undoError ?? 'Pagamento desfeito.',
+                  tone: undoError == null ? SnackTone.info : SnackTone.error,
+                );
+              },
+            ),
     );
   }
 

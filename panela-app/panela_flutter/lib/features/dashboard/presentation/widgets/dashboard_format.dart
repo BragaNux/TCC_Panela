@@ -37,6 +37,30 @@ String shortPixKey(String chave, {int max = 18}) {
   return '${key.substring(0, max - 1)}…';
 }
 
+/// Primeiro nome, pra frases curtas ("Cole na conversa com Bruna").
+String firstName(String nome) {
+  final trimmed = nome.trim();
+  if (trimmed.isEmpty) return nome;
+  return trimmed.split(RegExp(r's+')).first;
+}
+
+/// Lembrete pronto de "Lembrar" (Início) e "Cobrar" (Amigos). O Panela não
+/// manda mensagem a ninguém (não existe canal pra isso), então o botão copia
+/// esta frase pra pessoa colar onde o grupo conversa. Antes ele só mostrava
+/// "foi lembrado(a)", sem avisar ninguém de verdade. Com a sua chave Pix
+/// cadastrada, ela já vai junto.
+String reminderMessage({required String nome, required double valor, String? grupoNome, String? minhaChavePix}) {
+  final onde = grupoNome == null || grupoNome.trim().isEmpty ? '' : ' da panela "${grupoNome.trim()}"';
+  final chave = minhaChavePix?.trim() ?? '';
+  final pix = chave.isEmpty ? '' : ' Minha chave Pix: ${displayPixKey(chave)}';
+  return 'Oi, ${firstName(nome)}! Pelas contas do Panela, ficou ${formatBrl(valor)} pra você me pagar$onde.$pix';
+}
+
+/// Pedido pronto de chave Pix (pendência sem chave, no Início).
+String askPixKeyMessage({required String nome}) {
+  return 'Oi, ${firstName(nome)}! Cadastra sua chave Pix no Panela (aba Perfil) pra eu conseguir te pagar?';
+}
+
 /// Confirmação de "Copiar código Pix", igual no Início e em Amigos: diz o
 /// que foi copiado (código copia-e-cola, não só a chave), pra quem, o valor
 /// e a chave de destino — achado M8 do piloto.

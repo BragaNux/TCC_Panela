@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_haptics.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -20,11 +21,18 @@ const _tabs = [
   _TabSpec(LucideIcons.user, 'Perfil'),
 ];
 
+/// Altura da faixa de itens (handoff: itens de 56).
+const _barHeight = 56.0;
+
 /// Barra de abas do handoff: Saldo · Panelas · **[+]** · Amigos · Perfil.
 /// O botão central não é uma aba — [onCreatePressed] abre uma rota modal
 /// (ver `CreateGroupScreen`), corrigindo o bug do app antigo onde o "+"
 /// era `Tabs.Screen` e ficava com o ícone "selecionado" e o pulso
 /// permanentemente ativos.
+///
+/// O fundo da aba ativa (`surfaceAlt`) é **um só** e desliza até a aba
+/// tocada, passando por baixo do "+" quando atravessa o meio; o ícone e o
+/// rótulo trocam de cor junto. Trocar de aba dá um toque de seleção.
 class AppTabBar extends StatelessWidget {
   const AppTabBar({super.key, required this.currentIndex, required this.onTap, required this.onCreatePressed});
 
@@ -32,6 +40,9 @@ class AppTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final VoidCallback onCreatePressed;
+
+  /// Posição (0..4) de uma aba na linha, contando o "+" no meio.
+  static int _slotOf(int tab) => tab < 2 ? tab : tab + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -46,21 +57,45 @@ class AppTabBar extends StatelessWidget {
         top: false,
         minimum: const EdgeInsets.only(bottom: 8),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-          // Sem isto, o `Center` do FAB (abaixo) recebe a altura "solta"
-          // que o Scaffold dá ao bottomNavigationBar (0 até a altura toda
-          // da tela) e tenta preencher todo esse espaço, fazendo a Row
-          // inteira "pensar" que precisa da tela inteira — e sobra altura
-          // zero pro body do Scaffold.
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                _tabItem(context, 0),
-                _tabItem(context, 1),
-                _fab(context),
-                _tabItem(context, 2),
-                _tabItem(context, 3),
-              ],
+          padding: const EdgeInsets.all(8),
+          child: SizedBox(
+            height: _barHeight,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final slot = constraints.maxWidth / 5;
+                return Stack(
+                  children: [
+                    AnimatedPositioned(
+                      duration: AppMotion.durationOf(context, AppMotion.slow),
+                      curve: AppMotion.emphasized,
+                      left: _slotOf(currentIndex) * slot + 2,
+                      width: slot - 4,
+                      top: 0,
+                      bottom: 0,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(AppRadius.chip + 3),
+                        ),
+                      ),
+                    ),
+                    // Transparente: a tinta do toque é pintada aqui, por cima
+                    // do fundo deslizante (sem isso ela ficaria atrás dele).
+                    Material(
+                      type: MaterialType.transparency,
+                      child: Row(
+                        children: [
+                          _tabItem(context, 0),
+                          _tabItem(context, 1),
+                          _fab(context),
+                          _tabItem(context, 2),
+                          _tabItem(context, 3),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -80,45 +115,36 @@ class AppTabBar extends StatelessWidget {
         selected: active,
         button: true,
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-          onTap: () => onTap(index),
-          child: AnimatedContainer(
-            duration: duration,
-            curve: AppMotion.standard,
-            height: 56,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: BoxDecoration(
-              color: active ? colors.surfaceAlt : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.chip),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TweenAnimationBuilder<Color?>(
-                  tween: ColorTween(end: color),
-                  duration: duration,
-                  curve: AppMotion.standard,
-                  builder: (context, c, _) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AnimatedScale(
-                        scale: active ? 1.06 : 1,
-                        duration: duration,
-                        curve: AppMotion.standard,
-                        child: Icon(spec.icon, size: 21, color: c),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        spec.label,
-                        style: AppTypography.listRowTrailingLegend.copyWith(
-                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                          color: c,
-                        ),
-                      ),
-                    ],
+          borderRadius: BorderRadius.circular(AppRadius.chip + 3),
+          onTap: () {
+            if (!active) AppHaptics.selection();
+            onTap(index);
+          },
+          child: SizedBox(
+            height: _barHeight,
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: color),
+              duration: duration,
+              curve: AppMotion.standard,
+              builder: (context, c, _) => Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedScale(
+                    scale: active ? 1.08 : 1,
+                    duration: AppMotion.durationOf(context, AppMotion.medium),
+                    curve: AppMotion.emphasized,
+                    child: Icon(spec.icon, size: 21, color: c),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    spec.label,
+                    style: AppTypography.listRowTrailingLegend.copyWith(
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: c,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -135,7 +161,7 @@ class AppTabBar extends StatelessWidget {
         child: Tooltip(
           message: 'Nova panela',
           child: PressScale(
-            scale: 0.94,
+            scale: 0.92,
             child: Container(
               width: 52,
               height: 52,
@@ -151,7 +177,10 @@ class AppTabBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(17),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(17),
-                  onTap: onCreatePressed,
+                  onTap: () {
+                    AppHaptics.selection();
+                    onCreatePressed();
+                  },
                   child: Icon(LucideIcons.plus, size: 24, color: isDark ? colors.ink : colors.textOnInk),
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -48,8 +49,8 @@ class _NotificationsBody extends StatefulWidget {
 }
 
 class _NotificationsBodyState extends State<_NotificationsBody> {
-  void _snack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message, {SnackTone tone = SnackTone.error}) {
+    AppSnackBar.show(context, message, tone: tone);
   }
 
   void _close(NotificationsViewModel viewModel) {
@@ -85,7 +86,7 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
       return;
     }
     final name = n.groupDisplayName;
-    _snack(name == null ? 'Você entrou na panela.' : 'Você entrou em $name');
+    _snack(name == null ? 'Você entrou na panela.' : 'Você entrou em $name.', tone: SnackTone.success);
   }
 
   Future<void> _later(NotificationsViewModel viewModel, AppNotification n) async {

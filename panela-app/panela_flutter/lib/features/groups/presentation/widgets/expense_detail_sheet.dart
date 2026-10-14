@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -31,7 +32,7 @@ Future<void> showExpenseDetailSheet(
     builder: (sheetContext) => _ExpenseDetailSheet(
       viewModel: viewModel,
       expense: expense,
-      onDeleted: (message) => messenger.showSnackBar(SnackBar(content: Text(message))),
+      onDeleted: (message) => AppSnackBar.showOn(messenger, message, tone: SnackTone.success),
     ),
   );
 }
@@ -135,7 +136,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
       Navigator.of(context).pop();
       onDeleted('Despesa "${expense.descricao}" excluída. Saldos recalculados.');
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      AppSnackBar.show(context, error, tone: SnackTone.error);
     }
   }
 }

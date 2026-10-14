@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -180,11 +181,15 @@ class _PlanBody extends StatelessWidget {
     final count = viewModel.selectedSuggestionCount;
     final error = await viewModel.acceptSuggestions();
     if (!context.mounted) return;
-    _toast(context, error ?? (count == 1 ? '1 envelope adicionado.' : '$count envelopes adicionados.'));
+    _toast(
+      context,
+      error ?? (count == 1 ? '1 envelope adicionado.' : '$count envelopes adicionados.'),
+      tone: error == null ? SnackTone.success : SnackTone.error,
+    );
   }
 
-  void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _toast(BuildContext context, String message, {SnackTone tone = SnackTone.success}) {
+    AppSnackBar.show(context, message, tone: tone);
   }
 }
 

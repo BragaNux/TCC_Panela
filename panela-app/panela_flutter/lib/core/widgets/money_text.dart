@@ -39,6 +39,9 @@ class MoneyText extends StatelessWidget {
   /// por [size]/[tone] a menos que também sejam definidos aqui).
   final TextStyle? style;
 
+  /// Sinal de menos tipográfico (U+2212), não o hífen.
+  static final _minus = String.fromCharCode(0x2212);
+
   static final _formatter = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$', decimalDigits: 2);
 
   /// "R$ 1.110,00" — mesmo formato do widget, pra rótulos de texto (botões,
@@ -60,11 +63,19 @@ class MoneyText extends StatelessWidget {
     }
   }
 
+  /// Sinal pelo valor **em centavos** (um -0,004 não vira "−R$ 0,00") e com o
+  /// sinal de menos tipográfico (U+2212), da largura do "+": o hífen do
+  /// `NumberFormat` é curto e fica colado no "R$".
+  static String formatSigned(double value, {bool signed = false}) {
+    final cents = (value * 100).round();
+    final sign = cents < 0 ? _minus : (signed && cents > 0 ? '+' : '');
+    return '$sign${_formatter.format(cents.abs() / 100)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final prefix = signed && value > 0 ? '+' : '';
-    final formatted = '$prefix${_formatter.format(value)}';
+    final formatted = formatSigned(value, signed: signed);
 
     return Text(
       formatted,
@@ -89,6 +100,7 @@ class AnimatedMoneyText extends StatelessWidget {
     this.tone = MoneyTone.auto,
     this.signed = false,
     this.style,
+    this.countFrom,
   });
 
   final double value;
@@ -96,6 +108,9 @@ class AnimatedMoneyText extends StatelessWidget {
   final MoneyTone tone;
   final bool signed;
   final TextStyle? style;
+
+  /// Ver [AnimatedNumber.countFrom]: só o herói do Início usa.
+  final double? countFrom;
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +123,7 @@ class AnimatedMoneyText extends StatelessWidget {
         : MoneyTone.neutral;
     return AnimatedNumber(
       value: value,
+      countFrom: countFrom,
       builder: (context, v) => MoneyText(
         // Arredonda ao centavo pra não exibir "-0,00" no fim da contagem.
         (v * 100).roundToDouble() / 100,

@@ -7,6 +7,7 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -84,14 +85,12 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
       file = await _picker.pickImage(source: source, maxWidth: 1600, imageQuality: 80);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            source == ImageSource.camera
-                ? 'Não foi possível abrir a câmera. Tente escolher da galeria.'
-                : 'Não foi possível abrir a galeria.',
-          ),
-        ),
+      AppSnackBar.show(
+        context,
+        source == ImageSource.camera
+            ? 'Não foi possível abrir a câmera. Tente escolher da galeria.'
+            : 'Não foi possível abrir a galeria.',
+        tone: SnackTone.error,
       );
       return;
     }

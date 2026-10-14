@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -65,9 +66,7 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
       // a aba "Pessoas" mostra esses convites como pendentes, e o aviso
       // reforça que a seleção não se perdeu.
       final label = invitedCount == 1 ? '1 convite enviado' : '$invitedCount convites enviados';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Panela aberta. $label. Cada pessoa entra quando aceitar.')),
-      );
+      AppSnackBar.show(context, 'Panela aberta. $label. Cada pessoa entra quando aceitar.', tone: SnackTone.success);
     }
 
     Navigator.of(context).pushReplacement<void, bool>(
@@ -84,10 +83,10 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
           'Quando a pessoa aceitar, ela aparece nesta lista para entrar na panela.',
     );
     if (sent == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Convite de amizade enviado. Assim que for aceito, a pessoa aparece na lista.'),
-        ),
+      AppSnackBar.show(
+        context,
+        'Convite de amizade enviado. Assim que for aceito, a pessoa aparece na lista.',
+        tone: SnackTone.success,
       );
     }
   }

@@ -7,12 +7,14 @@ import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../dashboard/presentation/widgets/dashboard_format.dart';
 import '../../data/friend_models.dart';
 import '../viewmodels/friends_viewmodel.dart';
@@ -64,9 +66,7 @@ class _FriendsBodyState extends State<_FriendsBody> {
       },
     );
     if (sent == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Convite enviado com sucesso.')),
-      );
+      AppSnackBar.show(context, 'Convite enviado. Assim que for aceito, a pessoa aparece aqui.', tone: SnackTone.success);
     }
   }
 
@@ -76,24 +76,27 @@ class _FriendsBodyState extends State<_FriendsBody> {
   Future<void> _copiarCodigoPix(Friend friend) async {
     final code = pixCodeForFriend(friend);
     if (code == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${friend.nome} ainda não cadastrou uma chave Pix.')),
-      );
+      AppSnackBar.show(context, '${friend.nome} ainda não cadastrou uma chave Pix.');
       return;
     }
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(pixCopiedMessage(nome: friend.nome, valor: friend.saldo.abs(), chave: friend.chavePix!)),
-      ),
+    AppSnackBar.show(
+      context,
+      pixCopiedMessage(nome: friend.nome, valor: friend.saldo.abs(), chave: friend.chavePix!),
+      tone: SnackTone.success,
     );
   }
 
-  void _cobrar(Friend friend) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${friend.nome} foi lembrado(a) da conta em aberto.')),
+  /// "Cobrar" copia um lembrete pronto com a sua chave Pix (ver
+  /// `reminderMessage`): o app não manda mensagem por conta própria.
+  Future<void> _cobrar(Friend friend) async {
+    final minhaChave = context.read<AuthViewModel>().user?.chavePix;
+    await Clipboard.setData(
+      ClipboardData(text: reminderMessage(nome: friend.nome, valor: friend.saldo.abs(), minhaChavePix: minhaChave)),
     );
+    if (!mounted) return;
+    AppSnackBar.show(context, 'Lembrete copiado. Cole na conversa com ${firstName(friend.nome)}.', tone: SnackTone.success);
   }
 
   @override

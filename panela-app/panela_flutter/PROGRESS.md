@@ -122,7 +122,8 @@ antigo fica intocado como referência/legado).
   comparar contra `Panela Redesenho.dc.html` sempre que mexer em tokens.
 - `lib/features/auth/` — fluxo de login/registro completo e funcional
   contra o backend real (`LoginScreen`, tela 1g do handoff: hero `ink` +
-  segmented Entrar/Criar conta + campos + "Esqueci a senha" [placeholder]
+  segmented Entrar/Criar conta + campos (redesenhado depois, ver "Login
+  redesenhado (versão final)" no fim)
   + botão + rodapé). `AuthViewModel` cuida de bootstrap de sessão salva,
   login, registro e logout (botão "Sair" temporário na aba Perfil).
 - `lib/core/network/` — `ApiClient` (cliente HTTP autenticado
@@ -2087,3 +2088,94 @@ escuro (só tokens de tema, mesmo padrão do bloco de IA da 1b).
   o teste agora usa `find.text('Pago por você', findRichText: true)`.
 - O `cupom_exemplo.png` continua em `/sdcard/Pictures/` no emulador (útil pra
   demonstrar).
+
+## Login redesenhado (versão final)
+
+Pedido do autor, em três rodadas: (1) a marca-d'água grande no bloco escuro
+criava **dois ícones iguais**; (2) uma versão com cartão de exemplo ("Marina
+vai te pagar R$ 45,00, via Pix") e campo de chave Pix no cadastro foi
+**recusada**: nome, valor e Pix antes do login confundem; (3) "nível UI/UX
+sênior". Só `login_screen.dart` e o `AppInput`; nenhum endpoint de auth mudou.
+
+**Como ficou** (handoff 1g, sem nenhum dado inventado):
+- **Herói `ink`** que ocupa o alto da tela: marca uma vez só + wordmark
+  "Panela"; embaixo, colado na folha, o título "Divida a conta sem cobrar
+  ninguém no grupo." (30/700) e uma frase por modo (`#a8ab9f`, a mesma do
+  herói do Início). No canto, **anéis concêntricos** bem discretos
+  (`_PotRings`: a panela vista de cima, `textOnInk` a 2-13%, entram de dentro
+  pra fora uma vez só, ~0,9 s, parados com reduzir movimento). É textura, não
+  ícone.
+- **Folha `paper`** de cantos 32 ancorada embaixo (`SliverFillRemaining`
+  sem corpo rolável: herói estica em tela alta, tudo rola em tela baixa). No
+  escuro um arco `inkEdge` desenha a borda de cima (`_SheetEdgePainter`).
+- **Segmentado Entrar | Criar conta** do handoff, com o fundo do item ativo
+  deslizando (`AnimatedAlign` + `AppMotion.emphasized`) e toque de seleção.
+- Cadastro: nome, e-mail e senha. **Sem chave Pix** (opcional no backend,
+  cadastra depois no Perfil). Regra da senha à vista ("Pelo menos 6
+  caracteres") que acende em `receber` com check quando cumpre.
+- Validação inline (`_touched` + `_submitted`): erro só depois de sair do
+  campo com algo digitado ou ao enviar. Tentativa recusada (campo inválido ou
+  erro do servidor): o formulário **balança** 6 px por 300 ms e o aparelho
+  vibra (`AppHaptics.error`). Entrou: `AppHaptics.success`. Botão vira
+  "Entrando"/"Criando conta" com o spinner.
+- E-mail sem corretor (`AppInput.autocorrect: false`), `AutofillGroup`.
+- Teclado aberto: título e frase recolhem (`RevealSize`), sobra a marca e a
+  folha logo acima do teclado.
+
+**Bug que a versão do agente tinha (corrigido, com teste de regressão)**: com
+o teclado aberto ela tirava o título da **mesma `Column`** do formulário
+(`if (!keyboardOpen) ...[...]`). O Flutter casa filhos sem chave por posição,
+então o `Entrance` do título passava a receber o formulário e os campos eram
+recriados: o foco caía no meio do toque e o teclado abria e fechava sozinho.
+No emulador só a senha "não aceitava toque" (o teclado do e-mail estava
+flutuante e não gera `viewInsets`); num celular real seria **todo campo**.
+Agora a folha nunca muda de posição na árvore. Teste: `a focused field keeps
+focus when the keyboard opens (regression)`.
+
+**`AppInput` (vale pro app todo)**: a caixa inteira de 52 foca ao toque (antes
+o `TextField` colapsado só aceitava toque na linha do texto), borda e anel de
+foco animados (o anel aparece também no erro, em `pagar`), ícone do prefixo
+escurece no foco, erro com ícone `circleAlert`, olho com troca animada,
+`autocorrect`, e a mensagem abre com `RevealSize` (ver abaixo).
+
+**Armadilhas**:
+- `SliverFillRemaining(hasScrollBody: false)` mede o filho pelos
+  **intrínsecos**: `AnimatedSize` informa o tamanho final (não o animado) e
+  estourava no meio da animação; `ConstrainedBox(maxWidth)` mede o texto na
+  largura cheia (menos linhas). Por isso `RevealSize` (novo, em `motion.dart`:
+  `AnimatedSwitcher` + `SizeTransition`, intrínseco certo em todo quadro) e
+  nada de `maxWidth` no título.
+- Nos testes, `tester.ensureVisible` só rola no próximo quadro: um `tap` logo
+  depois usava a posição antiga. Os testes do login fazem `pumpAndSettle`
+  entre os dois.
+- `viewInsets` tem que ser lido **acima** do `Scaffold` (no `body` ele chega
+  zerado) e o rodapé usa `viewPadding.bottom` com o teclado fechado.
+- O Gboard do emulador às vezes fica flutuante (sem `viewInsets`); `adb shell
+  input keyevent 66` nem sempre aciona a ação "concluir" do teclado.
+
+## Camada de acabamento (motion, toque e feedback)
+
+Pedido do autor: "deixar extremamente bonito e elegante, máximo de
+usabilidade". Mudanças que valem pro app inteiro:
+- **`AppHaptics`** (`core/theme/app_haptics.dart`): `selection` (aba,
+  segmentado, "+"), `success` e `error`. Antes o app não vibrava em nada.
+- **`AppSnackBar`** (`core/widgets/app_snack_bar.dart`): toda mensagem de
+  rodapé passa por ele, com ícone pelo tom (check `#4ec294`, alerta
+  `#e98b64`, info) e a vibração combinando. Uma mensagem nova substitui a da
+  tela em vez de entrar na fila. `showOn(messenger, ...)` pra quem guardou o
+  `ScaffoldMessengerState` antes de um `await`.
+- **Barra de abas**: o fundo da aba ativa é um só e **desliza** até a aba
+  tocada (passa por baixo do "+"), ícone cresce com `emphasized`; a tinta do
+  toque agora aparece (`Material` transparente por cima do fundo).
+- **Sinal de menos tipográfico** (U+2212) em todo `MoneyText`
+  (`MoneyText.formatSigned`): "−R$ 105,33" em vez do hífen curto; o sinal sai
+  dos centavos (um -0,004 não vira "−R$ 0,00").
+- **Saldo do Início conta** a partir de zero quando chega
+  (`AnimatedNumber.countFrom`, 650 ms, só no herói e nos dois cartões; listas
+  nascem no valor certo). Reduzir movimento: sem contagem.
+- **"Lembrar" / "Cobrar" / pedir chave Pix eram de mentira**: só mostravam
+  "foi lembrado(a)" e não avisavam ninguém. Agora copiam uma mensagem pronta
+  (`reminderMessage` / `askPixKeyMessage` em `dashboard_format.dart`, com a
+  sua chave Pix quando houver) e o aviso diz "Lembrete copiado. Cole na
+  conversa com Bruna." O Panela não tem canal de mensagem; isso fica honesto
+  pro teste de usabilidade e pra banca.

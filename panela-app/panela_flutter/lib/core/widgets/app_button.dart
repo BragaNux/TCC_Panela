@@ -51,7 +51,10 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final disabled = onPressed == null || loading;
+    // Carregando não é desabilitado: o botão segue na cor cheia com o
+    // spinner (está trabalhando), só não aceita outro toque.
+    final disabled = onPressed == null;
+    final interactive = !disabled && !loading;
 
     Color bg;
     Color fg;
@@ -127,7 +130,7 @@ class AppButton extends StatelessWidget {
     final colorDuration = AppMotion.durationOf(context, AppMotion.fast);
 
     return PressScale(
-      enabled: !disabled,
+      enabled: interactive,
       child: SizedBox(
         height: height,
         width: expand ? double.infinity : null,
@@ -140,7 +143,7 @@ class AppButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.button),
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.button),
-              onTap: disabled ? null : onPressed,
+              onTap: interactive ? onPressed : null,
               child: Container(
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
