@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone pequeno da notificação: a panela em silhueta (o Android pinta de
+     uma cor só, então o logo colorido não serve aqui). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- puxador da tampa -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10,3.5h4a1,1 0,0 1,1 1v1.5h-6v-1.5a1,1 0,0 1,1 -1z" />
+    <!-- tampa -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M3,7h18a1,1 0,0 1,0 2H3a1,1 0,0 1,0 -2z" />
+    <!-- corpo -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4,10.5h16v5.5a4,4 0,0 1,-4 4H8a4,4 0,0 1,-4 -4z" />
+    <!-- alças -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M1.5,11h2.5v2.5H1.5a1,1 0,0 1,-1 -1v-0.5a1,1 0,0 1,1 -1z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M20,11h2.5a1,1 0,0 1,1 1v0.5a1,1 0,0 1,-1 1H20z" />
+</vector>

@@ -20,12 +20,22 @@ public class AppDbContext : DbContext
     public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
     public DbSet<PlanoEvento> PlanosEvento => Set<PlanoEvento>();
     public DbSet<ItemPlanejado> ItensPlanejados => Set<ItemPlanejado>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Um token FCM pertence a um aparelho: único na tabela.
+        modelBuilder.Entity<DeviceToken>(entity =>
+        {
+            entity.ToTable("DeviceTokens");
+            entity.HasIndex(e => e.Token).IsUnique();
+            entity.HasIndex(e => e.UserId);
+            entity.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         
         // Configurar mapeamento de nomes para User
         modelBuilder.Entity<User>(entity =>

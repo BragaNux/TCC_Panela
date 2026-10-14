@@ -36,4 +36,25 @@ public class NotificationsController : ControllerBase
         await _notifications.MarkReadAsync(UserId, dto.Ids);
         return Ok(new { ok = true });
     }
+
+    public record DeviceDto(string Token, string? Platform);
+
+    /// <summary>Registra o token de push (FCM) deste aparelho pro usuário logado.</summary>
+    [HttpPost("devices")]
+    public async Task<ActionResult> RegisterDevice([FromBody] DeviceDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Token) || dto.Token.Length > 512) return BadRequest(new { message = "Token inválido." });
+        var platform = string.IsNullOrWhiteSpace(dto.Platform) ? "android" : dto.Platform.Trim().ToLowerInvariant();
+        await _notifications.RegisterDeviceAsync(UserId, dto.Token.Trim(), platform.Length > 20 ? platform[..20] : platform);
+        return Ok(new { ok = true });
+    }
+
+    /// <summary>Tira o token deste aparelho (logout).</summary>
+    [HttpPost("devices/remove")]
+    public async Task<ActionResult> UnregisterDevice([FromBody] DeviceDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Token)) return BadRequest(new { message = "Token inválido." });
+        await _notifications.UnregisterDeviceAsync(UserId, dto.Token.Trim());
+        return Ok(new { ok = true });
+    }
 }

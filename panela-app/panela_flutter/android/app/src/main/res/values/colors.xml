@@ -5,4 +5,6 @@
          ao primeiro frame do Flutter: evita o branco padrão de
          Theme.Light aparecer entre o splash nativo e o app. -->
     <color name="panela_window_background">#f4f1ea</color>
+    <!-- Cor de destaque das notificações push (receber/marca). -->
+    <color name="panela_notification">#0E6B4D</color>
 </resources>

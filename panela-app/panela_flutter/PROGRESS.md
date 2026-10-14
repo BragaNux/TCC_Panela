@@ -2219,3 +2219,25 @@ surpreender. Plano e pesquisa em `.claude/PLANO_LOGIN.md`. Como ficou:
   `loginCtaKey`, `submitKey`, `switchModeKey`, `closeSheetKey`); 230
   testes. Capturas em `imagens/testes_realizados_pela_ia/login_redesign/`
   (as das versões anteriores em `descartadas/`).
+
+## Notificações push (FCM, 2026-10-14)
+
+- Projeto Firebase `panela-babab` (plano Spark), app Android
+  `host.panela.panela_flutter`; `android/app/google-services.json` no git
+  (é configuração do cliente, não segredo). A **chave de serviço** fica em
+  `panela-app/secrets/firebase-service-account.json` (pasta fora do git,
+  montada no container em `/app/secrets`; sem ela o push só fica desligado).
+- **Backend**: tabela `DeviceTokens` (migration `AddDeviceTokens`),
+  `POST /api/notifications/devices` e `.../devices/remove`.
+  `NotificationService.AddAsync` (por onde passa toda notificação) põe o push
+  numa fila; `PushDispatcher` (BackgroundService + FirebaseAdmin) envia, tira
+  tokens mortos e monta título/texto por tipo (troca "grupo" por "panela" e
+  acrescenta "Sua parte: R$ X").
+- **App**: `core/push/push_service.dart`. Registra o token depois do login e
+  ao abrir já logado (pede a permissão do Android 13+), tira no logout,
+  mostra a notificação com o app aberto (`flutter_local_notifications`, canal
+  `panela_novidades`, ícone `ic_notification` em silhueta) e o toque abre a
+  panela (`navigatorKey` no `MaterialApp`). Sem Firebase (testes), no-op.
+- Rebuild da API mantendo o banco do teste:
+  `DATABASE_URL=postgresql://postgres:postgres@postgres:5432/panela_teste
+  docker compose -f docker-compose.dev.yml up -d --build api`.

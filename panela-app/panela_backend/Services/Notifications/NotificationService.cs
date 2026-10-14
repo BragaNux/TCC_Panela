@@ -7,7 +7,8 @@ namespace Panela.Api.Services.Notifications;
 public class NotificationService
 {
     private readonly AppDbContext _db;
-    public NotificationService(AppDbContext db){ _db = db; }
+    private readonly PushDispatcher _push;
+    public NotificationService(AppDbContext db, PushDispatcher push){ _db = db; _push = push; }
 
     public async Task<Notification> AddAsync(Guid userId, string type, string message, Guid? groupId = null, decimal? valor = null, string? grupoNome = null)
     {
@@ -25,7 +26,48 @@ public class NotificationService
         };
         _db.Notifications.Add(n);
         await _db.SaveChangesAsync();
+
+        // Também como push nos aparelhos da pessoa (fila em segundo plano:
+        // não atrasa nem derruba quem gerou a notificação).
+        var (title, body) = PushDispatcher.Compose(type, message, valor);
+        var data = new Dictionary<string, string> { ["type"] = type, ["notificationId"] = n.Id.ToString() };
+        if (groupId is Guid g) data["groupId"] = g.ToString();
+        _push.Enqueue(new PushDispatcher.PushJob(userId, title, body, data));
         return n;
+    }
+
+    /// <summary>
+    /// Guarda o token FCM do aparelho pra [userId]. Se o token já era de
+    /// outra conta (trocou de login no mesmo celular), passa pra esta.
+    /// </summary>
+    public async Task RegisterDeviceAsync(Guid userId, string token, string platform)
+    {
+        var existing = await _db.DeviceTokens.FirstOrDefaultAsync(d => d.Token == token);
+        if (existing == null)
+        {
+            _db.DeviceTokens.Add(new DeviceToken
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                Token = token,
+                Platform = platform,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            });
+        }
+        else
+        {
+            existing.UserId = userId;
+            existing.Platform = platform;
+            existing.UpdatedAt = DateTime.UtcNow;
+        }
+        await _db.SaveChangesAsync();
+    }
+
+    /// <summary>Logout: o aparelho para de receber push desta conta.</summary>
+    public async Task UnregisterDeviceAsync(Guid userId, string token)
+    {
+        await _db.DeviceTokens.Where(d => d.UserId == userId && d.Token == token).ExecuteDeleteAsync();
     }
 
     public async Task<int> GetUnreadCountAsync(Guid userId)

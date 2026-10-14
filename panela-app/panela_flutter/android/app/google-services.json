@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "141024122963",
+    "project_id": "panela-babab",
+    "storage_bucket": "panela-babab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:141024122963:android:82d20fe0e61e5c6449cea6",
+        "android_client_info": {
+          "package_name": "host.panela.panela_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQwSnHb30GwDh0Ym47YZyQ51F6n5pGC0w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -33,6 +33,11 @@ services:
       # Lidas de panela-app/.env (fora do git). Sem chave, a IA usa o fallback.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      # Push (FCM): chave de serviço em panela-app/secrets/ (fora do git). Sem
+      # o arquivo, o push fica desligado e as notificações seguem só no app.
+      FIREBASE_CREDENTIALS_PATH: /app/secrets/firebase-service-account.json
+    volumes:
+      - ./secrets:/app/secrets:ro
     ports:
       - "8080:80"
     depends_on:

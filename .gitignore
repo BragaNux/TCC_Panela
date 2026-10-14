@@ -19,5 +19,6 @@
 # Worktrees temporários dos agentes (Claude Code)
 .claude/worktrees/
 
-# Chave de serviço do Firebase (backend manda push): nunca no git
-panela-app/firebase-service-account.json
+# Segredos locais (chave de serviço do Firebase etc.): nunca no git
+panela-app/secrets/*
+!panela-app/secrets/.gitkeep

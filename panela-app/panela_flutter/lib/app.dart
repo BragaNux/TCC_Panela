@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/navigation/auth_gate.dart';
+import 'core/push/push_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/system_ui.dart';
 import 'core/theme/theme_controller.dart';
@@ -29,6 +30,8 @@ class PanelaApp extends StatelessWidget {
       child: Consumer<ThemeController>(
         builder: (context, theme, _) => MaterialApp(
           title: 'Panela',
+          // Tocar uma notificação push abre a panela daqui (ver PushService).
+          navigatorKey: PushService.instance.navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

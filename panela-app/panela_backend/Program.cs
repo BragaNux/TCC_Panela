@@ -85,6 +85,9 @@ builder.Services.AddScoped<FriendService>();
 builder.Services.AddScoped<CalculationService>();
 builder.Services.AddScoped<PdfService>();
 builder.Services.AddScoped<NotificationService>();
+// Push (FCM): um só despachante pro app inteiro, que também roda a fila.
+builder.Services.AddSingleton<PushDispatcher>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PushDispatcher>());
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<EmailService>();

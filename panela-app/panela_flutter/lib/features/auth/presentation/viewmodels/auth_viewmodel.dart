@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/push/push_service.dart';
 import '../../data/auth_models.dart';
 import '../../data/auth_repository.dart';
 import '../../data/token_storage.dart';
@@ -40,6 +43,8 @@ class AuthViewModel extends ChangeNotifier {
     _user = saved?.user;
     _status = saved != null ? AuthStatus.authenticated : AuthStatus.unauthenticated;
     notifyListeners();
+    // Já logado ao abrir: garante o token de push atualizado no backend.
+    if (saved != null) unawaited(PushService.instance.registerDevice());
   }
 
   Future<bool> login({required String email, required String password}) {
@@ -70,6 +75,7 @@ class AuthViewModel extends ChangeNotifier {
       await _storage.save(result);
       _user = result.user;
       _status = AuthStatus.authenticated;
+      unawaited(PushService.instance.registerDevice());
       return true;
     } on AuthException catch (e) {
       // O backend escreve "Email"; o resto do app usa "E-mail".
@@ -90,6 +96,8 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // Antes de apagar a sessão: a chamada que tira o aparelho precisa do token.
+    await PushService.instance.unregisterDevice();
     await _storage.clear();
     _user = null;
     _status = AuthStatus.unauthenticated;
