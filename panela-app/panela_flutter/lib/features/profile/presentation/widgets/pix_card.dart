@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -62,37 +63,53 @@ class PixCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'É por aqui que seus amigos te pagam',
+                      _temChave
+                          ? 'É por aqui que seus amigos te pagam'
+                          : 'Sem ela, ninguém consegue copiar um código Pix pra te pagar.',
                       style: AppTypography.listRowSub.on(colors.textMuted),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Tooltip(
-                message: _temChave ? 'Editar chave Pix' : 'Cadastrar chave Pix',
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Material(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(13),
-                    child: InkWell(
+              if (_temChave) ...[
+                const SizedBox(width: 10),
+                Tooltip(
+                  message: _temChave ? 'Editar chave Pix' : 'Cadastrar chave Pix',
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Material(
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(13),
-                      onTap: onEdit,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: colors.lineStrong),
-                          borderRadius: BorderRadius.circular(13),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(13),
+                        onTap: onEdit,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: colors.lineStrong),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Icon(LucideIcons.pencil, size: 16, color: colors.textBody),
                         ),
-                        child: Icon(LucideIcons.pencil, size: 16, color: colors.textBody),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
+          // Sem chave, a ação vira o botão principal do cartão: era só um
+          // lápis de 44 ao lado de um aviso vermelho, e é a chave que faz o
+          // app funcionar (handoff 1f).
+          if (!_temChave) ...[
+            const SizedBox(height: 14),
+            AppButton(
+              label: 'Cadastrar chave Pix',
+              icon: LucideIcons.keyRound,
+              height: AppSpacing.minTouchTarget,
+              onPressed: onEdit,
+            ),
+          ],
           // Só faz sentido dizer quem vê a chave quando há chave (achado do
           // piloto: aparecia com check verde mesmo sem chave cadastrada).
           if (_temChave) ...[
@@ -107,9 +124,9 @@ class PixCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Visível para os membros das suas panelas',
-                      style: AppTypography.listRowSub.copyWith(fontSize: 12, fontWeight: FontWeight.w600).on(
-                            colors.receber,
-                          ),
+                      style: AppTypography.listRowSub
+                          .copyWith(fontSize: 12, fontWeight: FontWeight.w600)
+                          .on(colors.receber),
                     ),
                   ),
                 ],

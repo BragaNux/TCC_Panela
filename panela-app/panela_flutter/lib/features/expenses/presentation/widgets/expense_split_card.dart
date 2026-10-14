@@ -102,11 +102,18 @@ class _ModeSegmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // No escuro a trilha afunda (`paper`, mais escuro que o cartão) e o item
+    // ativo sobe (`lineStrong`): `surface` sobre `surfaceAlt` deixava o
+    // ativo mais escuro que a trilha, com cara de "apertado pra dentro".
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       height: 46,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(13)),
+      decoration: BoxDecoration(
+        color: isDark ? colors.paper : colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(13),
+      ),
       child: Row(
         children: [
           _item(context, 'Igual', SplitMode.igual),
@@ -120,10 +127,11 @@ class _ModeSegmented extends StatelessWidget {
   Widget _item(BuildContext context, String label, SplitMode value) {
     final colors = context.colors;
     final active = mode == value;
+    final thumb = Theme.of(context).brightness == Brightness.dark ? colors.lineStrong : colors.surface;
 
     return Expanded(
       child: AnimatedInkSurface(
-        color: active ? colors.surface : colors.surface.withValues(alpha: 0),
+        color: active ? thumb : thumb.withValues(alpha: 0),
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),

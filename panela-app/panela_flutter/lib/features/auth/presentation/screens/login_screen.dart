@@ -602,7 +602,9 @@ class _ModeSegmented extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: isDark ? colors.surfaceAlt : _kSegmentTrackLight,
+        // No escuro o item ativo precisa ser mais claro que a trilha (como
+        // nos segmentados do sistema): trilha `surface`, ativo `lineStrong`.
+        color: isDark ? colors.surface : _kSegmentTrackLight,
         borderRadius: BorderRadius.circular(AppRadius.input),
       ),
       child: Stack(
@@ -617,9 +619,9 @@ class _ModeSegmented extends StatelessWidget {
                 heightFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: colors.surface,
+                    color: isDark ? colors.lineStrong : colors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.chip),
-                    boxShadow: appCardShadow,
+                    boxShadow: isDark ? null : appCardShadow,
                   ),
                 ),
               ),
