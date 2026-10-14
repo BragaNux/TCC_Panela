@@ -33,38 +33,39 @@ final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 /// Início, mais clara que `mutedOnInk` (que fica para rótulos).
 const _kSoftOnInk = Color(0xFFA8AB9F);
 
-/// Trilha do segmentado Entrar/Criar conta no tema claro (handoff 1g).
-const _kSegmentTrackLight = Color(0xFFE6E2D8);
-
-/// Tela 1g: entrar e criar conta numa tela só.
+/// Tela 1g: boas-vindas + formulário numa folha (plano em
+/// `.claude/PLANO_LOGIN.md`).
 ///
-/// - **Herói `ink`** com a marca uma vez só, o título que diz o valor do app e
-///   uma frase por modo. O fundo tem anéis concêntricos bem discretos (a
-///   panela vista de cima): textura, não ícone, e nenhum dado. Duas versões
-///   anteriores foram descartadas pelo autor: uma com a marca repetida como
-///   marca d'água ("dois ícones iguais") e outra com um cartão de exemplo
-///   ("Marina vai te pagar, via Pix"): nome, valor e Pix antes do login
-///   confundem.
-/// - **Folha `paper`** de cantos arredondados ancorada embaixo, com o
-///   segmentado Entrar | Criar conta do handoff (o modo fica explícito logo
-///   de cara, em vez de um link no rodapé).
-/// - Cadastro enxuto: nome, e-mail e senha. A chave Pix não é pedida aqui (é
-///   opcional no backend e se cadastra depois no Perfil, que já valida).
-/// - Validação inline só depois de o campo perder o foco (com algo digitado)
-///   ou ao tentar enviar; a partir daí o erro acompanha a digitação. Tentativa
-///   recusada: o formulário balança de leve e o aparelho vibra.
-/// - Teclado aberto: o título recolhe e sobra a marca, com a folha logo acima
-///   do teclado. **A folha nunca muda de posição na árvore**: uma versão
-///   anterior tirava o título da mesma `Column` do formulário e o Flutter
-///   recriava os campos no meio do toque (o foco caía e o teclado fechava).
+/// - **Boas-vindas** (fundo `ink`): a marca uma vez só no canto, a ilustração
+///   que diz o que o app faz (um cupom cortado pela tesoura em 3 partes, uma
+///   pra cada pessoa, sem nome, valor ou Pix inventados), o título "Divida a
+///   conta, não a amizade." e dois botões no rodapé, ao alcance do polegar:
+///   "Criar conta" e "Já tenho conta" (padrão de Spotify, Revolut, Nubank).
+///   Versões recusadas pelo autor: marca-d'água repetindo o logo, cartão de
+///   exemplo com Pix, anéis soltos e o selo com o nome no arco.
+/// - **Folha do formulário**: sobe por cima da boas-vindas (fundo escurece),
+///   fecha no "x", no BACK, tocando fora ou arrastando pra baixo. Cadastro
+///   pede só nome, e-mail e senha (Pix fica pro Perfil). Validação inline só
+///   depois de sair do campo ou ao enviar; tentativa recusada balança e vibra.
+/// - A folha fica **sempre montada** (escondida quando fechada): os campos
+///   nunca são recriados no meio do toque (bug antigo: o foco caía e o
+///   teclado fechava sozinho). Com o teclado aberto, só a folha sobe; a
+///   boas-vindas fica parada atrás.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  // Chaves pros testes de widget ("Criar conta" aparece em mais de um lugar).
+  static const registerCtaKey = ValueKey('auth-cta-register');
+  static const loginCtaKey = ValueKey('auth-cta-login');
+  static const submitKey = ValueKey('auth-submit');
+  static const switchModeKey = ValueKey('auth-switch-mode');
+  static const closeSheetKey = ValueKey('auth-close-sheet');
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin {
   _AuthMode _mode = _AuthMode.login;
 
   final _nomeController = TextEditingController();
@@ -76,6 +77,17 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   final _touched = <_Field>{};
   bool _submitted = false;
 
+  /// Folha aberta (ou animando). Fechada, ela continua montada e escondida.
+  bool _sheetOpen = false;
+  late final AnimationController _sheet =
+      AnimationController(vsync: this, duration: AppMotion.page, reverseDuration: AppMotion.pageReverse);
+  late final Animation<double> _sheetCurve =
+      CurvedAnimation(parent: _sheet, curve: AppMotion.emphasized, reverseCurve: AppMotion.exit);
+
+  /// Quanto a folha foi arrastada pra baixo pela alça.
+  double _drag = 0;
+  bool _dragging = false;
+
   /// Balanço curto do formulário quando a tentativa não passa: o mesmo "não"
   /// da tela de bloqueio do celular.
   late final AnimationController _shake = AnimationController(vsync: this, duration: AppMotion.slow);
@@ -84,6 +96,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   @override
   void dispose() {
+    _sheet.dispose();
     _shake.dispose();
     _nomeController.dispose();
     _emailController.dispose();
@@ -91,9 +104,57 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     super.dispose();
   }
 
-  /// Troca Entrar ⇄ Criar conta limpando erros do modo anterior (o "E-mail
-  /// ou senha inválidos" do login não vale no cadastro). O que já foi
-  /// digitado em e-mail e senha continua.
+  void _openSheet(_AuthMode mode) {
+    AppHaptics.selection();
+    context.read<AuthViewModel>().clearError();
+    setState(() {
+      _mode = mode;
+      _sheetOpen = true;
+      _drag = 0;
+      _submitted = false;
+      _touched.clear();
+    });
+    if (AppMotion.reduced(context)) {
+      _sheet.value = 1;
+    } else {
+      _sheet.forward();
+    }
+  }
+
+  Future<void> _closeSheet() async {
+    if (!_sheetOpen) return;
+    FocusScope.of(context).unfocus();
+    if (AppMotion.reduced(context)) {
+      _sheet.value = 0;
+    } else {
+      await _sheet.reverse();
+    }
+    if (!mounted) return;
+    setState(() {
+      _sheetOpen = false;
+      _drag = 0;
+    });
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    setState(() {
+      _dragging = true;
+      _drag = math.max(0, _drag + details.delta.dy);
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    final close = _drag > 110 || (details.primaryVelocity ?? 0) > 700;
+    setState(() {
+      _dragging = false;
+      if (!close) _drag = 0;
+    });
+    if (close) _closeSheet();
+  }
+
+  /// Troca Entrar ⇄ Criar conta dentro da folha limpando erros do modo
+  /// anterior (o "E-mail ou senha inválidos" do login não vale no cadastro).
+  /// O que já foi digitado em e-mail e senha continua.
   void _setMode(_AuthMode mode) {
     if (mode == _mode) return;
     AppHaptics.selection();
@@ -195,40 +256,97 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    // Lido acima do Scaffold: dentro do `body` o Scaffold já descontou o
-    // teclado e `viewInsets` chega zerado.
-    final media = MediaQuery.of(context);
-    final keyboardOpen = media.viewInsets.bottom > 0;
-    // `viewPadding`: com o teclado fechado, a folha passa por trás da barra de
-    // gestos; aberto, o teclado já cobre essa faixa.
-    final bottomSafe = keyboardOpen ? 0.0 : media.viewPadding.bottom;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: statusBarOverInk,
-      child: Scaffold(
-        backgroundColor: colors.paper,
-        body: EntranceGroup(
-          child: CustomScrollView(
-            slivers: [
-              // Sem corpo rolável: em tela alta a folha fica ancorada embaixo e
-              // o herói ocupa o resto; em tela baixa (ou com o teclado aberto e
-              // pouco espaço) tudo rola junto e o campo focado continua à vista.
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: ColoredBox(
-                  color: colors.ink,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _Hero(isLogin: _isLogin, collapsed: keyboardOpen, topInset: media.padding.top),
+      child: PopScope(
+        canPop: !_sheetOpen,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _closeSheet();
+        },
+        child: Scaffold(
+          backgroundColor: colors.ink,
+          // O teclado só mexe na folha (ver `_buildSheet`); a boas-vindas
+          // fica parada atrás.
+          resizeToAvoidBottomInset: false,
+          body: EntranceGroup(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: _Welcome(
+                    onRegister: () => _openSheet(_AuthMode.register),
+                    onLogin: () => _openSheet(_AuthMode.login),
+                  ),
+                ),
+                if (_sheetOpen)
+                  Positioned.fill(
+                    child: FadeTransition(
+                      opacity: _sheetCurve,
+                      child: GestureDetector(
+                        onTap: _closeSheet,
+                        child: const ColoredBox(color: Color(0x80000000)),
                       ),
-                      _Sheet(bottomPadding: 24 + bottomSafe, child: _buildForm(context)),
-                    ],
+                    ),
+                  ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Visibility(
+                    visible: _sheetOpen,
+                    maintainState: true,
+                    child: _buildSheet(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSheet(BuildContext context) {
+    final colors = context.colors;
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    final maxHeight = math.max(240.0, media.size.height - media.padding.top - 12 - keyboard);
+    const radius = BorderRadius.vertical(top: Radius.circular(AppRadius.sheet));
+
+    return AnimatedBuilder(
+      animation: _sheetCurve,
+      builder: (context, child) => FractionalTranslation(translation: Offset(0, 1 - _sheetCurve.value), child: child),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: _drag),
+        duration: _dragging ? Duration.zero : AppMotion.durationOf(context, AppMotion.fast),
+        curve: AppMotion.standard,
+        builder: (context, drag, child) => Transform.translate(offset: Offset(0, drag), child: child),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxHeight),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                borderRadius: radius,
+                boxShadow: [BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, -4))],
+              ),
+              child: CustomPaint(
+                foregroundPainter: _SheetEdgePainter(colors.inkEdge),
+                child: Material(
+                  color: colors.paper,
+                  borderRadius: radius,
+                  clipBehavior: Clip.antiAlias,
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(24, 0, 24, 20 + (keyboard > 0 ? 0 : media.viewPadding.bottom)),
+                    child: AnimatedBuilder(
+                      animation: _shake,
+                      builder: (context, child) => Transform.translate(offset: Offset(_shakeOffset, 0), child: child),
+                      child: _buildForm(context),
+                    ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -236,9 +354,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   }
 
   Widget _buildForm(BuildContext context) {
+    final colors = context.colors;
     final viewModel = context.watch<AuthViewModel>();
     final serverError = viewModel.errorMessage;
     final passwordError = _errorFor(_Field.senha);
+    final fast = AppMotion.durationOf(context, AppMotion.fast);
 
     final String buttonLabel;
     if (viewModel.submitting) {
@@ -247,178 +367,239 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
       buttonLabel = _isLogin ? 'Entrar' : 'Criar conta';
     }
 
-    return Entrance(
-      index: 3,
-      child: AnimatedBuilder(
-        animation: _shake,
-        builder: (context, child) => Transform.translate(offset: Offset(_shakeOffset, 0), child: child),
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ModeSegmented(isLogin: _isLogin, onChanged: _setMode),
-              const SizedBox(height: 22),
-              RevealSize(
-                visible: !_isLogin,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: AppInput(
-                    label: 'Nome completo',
-                    hint: 'Como seus amigos te chamam',
-                    controller: _nomeController,
-                    prefixIcon: LucideIcons.userRound,
-                    textCapitalization: TextCapitalization.words,
-                    autofillHints: const [AutofillHints.name],
-                    textInputAction: TextInputAction.next,
-                    scrollPadding: _fieldScrollPadding,
-                    errorText: _errorFor(_Field.nome),
-                    onChanged: _onChanged,
-                    onFocusChange: (f) => _onFocusChange(_Field.nome, f),
+    Widget swap(Widget child) => AnimatedSwitcher(
+          duration: fast,
+          layoutBuilder: (current, previous) => Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
+          child: child,
+        );
+
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Alça + título: é por aqui que se arrasta a folha pra baixo.
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragUpdate: _onDragUpdate,
+            onVerticalDragEnd: _onDragEnd,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 10),
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(color: colors.lineStrong, borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
-              ),
-              AppInput(
-                label: 'E-mail',
-                hint: 'voce@email.com',
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                prefixIcon: LucideIcons.mail,
-                autocorrect: false,
-                autofillHints: const [AutofillHints.email],
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: swap(
+                        Text(
+                          _isLogin ? 'Entrar' : 'Criar conta',
+                          key: ValueKey(_mode),
+                          style: AppTypography.screenTitle.copyWith(fontSize: 22).on(colors.text),
+                        ),
+                      ),
+                    ),
+                    Tooltip(
+                      message: 'Fechar',
+                      child: SizedBox(
+                        width: AppSpacing.minTouchTarget,
+                        height: AppSpacing.minTouchTarget,
+                        child: Material(
+                          color: colors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+                          child: InkWell(
+                            key: LoginScreen.closeSheetKey,
+                            borderRadius: BorderRadius.circular(AppRadius.chip + 2),
+                            onTap: _closeSheet,
+                            child: Icon(LucideIcons.x, size: 18, color: colors.textBody),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                swap(
+                  Text(
+                    _isLogin ? 'Use o e-mail e a senha da sua conta.' : 'Leva menos de um minuto: nome, e-mail e senha.',
+                    key: ValueKey(_mode),
+                    style: AppTypography.body.on(colors.textMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          RevealSize(
+            visible: !_isLogin,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: AppInput(
+                label: 'Nome completo',
+                hint: 'Como seus amigos te chamam',
+                controller: _nomeController,
+                prefixIcon: LucideIcons.userRound,
+                textCapitalization: TextCapitalization.words,
+                autofillHints: const [AutofillHints.name],
                 textInputAction: TextInputAction.next,
                 scrollPadding: _fieldScrollPadding,
-                errorText: _errorFor(_Field.email),
+                errorText: _errorFor(_Field.nome),
                 onChanged: _onChanged,
-                onFocusChange: (f) => _onFocusChange(_Field.email, f),
+                onFocusChange: (f) => _onFocusChange(_Field.nome, f),
               ),
-              const SizedBox(height: 14),
-              AppInput(
-                // Chave por modo: o campo é recriado ao trocar, então o "olho"
-                // volta a esconder a senha e a dica nova aparece.
-                key: ValueKey('senha-$_mode'),
-                label: 'Senha',
-                hint: _isLogin ? 'Sua senha' : 'Crie uma senha',
-                controller: _passwordController,
-                obscureText: true,
-                prefixIcon: LucideIcons.lock,
-                autofillHints: [_isLogin ? AutofillHints.password : AutofillHints.newPassword],
-                // A senha é o último campo nos dois modos: Enter envia.
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                scrollPadding: _fieldScrollPadding,
-                errorText: passwordError,
-                onChanged: _onChanged,
-                onFocusChange: (f) => _onFocusChange(_Field.senha, f),
-              ),
-              // No cadastro, a regra da senha fica à vista e "acende" quando é
-              // cumprida, em vez de só aparecer como erro depois.
-              RevealSize(
-                visible: !_isLogin && passwordError == null,
-                child: _PasswordRule(met: _passwordController.text.length >= _minPasswordLength),
-              ),
-              // "Esqueci a senha" saiu: não existe fluxo de recuperação (nem
-              // tela, nem endpoint), o link levava a um placeholder (achado M5
-              // do piloto).
-              RevealSize(
-                visible: serverError != null,
-                contentKey: serverError,
-                duration: AppMotion.fast,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 18),
-                  child: _ServerError(message: serverError ?? ''),
-                ),
-              ),
-              const SizedBox(height: 22),
-              AppButton(
-                label: buttonLabel,
-                height: 54,
-                loading: viewModel.submitting,
-                onPressed: _submit,
-              ),
-            ],
+            ),
           ),
-        ),
+          AppInput(
+            label: 'E-mail',
+            hint: 'voce@email.com',
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            prefixIcon: LucideIcons.mail,
+            autocorrect: false,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            scrollPadding: _fieldScrollPadding,
+            errorText: _errorFor(_Field.email),
+            onChanged: _onChanged,
+            onFocusChange: (f) => _onFocusChange(_Field.email, f),
+          ),
+          const SizedBox(height: 14),
+          AppInput(
+            // Chave por modo: o campo é recriado ao trocar, então o "olho"
+            // volta a esconder a senha e a dica nova aparece.
+            key: ValueKey('senha-$_mode'),
+            label: 'Senha',
+            hint: _isLogin ? 'Sua senha' : 'Crie uma senha',
+            controller: _passwordController,
+            obscureText: true,
+            prefixIcon: LucideIcons.lock,
+            autofillHints: [_isLogin ? AutofillHints.password : AutofillHints.newPassword],
+            // A senha é o último campo nos dois modos: Enter envia.
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            scrollPadding: _fieldScrollPadding,
+            errorText: passwordError,
+            onChanged: _onChanged,
+            onFocusChange: (f) => _onFocusChange(_Field.senha, f),
+          ),
+          // No cadastro, a regra da senha fica à vista e "acende" quando é
+          // cumprida, em vez de só aparecer como erro depois.
+          RevealSize(
+            visible: !_isLogin && passwordError == null,
+            child: _PasswordRule(met: _passwordController.text.length >= _minPasswordLength),
+          ),
+          // "Esqueci a senha" não existe: não há fluxo de recuperação (nem
+          // tela, nem endpoint), o link levava a um placeholder (achado M5).
+          RevealSize(
+            visible: serverError != null,
+            contentKey: serverError,
+            duration: AppMotion.fast,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: _ServerError(message: serverError ?? ''),
+            ),
+          ),
+          const SizedBox(height: 22),
+          AppButton(
+            key: LoginScreen.submitKey,
+            label: buttonLabel,
+            height: 54,
+            loading: viewModel.submitting,
+            onPressed: _submit,
+          ),
+          const SizedBox(height: 6),
+          _ModeSwitch(
+            key: LoginScreen.switchModeKey,
+            isLogin: _isLogin,
+            onTap: () => _setMode(_isLogin ? _AuthMode.register : _AuthMode.login),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Herói `ink`: marca no topo, título e frase embaixo (logo acima da folha) e
-/// os anéis no fundo. [collapsed] (teclado aberto) recolhe título e frase.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.isLogin, required this.collapsed, required this.topInset});
+/// Boas-vindas: marca no canto, a ilustração do cupom dividido, o título e
+/// os dois botões no rodapé.
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.onRegister, required this.onLogin});
 
-  final bool isLogin;
-  final bool collapsed;
-  final double topInset;
+  final VoidCallback onRegister;
+  final VoidCallback onLogin;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final reveal = AppMotion.durationOf(context, AppMotion.medium);
+    final media = MediaQuery.of(context);
 
-    // `expand`: o herói ocupa a largura toda mesmo com o título mais estreito
-    // (senão os anéis seriam cortados antes da borda da tela).
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(child: _PotRings(topInset: topInset)),
-        Padding(
-          padding: EdgeInsets.fromLTRB(28, topInset + 18, 28, 30),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Entrance(index: 0, child: _Brand()),
-              const Spacer(),
-              RevealSize(
-                visible: !collapsed,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 36),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Entrance(
-                        index: 1,
-                        // Sem `ConstrainedBox(maxWidth)` aqui: o
-                        // `SliverFillRemaining` mede a altura pelos
-                        // intrínsecos, e o `ConstrainedBox` mede o texto na
-                        // largura cheia (menos linhas do que de fato quebra).
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            'Divida a conta sem cobrar ninguém no grupo.',
-                            style: AppTypography.display.copyWith(height: 1.12).on(colors.textOnInk),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Entrance(
-                        index: 2,
-                        child: AnimatedSwitcher(
-                          duration: reveal,
-                          switchInCurve: AppMotion.standard,
-                          switchOutCurve: AppMotion.exit,
-                          layoutBuilder: (current, previous) => Stack(
-                            alignment: Alignment.topLeft,
-                            children: [...previous, ?current],
-                          ),
-                          child: Text(
-                            isLogin
-                                ? 'Entre para ver suas panelas e o que falta acertar.'
-                                : 'Crie sua conta e comece a dividir as despesas com a turma.',
-                            key: ValueKey(isLogin),
-                            style: AppTypography.body.copyWith(fontSize: 14.5, height: 1.45).on(_kSoftOnInk),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, media.padding.top + 12, 24, 20 + media.viewPadding.bottom),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Entrance(index: 0, child: Align(alignment: Alignment.centerLeft, child: _Brand())),
+          // A ilustração ocupa o espaço que sobra: cresce até ~1,25x em tela
+          // alta e encolhe em tela baixa.
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  const base = _ReceiptPainter.canvasSize;
+                  final scale = math.min(1.25, math.min(box.maxWidth / base.width, box.maxHeight / base.height));
+                  return Center(
+                    child: SizedBox(
+                      width: base.width * scale,
+                      height: base.height * scale,
+                      child: const FittedBox(child: _SplitReceipt()),
+                    ),
+                  );
+                },
               ),
-            ],
+            ),
           ),
-        ),
-      ],
+          Entrance(
+            index: 1,
+            child: Semantics(
+              header: true,
+              child: Text(
+                'Divida a conta,\nnão a amizade.',
+                style: AppTypography.display.copyWith(fontSize: 32, height: 1.1).on(colors.textOnInk),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Entrance(
+            index: 2,
+            child: Text(
+              'Lance os gastos da turma e veja na hora quem deve quanto pra quem.',
+              style: AppTypography.body.copyWith(fontSize: 15, height: 1.45).on(_kSoftOnInk),
+            ),
+          ),
+          const SizedBox(height: 28),
+          Entrance(
+            index: 3,
+            child: AppButton(key: LoginScreen.registerCtaKey, label: 'Criar conta', height: 54, onPressed: onRegister),
+          ),
+          const SizedBox(height: 10),
+          Entrance(
+            index: 4,
+            child: AppButton(
+              key: LoginScreen.loginCtaKey,
+              label: 'Já tenho conta',
+              variant: AppButtonVariant.ghostOnInk,
+              height: 54,
+              onPressed: onLogin,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -449,22 +630,24 @@ class _Brand extends StatelessWidget {
   }
 }
 
-/// Anéis concêntricos no canto do herói: a panela vista de cima. Entram de
-/// dentro pra fora uma vez só (com reduzir movimento, já nascem prontos) e
-/// ficam parados; o traço é `textOnInk` quase transparente, então nunca
-/// compete com o título.
-class _PotRings extends StatefulWidget {
-  const _PotRings({required this.topInset});
-
-  final double topInset;
+/// A ilustração da boas-vindas: o que o app faz, sem palavras. Um cupom (a
+/// conta) entra, uma tesoura corta duas linhas, as três tiras se afastam e
+/// embaixo de cada uma aparece uma pessoa. A barra do TOTAL é cortada junto.
+/// Nada de número, nome ou Pix: só barras abstratas.
+///
+/// Uma vez só (~2,2 s, nada bloqueia o toque) e depois fica parada; sem loop
+/// (também travaria o `pumpAndSettle` dos testes). Com reduzir movimento, já
+/// nasce no estado final.
+class _SplitReceipt extends StatefulWidget {
+  const _SplitReceipt();
 
   @override
-  State<_PotRings> createState() => _PotRingsState();
+  State<_SplitReceipt> createState() => _SplitReceiptState();
 }
 
-class _PotRingsState extends State<_PotRings> with SingleTickerProviderStateMixin {
+class _SplitReceiptState extends State<_SplitReceipt> with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
 
   @override
   void didChangeDependencies() {
@@ -488,10 +671,10 @@ class _PotRingsState extends State<_PotRings> with SingleTickerProviderStateMixi
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: CustomPaint(
-          painter: _PotRingsPainter(
+          size: _ReceiptPainter.canvasSize,
+          painter: _ReceiptPainter(
             progress: _controller,
-            topInset: widget.topInset,
-            color: context.colors.textOnInk,
+            totalStyle: AppTypography.label.copyWith(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.2),
           ),
         ),
       ),
@@ -499,65 +682,190 @@ class _PotRingsState extends State<_PotRings> with SingleTickerProviderStateMixi
   }
 }
 
-class _PotRingsPainter extends CustomPainter {
-  _PotRingsPainter({required this.progress, required this.topInset, required this.color}) : super(repaint: progress);
+class _ReceiptPainter extends CustomPainter {
+  _ReceiptPainter({required this.progress, required this.totalStyle}) : super(repaint: progress);
 
   final Animation<double> progress;
-  final double topInset;
-  final Color color;
+  final TextStyle totalStyle;
 
-  static const _radii = [46.0, 94.0, 142.0, 190.0, 238.0, 286.0];
+  static const canvasSize = Size(280, 312);
+
+  // Cupom: papel claro nos dois temas (é um objeto), base serrilhada.
+  static const _w = 188.0;
+  static const _body = 196.0;
+  static const _teeth = 14;
+  static const _depth = 7.0;
+  static const _origin = Offset(46, 22);
+
+  static final _paper = AppColors.light.surface;
+  static final _ink = AppColors.light.ink;
+
+  /// Verdes da barra de participação no escuro: leem bem sobre `ink`.
+  static final _people = AppColors.dark.share.take(3).toList();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width - 34, topInset + 78);
     final p = progress.value;
-    final stroke = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+    double phase(double from, double to, [Curve curve = Curves.easeOutCubic]) =>
+        curve.transform(((p - from) / (to - from)).clamp(0.0, 1.0));
 
-    double ease(double start) => Curves.easeOutCubic.transform(((p - start) / 0.5).clamp(0.0, 1.0));
+    final appear = phase(0, 0.18);
+    final cuts = [phase(0.2, 0.36, Curves.easeInOutCubic), phase(0.34, 0.5, Curves.easeInOutCubic)];
+    final split = phase(0.52, 0.76, AppMotion.emphasized);
 
-    // Miolo levemente preenchido: o fundo da panela.
-    canvas.drawCircle(center, _radii.first, Paint()..color = color.withValues(alpha: 0.045 * ease(0)));
-    for (var i = 0; i < _radii.length; i++) {
-      final t = ease(i * 0.08);
-      stroke.color = color.withValues(alpha: (0.13 - i * 0.017) * t);
-      canvas.drawCircle(center, _radii[i] * (0.9 + 0.1 * t), stroke);
+    const third = _w / 3;
+    const dx = [-18.0, 0.0, 18.0];
+    const dy = [6.0, -4.0, 8.0];
+    const turn = [-5.0, 0.0, 5.0];
+
+    canvas.save();
+    canvas.translate(_origin.dx, _origin.dy + (1 - appear) * 20);
+    if (appear < 1) {
+      canvas.saveLayer(
+        Rect.fromLTWH(-40, -40, _w + 80, _body + 120),
+        Paint()..color = Color.fromRGBO(0, 0, 0, appear),
+      );
+    }
+
+    // As três tiras: o cupom inteiro desenhado três vezes, cada vez recortado
+    // na sua coluna e deslocado/girado pela fase de separação.
+    for (var i = 0; i < 3; i++) {
+      final column = Rect.fromLTWH(i * third, -30, third, _body + _depth + 60);
+      final pivot = Offset(column.center.dx, _body / 2);
+      canvas
+        ..save()
+        ..translate(pivot.dx + dx[i] * split, pivot.dy + dy[i] * split)
+        ..rotate(turn[i] * split * math.pi / 180)
+        ..translate(-pivot.dx, -pivot.dy)
+        ..clipRect(column.inflate(0.5));
+      _drawReceipt(canvas);
+      canvas.restore();
+    }
+
+    // Linhas de corte com a tesoura na ponta (somem quando as tiras se
+    // separam: aí a própria fresta vira o corte).
+    final lineAlpha = 1 - split;
+    if (lineAlpha > 0) {
+      for (var i = 0; i < 2; i++) {
+        final t = cuts[i];
+        if (t <= 0) continue;
+        final x = third * (i + 1);
+        final end = -6 + (_body + _depth + 12) * t;
+        _dashed(canvas, Offset(x, -6), Offset(x, end), _ink.withValues(alpha: 0.5 * lineAlpha));
+        if (t < 1) _scissors(canvas, Offset(x, end));
+      }
+    }
+
+    // A turma: uma pessoa embaixo de cada tira.
+    for (var i = 0; i < 3; i++) {
+      final t = phase(0.68 + i * 0.07, 0.86 + i * 0.07, AppMotion.emphasized);
+      if (t <= 0) continue;
+      final center = Offset(third * (i + 0.5) + dx[i] * split, _body + _depth + 34 + dy[i] * split);
+      final r = 18 * (0.6 + 0.4 * t);
+      canvas.drawCircle(center, r, Paint()..color = _people[i].withValues(alpha: t));
+      _icon(canvas, LucideIcons.user, center, 17 * (0.6 + 0.4 * t), _ink.withValues(alpha: t));
+    }
+
+    if (appear < 1) canvas.restore();
+    canvas.restore();
+  }
+
+  Path _outline() {
+    const tooth = _w / _teeth;
+    final path = Path()
+      ..moveTo(0, 14)
+      ..arcToPoint(const Offset(14, 0), radius: const Radius.circular(14))
+      ..lineTo(_w - 14, 0)
+      ..arcToPoint(const Offset(_w, 14), radius: const Radius.circular(14))
+      ..lineTo(_w, _body);
+    for (var i = _teeth - 1; i >= 0; i--) {
+      path
+        ..lineTo(i * tooth + tooth / 2, _body + _depth)
+        ..lineTo(i * tooth, _body);
+    }
+    return path..close();
+  }
+
+  void _drawReceipt(Canvas canvas) {
+    // Sem sombra: sobre o `ink` ela não ajuda, e recortada por tira virava
+    // um retângulo escuro embaixo de cada pedaço.
+    canvas.drawPath(_outline(), Paint()..color = _paper);
+
+    void bar(double x, double y, double w, double h, double alpha) => canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(h / 2)),
+          Paint()..color = _ink.withValues(alpha: alpha),
+        );
+
+    // Cabeçalho do cupom (a "loja"), centralizado.
+    bar((_w - 76) / 2, 20, 76, 8, 0.16);
+    bar((_w - 48) / 2, 34, 48, 6, 0.09);
+    _dashed(canvas, const Offset(16, 54), const Offset(_w - 16, 54), _ink.withValues(alpha: 0.2));
+
+    // Itens: descrição à esquerda, valor à direita (só barras).
+    const left = [78.0, 58.0, 88.0, 64.0];
+    const right = [30.0, 24.0, 38.0, 28.0];
+    for (var i = 0; i < 4; i++) {
+      final y = 70.0 + i * 22;
+      bar(16, y, left[i], 7, 0.13);
+      bar(_w - 16 - right[i], y, right[i], 7, 0.32);
+    }
+    _dashed(canvas, const Offset(16, 162), const Offset(_w - 16, 162), _ink.withValues(alpha: 0.2));
+
+    // TOTAL: a barra mais forte, que a tesoura também divide.
+    final total = TextPainter(
+      text: TextSpan(text: 'TOTAL', style: totalStyle.copyWith(color: _ink.withValues(alpha: 0.85))),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    )..layout();
+    total.paint(canvas, Offset(16, 177 - total.height / 2));
+    total.dispose();
+    bar(_w - 16 - 74, 172, 74, 10, 0.85);
+  }
+
+  void _dashed(Canvas canvas, Offset from, Offset to, Color color) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    final length = (to - from).distance;
+    if (length <= 0) return;
+    final dir = (to - from) / length;
+    for (var d = 0.0; d < length; d += 9) {
+      canvas.drawLine(from + dir * d, from + dir * math.min(d + 4.5, length), paint);
     }
   }
 
-  @override
-  bool shouldRepaint(_PotRingsPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.topInset != topInset || oldDelegate.color != color;
-}
-
-/// A folha `paper` de cantos arredondados que sobe do rodapé. No escuro
-/// `ink` e `paper` quase se confundem: a mesma borda `inkEdge` que separa os
-/// headers do conteúdo desenha o arco de cima (no claro ela é transparente).
-class _Sheet extends StatelessWidget {
-  const _Sheet({required this.bottomPadding, required this.child});
-
-  final double bottomPadding;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return CustomPaint(
-      foregroundPainter: _SheetEdgePainter(colors.inkEdge),
-      child: Container(
-        decoration: BoxDecoration(
-          color: colors.paper,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
-        ),
-        padding: EdgeInsets.fromLTRB(24, 24, 24, bottomPadding),
-        child: child,
-      ),
-    );
+  void _scissors(Canvas canvas, Offset at) {
+    canvas.drawCircle(at, 15, Paint()..color = _people.first);
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(math.pi / 2);
+    _icon(canvas, LucideIcons.scissors, Offset.zero, 17, _ink);
+    canvas.restore();
   }
+
+  void _icon(Canvas canvas, IconData icon, Offset center, double size, Color color) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(fontFamily: icon.fontFamily, package: icon.fontPackage, fontSize: size, color: color),
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    )..layout();
+    tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    tp.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_ReceiptPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.totalStyle != totalStyle;
 }
 
+/// Arco de cima da folha no escuro: `ink` e `paper` quase se confundem, então
+/// a mesma borda `inkEdge` dos headers desenha o contorno (no claro ela é
+/// transparente).
 class _SheetEdgePainter extends CustomPainter {
   const _SheetEdgePainter(this.color);
 
@@ -585,86 +893,38 @@ class _SheetEdgePainter extends CustomPainter {
   bool shouldRepaint(_SheetEdgePainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Segmentado Entrar | Criar conta (handoff 1g): trilha 48 radius 14, item
-/// ativo `surface` que desliza de um lado pro outro.
-class _ModeSegmented extends StatelessWidget {
-  const _ModeSegmented({required this.isLogin, required this.onChanged});
+/// "Não tem conta? Criar conta" / "Já tem conta? Entrar", no pé da folha.
+class _ModeSwitch extends StatelessWidget {
+  const _ModeSwitch({super.key, required this.isLogin, required this.onTap});
 
   final bool isLogin;
-  final ValueChanged<_AuthMode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        // No escuro o item ativo precisa ser mais claro que a trilha (como
-        // nos segmentados do sistema): trilha `surface`, ativo `lineStrong`.
-        color: isDark ? colors.surface : _kSegmentTrackLight,
-        borderRadius: BorderRadius.circular(AppRadius.input),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: AnimatedAlign(
-              alignment: isLogin ? Alignment.centerLeft : Alignment.centerRight,
-              duration: AppMotion.durationOf(context, AppMotion.medium),
-              curve: AppMotion.emphasized,
-              child: FractionallySizedBox(
-                widthFactor: 0.5,
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: isDark ? colors.lineStrong : colors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.chip),
-                    boxShadow: isDark ? null : appCardShadow,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Row(
-            children: [
-              _Segment(label: 'Entrar', selected: isLogin, onTap: () => onChanged(_AuthMode.login)),
-              _Segment(label: 'Criar conta', selected: !isLogin, onTap: () => onChanged(_AuthMode.register)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Segment extends StatelessWidget {
-  const _Segment({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        inMutuallyExclusiveGroup: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Center(
-            child: AnimatedDefaultTextStyle(
-              duration: AppMotion.durationOf(context, AppMotion.fast),
-              curve: AppMotion.standard,
-              style: AppTypography.listRowName
-                  .copyWith(fontSize: 14, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)
-                  .on(selected ? colors.text : colors.textMuted),
-              child: Text(label),
+    final base = AppTypography.meta.copyWith(fontSize: 13.5);
+    return Center(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Center(
+              widthFactor: 1,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: isLogin ? 'Não tem conta? ' : 'Já tem conta? ', style: base.on(colors.textMuted)),
+                    TextSpan(
+                      text: isLogin ? 'Criar conta' : 'Entrar',
+                      style: base.copyWith(fontWeight: FontWeight.w700).on(colors.text),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

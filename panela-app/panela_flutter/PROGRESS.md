@@ -2197,3 +2197,25 @@ usabilidade". Mudanças que valem pro app inteiro:
   o botão "Cadastrar chave Pix" (antes era um lápis ao lado do aviso).
 - Nova panela: "divisão igual entre 1" some com só você no rodapé.
 - `AuthGate` troca login ⇄ app com fade + assentar de 98,5% pra 100%.
+
+## Login: boas-vindas + folha (2026-10-14)
+
+O autor recusou a versão com anéis e o selo e pediu pra pesquisar padrões e
+surpreender. Plano e pesquisa em `.claude/PLANO_LOGIN.md`. Como ficou:
+- **Boas-vindas** (`ink`): marca no canto, ilustração `_SplitReceipt`
+  (um cupom de papel com barras abstratas é cortado por uma tesoura em 3
+  tiras, as tiras se afastam e uma pessoa aparece embaixo de cada uma; a
+  barra do TOTAL é dividida junto), título "Divida a conta, não a amizade." e
+  dois botões no rodapé: "Criar conta" e "Já tenho conta" (variante nova
+  `AppButtonVariant.ghostOnInk`). Animação uma vez só (~2,2 s), num
+  `CustomPainter` só (o cupom desenhado 3 vezes, cada vez recortado na sua
+  coluna); escala com o espaço (até 1,25x). Sem sombra (recortada por tira
+  virava retângulo escuro).
+- **Folha** sobre a boas-vindas (fundo escurece): título por modo, fechar no
+  "x", BACK, toque fora ou arrastando a alça. Sempre montada
+  (`Visibility(maintainState)`), `Scaffold(resizeToAvoidBottomInset:
+  false)` e a folha sobe com `viewInsets`. Troca de modo pelo link no pé.
+- Testes reescritos com chaves (`LoginScreen.registerCtaKey`,
+  `loginCtaKey`, `submitKey`, `switchModeKey`, `closeSheetKey`); 230
+  testes. Capturas em `imagens/testes_realizados_pela_ia/login_redesign/`
+  (as das versões anteriores em `descartadas/`).

@@ -20,6 +20,11 @@ enum AppButtonVariant {
   /// Secundário — fundo `surface`, borda `lineStrong`. Ex: ações "Recusar",
   /// "Ver contas".
   outline,
+
+  /// Secundário sobre a faixa `ink` (escura nos dois temas): fundo
+  /// transparente, borda e rótulo claros. Ex: "Já tenho conta" na
+  /// boas-vindas.
+  ghostOnInk,
 }
 
 /// O `Button` do design system. Sem gradiente (o app antigo usava
@@ -88,6 +93,10 @@ class AppButton extends StatelessWidget {
         bg = colors.surface;
         fg = colors.text;
         border = Border.all(color: colors.lineStrong);
+      case AppButtonVariant.ghostOnInk:
+        bg = colors.textOnInk.withValues(alpha: 0);
+        fg = colors.textOnInk;
+        border = Border.all(color: colors.textOnInk.withValues(alpha: 0.28));
     }
 
     if (disabled && variant == AppButtonVariant.dark && isDark) {
