@@ -44,7 +44,10 @@ rodar `docker compose -f panela-app/docker-compose.dev.yml up -d`.
 Emulador: o Gboard às vezes fica flutuante (sem `viewInsets`).
 
 ## Próximo passo sugerido
-1. **Usuário**: testar o app no celular/emulador e autorizar o `git push`.
+1. **Novo login** (pedido do autor, ele não gostou dos anéis nem do selo):
+   seguir `.claude/PLANO_LOGIN.md` (boas-vindas com o cupom cortado pela
+   tesoura + folha de formulário). O selo recusado está em `git stash`.
+   Depois: autorizar o `git push`.
 2. Notificações push (Firebase): esperando o usuário criar o projeto e pôr o
    `google-services.json` em `panela_flutter/android/app/` (chave de serviço
    fora do git).
