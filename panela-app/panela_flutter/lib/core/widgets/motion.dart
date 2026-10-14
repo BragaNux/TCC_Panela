@@ -217,18 +217,28 @@ class _EntranceState extends State<Entrance> with SingleTickerProviderStateMixin
 /// No primeiro build não anima (o número já nasce certo); depois, cada
 /// mudança corre em [AppMotion.slow] com [AppMotion.standard]. Com reduzir
 /// movimento, troca seca.
+///
+/// [countFrom] faz o primeiro build contar a partir dele (só no herói do
+/// Início, quando o saldo chega: a contagem curta diz "isto acabou de ser
+/// calculado"). Listas e cartões nascem no valor certo, sem contar.
 class AnimatedNumber extends StatelessWidget {
-  const AnimatedNumber({super.key, required this.value, required this.builder});
+  const AnimatedNumber({super.key, required this.value, required this.builder, this.countFrom});
 
   final double value;
   final Widget Function(BuildContext context, double value) builder;
+  final double? countFrom;
+
+  /// Duração da contagem inicial ([countFrom]): mais longa que uma mudança
+  /// comum pra dar tempo de o olho acompanhar, ainda abaixo de meio segundo.
+  static const countUpDuration = Duration(milliseconds: 650);
 
   @override
   Widget build(BuildContext context) {
+    final from = AppMotion.reduced(context) ? null : countFrom;
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: value, end: value),
-      duration: AppMotion.durationOf(context, AppMotion.slow),
-      curve: AppMotion.standard,
+      tween: Tween<double>(begin: from ?? value, end: value),
+      duration: AppMotion.durationOf(context, from != null ? countUpDuration : AppMotion.slow),
+      curve: from != null ? AppMotion.emphasized : AppMotion.standard,
       builder: (context, v, _) => builder(context, v),
     );
   }
@@ -283,6 +293,49 @@ class AnimatedInkSurface extends StatelessWidget {
       curve: AppMotion.standard,
       child: child,
       builder: (context, c, child) => Material(color: c, borderRadius: borderRadius, child: child),
+    );
+  }
+}
+
+/// Mostra/esconde [child] abrindo a altura com fade, ancorado em cima (campo
+/// de nome do cadastro, mensagem de erro de um campo, aviso do servidor).
+///
+/// Diferente de `AnimatedSize`, mede certo nos intrínsecos em todo quadro (a
+/// altura é um `SizeTransition`), então pode morar dentro de
+/// `SliverFillRemaining`/`IntrinsicHeight` sem estourar no meio da animação.
+/// Trocar o conteúdo visível por outro com outra [contentKey] (ex.: outra
+/// mensagem de erro) faz o cross-fade dos dois, também com a altura animada.
+class RevealSize extends StatelessWidget {
+  const RevealSize({super.key, required this.visible, required this.child, this.contentKey, this.duration});
+
+  final bool visible;
+  final Widget child;
+
+  /// Identidade do conteúdo visível; muda → cross-fade. Padrão: um só.
+  final Object? contentKey;
+
+  /// Padrão [AppMotion.medium].
+  final Duration? duration;
+
+  static const _hiddenKey = ValueKey<String>('reveal-hidden');
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: AppMotion.durationOf(context, duration ?? AppMotion.medium),
+      switchInCurve: AppMotion.standard,
+      switchOutCurve: AppMotion.exit,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: SizeTransition(sizeFactor: animation, axisAlignment: -1, child: child),
+      ),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.topLeft,
+        children: [...previous, ?current],
+      ),
+      child: visible
+          ? KeyedSubtree(key: ValueKey<Object>(contentKey ?? 'reveal-visible'), child: child)
+          : const SizedBox.shrink(key: _hiddenKey),
     );
   }
 }
