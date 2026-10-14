@@ -36,6 +36,13 @@ public class ExpenseService
         // Valida antes de persistir, pra não deixar despesa sem cotas no banco.
         if (splits != null && splits.Count > 0 && splits.Any(s => !porUser.ContainsKey(s.UserId)))
             throw new InvalidOperationException("Participante não é membro ativo da panela");
+        // Cota zerada ("0%" pra alguém) não é participação: sem isso a pessoa
+        // contava no "dividido entre N" e na aproximação de impacto do app.
+        if (splits != null && splits.Count > 0)
+        {
+            splits = splits.Where(s => s.ShareValue > 0).ToList();
+            if (splits.Count == 0) throw new InvalidOperationException("A divisão precisa ter ao menos uma pessoa com valor");
+        }
         var e = new Expense {
             GroupId = groupId,
             PayerId = payerId,
@@ -78,11 +85,11 @@ public class ExpenseService
         await _db.SaveChangesAsync();
         var pagador = await _db.Users.FindAsync(payerId);
         var grupo = await _db.Groups.FindAsync(groupId);
-        foreach (var m in membros.Where(m => m.UserId != payerId))
+        // Só avisa quem entrou na divisão: despesa "só minha" (ou que não
+        // inclui alguém) não mexe no bolso dos outros.
+        foreach (var m in membros.Where(m => m.UserId != payerId && cotaPorUser.ContainsKey(m.UserId)))
         {
-            // Membro sem split nessa despesa (divisão customizada que não o
-            // incluiu) recebe aviso sem valor: a parte dele não mudou.
-            decimal? cotaMembro = cotaPorUser.TryGetValue(m.UserId, out var c) ? c : null;
+            var cotaMembro = cotaPorUser[m.UserId];
             await _notifications.AddAsync(
                 m.UserId,
                 "new_expense",
@@ -174,7 +181,7 @@ public class ExpenseService
     }
     public Task<List<Expense>> ListarPorGrupoAsync(Guid groupId)
     {
-        return _db.Expenses.Where(e => e.GroupId == groupId).Include(e => e.Payer).Include(e => e.Splits).ToListAsync();
+        return _db.Expenses.Where(e => e.GroupId == groupId).Include(e => e.Payer).Include(e => e.Splits).ThenInclude(s => s.Member).ToListAsync();
     }
 
     public async Task<bool> RemoverAsync(Guid expenseId)

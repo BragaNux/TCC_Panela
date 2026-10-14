@@ -35,7 +35,16 @@ public class ExpensesController : ControllerBase
     public async Task<ActionResult> Listar([FromRoute] Guid groupId)
     {
         var lista = await _expenses.ListarPorGrupoAsync(groupId);
-        return Ok(lista.Select(e => new { e.Id, e.Descricao, e.Amount, e.Date, e.PayerId, e.PagadorNome, ParticipantesCount = e.Splits.Count, e.ItemPlanejadoId, e.Categoria }));
+        // MinhaParte: a cota de quem pede (0 se não entrou na divisão); o app
+        // usava amount / participantes, que errava em divisão desigual.
+        var me = UserId;
+        return Ok(lista.Select(e => new
+        {
+            e.Id, e.Descricao, e.Amount, e.Date, e.PayerId, e.PagadorNome,
+            ParticipantesCount = e.Splits.Count(s => s.ShareValue > 0),
+            MinhaParte = e.Splits.Where(s => s.Member != null && s.Member.UserId == me).Sum(s => s.ShareValue),
+            e.ItemPlanejadoId, e.Categoria
+        }));
     }
 
     [HttpDelete("{id}")]
