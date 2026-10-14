@@ -2262,3 +2262,31 @@ surpreender. Plano e pesquisa em `.claude/PLANO_LOGIN.md`. Como ficou:
 - **"Envelope" virou "reserva"** em todos os textos (o autor achou pouco
   intuitivo; casa com o botão "Reservar valor"). Nomes internos de classe
   (`ExpenseEnvelopeCard` etc.) ficaram como estavam.
+
+## Ideias do Pierre: alerta de reserva, categoria automática, fechamento (2026-10-14)
+
+O autor gostou do Pierre (CloudWalk, finanças pessoais com IA) e escolheu 3
+ideias. Backend `810c629`, app `6198b8e`.
+- **Alerta de orçamento** (`budget_alert`): despesa nova que faz a reserva
+  vinculada ou o orçamento da panela cruzar 80% ou passar de 100% avisa a
+  panela toda (Novidades + push). Só no cruzamento, no máximo um aviso por
+  despesa (o mais grave); "Acerto Pix" fica fora da conta. Na tela: 80% com
+  `gauge` neutro, estourado com `triangle-alert` em `pagar`.
+- **Categoria automática**: `Expense.Categoria` (migration
+  `AddExpenseCategoria`), enviada pelo app (`activeCategory`). Na Nova
+  despesa a descrição marca a reserva sozinha (`matchPlanItem`: palavra
+  distintiva do nome, ou a única reserva da categoria da palavra-chave) e o
+  cartão diz "Escolhida pela descrição. Toque na reserva pra desfazer."; sem
+  casar nada local, depois de 900 ms parado pergunta à IA
+  (`POST /api/ai/group/{id}/categorize`, Haiku) e marca com `sparkles`.
+  Tocar num chip de reserva devolve a escolha pra pessoa de vez. Lista e
+  detalhe usam a categoria salva (antigas: palavra-chave).
+- **Resumo de fechamento**: ao finalizar, cada membro recebe "Gasto total
+  de R$ X. Sua parte foi R$ Y e você tem R$ Z a receber / ainda deve / está
+  quite", com o saldo em `valor` (aparece com sinal nas Novidades).
+- Armadilhas: `dart format` neste projeto reformata linhas que não são
+  suas (o código não segue o formatador); não rodar em pasta inteira.
+  Emulador sem push: reiniciar o Google Play Services
+  (`adb shell am force-stop com.google.android.gms`) resolveu.
+  `using System.Text.RegularExpressions` no `ExpenseService` conflita com o
+  modelo `Group`; usar o nome qualificado.

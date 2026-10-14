@@ -1,9 +1,8 @@
-# Status: 2026-10-14 (IA em folha, "reserva", decisões do TCC aplicadas)
+# Status: 2026-10-14 (ideias do Pierre no ar)
 
 ## Onde parei
-Tudo do dia está commitado; **`main` está 4 commits à frente de
-`origin/main`** (checkpoint, prints novos, IA em folha + "reserva", TCC).
-Push só quando o autor pedir.
+Tudo do dia está commitado. Pushado até `665ecb1`; depois disso, 3 commits
+locais (ideias do Pierre + este checkpoint). Push só quando o autor pedir.
 1. **Login** (boas-vindas com o cupom cortado em 3 + folha) e **push FCM**
    prontos e pushados. Detalhes em `panela_flutter/PROGRESS.md`.
 2. **Resumo da IA e sugestões do planejamento abrem numa folha própria**
@@ -17,20 +16,27 @@ Push só quando o autor pedir.
    O agente também ajustou a linha "Planejamento prévio" da tabela de
    status do MVP.
 6. `git stash` do selo recusado descartado.
+7. **Ideias do Pierre** (escolhidas pelo autor): alerta de reserva/orçamento
+   (80% e 100%) por push, categoria e reserva escolhidas pela descrição
+   (IA quando as palavras-chave não reconhecem) e resumo de fechamento por
+   pessoa. Validado no emulador, menos a IA de categoria (ver Bloqueios).
 
-230 testes, `flutter analyze` limpo.
+242 testes, `flutter analyze` limpo.
 
 ## Bloqueios
-Nenhum técnico. API local no banco **`panela_teste`** (cenário do teste,
+**Chave da Anthropic recusada (401 Unauthorized)**: toda a IA está fora
+(resumo, sugestões, cupom e a categoria nova). Renovar a linha
+`ANTHROPIC_API_KEY` em `panela-app/.env` e subir a API de novo; aí validar
+a categoria por IA na Nova despesa ("Posto Shell").
+
+API local no banco **`panela_teste`** (cenário do teste,
 `node scripts/teste-usabilidade.mjs reset` volta ao saldo −120). Chaves em
 `panela-app/.env` e `panela-app/secrets/` (fora do git).
 
 ## Pendências com o autor
 - TCC: data de "Acesso em" da LGPD na referência; citar o manual da AMF só
   com os dados reais de publicação.
-- Pierre (CloudWalk, finanças pessoais com IA): o autor gostou; ideias
-  levantadas na conversa, falta escolher quais entram.
-- Alerta de orçamento por reserva (push quando passar de X%), opcional.
+- Pierre: ideia 1 (perguntar à IA sobre a panela) não foi escolhida.
 
 ## Próximo passo sugerido
 1. **Servidor + APK** (decisão/investimento do autor). Domínio Hostinger
