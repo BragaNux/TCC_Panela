@@ -262,6 +262,16 @@ class AddExpenseViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Desligado = despesa só de quem pagou: entra no total da panela, mas
+  /// ninguém fica devendo (pedido do autor: "pagar individualmente, não
+  /// necessariamente dividir").
+  bool splitWithGroup = true;
+
+  void setSplitWithGroup(bool value) {
+    splitWithGroup = value;
+    notifyListeners();
+  }
+
   // ---- Cotas por membro --------------------------------------------------
 
   /// Cota "Igual" de cada membro, em centavos, com o resto da divisão
@@ -312,6 +322,7 @@ class AddExpenseViewModel extends ChangeNotifier {
 
   /// Soma das cotas no modo atual, já convertida para reais.
   double get allocatedValue {
+    if (!splitWithGroup) return totalValue;
     switch (mode) {
       case SplitMode.igual:
         return totalValue;
@@ -359,6 +370,9 @@ class AddExpenseViewModel extends ChangeNotifier {
     if (totalValue <= 0.009) {
       return const RestanteInfo(label: '', tone: RestanteTone.neutral);
     }
+    if (!splitWithGroup) {
+      return const RestanteInfo(label: 'só você', tone: RestanteTone.neutral);
+    }
     if (closes) {
       return const RestanteInfo(label: 'dividido certinho', tone: RestanteTone.receber);
     }
@@ -380,6 +394,9 @@ class AddExpenseViewModel extends ChangeNotifier {
     final n = members.length;
     if (n == 0) return [];
     final totalCents = (totalValue * 100).round();
+    if (!splitWithGroup) {
+      return [ExpenseSplitInput(userId: currentUserId, mode: 'FixedAmount', shareValue: totalCents / 100)];
+    }
 
     late final List<int> rawCents;
     late final String modeLabel;
@@ -395,19 +412,27 @@ class AddExpenseViewModel extends ChangeNotifier {
         modeLabel = 'FixedAmount';
     }
 
-    // Corrige qualquer sobra/falta de centavo de arredondamento no último
-    // membro, pra garantir que a soma enviada bate exatamente com o valor
-    // total (mesmo que a validação de "fecha" tolere até 1 centavo).
+    // Corrige qualquer sobra/falta de centavo de arredondamento na maior
+    // cota, pra garantir que a soma enviada bate exatamente com o valor
+    // total (mesmo que a validação de "fecha" tolere até 1 centavo). Na
+    // maior, não na última: a última pode ser um 0% que não deve virar 1
+    // centavo.
     final sum = rawCents.fold(0, (s, c) => s + c);
     final diff = totalCents - sum;
     final reconciled = [...rawCents];
     if (diff != 0 && reconciled.isNotEmpty) {
-      reconciled[reconciled.length - 1] += diff;
+      var largest = 0;
+      for (var i = 1; i < reconciled.length; i++) {
+        if (reconciled[i] > reconciled[largest]) largest = i;
+      }
+      reconciled[largest] += diff;
     }
 
+    // Cota zero não é participação (0% pra alguém = fora da divisão).
     return [
       for (var i = 0; i < n; i++)
-        ExpenseSplitInput(userId: members[i].userId, mode: modeLabel, shareValue: reconciled[i] / 100),
+        if (reconciled[i] > 0)
+          ExpenseSplitInput(userId: members[i].userId, mode: modeLabel, shareValue: reconciled[i] / 100),
     ];
   }
 

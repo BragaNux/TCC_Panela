@@ -6,6 +6,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
+import '../../../../core/widgets/date_parts_field.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../groups/data/group_models.dart';
@@ -17,8 +18,9 @@ import 'plan_format.dart';
 /// radius 16, ícone em `receberBg`, `AppInput`s, Cancelar/Salvar). Todos
 /// chamam o [PlanViewModel] e devolvem `true` quando algo foi gravado.
 
-/// "Evento": data prevista, local e orçamento total (teto). Data/hora são
-/// campos de texto `dd/mm/aaaa` + `hh:mm` (ver `parsePlanDateInput`).
+/// "Evento": data prevista, local e orçamento total (teto). Data e hora são
+/// digitadas por partes (dia / mês / ano, hora : minuto) ou escolhidas no
+/// calendário e no relógio (ver `DatePartsField`).
 Future<bool?> showEditPlanDialog(BuildContext context, PlanViewModel viewModel) {
   return showDialog<bool>(
     context: context,
@@ -250,10 +252,11 @@ class _EditPlanDialog extends StatefulWidget {
 
 class _EditPlanDialogState extends State<_EditPlanDialog> {
   late final TextEditingController _localController;
-  late final TextEditingController _dateController;
-  late final TextEditingController _timeController;
   late final TextEditingController _budgetController;
+  late DateParts _date;
+  late TimeParts _time;
   String? _dateError;
+  String? _timeError;
   String? _submitError;
 
   @override
@@ -263,29 +266,37 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
     final data = info?.dataPrevista;
     final teto = info?.orcamentoTotal;
     _localController = TextEditingController(text: info?.local ?? '');
-    _dateController = TextEditingController(text: data == null ? '' : formatPlanDateInput(data));
-    _timeController = TextEditingController(text: data == null ? '' : formatPlanTimeInput(data));
+    _date = DateParts.of(data?.toLocal());
+    _time = TimeParts.of(data?.toLocal());
     _budgetController = TextEditingController(text: teto == null ? '' : formatMoneyInput(teto));
   }
 
   @override
   void dispose() {
     _localController.dispose();
-    _dateController.dispose();
-    _timeController.dispose();
     _budgetController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     DateTime? data;
-    final dateText = _dateController.text.trim();
-    if (dateText.isNotEmpty) {
-      data = parsePlanDateInput(dateText, _timeController.text);
-      if (data == null) {
-        setState(() => _dateError = 'Use o formato dd/mm/aaaa.');
-        return;
-      }
+    String? dateError;
+    String? timeError;
+    if (!_date.isEmpty) {
+      final day = _date.date;
+      final time = _time.isEmpty ? const TimeOfDay(hour: 0, minute: 0) : _time.time;
+      if (day == null) dateError = 'Data inválida. Confira dia, mês e ano.';
+      if (time == null) timeError = 'Hora inválida.';
+      if (day != null && time != null) data = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+    } else if (!_time.isEmpty) {
+      dateError = 'Informe a data junto com a hora.';
+    }
+    if (dateError != null || timeError != null) {
+      setState(() {
+        _dateError = dateError;
+        _timeError = timeError;
+      });
+      return;
     }
 
     final budgetText = _budgetController.text;
@@ -294,6 +305,7 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
 
     setState(() {
       _dateError = null;
+      _timeError = null;
       _submitError = null;
     });
 
@@ -326,30 +338,24 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
           hint: 'Onde vai ser?',
         ),
         const SizedBox(height: 14),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: AppInput(
-                label: 'Data prevista',
-                controller: _dateController,
-                keyboardType: TextInputType.datetime,
-                hint: 'dd/mm/aaaa',
-                errorText: _dateError,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: AppInput(
-                label: 'Hora',
-                controller: _timeController,
-                keyboardType: TextInputType.datetime,
-                hint: 'hh:mm',
-              ),
-            ),
-          ],
+        DatePartsField(
+          label: 'Data prevista',
+          value: _date,
+          errorText: _dateError,
+          onChanged: (v) => setState(() {
+            _date = v;
+            _dateError = null;
+          }),
+        ),
+        const SizedBox(height: 14),
+        TimePartsField(
+          label: 'Hora (opcional)',
+          value: _time,
+          errorText: _timeError,
+          onChanged: (v) => setState(() {
+            _time = v;
+            _timeError = null;
+          }),
         ),
         const SizedBox(height: 14),
         AppInput(
@@ -357,7 +363,7 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
           controller: _budgetController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: const [MoneyInputFormatter()],
-          prefixIcon: LucideIcons.walletMinimal,
+          prefixText: 'R\$',
           hint: '0,00',
           helperText: 'Teto opcional. Vazio usa a soma das reservas',
         ),
@@ -496,6 +502,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
           controller: _valorController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: const [MoneyInputFormatter()],
+          prefixText: 'R\$',
           hint: '0,00',
         ),
         const SizedBox(height: 14),

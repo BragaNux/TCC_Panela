@@ -480,4 +480,37 @@ void main() {
       expect(vm.activeCategory, isNull);
     });
   });
+
+  group('cotas zeradas e despesa só sua', () {
+    test('porcentagem 100/0/0: só quem ficou com valor vai no payload', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      vm.setTotalValue(331);
+      vm.setDescricao('X');
+      vm.setMode(SplitMode.porcentagem);
+      vm.setPercentShare('u1', 100);
+      vm.setPercentShare('u2', 0);
+      vm.setPercentShare('u3', 0);
+      await vm.submit();
+
+      expect(fakeRepo.lastSplits!.map((s) => s.userId), ['u1']);
+      expect(fakeRepo.lastSplits!.single.shareValue, 331);
+    });
+
+    test('"Dividir com a panela" desligado: valor inteiro pra você, sem precisar fechar a divisão', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      vm.setTotalValue(80);
+      vm.setDescricao('Remédio');
+      vm.setMode(SplitMode.valorFixo);
+      vm.setFixedShare('u2', 10); // divisão que não fecha: não importa mais
+      vm.setSplitWithGroup(false);
+
+      expect(vm.canSubmit, isTrue);
+      expect(vm.restante.label, 'só você');
+      await vm.submit();
+      expect(fakeRepo.lastSplits!.map((s) => s.userId), ['u1']);
+      expect(fakeRepo.lastSplits!.single.shareValue, 80);
+    });
+  });
 }

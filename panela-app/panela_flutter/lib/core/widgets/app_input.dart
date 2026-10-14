@@ -24,6 +24,7 @@ class AppInput extends StatefulWidget {
     this.obscureText = false,
     this.keyboardType,
     this.prefixIcon,
+    this.prefixText,
     this.errorText,
     this.helperText,
     this.onChanged,
@@ -44,6 +45,10 @@ class AppInput extends StatefulWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
   final IconData? prefixIcon;
+
+  /// Texto fixo antes do valor (ex.: "R$" nos campos de dinheiro), pra ficar
+  /// claro que é um valor e em que moeda.
+  final String? prefixText;
   final String? errorText;
   final String? helperText;
   final ValueChanged<String>? onChanged;
@@ -167,6 +172,13 @@ class _AppInputState extends State<AppInput> {
                     builder: (context, c, _) => Icon(widget.prefixIcon, size: 18, color: c),
                   ),
                   const SizedBox(width: 10),
+                ],
+                if (widget.prefixText != null) ...[
+                  Text(
+                    widget.prefixText!,
+                    style: AppTypography.input.copyWith(fontWeight: FontWeight.w600).on(hasError ? colors.pagar : colors.textMuted),
+                  ),
+                  const SizedBox(width: 8),
                 ],
                 Expanded(
                   child: TextField(

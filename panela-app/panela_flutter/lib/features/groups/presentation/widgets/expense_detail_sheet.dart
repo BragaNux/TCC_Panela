@@ -98,9 +98,15 @@ class _ExpenseDetailSheet extends StatelessWidget {
             _DetailLine(icon: LucideIcons.calendar, label: 'Data', value: formatExpenseDateLong(expense.date)),
             _DetailLine(
               icon: LucideIcons.users,
-              label: 'Dividida entre',
-              value: n == 1 ? '1 pessoa' : '$n pessoas',
+              label: n <= 1 ? 'Divisão' : 'Dividida entre',
+              value: n <= 1 ? 'Sem divisão' : '$n pessoas',
             ),
+            if (expense.minhaParte != null && n > 1)
+              _DetailLine(
+                icon: LucideIcons.chartPie,
+                label: 'Sua parte',
+                value: MoneyText.format(expense.minhaParte!),
+              ),
             if (envelope != null) _DetailLine(icon: LucideIcons.clipboardList, label: 'Reserva', value: envelope),
             const SizedBox(height: 20),
             if (viewModel.canDeleteExpenses)

@@ -57,17 +57,30 @@ class ExpenseEnvelopeCard extends StatelessWidget {
             style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
           ),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final item in items)
-                _EnvelopeChip(
-                  item: item,
-                  active: item.id == selectedId,
-                  onTap: () => onSelect(item.id),
-                ),
-            ],
+          // Duas colunas que ocupam a largura toda (antes eram chips do
+          // tamanho do texto, sobrando espaço à direita); uma reserva só
+          // ocupa a linha inteira.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 8.0;
+              final columns = items.length == 1 ? 1 : 2;
+              final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final item in items)
+                    SizedBox(
+                      width: width,
+                      child: _EnvelopeTile(
+                        item: item,
+                        active: item.id == selectedId,
+                        onTap: () => onSelect(item.id),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           RevealSize(
             visible: autoPick != null && selectedId != null,
@@ -104,8 +117,11 @@ class ExpenseEnvelopeCard extends StatelessWidget {
   }
 }
 
-class _EnvelopeChip extends StatelessWidget {
-  const _EnvelopeChip({required this.item, required this.active, required this.onTap});
+/// Uma reserva: ícone da categoria, nome e "R$ 85 de R$ 100" com uma
+/// barrinha do quanto já saiu dela (em `pagar` quando passou do previsto),
+/// pra escolher sabendo como cada uma está.
+class _EnvelopeTile extends StatelessWidget {
+  const _EnvelopeTile({required this.item, required this.active, required this.onTap});
 
   final PlanItem item;
   final bool active;
@@ -115,53 +131,74 @@ class _EnvelopeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final category = planCategoryFor(item.categoria);
-    final fg = active ? colors.receber : colors.textBody;
+    final fg = active ? colors.receber : colors.text;
+    final previsto = item.valorPrevisto;
+    final realizado = item.valorRealizado;
+    final over = previsto > 0 && realizado > previsto;
+    final progress = previsto <= 0 ? 0.0 : (realizado / previsto).clamp(0.0, 1.0);
 
-    return AnimatedInkSurface(
-      color: active ? colors.receberBg : colors.surfaceAlt,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () {
-          AppHaptics.selection();
-          onTap();
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(category.icon, size: 14, color: fg),
-              const SizedBox(width: 7),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 180),
-                    child: Text(
-                      item.descricao,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.listRowTrailingLegend.copyWith(fontWeight: FontWeight.w600).on(fg),
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('previsto ', style: AppTypography.body.copyWith(fontSize: 10.5, height: 1.2, color: colors.textMuted)),
-                      MoneyText(
-                        item.valorPrevisto,
-                        size: 10.5,
-                        tone: MoneyTone.neutral,
-                        style: TextStyle(color: colors.textMuted, fontWeight: FontWeight.w600),
+    return Semantics(
+      button: true,
+      selected: active,
+      child: AnimatedInkSurface(
+        color: active ? colors.receberBg : colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(11, 10, 11, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(category.icon, size: 15, color: active ? colors.receber : colors.textBody),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        item.descricao,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.listRowTrailingLegend.copyWith(fontSize: 13, fontWeight: FontWeight.w600).on(fg),
                       ),
+                    ),
+                    if (active) ...[
+                      const SizedBox(width: 4),
+                      Icon(LucideIcons.check, size: 14, color: colors.receber),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: MoneyText.format(realizado),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: over ? colors.pagar : colors.textBody),
+                      ),
+                      TextSpan(text: ' de ${MoneyText.format(previsto)}'),
                     ],
                   ),
-                ],
-              ),
-            ],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.body.copyWith(fontSize: 11, height: 1.2, color: colors.textMuted),
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 3,
+                    backgroundColor: colors.line,
+                    color: over ? colors.pagar : colors.textMuted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

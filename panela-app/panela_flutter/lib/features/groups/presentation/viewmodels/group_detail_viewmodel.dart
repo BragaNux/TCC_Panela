@@ -243,12 +243,19 @@ class GroupDetailViewModel extends ChangeNotifier {
     return entries;
   }
 
-  /// Impacto pessoal aproximado de uma despesa para o usuário logado.
+  /// Impacto pessoal de uma despesa para o usuário logado: o que você pagou
+  /// menos a sua cota (`minhaParte`, vinda da API). Exemplo do autor: R$ 331
+  /// com 100% pra você e 0% pro outro dava "+R$ 165,50" pela aproximação
+  /// antiga; agora dá zero.
   ///
-  /// Aproximação por divisão igual (`amount / participantesCount`) — o
-  /// endpoint de listagem não devolve o detalhe dos `Splits` por membro,
-  /// só `participantesCount`. Ver nota em `group_models.dart`.
+  /// Sem `minhaParte` (API antiga), aproxima por divisão igual
+  /// (`amount / participantesCount`).
   double impactoPessoal(GroupExpense expense) {
+    final minha = expense.minhaParte;
+    if (minha != null) {
+      final pago = expense.payerId == currentUserId ? expense.amount : 0.0;
+      return pago - minha;
+    }
     if (expense.participantesCount <= 0) return 0;
     final parte = expense.amount / expense.participantesCount;
     if (expense.payerId == currentUserId) {

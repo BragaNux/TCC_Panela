@@ -170,4 +170,40 @@ void main() {
       expect(iconForExpense('Supermercado'), LucideIcons.shoppingBasket);
     });
   });
+
+  // Bug do autor: R$ 331 com 100% pra ele e 0% pro outro aparecia como
+  // "+R$ 165,50" a receber (aproximação por divisão igual).
+  group('impacto pessoal com a cota real (minhaParte)', () {
+    GroupExpense e({required String payer, double? minha, int n = 2}) => GroupExpense(
+          id: 'e1',
+          descricao: 'X',
+          amount: 331,
+          date: DateTime(2026, 10, 14),
+          payerId: payer,
+          pagadorNome: 'Alguém',
+          participantesCount: n,
+          minhaParte: minha,
+        );
+
+    test('paguei e fiquei com 100%: zero', () async {
+      final vm = await _build(_FakeGroupRepository(members: [_active]));
+      expect(vm.impactoPessoal(e(payer: 'u1', minha: 331, n: 1)), 0);
+    });
+
+    test('paguei e minha parte é 100: recebo o resto', () async {
+      final vm = await _build(_FakeGroupRepository(members: [_active]));
+      expect(vm.impactoPessoal(e(payer: 'u1', minha: 100)), 231);
+    });
+
+    test('outro pagou: devo só a minha parte; sem parte, nada', () async {
+      final vm = await _build(_FakeGroupRepository(members: [_active]));
+      expect(vm.impactoPessoal(e(payer: 'u9', minha: 31)), -31);
+      expect(vm.impactoPessoal(e(payer: 'u9', minha: 0)), 0);
+    });
+
+    test('API antiga (sem minhaParte): aproximação por divisão igual', () async {
+      final vm = await _build(_FakeGroupRepository(members: [_active]));
+      expect(vm.impactoPessoal(e(payer: 'u1')), 165.5);
+    });
+  });
 }

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/member_avatar.dart';
@@ -13,7 +14,8 @@ import '../../../../core/widgets/motion.dart';
 import '../../../groups/data/group_models.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
 
-/// Cartão "Como dividir" de `AddExpenseScreen` (1c): segmented Igual /
+/// Cartão "Como dividir" de `AddExpenseScreen` (1c): interruptor "Dividir
+/// com a panela" (desligado = despesa só sua), segmented Igual /
 /// Porcentagem / Valor fixo, `ShareBar` refletindo as cotas, e um campo por
 /// membro.
 ///
@@ -58,13 +60,23 @@ class ExpenseSplitCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          _ModeSegmented(mode: viewModel.mode, onChanged: viewModel.setMode),
-          const SizedBox(height: 14),
-          ShareBar(parts: shareParts, height: 10),
-          const SizedBox(height: 6),
-          for (var i = 0; i < viewModel.members.length; i++)
-            _shareRowFor(viewModel.members[i], i),
+          const SizedBox(height: 8),
+          _SplitToggle(value: viewModel.splitWithGroup, onChanged: viewModel.setSplitWithGroup),
+          RevealSize(
+            visible: viewModel.splitWithGroup,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                _ModeSegmented(mode: viewModel.mode, onChanged: viewModel.setMode),
+                const SizedBox(height: 14),
+                ShareBar(parts: shareParts, height: 10),
+                const SizedBox(height: 6),
+                for (var i = 0; i < viewModel.members.length; i++)
+                  _shareRowFor(viewModel.members[i], i),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -90,6 +102,72 @@ class ExpenseSplitCard extends StatelessWidget {
       case SplitMode.valorFixo:
         return _FixedShareRow(key: ValueKey(member.userId), member: member, index: index, viewModel: viewModel);
     }
+  }
+}
+
+/// "Dividir com a panela": ligado por padrão. Desligado, o texto explica o
+/// que acontece (a despesa conta no total, ninguém fica devendo).
+class _SplitToggle extends StatelessWidget {
+  const _SplitToggle({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return MergeSemantics(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () {
+          AppHaptics.selection();
+          onChanged(!value);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Dividir com a panela',
+                      style: AppTypography.body.copyWith(fontWeight: FontWeight.w500).on(colors.text),
+                    ),
+                    const SizedBox(height: 2),
+                    AnimatedSwitcher(
+                      duration: AppMotion.durationOf(context, AppMotion.fast),
+                      child: Text(
+                        value
+                            ? 'Cada um fica com a sua parte.'
+                            : 'Só você paga. Entra no total da panela, mas ninguém fica devendo.',
+                        key: ValueKey(value),
+                        style: AppTypography.listRowSub.on(colors.textMuted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Tom de tinta, não verde: ligar/desligar não é "a receber".
+              Switch(
+                value: value,
+                onChanged: (v) {
+                  AppHaptics.selection();
+                  onChanged(v);
+                },
+                thumbColor: WidgetStatePropertyAll(colors.surface),
+                trackColor: WidgetStateProperty.resolveWith(
+                  (states) => states.contains(WidgetState.selected) ? colors.text : colors.lineStrong,
+                ),
+                trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -100,7 +100,9 @@ class _ExpenseRow extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                '$payerLabel pagou · dividido entre ${expense.participantesCount}',
+                expense.participantesCount <= 1
+                    ? '$payerLabel pagou · sem divisão'
+                    : '$payerLabel pagou · dividido entre ${expense.participantesCount}',
                 style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
               ),
               if (expense.itemPlanejadoId != null) ...[

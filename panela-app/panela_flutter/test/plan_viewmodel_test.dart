@@ -6,8 +6,10 @@
 
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:panela_flutter/core/widgets/date_parts_field.dart';
 import 'package:panela_flutter/features/groups/data/group_models.dart';
 import 'package:panela_flutter/features/groups/data/group_repository.dart';
 import 'package:panela_flutter/features/planning/data/plan_models.dart';
@@ -228,14 +230,23 @@ void main() {
     });
   });
 
-  group('parsePlanDateInput', () {
-    test('aceita dd/mm/aaaa com e sem hora, rejeita data impossível', () {
-      expect(parsePlanDateInput('10/10/2026', '18:30'), DateTime(2026, 10, 10, 18, 30));
-      expect(parsePlanDateInput('1/2/2026'), DateTime(2026, 2, 1));
-      expect(parsePlanDateInput('31/02/2026'), isNull);
-      expect(parsePlanDateInput('2026-10-10'), isNull);
-      // Hora inválida é ignorada (fica meia-noite), não invalida a data.
-      expect(parsePlanDateInput('10/10/2026', '25:99'), DateTime(2026, 10, 10));
+  group('DateParts / TimeParts (data e hora do evento por partes)', () {
+    test('data completa e existente; 31/02, mês 13 e ano curto não valem', () {
+      expect(const DateParts('10', '10', '2026').date, DateTime(2026, 10, 10));
+      expect(const DateParts('1', '2', '2026').date, DateTime(2026, 2, 1));
+      expect(const DateParts('31', '02', '2026').date, isNull);
+      expect(const DateParts('10', '13', '2026').date, isNull);
+      expect(const DateParts('10', '10', '26').date, isNull);
+      expect(const DateParts.empty().isEmpty, isTrue);
+      expect(DateParts.of(DateTime(2026, 3, 7)).day, '07');
+    });
+
+    test('hora: minuto vazio vale 00; 25h não vale; meia-noite é "sem hora"', () {
+      expect(const TimeParts('18', '30').time, const TimeOfDay(hour: 18, minute: 30));
+      expect(const TimeParts('9', '').time, const TimeOfDay(hour: 9, minute: 0));
+      expect(const TimeParts('25', '00').time, isNull);
+      expect(TimeParts.of(DateTime(2026, 10, 10)).isEmpty, isTrue);
+      expect(TimeParts.of(DateTime(2026, 10, 10, 18, 5)).minute, '05');
     });
   });
 

@@ -86,6 +86,7 @@ class GroupExpense {
     required this.participantesCount,
     this.itemPlanejadoId,
     this.categoria,
+    this.minhaParte,
   });
 
   final String id;
@@ -104,6 +105,10 @@ class GroupExpense {
   /// lançadas antes de a categoria ser gravada.
   final String? categoria;
 
+  /// Sua cota nesta despesa, em reais (0 se você não entrou na divisão);
+  /// `null` com API antiga, aí o impacto volta a ser aproximado.
+  final double? minhaParte;
+
   factory GroupExpense.fromJson(Map<String, dynamic> json) => GroupExpense(
         id: json['id'] as String,
         descricao: json['descricao'] as String,
@@ -114,6 +119,7 @@ class GroupExpense {
         participantesCount: json['participantesCount'] as int? ?? 0,
         itemPlanejadoId: json['itemPlanejadoId'] as String?,
         categoria: json['categoria'] as String?,
+        minhaParte: (json['minhaParte'] as num?)?.toDouble(),
       );
 }
 

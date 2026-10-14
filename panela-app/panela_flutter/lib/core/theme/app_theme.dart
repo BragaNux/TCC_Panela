@@ -82,6 +82,19 @@ class AppTheme {
         titleTextStyle: AppTypography.listRowName.copyWith(fontSize: 16).on(colors.text),
         contentTextStyle: AppTypography.body.on(colors.textBody),
       ),
+      // Calendário e relógio do evento: fundo `surface` como os outros
+      // diálogos (o padrão do Material 3 tingia de verde pelo seed).
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+        headerForegroundColor: colors.text,
+        dividerColor: colors.line,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
