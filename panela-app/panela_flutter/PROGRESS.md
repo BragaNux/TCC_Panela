@@ -2179,3 +2179,21 @@ usabilidade". Mudanças que valem pro app inteiro:
   sua chave Pix quando houver) e o aviso diz "Lembrete copiado. Cole na
   conversa com Bruna." O Panela não tem canal de mensagem; isso fica honesto
   pro teste de usabilidade e pra banca.
+- **Aba Panelas** com o mesmo cartão de "Panelas abertas" do Início
+  (pessoas, despesas, total, "você deve"/"sobra pra você", barra de quem
+  pagou), em ABERTAS e ENCERRADAS, subtítulo que conta ("1 aberta") e
+  recarga ao voltar de uma panela. `GroupsListViewModel` busca membros,
+  despesas e saldos por panela (cada um cai pra vazio sozinho se falhar).
+- **`InkIconButton`**: um só botão de voltar/fechar/menu/sino nos headers
+  `ink`, com o "afundar" ao toque; fechar passou de 40 pra 44 de alvo. No
+  header da panela, sem o menu ⋯, o status fica à direita.
+- Toque de seleção no segmentado da divisão, chips de categoria/envelope,
+  checkboxes de amigos, switch de tema e abas da panela. Salvar despesa
+  agora confirma ("Despesa salva...", com atalho "Ver").
+- **Segmentado no escuro**: o item ativo era `surface` sobre trilha
+  `surfaceAlt` (mais escuro que a trilha, parecia afundado); agora trilha
+  afundada e item `lineStrong`, como os segmentados do sistema.
+- **Perfil sem chave Pix**: o cartão explica a consequência e a ação vira
+  o botão "Cadastrar chave Pix" (antes era um lápis ao lado do aviso).
+- Nova panela: "divisão igual entre 1" some com só você no rodapé.
+- `AuthGate` troca login ⇄ app com fade + assentar de 98,5% pra 100%.
