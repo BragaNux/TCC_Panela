@@ -1,4 +1,4 @@
-# Status: 2026-10-14 (login novo feito)
+# Status: 2026-10-14 (login novo + notificações push no ar)
 
 ## Onde parei
 Pedido do autor: "melhorar todas as páginas, animações, nível UI/UX sênior,
@@ -44,20 +44,19 @@ rodar `docker compose -f panela-app/docker-compose.dev.yml up -d`.
 Emulador: o Gboard às vezes fica flutuante (sem `viewInsets`).
 
 ## Próximo passo sugerido
-1. **Usuário**: testar o login novo (boas-vindas com o cupom cortado +
-   folha; ver PROGRESS.md "Login: boas-vindas + folha") e autorizar o
-   `git push`. O selo recusado continua em `git stash` (pode ser descartado).
-2. Notificações push (Firebase): esperando o usuário criar o projeto e pôr o
-   `google-services.json` em `panela_flutter/android/app/` (chave de serviço
-   fora do git).
-3. Alerta de orçamento ("a carne passou 20% do envelope").
-4. Servidor + APK (decisão do usuário): domínio Hostinger vence 30/11;
-   apresentações a partir de 25/11 por sorteio; entrega do TCC 20/11.
-5. TCC (via `tcc-latex`), decisões pendentes do autor: LGPD art. 33
-   (transferência internacional), citação pra n≥5, Codd, entradas ABNT sem
-   uso; Figuras 3/4; Resultados e Considerações Finais depois do teste.
-6. Prints de `imagens/telas/` estão parcialmente desatualizados (o autor
-   disse que não precisa refazer agora).
+1. **Teste de usabilidade com pessoas reais** (n≥5, Protocolo Panela, 8
+   tarefas): o principal que falta pros Resultados. Depende do item 2.
+2. **Servidor + APK** (decisão do usuário): VPS + subdomínio + compose de
+   produção, ou APK apontando pro IP do PC na mesma Wi-Fi. Domínio Hostinger
+   vence 30/11; entrega 20/11; apresentações a partir de 25/11.
+3. TCC (via `tcc-latex`): decisões do autor (LGPD art. 33, citação pra n≥5,
+   Codd, entradas ABNT sem uso), Figuras 3/4, registrar login novo + push no
+   texto, Resultados e Considerações Finais depois do teste.
+4. Prints de `imagens/telas/` desatualizados (login, Panelas, push): refazer
+   antes de virarem figuras do TCC.
+5. Alerta de orçamento ("a carne passou 20% do envelope"), opcional.
+6. Antes da entrega: rotacionar chaves (Anthropic, Firebase, JWT_SECRET);
+   descartar o `git stash` do selo recusado.
 
 ## TCC: página atual
 28 páginas, compila limpo. Única seção vazia: **Considerações Finais**.
