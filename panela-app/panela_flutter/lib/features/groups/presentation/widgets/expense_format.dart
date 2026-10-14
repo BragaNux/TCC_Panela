@@ -38,14 +38,14 @@ String formatExpenseDateHeader(DateTime date) {
   return '$weekday, ${date.day} DE $month';
 }
 
-/// Ícone de categoria por palavra-chave na descrição — o backend não
-/// devolve categoria de despesa, então a categoria é inferida
-/// (`categoryKeyForDescription`) dentro da **mesma** lista do planejamento
+/// Ícone da categoria da despesa: a salva ([categoria], despesas novas) ou,
+/// nas antigas sem categoria, a inferida pela descrição
+/// (`categoryKeyForDescription`), dentro da **mesma** lista do planejamento
 /// (HE04/HE21: uma taxonomia e um ícone por categoria no app todo). Nada
 /// casou → ícone de "Outros" ([kOtherExpenseIcon]); "Decoração" não marca
 /// mais Mercado sozinho (pós-piloto 11b).
-IconData iconForExpense(String descricao) {
-  final key = categoryKeyForDescription(descricao);
+IconData iconForExpense(String descricao, {String? categoria}) {
+  final key = categoria ?? categoryKeyForDescription(descricao);
   return key == null ? kOtherExpenseIcon : planCategoryFor(key).icon;
 }
 

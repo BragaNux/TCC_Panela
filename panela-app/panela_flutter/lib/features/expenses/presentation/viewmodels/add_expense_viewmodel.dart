@@ -14,6 +14,7 @@ import '../../data/expense_models.dart';
 import '../../data/expense_repository.dart';
 import '../../data/receipt_models.dart';
 import '../../data/receipt_repository.dart';
+import 'plan_item_match.dart';
 
 /// As 3 opções do segmented "Como dividir" (1c).
 enum SplitMode { igual, porcentagem, valorFixo }
@@ -26,6 +27,10 @@ enum RestanteTone { receber, pagar, neutral }
 /// Estado do "Ler cupom": nada, lendo (com a miniatura e "Cancelar"),
 /// leitura pronta (cartão "Lido do cupom") ou erro (com "Tentar outra foto").
 enum ReceiptScanStatus { idle, reading, done, error }
+
+/// Como a reserva foi marcada sem a pessoa tocar: palavra da descrição
+/// (sem rede) ou palpite da IA.
+enum AutoPick { description, ai }
 
 class RestanteInfo {
   const RestanteInfo({required this.label, required this.tone});
@@ -140,10 +145,85 @@ class AddExpenseViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Tocar o chip já selecionado desmarca (o vínculo é opcional).
+  /// Tocar o chip já selecionado desmarca (o vínculo é opcional). Depois de
+  /// um toque a escolha é da pessoa: a descrição não troca mais a reserva.
   void selectItem(String? itemId) {
     selectedItemId = selectedItemId == itemId ? null : itemId;
+    _itemTouched = true;
+    itemAutoPick = null;
     notifyListeners();
+  }
+
+  // ---- Reserva e categoria automáticas -------------------------------------
+
+  /// A pessoa tocou num chip de reserva.
+  bool _itemTouched = false;
+
+  /// Por que a reserva marcada está marcada sem a pessoa ter tocado (o
+  /// cartão avisa e explica como desfazer); `null` = escolha dela ou nenhuma.
+  AutoPick? itemAutoPick;
+
+  /// Palpite da IA para a descrição [_aiFor] (normalizada).
+  String? _aiCategory;
+  String? _aiFor;
+  Timer? _aiDebounce;
+
+  /// Espera a pessoa parar de digitar antes de perguntar à IA.
+  static const aiDebounce = Duration(milliseconds: 900);
+
+  static String _aiKey(String s) => s.trim().toLowerCase();
+
+  String? get _aiCategoryNow => _aiFor != null && _aiFor == _aiKey(descricao) ? _aiCategory : null;
+
+  /// A categoria destacada veio da IA (nada local reconheceu a descrição).
+  bool get categoryFromAi =>
+      chosenCategory == null && selectedItem == null && categoryKeyForDescription(descricao) == null && _aiCategoryNow != null;
+
+  /// Marca a reserva que casa com a descrição ([matchPlanItem]); se a
+  /// descrição mudou e não casa mais, desmarca o que tinha sido automático.
+  void _autoPickItem() {
+    if (_itemTouched || planItems.isEmpty) return;
+    final match = matchPlanItem(descricao, planItems);
+    if (match != null) {
+      selectedItemId = match.id;
+      itemAutoPick = AutoPick.description;
+      return;
+    }
+    if (itemAutoPick == AutoPick.ai && _aiFor == _aiKey(descricao)) return;
+    if (itemAutoPick != null) {
+      selectedItemId = null;
+      itemAutoPick = null;
+    }
+  }
+
+  /// Pergunta à IA só quando o app não resolveu sozinho: sem categoria pela
+  /// palavra-chave, ou com reservas e nenhuma casando.
+  void _scheduleAi() {
+    _aiDebounce?.cancel();
+    final key = _aiKey(descricao);
+    if (key.length < 3 || key == _aiFor) return;
+    final needsCategory = chosenCategory == null && categoryKeyForDescription(descricao) == null;
+    final needsItem = planItems.isNotEmpty && !_itemTouched && itemAutoPick != AutoPick.description;
+    if (!needsCategory && !needsItem) return;
+    _aiDebounce = Timer(aiDebounce, () => _askAi(key));
+  }
+
+  Future<void> _askAi(String key) async {
+    try {
+      final guess = await _expenseRepository.guessCategory(groupId: groupId, descricao: descricao.trim());
+      if (_disposed || _aiKey(descricao) != key) return;
+      _aiFor = key;
+      // "Outros" não ajuda a pessoa: melhor nenhum chip do que esse.
+      _aiCategory = guess.categoria == 'outros' ? null : guess.categoria;
+      final itemId = guess.itemPlanejadoId;
+      if (itemId != null && !_itemTouched && itemAutoPick != AutoPick.description && planItems.any((i) => i.id == itemId)) {
+        selectedItemId = itemId;
+        itemAutoPick = AutoPick.ai;
+      }
+      notifyListeners();
+    } catch (_) {
+      // IA fora do ar: fica valendo só o que o app reconheceu sozinho.
+    }
   }
 
   // ---- Categoria (HE04) ----------------------------------------------------
@@ -157,10 +237,11 @@ class AddExpenseViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Chip destacado: o que a pessoa escolheu; senão a categoria do envelope
-  /// vinculado (sugestão); senão a inferida da descrição.
+  /// Chip destacado (e categoria salva na despesa): o que a pessoa escolheu;
+  /// senão a da reserva vinculada; senão a da palavra-chave; senão o
+  /// palpite da IA.
   String? get activeCategory =>
-      chosenCategory ?? selectedItem?.categoria ?? categoryKeyForDescription(descricao);
+      chosenCategory ?? selectedItem?.categoria ?? categoryKeyForDescription(descricao) ?? _aiCategoryNow;
 
   // ---- Campos simples --------------------------------------------------
 
@@ -171,6 +252,8 @@ class AddExpenseViewModel extends ChangeNotifier {
 
   void setDescricao(String value) {
     descricao = value;
+    _autoPickItem();
+    _scheduleAi();
     notifyListeners();
   }
 
@@ -344,6 +427,7 @@ class AddExpenseViewModel extends ChangeNotifier {
         data: expenseDate,
         splits: _buildSplits(),
         itemPlanejadoId: selectedItemId,
+        categoria: activeCategory,
       );
       return true;
     } on ApiException catch (e) {
@@ -505,6 +589,8 @@ class AddExpenseViewModel extends ChangeNotifier {
       // A categoria acompanha a descrição: se a descrição digitada ficou, o
       // chip continua o que a pessoa tinha.
       chosenCategory = planCategoryFor(r.categoria).key;
+      _autoPickItem();
+      _scheduleAi();
     }
     _appliedTotal = totalValue;
     _appliedDescricao = descricao;
@@ -516,6 +602,7 @@ class AddExpenseViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _aiDebounce?.cancel();
     if (!(_receiptCancel?.isCompleted ?? true)) _receiptCancel!.complete();
     super.dispose();
   }

@@ -85,7 +85,7 @@ class _ExpenseRow extends StatelessWidget {
           height: 38,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-          child: Icon(iconForExpense(expense.descricao), size: 18, color: colors.textBody),
+          child: Icon(iconForExpense(expense.descricao, categoria: expense.categoria), size: 18, color: colors.textBody),
         ),
         const SizedBox(width: 12),
         Expanded(

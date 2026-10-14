@@ -109,6 +109,7 @@ class _FakeExpenseRepository extends ExpenseRepository {
     DateTime? data,
     List<ExpenseSplitInput>? splits,
     String? itemPlanejadoId,
+    String? categoria,
   }) async {
     calls++;
     if (fail) throw const ApiException('Não é possível adicionar despesas em grupo finalizado');

@@ -13,7 +13,8 @@ import 'notification_format.dart';
 /// despesa `pagarBg`+`receipt`, pagamento `receberBg`+`arrow-down-left`,
 /// encerrada `receberBg`+`party-popper`, amizade `surfaceAlt`+
 /// `user-round-check`, entrou `receberBg`+`user-plus`, desconhecido
-/// `surfaceAlt`+`bell`.
+/// `surfaceAlt`+`bell`. Alerta de orçamento: 80% neutro (`gauge`), estourado
+/// em `pagar` (`triangle-alert`).
 class _KindStyle {
   const _KindStyle(this.icon, this.background, this.foreground);
 
@@ -31,6 +32,10 @@ class _KindStyle {
         return _KindStyle(LucideIcons.arrowDownLeft, colors.receberBg, colors.receber);
       case NotificationKind.groupFinalized:
         return _KindStyle(LucideIcons.partyPopper, colors.receberBg, colors.receber);
+      case NotificationKind.budgetWarning:
+        return _KindStyle(LucideIcons.gauge, colors.surfaceAlt, colors.textBody);
+      case NotificationKind.budgetExceeded:
+        return _KindStyle(LucideIcons.triangleAlert, colors.pagarBg, colors.pagar);
       case NotificationKind.friendRequest:
       case NotificationKind.friendRequestAccepted:
         return _KindStyle(LucideIcons.userRoundCheck, colors.surfaceAlt, colors.textBody);

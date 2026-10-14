@@ -69,12 +69,12 @@ class GroupMember {
 
 /// Espelha o objeto anônimo devolvido por `GET /api/expenses/group/{id}`.
 ///
-/// Armadilha: este endpoint não devolve categoria nem o detalhe dos
+/// Armadilha: este endpoint não devolve o detalhe dos
 /// `Splits` por membro (só `participantesCount`) — não dá pra saber com
 /// exatidão a divisão de uma despesa específica sem um endpoint novo. O
 /// "impacto pessoal" mostrado na aba Despesas é uma aproximação por divisão
-/// igual (`amount / participantesCount`); a categoria do ícone é inferida
-/// por palavra-chave na descrição. Ver `PROGRESS.md`.
+/// igual (`amount / participantesCount`). A categoria vem salva nas despesas
+/// novas; nas antigas o ícone infere pela descrição. Ver `PROGRESS.md`.
 class GroupExpense {
   const GroupExpense({
     required this.id,
@@ -85,6 +85,7 @@ class GroupExpense {
     required this.pagadorNome,
     required this.participantesCount,
     this.itemPlanejadoId,
+    this.categoria,
   });
 
   final String id;
@@ -99,6 +100,10 @@ class GroupExpense {
   /// algum — o nome vem de `GroupDetailViewModel.planItemName`.
   final String? itemPlanejadoId;
 
+  /// Categoria salva (`comida`, `transporte`...); `null` nas despesas
+  /// lançadas antes de a categoria ser gravada.
+  final String? categoria;
+
   factory GroupExpense.fromJson(Map<String, dynamic> json) => GroupExpense(
         id: json['id'] as String,
         descricao: json['descricao'] as String,
@@ -108,6 +113,7 @@ class GroupExpense {
         pagadorNome: json['pagadorNome'] as String,
         participantesCount: json['participantesCount'] as int? ?? 0,
         itemPlanejadoId: json['itemPlanejadoId'] as String?,
+        categoria: json['categoria'] as String?,
       );
 }
 

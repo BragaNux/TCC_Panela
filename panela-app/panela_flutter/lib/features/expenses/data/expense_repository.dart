@@ -30,6 +30,7 @@ class ExpenseRepository {
     DateTime? data,
     List<ExpenseSplitInput>? splits,
     String? itemPlanejadoId,
+    String? categoria,
   }) async {
     final response = await _client.post('/api/expenses', {
       'groupId': groupId,
@@ -39,8 +40,17 @@ class ExpenseRepository {
       'pagadorNome': pagadorNome,
       'splits': splits?.map((s) => s.toJson()).toList(),
       'itemPlanejadoId': ?itemPlanejadoId,
+      'categoria': ?categoria,
     });
     // `Ok(new { e.Id, ... })` — o id permite desfazer um acerto (DELETE).
     return response is Map<String, dynamic> ? response['id'] as String? : null;
+  }
+
+  /// `POST /api/ai/group/{id}/categorize`: categoria e reserva pela
+  /// descrição, pela IA (quando as palavras-chave do app não reconhecem).
+  /// Lança [ApiException] com 503 quando a IA está fora.
+  Future<ExpenseCategoryGuess> guessCategory({required String groupId, required String descricao}) async {
+    final response = await _client.post('/api/ai/group/$groupId/categorize', {'descricao': descricao});
+    return ExpenseCategoryGuess.fromJson(response is Map<String, dynamic> ? response : const {});
   }
 }

@@ -75,7 +75,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
                   height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(13)),
-                  child: Icon(iconForExpense(expense.descricao), size: 20, color: colors.textBody),
+                  child: Icon(iconForExpense(expense.descricao, categoria: expense.categoria), size: 20, color: colors.textBody),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -213,6 +213,7 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
         ExpenseDescriptionCard(
           controller: _descricaoController,
           activeCategory: viewModel.activeCategory,
+          categoryFromAi: viewModel.categoryFromAi,
           onChanged: viewModel.setDescricao,
           onCategoryTap: (category) {
             viewModel.chooseCategory(category.key);
@@ -231,6 +232,7 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
           ExpenseEnvelopeCard(
             items: viewModel.planItems,
             selectedId: viewModel.selectedItemId,
+            autoPick: viewModel.itemAutoPick,
             onSelect: (itemId) {
               viewModel.selectItem(itemId);
               // Envelope escolhido com a descrição ainda vazia: preenche com

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,21 +10,26 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/presentation/widgets/plan_format.dart';
+import '../viewmodels/add_expense_viewmodel.dart';
 
 /// Cartão "Vincular a um envelope" de `AddExpenseScreen` (1c, RF03): um chip
 /// por item planejado da panela (descrição + previsto). Só é montado quando
-/// a panela tem envelopes; tocar o chip ativo desmarca.
+/// a panela tem envelopes; tocar o chip ativo desmarca. Quando a reserva foi
+/// marcada pela descrição ([autoPick]), uma linha embaixo diz isso e como
+/// desfazer, pra escolha automática nunca passar despercebida.
 class ExpenseEnvelopeCard extends StatelessWidget {
   const ExpenseEnvelopeCard({
     super.key,
     required this.items,
     required this.selectedId,
     required this.onSelect,
+    this.autoPick,
   });
 
   final List<PlanItem> items;
   final String? selectedId;
   final ValueChanged<String> onSelect;
+  final AutoPick? autoPick;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +68,35 @@ class ExpenseEnvelopeCard extends StatelessWidget {
                   onTap: () => onSelect(item.id),
                 ),
             ],
+          ),
+          RevealSize(
+            visible: autoPick != null && selectedId != null,
+            contentKey: autoPick,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(
+                      autoPick == AutoPick.ai ? LucideIcons.sparkles : LucideIcons.link,
+                      size: 13,
+                      color: autoPick == AutoPick.ai ? colors.ia : colors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      autoPick == AutoPick.ai
+                          ? 'A IA escolheu pela descrição. Toque na reserva pra desfazer.'
+                          : 'Escolhida pela descrição. Toque na reserva pra desfazer.',
+                      style: AppTypography.listRowSub.on(colors.textMuted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

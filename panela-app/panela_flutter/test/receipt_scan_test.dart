@@ -74,6 +74,7 @@ class _FakeExpenseRepository extends ExpenseRepository {
     DateTime? data,
     List<ExpenseSplitInput>? splits,
     String? itemPlanejadoId,
+    String? categoria,
   }) async {
     calls++;
     lastData = data;

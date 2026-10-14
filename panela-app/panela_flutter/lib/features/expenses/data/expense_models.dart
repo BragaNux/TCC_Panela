@@ -26,3 +26,20 @@ class ExpenseSplitInput {
         'shareValue': shareValue,
       };
 }
+
+/// Espelha `CategoriaDespesaDto` (`POST /api/ai/group/{id}/categorize`): o
+/// palpite da IA pra uma descrição que as palavras-chave não reconheceram.
+class ExpenseCategoryGuess {
+  const ExpenseCategoryGuess({this.categoria, this.itemPlanejadoId});
+
+  /// Chave de `planCategories` (`comida`, `transporte`...), ou `null`.
+  final String? categoria;
+
+  /// Reserva da panela de onde o gasto claramente sai, se houver.
+  final String? itemPlanejadoId;
+
+  factory ExpenseCategoryGuess.fromJson(Map<String, dynamic> json) => ExpenseCategoryGuess(
+        categoria: (json['categoria'] as String?)?.trim().toLowerCase(),
+        itemPlanejadoId: json['itemPlanejadoId'] as String?,
+      );
+}

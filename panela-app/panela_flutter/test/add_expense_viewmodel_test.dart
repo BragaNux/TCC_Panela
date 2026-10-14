@@ -31,7 +31,20 @@ class _FakeExpenseRepository extends ExpenseRepository {
   List<ExpenseSplitInput>? lastSplits;
   double? lastValor;
   String? lastItemPlanejadoId;
+  String? lastCategoria;
   int calls = 0;
+
+  /// Resposta da IA de categoria; `null` = IA fora (lança).
+  ExpenseCategoryGuess? guess;
+  final guessedFor = <String>[];
+
+  @override
+  Future<ExpenseCategoryGuess> guessCategory({required String groupId, required String descricao}) async {
+    guessedFor.add(descricao);
+    final g = guess;
+    if (g == null) throw ApiException('IA indisponível', statusCode: 503);
+    return g;
+  }
 
   @override
   Future<String?> createExpense({
@@ -42,11 +55,13 @@ class _FakeExpenseRepository extends ExpenseRepository {
     DateTime? data,
     List<ExpenseSplitInput>? splits,
     String? itemPlanejadoId,
+    String? categoria,
   }) async {
     calls++;
     lastValor = valor;
     lastSplits = splits;
     lastItemPlanejadoId = itemPlanejadoId;
+    lastCategoria = categoria;
     return 'exp-$calls';
   }
 }
@@ -365,6 +380,104 @@ void main() {
       expect(vm.activeCategory, 'hospedagem');
       vm.chooseCategory('hospedagem');
       expect(vm.activeCategory, 'bebida', reason: 'tocar de novo desmarca');
+    });
+  });
+
+  // Ideia do Pierre: a reserva e a categoria vêm sozinhas da descrição.
+  group('reserva e categoria automáticas', () {
+    const fuelItems = [
+      PlanItem(
+        id: 'item-comb',
+        descricao: 'Combustível da viagem',
+        categoria: 'transporte',
+        valorPrevisto: 200,
+        valorRealizado: 0,
+        despesasVinculadas: 0,
+        ordem: 0,
+      ),
+      PlanItem(
+        id: 'item-hotel',
+        descricao: 'Pousada',
+        categoria: 'hospedagem',
+        valorPrevisto: 600,
+        valorRealizado: 0,
+        despesasVinculadas: 0,
+        ordem: 1,
+      ),
+    ];
+
+    test('palavra do nome da reserva marca a reserva, e a categoria vai no submit', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo, planItems: _planItems);
+      vm.setTotalValue(80);
+      vm.setDescricao('Bebida gelada');
+      expect(vm.selectedItemId, 'item-bebida');
+      expect(vm.itemAutoPick, AutoPick.description);
+
+      await vm.submit();
+      expect(fakeRepo.lastItemPlanejadoId, 'item-bebida');
+      expect(fakeRepo.lastCategoria, 'bebida');
+    });
+
+    test('descrição que deixa de casar desmarca o que era automático', () async {
+      final vm = await _buildViewModel(planItems: _planItems);
+      vm.setDescricao('Carne');
+      expect(vm.selectedItemId, 'item-carne');
+      vm.setDescricao('Decoração');
+      expect(vm.selectedItemId, isNull);
+      expect(vm.itemAutoPick, isNull);
+    });
+
+    test('depois de tocar num chip a descrição não troca mais a reserva', () async {
+      final vm = await _buildViewModel(planItems: _planItems);
+      vm.selectItem('item-carne');
+      vm.setDescricao('Bebidas');
+      expect(vm.selectedItemId, 'item-carne');
+      expect(vm.itemAutoPick, isNull);
+    });
+
+    test('sem casar pela palavra, a IA escolhe reserva e categoria', () async {
+      final fakeRepo = _FakeExpenseRepository()
+        ..guess = const ExpenseCategoryGuess(categoria: 'transporte', itemPlanejadoId: 'item-comb');
+      final vm = await _buildViewModel(expenseRepository: fakeRepo, planItems: fuelItems);
+      vm.setDescricao('Posto Shell');
+      expect(vm.selectedItemId, isNull);
+      await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));
+
+      expect(fakeRepo.guessedFor, ['Posto Shell']);
+      expect(vm.selectedItemId, 'item-comb');
+      expect(vm.itemAutoPick, AutoPick.ai);
+      expect(vm.activeCategory, 'transporte');
+    });
+
+    test('sem reservas, só a categoria da IA (com aviso) e "outros" é ignorado', () async {
+      final fakeRepo = _FakeExpenseRepository()..guess = const ExpenseCategoryGuess(categoria: 'comida');
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      vm.setDescricao('Ifood');
+      await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));
+      expect(vm.activeCategory, 'comida');
+      expect(vm.categoryFromAi, isTrue);
+
+      // Mudou a descrição: o palpite antigo não vale mais.
+      vm.setDescricao('Ifood 2');
+      expect(vm.categoryFromAi, isFalse);
+      fakeRepo.guess = const ExpenseCategoryGuess(categoria: 'outros');
+      await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));
+      expect(vm.activeCategory, isNull);
+    });
+
+    test('palavra-chave conhecida não chama a IA; IA fora não quebra nada', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo);
+      vm.setDescricao('Uber pra volta');
+      await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));
+      expect(fakeRepo.guessedFor, isEmpty);
+      expect(vm.activeCategory, 'transporte');
+
+      vm.setDescricao('Presente');
+      await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));
+      expect(fakeRepo.guessedFor, ['Presente']);
+      expect(vm.activeCategory, isNull);
     });
   });
 }

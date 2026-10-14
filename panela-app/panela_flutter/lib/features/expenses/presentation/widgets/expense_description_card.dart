@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_haptics.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -12,10 +13,11 @@ import '../../../../core/widgets/motion.dart';
 ///
 /// Chips de categoria (HE04): a **mesma** lista e os mesmos ícones do
 /// planejamento (`planCategories` — Comida, Bebida, Mercado, Transporte,
-/// Hospedagem, Ingresso, Outros), numa linha rolável. O backend não guarda
-/// categoria de despesa, então o chip é só UI: destaca [activeCategory]
-/// (escolhida à mão → do envelope vinculado → inferida da descrição) e, com
-/// a descrição vazia, preenche com o rótulo da categoria.
+/// Hospedagem, Ingresso, Outros), numa linha rolável. Destaca
+/// [activeCategory] (escolhida à mão → da reserva vinculada → palavra-chave
+/// da descrição → palpite da IA), que vai salva na despesa; com a descrição
+/// vazia, tocar um chip preenche com o rótulo. Palpite da IA ganha uma linha
+/// dizendo isso ([categoryFromAi]).
 class ExpenseDescriptionCard extends StatelessWidget {
   const ExpenseDescriptionCard({
     super.key,
@@ -23,6 +25,7 @@ class ExpenseDescriptionCard extends StatelessWidget {
     required this.activeCategory,
     required this.onChanged,
     required this.onCategoryTap,
+    this.categoryFromAi = false,
   });
 
   final TextEditingController controller;
@@ -33,6 +36,7 @@ class ExpenseDescriptionCard extends StatelessWidget {
 
   /// Recebe a categoria tocada.
   final ValueChanged<PlanCategory> onCategoryTap;
+  final bool categoryFromAi;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +76,26 @@ class ExpenseDescriptionCard extends StatelessWidget {
           _CategoryStrip(
             activeCategory: activeCategory,
             onCategoryTap: onCategoryTap,
+          ),
+          // Depois do campo, nunca antes: inserir algo acima do TextField
+          // na mesma Column derruba o foco (ver PROGRESS, armadilhas).
+          RevealSize(
+            visible: categoryFromAi,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.sparkles, size: 13, color: colors.ia),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Categoria sugerida pela IA. Toque em outra pra trocar.',
+                      style: AppTypography.listRowSub.on(colors.textMuted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

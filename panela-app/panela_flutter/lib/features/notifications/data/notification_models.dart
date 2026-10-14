@@ -12,8 +12,15 @@ enum NotificationKind {
   /// descrição começa com "Acerto Pix" (não existe tipo próprio no backend).
   payment,
 
-  /// `group_finalized`.
+  /// `group_finalized` — com o resumo de fechamento (total, sua parte e
+  /// saldo, este em `valor`) nas notificações novas.
   groupFinalized,
+
+  /// `budget_alert` — uma reserva ou o orçamento da panela chegou a 80%.
+  budgetWarning,
+
+  /// `budget_alert` que passou de 100% ("passou do previsto").
+  budgetExceeded,
 
   /// `friend_request`.
   friendRequest,
@@ -67,6 +74,8 @@ class AppNotification {
         return isPixSettlementMessage(message) ? NotificationKind.payment : NotificationKind.newExpense;
       case 'group_finalized':
         return NotificationKind.groupFinalized;
+      case 'budget_alert':
+        return message.contains('passou do previsto') ? NotificationKind.budgetExceeded : NotificationKind.budgetWarning;
       case 'friend_request':
         return NotificationKind.friendRequest;
       case 'friend_request_accepted':
@@ -80,7 +89,8 @@ class AppNotification {
 
   /// Quanto isto mexeu no seu bolso, com sinal: negativo em [NotificationKind.newExpense]
   /// (sua parte aumentou), positivo em [NotificationKind.payment] (alguém
-  /// registrou um acerto pra você). `null` quando a API não mandou `valor`
+  /// registrou um acerto pra você); em [NotificationKind.groupFinalized], o
+  /// saldo com que você saiu da panela (positivo = a receber). `null` quando a API não mandou `valor`
   /// ou o tipo não tem leitura financeira.
   double? get impacto {
     final v = valor;
@@ -89,6 +99,7 @@ class AppNotification {
       case NotificationKind.newExpense:
         return -v;
       case NotificationKind.payment:
+      case NotificationKind.groupFinalized:
         return v;
       default:
         return null;
