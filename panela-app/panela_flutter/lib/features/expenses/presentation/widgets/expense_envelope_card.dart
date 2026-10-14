@@ -37,7 +37,7 @@ class ExpenseEnvelopeCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Vincular a um envelope',
+                  'Descontar de uma reserva',
                   style: AppTypography.listRowName.copyWith(fontSize: 13).on(colors.text),
                 ),
               ),
@@ -47,7 +47,7 @@ class ExpenseEnvelopeCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Entra no "realizado" do envelope escolhido no planejamento.',
+            'Entra no "realizado" da reserva escolhida no planejamento.',
             style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
           ),
           const SizedBox(height: 10),

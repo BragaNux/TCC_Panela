@@ -55,7 +55,7 @@ class PlanEventCard extends StatelessWidget {
             icon: LucideIcons.walletMinimal,
             label: 'Orçamento total',
             valueWidget: teto == null ? null : MoneyText(teto, size: 13.5, tone: MoneyTone.neutral),
-            placeholder: 'sem teto (usa a soma dos envelopes)',
+            placeholder: 'sem teto (usa a soma das reservas)',
           ),
         ],
       ),

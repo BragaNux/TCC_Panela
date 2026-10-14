@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/ai_sheet.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
@@ -13,9 +14,11 @@ import '../viewmodels/plan_viewmodel.dart';
 import 'plan_format.dart';
 
 /// Bloco de IA da `PlanScreen` (borda tracejada + ícone em `iaBg`, como o
-/// "Planejar com IA" da 1b): "Sugerir itens com IA" → lista de sugestões com
-/// checkbox (todas marcadas) e valor editável → "Adicionar N itens" (bulk).
-/// Com `fonte == "fallback"` mostra o aviso discreto "sugestão padrão".
+/// "Planejar com IA" da 1b). É só a porta de entrada: "Sugerir itens com IA"
+/// abre a folha [showPlanSuggestionsSheet], onde ficam o estado "pensando",
+/// a lista de sugestões (checkbox + valor editável) e o "Adicionar N itens"
+/// fixo no rodapé. Antes a lista inteira crescia dentro do cartão, no meio
+/// do planejamento (pedido do autor: "abrir num dialog, nível sênior").
 class PlanAiBlock extends StatelessWidget {
   const PlanAiBlock({
     super.key,
@@ -27,7 +30,8 @@ class PlanAiBlock extends StatelessWidget {
 
   final PlanViewModel viewModel;
 
-  /// Nulos quando a panela está finalizada (escrita bloqueada).
+  /// Nulos quando a panela está finalizada (escrita bloqueada). [onSuggest]
+  /// abre a folha (ver `PlanScreen`).
   final VoidCallback? onSuggest;
   final VoidCallback? onAccept;
 
@@ -37,8 +41,7 @@ class PlanAiBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final suggestions = viewModel.suggestions;
-    final selectedCount = viewModel.selectedSuggestionCount;
+    final pending = viewModel.suggestions?.length ?? 0;
 
     return DashedBorder(
       color: colors.lineStrong,
@@ -68,7 +71,7 @@ class PlanAiBlock extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'A IA monta os envelopes a partir do nome e da descrição da panela, e '
+                        'A IA monta as reservas a partir do nome e da descrição da panela, e '
                         'você revisa os valores antes de adicionar.',
                         style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                       ),
@@ -77,7 +80,7 @@ class PlanAiBlock extends StatelessWidget {
                 ),
               ],
             ),
-            if (suggestions == null && !viewModel.groupHasDescription) ...[
+            if (viewModel.suggestions == null && !viewModel.groupHasDescription) ...[
               // A2 do piloto: sem descrição a IA só tem o nome da panela e a
               // sugestão sai genérica. Avisa e oferece preencher, sem
               // bloquear o botão de sugerir.
@@ -126,72 +129,124 @@ class PlanAiBlock extends StatelessWidget {
                 ),
               ),
             ],
-            if (suggestions == null) ...[
-              const SizedBox(height: 12),
-              AppButton(
-                label: 'Sugerir itens com IA',
-                icon: LucideIcons.sparkles,
-                variant: AppButtonVariant.outline,
-                height: 44,
-                loading: viewModel.suggesting,
-                onPressed: onSuggest,
-              ),
-            ] else ...[
-              const SizedBox(height: 12),
-              if (viewModel.suggestionIsFallback)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(
-                    children: [
-                      Icon(LucideIcons.info, size: 13, color: colors.textMuted),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'sugestão padrão (IA indisponível)',
-                          style: AppTypography.listRowSub.on(colors.textMuted),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              for (var i = 0; i < suggestions.length; i++)
-                _SuggestionRow(
-                  key: ValueKey('suggestion-$i-${suggestions[i].descricao}'),
-                  draft: suggestions[i],
-                  onToggle: () => viewModel.toggleSuggestion(i),
-                  onValueChanged: (v) => viewModel.setSuggestionValue(i, v),
-                ),
-              const SizedBox(height: 12),
-              // HE10: o total vai no próprio botão ("Adicionar 4 itens ·
-              // R$ 1.110,00") e acompanha cada desmarcar/editar — empilhado
-              // com "Descartar" porque não cabe em 2/3 da largura.
-              AppButton(
-                label: selectedCount == 0
-                    ? 'Marque ao menos um item'
-                    : '${selectedCount == 1 ? 'Adicionar 1 item' : 'Adicionar $selectedCount itens'}'
-                        ' · ${MoneyText.format(viewModel.selectedSuggestionTotal)}',
-                icon: LucideIcons.plus,
-                height: 44,
-                loading: viewModel.saving,
-                onPressed: selectedCount == 0 ? null : onAccept,
-              ),
-              const SizedBox(height: 8),
-              AppButton(
-                label: 'Descartar sugestões',
-                variant: AppButtonVariant.outline,
-                height: 44,
-                onPressed: viewModel.saving ? null : viewModel.clearSuggestions,
-              ),
-            ],
-            if (viewModel.suggestError != null) ...[
-              const SizedBox(height: 10),
-              Text(viewModel.suggestError!, style: AppTypography.listRowSub.on(colors.pagar)),
-            ],
+            const SizedBox(height: 12),
+            AppButton(
+              // Fechou a folha sem decidir: as sugestões continuam guardadas.
+              label: pending > 0 ? 'Ver sugestões ($pending)' : 'Sugerir itens com IA',
+              icon: LucideIcons.sparkles,
+              variant: AppButtonVariant.outline,
+              height: 44,
+              onPressed: onSuggest,
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Abre a folha de sugestões e, se ainda não há sugestões, já pede à IA.
+/// [onAccept] roda depois de a folha fechar (o aviso de "N reservas
+/// adicionadas" aparece na tela, não escondido atrás da folha).
+Future<void> showPlanSuggestionsSheet(
+  BuildContext context,
+  PlanViewModel viewModel, {
+  required VoidCallback onAccept,
+}) async {
+  if (viewModel.suggestions == null && !viewModel.suggesting) viewModel.suggest();
+  final accepted = await showAiSheet<bool>(
+    context: context,
+    title: 'Sugestões para o orçamento',
+    subtitle: 'Revise, desmarque ou ajuste os valores',
+    listenable: viewModel,
+    body: (context) {
+      final suggestions = viewModel.suggestions;
+      if (viewModel.suggesting) {
+        return const AiThinking(
+          messages: [
+            'Lendo a descrição da panela…',
+            'Pensando no que costuma faltar…',
+            'Encaixando no orçamento…',
+          ],
+          lines: 4,
+        );
+      }
+      if (viewModel.suggestError != null && suggestions == null) {
+        return AiSheetError(message: viewModel.suggestError!, onRetry: viewModel.suggest);
+      }
+      if (suggestions == null) return const SizedBox(key: ValueKey('ai-empty'), height: 40);
+      final colors = context.colors;
+      return Column(
+        key: const ValueKey('ai-suggestions'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (viewModel.suggestionIsFallback)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.info, size: 13, color: colors.textMuted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Sugestão padrão (a IA está indisponível agora).',
+                      style: AppTypography.listRowSub.on(colors.textMuted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          for (var i = 0; i < suggestions.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: colors.divider),
+            _SuggestionRow(
+              key: ValueKey('suggestion-$i-${suggestions[i].descricao}'),
+              draft: suggestions[i],
+              onToggle: () => viewModel.toggleSuggestion(i),
+              onValueChanged: (v) => viewModel.setSuggestionValue(i, v),
+            ),
+          ],
+          if (viewModel.suggestError != null) ...[
+            const SizedBox(height: 10),
+            Text(viewModel.suggestError!, style: AppTypography.listRowSub.on(colors.pagar)),
+          ],
+        ],
+      );
+    },
+    footer: (context) {
+      if (viewModel.suggestions == null || viewModel.suggesting) return null;
+      final selectedCount = viewModel.selectedSuggestionCount;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // HE10: o total vai no próprio botão ("Adicionar 4 itens ·
+          // R$ 1.110,00") e acompanha cada desmarcar/editar.
+          AppButton(
+            label: selectedCount == 0
+                ? 'Marque ao menos um item'
+                : '${selectedCount == 1 ? 'Adicionar 1 item' : 'Adicionar $selectedCount itens'}'
+                    ' · ${MoneyText.format(viewModel.selectedSuggestionTotal)}',
+            icon: LucideIcons.plus,
+            height: AppSpacing.minTouchTarget + 6,
+            onPressed: selectedCount == 0 ? null : () => Navigator.of(context).pop(true),
+          ),
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: () {
+              viewModel.clearSuggestions();
+              Navigator.of(context).pop(false);
+            },
+            style: TextButton.styleFrom(
+              foregroundColor: context.colors.textMuted,
+              minimumSize: const Size(0, AppSpacing.minTouchTarget),
+            ),
+            child: const Text('Descartar sugestões'),
+          ),
+        ],
+      );
+    },
+  );
+  if (accepted == true) onAccept();
 }
 
 class _SuggestionRow extends StatelessWidget {

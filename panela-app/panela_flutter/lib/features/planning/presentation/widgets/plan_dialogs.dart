@@ -359,7 +359,7 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
           inputFormatters: const [MoneyInputFormatter()],
           prefixIcon: LucideIcons.walletMinimal,
           hint: '0,00',
-          helperText: 'Teto opcional. Vazio usa a soma dos envelopes',
+          helperText: 'Teto opcional. Vazio usa a soma das reservas',
         ),
         if (_submitError != null) ...[
           const SizedBox(height: 10),
@@ -466,7 +466,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
 
     return _DialogShell(
       icon: _isEditing ? LucideIcons.pencil : LucideIcons.plus,
-      title: _isEditing ? 'Editar envelope' : 'Novo envelope',
+      title: _isEditing ? 'Editar reserva' : 'Nova reserva',
       children: [
         AppInput(
           label: 'Descrição',
@@ -565,7 +565,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
                     Icon(LucideIcons.trash2, size: 14, color: colors.pagar),
                     const SizedBox(width: 6),
                     Text(
-                      'Excluir envelope',
+                      'Excluir reserva',
                       style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.pagar),
                     ),
                   ],

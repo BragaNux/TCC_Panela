@@ -145,7 +145,13 @@ class _PlanBody extends StatelessWidget {
           ),
           PlanAiBlock(
             viewModel: viewModel,
-            onSuggest: readOnly ? null : viewModel.suggest,
+            onSuggest: readOnly
+                ? null
+                : () => showPlanSuggestionsSheet(
+                      context,
+                      viewModel,
+                      onAccept: () => _acceptSuggestions(context, viewModel),
+                    ),
             onAccept: readOnly ? null : () => _acceptSuggestions(context, viewModel),
             onEditDescription: readOnly ? null : () => _editDescription(context, viewModel),
           ),
@@ -166,7 +172,7 @@ class _PlanBody extends StatelessWidget {
   Future<void> _editItem(BuildContext context, PlanViewModel viewModel, PlanItem? item) async {
     final saved = await showPlanItemDialog(context, viewModel, item: item);
     if (saved == true && context.mounted) {
-      _toast(context, item == null ? 'Valor reservado no envelope.' : 'Envelope atualizado.');
+      _toast(context, item == null ? 'Reserva criada.' : 'Reserva atualizada.');
     }
   }
 
@@ -183,7 +189,7 @@ class _PlanBody extends StatelessWidget {
     if (!context.mounted) return;
     _toast(
       context,
-      error ?? (count == 1 ? '1 envelope adicionado.' : '$count envelopes adicionados.'),
+      error ?? (count == 1 ? '1 reserva adicionada.' : '$count reservas adicionadas.'),
       tone: error == null ? SnackTone.success : SnackTone.error,
     );
   }

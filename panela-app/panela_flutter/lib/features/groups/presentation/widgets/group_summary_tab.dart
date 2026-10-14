@@ -175,7 +175,7 @@ class _BudgetCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Data, local, orçamento e envelopes por categoria, antes de gastar.',
+                          'Data, local, orçamento e reservas por tipo de gasto, antes de gastar.',
                           style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                         ),
                       ],
@@ -198,9 +198,9 @@ class _BudgetCard extends StatelessWidget {
     final worst = p.categoriaMaisEstourada;
     final String detail;
     if (count == 0) {
-      detail = 'Sem envelopes ainda. Toque pra adicionar';
+      detail = 'Sem reservas ainda. Toque pra adicionar';
     } else {
-      final envelopes = count == 1 ? '1 envelope' : '$count envelopes';
+      final envelopes = count == 1 ? '1 reserva' : '$count reservas';
       if (worst != null) {
         detail = '$envelopes · estourou em ${planCategoryFor(worst).label.toLowerCase()}';
       } else if (over) {

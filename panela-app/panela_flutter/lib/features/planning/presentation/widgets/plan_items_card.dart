@@ -43,7 +43,7 @@ class PlanItemsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('Envelopes', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
+              Text('Reservas', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
               const Spacer(),
               if (items.isNotEmpty) ...[
                 Text(
@@ -68,7 +68,7 @@ class PlanItemsCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(
-                'Nenhum envelope ainda. Reserve um valor à mão ou peça sugestões '
+                'Nenhuma reserva ainda. Reserve um valor à mão ou peça sugestões '
                 'pra IA no bloco logo abaixo.',
                 style: AppTypography.body.copyWith(fontSize: 12.5, color: colors.textMuted),
               ),
@@ -118,7 +118,7 @@ class _UnreservedLine extends StatelessWidget {
           const SizedBox(width: 4),
           Expanded(
             child: Text(
-              'ainda não reservado em envelopes',
+              'do orçamento ainda sem reserva',
               maxLines: 2,
               style: AppTypography.body.copyWith(fontSize: 12.5, height: 1.25, color: colors.textBody),
             ),

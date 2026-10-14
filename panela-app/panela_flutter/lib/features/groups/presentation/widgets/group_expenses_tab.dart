@@ -155,7 +155,7 @@ class _EnvelopeTag extends StatelessWidget {
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
-                    name == null ? 'envelope' : 'envelope: $name',
+                    name == null ? 'reserva' : 'reserva: $name',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.body.copyWith(fontSize: 11, height: 1.2, color: colors.textMuted),

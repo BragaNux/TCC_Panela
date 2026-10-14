@@ -114,7 +114,7 @@ void main() {
     expect(find.text('Caio Mendes'), findsOneWidget);
   });
 
-  testWidgets('Entender as contas com IA: gerar mostra o texto no card', (tester) async {
+  testWidgets('Entender as contas com IA: gerar abre a folha com o texto', (tester) async {
     final vm = GroupDetailViewModel(
       groupId: 'g1',
       currentUserId: 'u1',
@@ -129,11 +129,18 @@ void main() {
 
     await tester.tap(find.text('Gerar resumo'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
+    // O resumo abre numa folha (não mais dentro do cartão), com as ações.
     expect(tester.takeException(), isNull);
+    expect(find.text('Resumo da panela'), findsOneWidget);
     expect(find.textContaining('Alex deve R\$ 60'), findsOneWidget);
     expect(find.text('Gerar de novo'), findsOneWidget);
+    expect(find.text('Copiar'), findsOneWidget);
+    // Fechando a folha, o cartão oferece "Ver resumo".
+    await tester.tap(find.byTooltip('Fechar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ver resumo'), findsOneWidget);
   });
 
   testWidgets('Nova despesa: "600" no herói fica 600 e mostra "Pago por você"', (tester) async {
@@ -181,7 +188,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(vm.suggestions, isNull);
-    expect(find.text('ainda não reservado em envelopes'), findsOneWidget);
+    expect(find.text('do orçamento ainda sem reserva'), findsOneWidget);
     expect(find.text('Reservar valor'), findsOneWidget);
     expect(find.text('Descrever a panela'), findsOneWidget);
   });

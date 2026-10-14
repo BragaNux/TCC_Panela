@@ -48,7 +48,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isYou = expense.payerId == viewModel.currentUserId;
-    final envelope = expense.itemPlanejadoId == null ? null : (viewModel.planItemName(expense.itemPlanejadoId) ?? 'envelope');
+    final envelope = expense.itemPlanejadoId == null ? null : (viewModel.planItemName(expense.itemPlanejadoId) ?? 'reserva');
     final n = expense.participantesCount;
 
     return SafeArea(
@@ -101,7 +101,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
               label: 'Dividida entre',
               value: n == 1 ? '1 pessoa' : '$n pessoas',
             ),
-            if (envelope != null) _DetailLine(icon: LucideIcons.clipboardList, label: 'Envelope', value: envelope),
+            if (envelope != null) _DetailLine(icon: LucideIcons.clipboardList, label: 'Reserva', value: envelope),
             const SizedBox(height: 20),
             if (viewModel.canDeleteExpenses)
               ListenableBuilder(
