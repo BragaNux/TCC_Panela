@@ -54,6 +54,26 @@ public class AiController : ControllerBase
         return Ok(sugestao);
     }
 
+    /// <summary>
+    /// Categoria e reserva de uma despesa pela descrição (a Nova despesa
+    /// chama quando as palavras-chave não reconhecem). Não grava nada.
+    /// </summary>
+    [HttpPost("group/{groupId}/categorize")]
+    public async Task<ActionResult<CategoriaDespesaDto>> CategorizeExpense([FromRoute] Guid groupId, [FromBody] CategorizarDespesaDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Descricao))
+            return BadRequest(new { message = "Descrição é obrigatória" });
+        var g = await _plan.ObterGrupoAsync(groupId);
+        if (g == null) return NotFound(new { message = "Grupo não encontrado" });
+        if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro ativo desta panela" });
+
+        var r = await _ai.CategorizeExpenseAsync(groupId, dto.Descricao);
+        if (r == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "IA indisponível no momento." });
+        return Ok(r);
+    }
+
     // A API da Anthropic recusa imagens acima de ~5 MB; validar aqui evita um
     // 502 confuso. O app deve comprimir a foto antes (image_picker maxWidth/quality).
     private const long ReceiptMaxBytes = 5_000_000;

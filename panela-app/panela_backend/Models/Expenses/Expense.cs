@@ -45,6 +45,12 @@ public class Expense
     [ForeignKey(nameof(ItemPlanejadoId))]
     public ItemPlanejado? ItemPlanejado { get; set; }
 
+    // Categoria do gasto (mesmo conjunto de PlanService.CategoriasValidas).
+    // Vem do app (escolhida, inferida pela descrição ou pela IA) ou, sem
+    // isso, da reserva vinculada. Nulo nas despesas antigas.
+    [MaxLength(40)]
+    public string? Categoria { get; set; }
+
     // Relacionamentos
     public ICollection<Split> Splits { get; set; } = new List<Split>();
 }

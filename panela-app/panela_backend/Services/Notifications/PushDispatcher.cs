@@ -1,4 +1,4 @@
-using System.Globalization;
+using Panela.Api.Services.Shared;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using FirebaseAdmin;
@@ -136,6 +136,7 @@ public class PushDispatcher : BackgroundService
             "group_finalized" => "Panela encerrada",
             "friend_request" => "Pedido de amizade",
             "friend_request_accepted" => "Amizade aceita",
+            "budget_alert" => "Orçamento da panela",
             _ => "Panela",
         };
         var body = message
@@ -154,11 +155,12 @@ public class PushDispatcher : BackgroundService
             title = $"Nova despesa em {despesa.Groups["grupo"].Value}";
             body = $"{despesa.Groups["desc"].Value}, paga por {despesa.Groups["quem"].Value}.";
         }
-        if (valor is decimal v && v != 0)
+        // Só na despesa nova `valor` é a cota; no fechamento é o saldo, que
+        // já vem escrito no texto.
+        if (type == "new_expense" && valor is decimal v && v != 0)
         {
-            var reais = Math.Abs(v).ToString("N2", CultureInfo.GetCultureInfo("pt-BR"));
             if (!body.EndsWith('.')) body += ".";
-            body += $" Sua parte: R$ {reais}.";
+            body += $" Sua parte: {Formato.Reais(v)}.";
         }
         return (title, body);
     }

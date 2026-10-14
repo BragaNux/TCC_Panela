@@ -2,13 +2,15 @@ using Microsoft.EntityFrameworkCore;
 using Panela.Api.Data;
 using Panela.Api.Models.Groups;
 using Panela.Api.Services.Notifications;
+using Panela.Api.Services.Shared;
 
 namespace Panela.Api.Services.Groups;
 public class GroupService
 {
     private readonly AppDbContext _db;
     private readonly NotificationService _notifications;
-    public GroupService(AppDbContext db, NotificationService notifications){ _db = db; _notifications = notifications; }
+    private readonly CalculationService _calc;
+    public GroupService(AppDbContext db, NotificationService notifications, CalculationService calc){ _db = db; _notifications = notifications; _calc = calc; }
 
     public async Task<Group> CriarAsync(Guid creatorId, string nome, string descricao)
     {
@@ -167,10 +169,41 @@ public class GroupService
         g.FinalizadoEm = DateTime.UtcNow;
 
         await _db.SaveChangesAsync();
-        var membros = await _db.Members.Where(m => m.GroupId == groupId && m.Status == MemberStatus.Active).Select(m => m.UserId).ToListAsync();
-        foreach (var uid in membros)
+        var membros = await _db.Members.Where(m => m.GroupId == groupId && m.Status == MemberStatus.Active).ToListAsync();
+
+        // Resumo de fechamento, um por pessoa: quanto a panela custou, a parte
+        // dela e como ela sai (a receber, a pagar ou quite). Acertos Pix não
+        // são gasto (ficam fora do total e da parte), mas contam no saldo.
+        var despesas = await _db.Expenses.AsNoTracking()
+            .Where(e => e.GroupId == groupId)
+            .Include(e => e.Splits)
+            .ToListAsync();
+        var gastos = despesas.Where(e => !e.Descricao.TrimStart().StartsWith("Acerto Pix")).ToList();
+        var total = gastos.Sum(e => e.Amount);
+        var saldos = await _calc.CalcularSaldosAsync(groupId);
+
+        foreach (var m in membros)
         {
-            await _notifications.AddAsync(uid, "group_finalized", $"Grupo '{g.Nome}' foi finalizado", groupId, grupoNome: g.Nome);
+            var parte = gastos.SelectMany(e => e.Splits).Where(s => s.MemberId == m.Id).Sum(s => s.ShareValue);
+            var saldo = Math.Round(saldos.GetValueOrDefault(m.UserId), 2);
+            var situacao = saldo switch
+            {
+                > 0 => $"você tem {Formato.Reais(saldo)} a receber",
+                < 0 => $"você ainda deve {Formato.Reais(saldo)}",
+                _ => "você está quite",
+            };
+            var texto = total > 0
+                ? $"Gasto total de {Formato.Reais(total)}. Sua parte foi {Formato.Reais(parte)} e {situacao}."
+                : "Nenhuma despesa foi lançada.";
+            await _notifications.AddAsync(
+                m.UserId,
+                "group_finalized",
+                $"A panela '{g.Nome}' foi encerrada. {texto}",
+                groupId,
+                valor: saldo == 0 ? null : saldo,
+                grupoNome: g.Nome,
+                pushTitle: $"{g.Nome} foi encerrada",
+                pushBody: texto);
         }
         return g;
     }

@@ -112,6 +112,10 @@ namespace Panela.Api.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("Amount");
 
+                    b.Property<string>("Categoria")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("CreatedAt");

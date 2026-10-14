@@ -196,6 +196,63 @@ public class AiService
         return new SugestaoItensDto(itens, "ia");
     }
 
+    /// <summary>
+    /// Categoria (e reserva, se houver) de uma despesa a partir da descrição,
+    /// pra quando as palavras-chave do app não reconhecem ("Posto Shell",
+    /// "Ifood"). Só sugere: o app mostra e a pessoa pode trocar.
+    /// </summary>
+    /// <returns>null quando a IA está indisponível.</returns>
+    public async Task<CategoriaDespesaDto?> CategorizeExpenseAsync(Guid groupId, string descricao)
+    {
+        if (string.IsNullOrWhiteSpace(_apiKey)) return null;
+
+        var reservas = await _db.ItensPlanejados.AsNoTracking()
+            .Where(i => i.GroupId == groupId)
+            .OrderBy(i => i.Ordem).ThenBy(i => i.CriadoEm)
+            .Select(i => new { i.Id, i.Descricao, i.Categoria })
+            .ToListAsync();
+
+        var desc = descricao.Trim();
+        if (desc.Length > 200) desc = desc[..200];
+        var sb = new StringBuilder();
+        sb.AppendLine("Classifique um gasto lançado num app de divisão de despesas entre amigos no Brasil.");
+        sb.AppendLine($"Descrição do gasto: \"{desc.Replace("\"", "'")}\"");
+        sb.AppendLine($"Categorias possíveis: {string.Join(", ", PlanService.CategoriasValidas)}.");
+        if (reservas.Count > 0)
+        {
+            sb.AppendLine("Reservas do orçamento desta panela, numeradas:");
+            for (var i = 0; i < reservas.Count; i++)
+                sb.AppendLine($"{i + 1}. {reservas[i].Descricao} ({reservas[i].Categoria})");
+        }
+        sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown e sem texto fora dele, neste formato:");
+        sb.AppendLine("{\"categoria\":\"transporte\",\"reserva\":2}");
+        sb.AppendLine("Regras: \"categoria\" é exatamente uma das categorias; use \"outros\" se nenhuma servir. " +
+                      "\"reserva\" é o número da reserva de onde esse gasto claramente sai, ou null se nenhuma combinar com segurança (na dúvida, null).");
+
+        var raw = await TryCallClaudeAsync(sb.ToString(), _model, 60);
+        if (raw == null) return null;
+        var start = raw.IndexOf('{');
+        var end = raw.LastIndexOf('}');
+        if (start < 0 || end <= start) return new CategoriaDespesaDto(null, null);
+        try
+        {
+            using var doc = JsonDocument.Parse(raw.Substring(start, end - start + 1));
+            var cat = LerTexto(doc.RootElement, "categoria")?.Trim().ToLowerInvariant();
+            if (cat == null || !PlanService.CategoriasValidas.Contains(cat)) cat = null;
+            Guid? reservaId = null;
+            if (doc.RootElement.TryGetProperty("reserva", out var r) && r.ValueKind == JsonValueKind.Number
+                && r.TryGetInt32(out var n) && n >= 1 && n <= reservas.Count)
+            {
+                reservaId = reservas[n - 1].Id;
+            }
+            return new CategoriaDespesaDto(cat, reservaId);
+        }
+        catch (JsonException)
+        {
+            return new CategoriaDespesaDto(null, null);
+        }
+    }
+
     private static List<ItemSugeridoDto>? ParsePlanItems(string raw)
     {
         // Tolera cercas ```json ... ``` ou texto fora do objeto.

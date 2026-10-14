@@ -10,7 +10,9 @@ public class NotificationService
     private readonly PushDispatcher _push;
     public NotificationService(AppDbContext db, PushDispatcher push){ _db = db; _push = push; }
 
-    public async Task<Notification> AddAsync(Guid userId, string type, string message, Guid? groupId = null, decimal? valor = null, string? grupoNome = null)
+    /// <param name="pushTitle">Título do push no lugar do padrão por tipo (ver <see cref="PushDispatcher.Compose"/>).</param>
+    /// <param name="pushBody">Texto do push no lugar da mensagem salva.</param>
+    public async Task<Notification> AddAsync(Guid userId, string type, string message, Guid? groupId = null, decimal? valor = null, string? grupoNome = null, string? pushTitle = null, string? pushBody = null)
     {
         var n = new Notification
         {
@@ -30,6 +32,8 @@ public class NotificationService
         // Também como push nos aparelhos da pessoa (fila em segundo plano:
         // não atrasa nem derruba quem gerou a notificação).
         var (title, body) = PushDispatcher.Compose(type, message, valor);
+        title = pushTitle ?? title;
+        body = pushBody ?? body;
         var data = new Dictionary<string, string> { ["type"] = type, ["notificationId"] = n.Id.ToString() };
         if (groupId is Guid g) data["groupId"] = g.ToString();
         _push.Enqueue(new PushDispatcher.PushJob(userId, title, body, data));

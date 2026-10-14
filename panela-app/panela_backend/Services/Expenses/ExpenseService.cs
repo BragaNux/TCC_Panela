@@ -3,7 +3,9 @@ using Panela.Api.Data;
 using Panela.Api.DTOs.Expenses;
 using Panela.Api.Models.Expenses;
 using Panela.Api.Models.Groups;
+using Panela.Api.Services.Groups;
 using Panela.Api.Services.Notifications;
+using Panela.Api.Services.Shared;
 
 namespace Panela.Api.Services.Expenses;
 public class ExpenseService
@@ -15,14 +17,17 @@ public class ExpenseService
     {
         return _db.Groups.FindAsync(groupId).AsTask();
     }
-    public async Task<Expense> CriarAsync(Guid groupId, Guid payerId, string descricao, decimal valor, DateTime data, string pagadorNome, List<SplitDto>? splits, Guid? itemPlanejadoId = null)
+    public async Task<Expense> CriarAsync(Guid groupId, Guid payerId, string descricao, decimal valor, DateTime data, string pagadorNome, List<SplitDto>? splits, Guid? itemPlanejadoId = null, string? categoria = null)
     {
+        ItemPlanejado? reserva = null;
         if (itemPlanejadoId.HasValue)
         {
-            // O envelope precisa ser da mesma panela (RF03: planejado vs. realizado por item).
-            var pertence = await _db.ItensPlanejados.AnyAsync(i => i.Id == itemPlanejadoId.Value && i.GroupId == groupId);
-            if (!pertence) throw new InvalidOperationException("Item planejado não pertence a este grupo");
+            // A reserva precisa ser da mesma panela (RF03: planejado vs. realizado por item).
+            reserva = await _db.ItensPlanejados.FirstOrDefaultAsync(i => i.Id == itemPlanejadoId.Value && i.GroupId == groupId);
+            if (reserva == null) throw new InvalidOperationException("Item planejado não pertence a este grupo");
         }
+        var cat = categoria?.Trim().ToLowerInvariant();
+        if (cat == null || !PlanService.CategoriasValidas.Contains(cat)) cat = reserva?.Categoria;
         // Só membros ativos participam do rateio (convidados pendentes ainda não aceitaram).
         var membros = await _db.Members
             .Where(m => m.GroupId == groupId && m.Status == MemberStatus.Active)
@@ -38,7 +43,8 @@ public class ExpenseService
             Amount = valor,
             Date = data,
             PagadorNome = pagadorNome,
-            ItemPlanejadoId = itemPlanejadoId
+            ItemPlanejadoId = itemPlanejadoId,
+            Categoria = cat
         };
         _db.Expenses.Add(e);
         await _db.SaveChangesAsync();
@@ -86,7 +92,85 @@ public class ExpenseService
                 grupoNome: grupo?.Nome
             );
         }
+        if (grupo != null && !EhAcerto(descricao))
+            await AvisarOrcamentoAsync(grupo, reserva, valor, membros.Select(m => m.UserId).ToList());
         return e;
+    }
+
+    // Acerto registrado pelo Início ("Acerto Pix → Bruna") é pagamento entre
+    // pessoas, não gasto: não entra na conta do orçamento.
+    private static bool EhAcerto(string descricao) => descricao.TrimStart().StartsWith("Acerto Pix");
+
+    /// <summary>
+    /// Alerta de orçamento: avisa a panela inteira quando a despesa nova faz a
+    /// reserva vinculada (ou o orçamento da panela) cruzar 80% ou passar de
+    /// 100% do previsto. Só no cruzamento, então cada marco avisa uma vez; e
+    /// no máximo um aviso por despesa (o mais grave).
+    /// </summary>
+    private async Task AvisarOrcamentoAsync(Group grupo, ItemPlanejado? reserva, decimal valor, List<Guid> destinatarios)
+    {
+        var gastos = _db.Expenses.Where(x => x.GroupId == grupo.Id && !x.Descricao.StartsWith("Acerto Pix"));
+        Marco? doItem = null;
+        if (reserva != null && reserva.ValorPrevisto > 0)
+        {
+            var depois = await gastos.Where(x => x.ItemPlanejadoId == reserva.Id).SumAsync(x => (decimal?)x.Amount) ?? 0m;
+            doItem = Cruzou(depois - valor, depois, reserva.ValorPrevisto);
+        }
+
+        var plano = await _db.PlanosEvento.AsNoTracking().FirstOrDefaultAsync(p => p.GroupId == grupo.Id);
+        var teto = plano?.OrcamentoTotal
+            ?? await _db.ItensPlanejados.Where(i => i.GroupId == grupo.Id).SumAsync(i => (decimal?)i.ValorPrevisto)
+            ?? 0m;
+        Marco? daPanela = null;
+        if (teto > 0)
+        {
+            var depois = await gastos.SumAsync(x => (decimal?)x.Amount) ?? 0m;
+            daPanela = Cruzou(depois - valor, depois, teto);
+        }
+
+        string? titulo = null, mensagem = null;
+        if (daPanela is { Estourou: true } p1)
+        {
+            titulo = "Orçamento estourado";
+            mensagem = $"O orçamento da panela '{grupo.Nome}' passou do previsto: {Formato.Reais(p1.Depois)} de {Formato.Reais(teto)}.";
+        }
+        else if (doItem is { Estourou: true } i1)
+        {
+            titulo = "Reserva estourada";
+            mensagem = $"A reserva '{reserva!.Descricao}' da panela '{grupo.Nome}' passou do previsto: {Formato.Reais(i1.Depois)} de {Formato.Reais(reserva.ValorPrevisto)}.";
+        }
+        else if (daPanela is Marco p2)
+        {
+            titulo = "Orçamento quase no limite";
+            mensagem = $"O orçamento da panela '{grupo.Nome}' chegou a {p2.Percentual}%: {Formato.Reais(p2.Depois)} de {Formato.Reais(teto)}.";
+        }
+        else if (doItem is Marco i2)
+        {
+            titulo = "Reserva quase no limite";
+            mensagem = $"A reserva '{reserva!.Descricao}' da panela '{grupo.Nome}' chegou a {i2.Percentual}%: {Formato.Reais(i2.Depois)} de {Formato.Reais(reserva.ValorPrevisto)}.";
+        }
+        if (mensagem == null) return;
+
+        // No push as aspas sobram (na tela elas viram negrito).
+        var pushBody = System.Text.RegularExpressions.Regex.Replace(mensagem, "'([^']*)'", "$1");
+        // Inclui quem pagou: é ele quem acabou de estourar, e o aviso fica nas
+        // Novidades de todo mundo.
+        foreach (var uid in destinatarios)
+        {
+            await _notifications.AddAsync(uid, "budget_alert", mensagem, grupo.Id, grupoNome: grupo.Nome, pushTitle: titulo, pushBody: pushBody);
+        }
+    }
+
+    private record Marco(decimal Depois, int Percentual, bool Estourou);
+
+    // 80% e 100% são os marcos; a despesa precisa atravessar um deles.
+    private static Marco? Cruzou(decimal antes, decimal depois, decimal previsto)
+    {
+        var percentual = (int)Math.Floor(depois / previsto * 100);
+        if (antes <= previsto && depois > previsto) return new Marco(depois, percentual, true);
+        var limite = previsto * 0.8m;
+        if (antes < limite && depois >= limite && depois <= previsto) return new Marco(depois, percentual, false);
+        return null;
     }
     public Task<List<Expense>> ListarPorGrupoAsync(Guid groupId)
     {

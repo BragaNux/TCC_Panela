@@ -9,7 +9,10 @@ public record CriarDespesaDto(
     List<SplitDto>? Splits,
     // Vínculo opcional com um item do planejamento prévio (RF03).
     // Último campo e opcional: clientes que não enviam continuam funcionando.
-    Guid? ItemPlanejadoId = null
+    Guid? ItemPlanejadoId = null,
+    // Categoria do gasto (PlanService.CategoriasValidas); inválida ou nula
+    // cai na categoria da reserva vinculada, se houver.
+    string? Categoria = null
 );
 
 public record SplitDto(
