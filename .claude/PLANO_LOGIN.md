@@ -1,4 +1,4 @@
-# Plano: novo login do Panela (próxima sessão)
+# Plano: novo login do Panela (feito em 2026-10-14)
 
 Pedido do autor (2026-10-13): "pesquisa padrões de login, me surpreenda". Ele
 **recusou**: marca-d'água repetindo o logo ("dois ícones iguais"), cartão de

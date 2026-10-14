@@ -1,4 +1,4 @@
-# Status: 2026-10-13 (noite, passada de UI/UX com Opus 5.5 Max)
+# Status: 2026-10-14 (login novo feito)
 
 ## Onde parei
 Pedido do autor: "melhorar todas as páginas, animações, nível UI/UX sênior,
@@ -28,7 +28,7 @@ Antes disso, no mesmo dia: leitura de cupom por IA na Nova despesa
 (`70f6a2b`), IA de sugestões respeitando o orçamento, agente
 `tcc-apresentacao` + roteiro em `apresentacao/`.
 
-229 testes, `flutter analyze` limpo. **`main` está 7 commits à frente de
+230 testes, `flutter analyze` limpo. **`main` está 10 commits à frente de
 `origin/main`, nada pushado** (push só quando o usuário pedir).
 
 ## Última decisão importante
@@ -44,10 +44,9 @@ rodar `docker compose -f panela-app/docker-compose.dev.yml up -d`.
 Emulador: o Gboard às vezes fica flutuante (sem `viewInsets`).
 
 ## Próximo passo sugerido
-1. **Novo login** (pedido do autor, ele não gostou dos anéis nem do selo):
-   seguir `.claude/PLANO_LOGIN.md` (boas-vindas com o cupom cortado pela
-   tesoura + folha de formulário). O selo recusado está em `git stash`.
-   Depois: autorizar o `git push`.
+1. **Usuário**: testar o login novo (boas-vindas com o cupom cortado +
+   folha; ver PROGRESS.md "Login: boas-vindas + folha") e autorizar o
+   `git push`. O selo recusado continua em `git stash` (pode ser descartado).
 2. Notificações push (Firebase): esperando o usuário criar o projeto e pôr o
    `google-services.json` em `panela_flutter/android/app/` (chave de serviço
    fora do git).
