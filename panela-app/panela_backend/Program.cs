@@ -11,6 +11,7 @@ using Panela.Api.Services.Ai;
 using Panela.Api.Services.Friends;
 using Panela.Api.Services.Groups;
 using Panela.Api.Services.Notifications;
+using Panela.Api.Services.Places;
 using Panela.Api.Services.Reports;
 using Panela.Api.Services.Shared;
 using QuestPDF;
@@ -89,6 +90,16 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddSingleton<PushDispatcher>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<PushDispatcher>());
 builder.Services.AddHttpClient();
+// Busca de lugar (OpenStreetMap via Photon): identifica o app e não deixa
+// a tela esperando mais que 5 s.
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient(PlaceService.HttpClientName, c =>
+{
+    c.BaseAddress = new Uri("https://photon.komoot.io/");
+    c.Timeout = TimeSpan.FromSeconds(5);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("PanelaApp/1.0 (TCC AMF)");
+});
+builder.Services.AddScoped<PlaceService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddControllers();
