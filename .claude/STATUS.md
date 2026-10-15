@@ -59,3 +59,7 @@ Apresentação: `apresentacao/ROTEIRO.md` revisado (12 slides, 9:40, títulos
 que concluem, prints reais; slide do teste como placeholder).
 TCC de uma colega em `tcc_amigos/`, só referência: fora do git
 (`.git/info/exclude`), nunca commitar.
+**Azul de revisão:** tudo que mudou no TCC desde `f02a98c` sai em azul
+(`\novo{}`/`novobloco`, referências novas com `keywords={novo}`); removidos
+listados na página auxiliar. Antes de gerar o PDF da entrega, trocar
+`\revisaotrue` por `\revisaofalse` no preâmbulo.
