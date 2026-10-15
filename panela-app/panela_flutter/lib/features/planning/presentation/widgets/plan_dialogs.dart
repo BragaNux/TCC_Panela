@@ -12,6 +12,7 @@ import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../groups/data/group_models.dart';
 import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
+import 'place_field.dart';
 import 'plan_format.dart';
 
 /// Diálogos da `PlanScreen` (mesmo padrão de `profile_dialogs.dart`: `Dialog`
@@ -331,12 +332,7 @@ class _EditPlanDialogState extends State<_EditPlanDialog> {
       icon: LucideIcons.calendarDays,
       title: 'Evento',
       children: [
-        AppInput(
-          label: 'Local',
-          controller: _localController,
-          prefixIcon: LucideIcons.mapPin,
-          hint: 'Onde vai ser?',
-        ),
+        PlaceField(controller: _localController),
         const SizedBox(height: 14),
         DatePartsField(
           label: 'Data prevista',

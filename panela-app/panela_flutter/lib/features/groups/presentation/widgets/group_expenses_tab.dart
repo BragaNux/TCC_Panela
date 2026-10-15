@@ -119,13 +119,21 @@ class _ExpenseRow extends StatelessWidget {
           children: [
             MoneyText(expense.amount, size: 16, tone: MoneyTone.neutral),
             const SizedBox(height: 2),
-            MoneyText(
-              impacto,
-              size: 11.5,
-              tone: MoneyTone.auto,
-              signed: true,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+            // Despesa que não mexe no seu saldo (só sua, ou sem parte sua):
+            // "R$ 0,00" parecia erro; diz o que acontece.
+            if (impacto.abs() < 0.005)
+              Text(
+                'fora do acerto',
+                style: AppTypography.body.copyWith(fontSize: 11.5, fontWeight: FontWeight.w500, color: colors.textMuted),
+              )
+            else
+              MoneyText(
+                impacto,
+                size: 11.5,
+                tone: MoneyTone.auto,
+                signed: true,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
           ],
         ),
       ],
