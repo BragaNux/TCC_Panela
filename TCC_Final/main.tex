@@ -16,6 +16,8 @@
 \usepackage{setspace}
 \usepackage{changepage}
 \usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
 \usepackage[hidelinks]{hyperref}
 
@@ -428,7 +430,36 @@ Essa análise sugere uma oportunidade de investigação em torno da combinação
 \section{Método}
 % ======================================================
 
-Esta seção descreve os materiais, métodos e procedimentos adotados para transformar o problema de pesquisa em um produto tecnológico validável, com foco em clareza procedimental e reprodutibilidade. Quanto à normalização, as referências foram elaboradas conforme a NBR 6023 \parencite{abnt6023_2025} e as citações seguem a NBR 10520 \parencite{abnt10520_2023}.
+Esta seção descreve os materiais, métodos e procedimentos adotados para transformar o problema de pesquisa em um produto tecnológico validável, com foco em clareza procedimental e reprodutibilidade. Quanto à normalização, as referências foram elaboradas conforme a NBR 6023 \parencite{abnt6023_2025} e as citações seguem a NBR 10520 \parencite{abnt10520_2023}. A Figura~\ref{fig:percurso-metodologico} sintetiza o percurso metodológico, cujas etapas são detalhadas na subseção Etapas Metodológicas.
+
+\begin{figure}[H]
+  \centering
+  \caption{Percurso metodológico do trabalho}
+  \label{fig:percurso-metodologico}
+  \begin{tikzpicture}[
+      etapa/.style={draw, rounded corners=2pt, fill=black!6, align=center,
+        text width=3.05cm, minimum height=2.15cm, inner sep=3pt,
+        font=\small\setstretch{1},
+        execute at begin node={\hyphenpenalty=10000\relax}},
+      seta/.style={-{Stealth[length=2.2mm]}, thick},
+      node distance=0.75cm
+    ]
+    \node[etapa] (e1) {1. Revisão bibliográfica e análise de soluções correlatas};
+    \node[etapa, right=of e1] (e2) {2. Especificação de requisitos (MoSCoW)};
+    \node[etapa, right=of e2] (e3) {3. Modelagem da solução};
+    \node[etapa, right=of e3] (e4) {4. Migração e desenvolvimento do frontend (Flutter)};
+    \node[etapa, below=0.9cm of e4] (e5) {5. Testes funcionais};
+    \node[etapa, left=of e5] (e6) {6. Avaliação de usabilidade (tarefas e SUS)};
+    \node[etapa, left=of e6] (e7) {7. Análise dos resultados};
+    \draw[seta] (e1) -- (e2);
+    \draw[seta] (e2) -- (e3);
+    \draw[seta] (e3) -- (e4);
+    \draw[seta] (e4) -- (e5);
+    \draw[seta] (e5) -- (e6);
+    \draw[seta] (e6) -- (e7);
+  \end{tikzpicture}
+  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+\end{figure}
 
 % ------------------------------------------------------
 \subsection{Classificação da Pesquisa}
@@ -727,6 +758,19 @@ Para a conclusão do TCC, restam as seguintes etapas:
 \textbf{Decisões aprovadas pelo autor e já aplicadas (out. 2026).} (a) LGPD, art. 33: a subseção 2.8 ganhou um parágrafo sobre transferência internacional de dados (Claude Haiku/Anthropic, EUA, e Firebase Cloud Messaging/Google), registrando termo de uso e consentimento explícito como ponto a formalizar em versão de produção; o app ainda não possui esse termo, não afirmar o contrário. (b) Os cinco participantes do teste de usabilidade são justificados por \textcite{nielsenLandauer1993} e \textcite{sauroLewis2016}, mantida a ressalva de limitação para inferência quantitativa. (c) A menção a Codd na subseção de modelagem relacional agora cita \textcite{codd1970}, mantendo Sommerville. (d) As normas \texttt{abnt6023\_2025} e \texttt{abnt10520\_2023} são citadas uma vez no início do Método. Fontes novas no \texttt{referencias.bib}: \texttt{brasil2018} (Lei nº 13.709/2018), \texttt{nielsenLandauer1993} e \texttt{codd1970}. Os Resultados também passaram a descrever notificações \textit{push} via Firebase Cloud Messaging, leitura de cupom por IA, a nova tela de acesso e o termo ``reserva'' (antes ``envelope'') no planejamento, cujas telas estão integradas no aplicativo Flutter; nenhum resultado de teste com usuários foi registrado.
 
 \textbf{Atualização de 15 out. 2026.} (a) Subseção 2.8: o parágrafo do art. 33 passou a citar três serviços externos; o Photon (Komoot, Alemanha, dados do OpenStreetMap) recebe só o texto da busca de local, intermediado pela API do Panela, sem identificadores, com cache de 12 h e uso opcional. Também se registrou que o Claude Haiku é consultado sem acionamento explícito quando a descrição de uma despesa não é reconhecida pelas palavras-chave (envia só a descrição e os nomes e categorias das reservas, conforme \texttt{AiService.CategorizeExpenseAsync}). Não afirmar decisão de adequação da ANPD para a Alemanha/UE. (b) Resultados: novo parágrafo com busca de local (Photon/OpenStreetMap), alerta de orçamento (80\% e 100\%), resumo de fechamento, categoria automática e despesa individual; tabela de status ganhou a linha ``Notificações'' e teve ``Cadastro de despesas'' e ``Planejamento prévio'' atualizadas. A edição de despesas ainda não existe no app. (c) Fontes novas: \texttt{photonKomoot}, \texttt{openStreetMapSite}, \texttt{odbl} e \texttt{nominatimPolicy}. (d) Migração para Flutter concluída: todas as telas usam Flutter e o protótipo Expo/React Native fica só como referência no repositório Resultados e a camada de apresentação no Método foram ajustados para o passado; os relatórios em PDF existem no backend, mas ainda não no aplicativo. (e) Resolvido, com aprovação do autor: ``Solução tecnológica conhecida'' agora diz que a interface foi consolidada em Flutter/Dart; a lista ao fim dos Resultados passou a conter só o que falta (testes funcionais, avaliação de usabilidade, análise dos resultados, edição de despesas e PDF no app, atualização do diagrama ER e do fluxo de navegação com inclusão das telas, Considerações Finais).
+
+\textbf{Roteiro para as Considerações Finais (escrever após o teste de usabilidade).} Estrutura combinada com o autor; não redigir a seção antes de existirem resultados reais registrados no repositório e não preencher valores.
+(1) Abertura: retomar a pergunta de pesquisa (``Como o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas pode contribuir para reduzir conflitos, aumentar a transparência e melhorar a coordenação financeira em grupos?'') e explicar como o método a respondeu (desenvolvimento do artefato e avaliação com usuários).
+(2) Um parágrafo por objetivo específico, com a evidência que deverá respondê-lo:
+I. ``Implementar funcionalidades de planejamento prévio de despesas para apoiar a organização de eventos, viagens e grupos recorrentes'': o que foi entregue no app (evento, orçamento, reservas, responsáveis, sugestões por IA, busca de local, alertas de orçamento) e o desempenho na tarefa de planejamento do teste (conclusão, tempo, erros, dúvidas).
+II. ``Disponibilizar mecanismos de registro, divisão e acompanhamento de despesas compartilhadas com saldos claros entre participantes'': modos de divisão, saldos e acerto sugerido; resultados dos testes funcionais e das tarefas de registro e consulta de saldo.
+III. ``Incorporar recursos de comunicação e transparência que reduzam ruídos sociais no processo de cobrança e quitação'': notificações, chave Pix do credor, resumo de fechamento; itens de concordância sobre transparência e desconforto de cobrança e respostas abertas.
+IV. ``Integrar recurso de inteligência artificial para gerar resumos interpretativos sobre as despesas de um grupo'': resumo do grupo, leitura de cupom, categoria automática; observações dos participantes sobre a utilidade e a clareza do resumo.
+V. ``Validar o protótipo funcional por meio de testes de usabilidade e avaliação da percepção dos usuários quanto à organização, clareza e utilidade da solução'': pontuação SUS (por participante e média), taxa de conclusão, tempo por tarefa, erros e observações qualitativas, lidos com os critérios definidos no Método.
+(3) Contribuições: técnica (cálculo de saldos determinístico e auditável no backend, com a IA restrita a explicar, sugerir e classificar); para Sistemas de Informação (coordenação financeira de grupo apoiada em registro compartilhado); prática (planejamento antes do gasto, pouco presente nas soluções correlatas analisadas).
+(4) Limitações: amostra pequena e por conveniência; sessão única; mede percepção, não efeito ao longo do tempo sobre conflitos; ambiente de teste (emulador ou servidor de teste, não produção).
+(5) Trabalhos futuros: servidor MCP para registrar despesas por linguagem natural em assistentes como ChatGPT e Claude; entrada por voz; edição de despesas; relatórios em PDF no aplicativo.
+(6) Cautela: separar explicitamente o que foi observado no teste do que não pode ser afirmado (por exemplo, redução efetiva de conflitos ou generalização para outros públicos).
 
 \textbf{Regras para alterações.} Não fabricar autores, citações, dados, testes, telas ou conclusões. Ao acrescentar fonte, criar ou atualizar a entrada correspondente em \texttt{referencias.bib}. Preservar linguagem acadêmica impessoal e coerência entre problema, objetivos, método, resultados e conclusão. Após alterações, compilar com \texttt{latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex} e corrigir referências indefinidas ou conteúdo fora das margens.
 
