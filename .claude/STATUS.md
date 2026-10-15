@@ -18,13 +18,15 @@ locais (ideias do Pierre + checkpoints). Push só quando o autor pedir.
 6. `git stash` do selo recusado descartado.
 7. **Revisão do autor** (data por partes com calendário, R$ nos valores,
    reservas em largura total, despesa só sua, bug do "+R$ 165,50")
-   corrigida e validada no emulador.
+   corrigida e validada no emulador. Busca de local pelo OpenStreetMap
+   (Photon, via `GET /api/places/search`) no Evento; "fora do acerto" no
+   lugar de "R$ 0,00".
 8. **Ideias do Pierre** (escolhidas pelo autor): alerta de reserva/orçamento
    (80% e 100%) por push, categoria e reserva escolhidas pela descrição
    (IA quando as palavras-chave não reconhecem) e resumo de fechamento por
    pessoa. Tudo validado no emulador.
 
-249 testes, `flutter analyze` limpo.
+251 testes, `flutter analyze` limpo.
 
 ## Bloqueios
 Nenhum técnico. Chave da Anthropic renovada em 2026-10-14 (a antiga dava 401).
@@ -36,8 +38,8 @@ API local no banco **`panela_teste`** (cenário do teste,
 ## Pendências com o autor
 - TCC: data de "Acesso em" da LGPD na referência; citar o manual da AMF só
   com os dados reais de publicação.
-- **Busca de local tipo mapa** no Evento: explicado como seria; esperando
-  o autor escolher (OpenStreetMap grátis x Google Places pago).
+- TCC: citar o Photon/OpenStreetMap (busca de local) na parte de LGPD,
+  junto de Anthropic e Firebase (o texto digitado no "Local" sai pra eles).
 - Pierre: ideia 1 (perguntar à IA sobre a panela) não foi escolhida.
 
 ## Próximo passo sugerido
