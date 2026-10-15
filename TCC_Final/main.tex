@@ -650,7 +650,7 @@ O desenvolvimento foi organizado nas seguintes etapas encadeadas:
   \item \textbf{Revisão bibliográfica e análise de soluções correlatas:} aprofundou-se o referencial sobre aplicações móveis, colaboração digital, usabilidade, rateio de despesas e IA aplicada à interpretação de dados;
   \item \textbf{Especificação de requisitos:} organizaram-se os requisitos funcionais e não funcionais, com priorização pela técnica MoSCoW e definição do escopo do MVP;
   \item \textbf{Modelagem da solução:} construíram-se os diagramas de arquitetura, entidade-relacio\-namento e fluxo de navegação para apoiar a implementação e a discussão técnica;
-  \item \textbf{Migração e desenvolvimento do frontend:} reescrita do frontend em Flutter (nove telas do redesenho e a tela de planejamento), aproveitando a lógica de negócio já exercitada no protótipo anterior em Expo/React Native;
+  \item \textbf{Migração e desenvolvimento do frontend:} reescrita de todas as telas do frontend em Flutter, a partir das nove telas do redesenho e da tela de planejamento, aproveitando a lógica de negócio já exercitada no protótipo anterior em Expo/React Native;
   \item \textbf{Testes funcionais:} validação dos fluxos críticos do sistema, incluindo autenticação, criação de grupo, cadastro de despesa, cálculo de rateio e geração de resumo;
   \item \textbf{Avaliação de usabilidade:} aplicação de tarefas orientadas e questionário SUS com usuários representativos, registrando taxa de conclusão, tempo por tarefa, erros observados e percepção de clareza;
   \item \textbf{Análise dos resultados:} consolidação das evidências, discussão das limitações, avaliação dos objetivos e indicação de melhorias para continuidade do produto.
@@ -667,7 +667,7 @@ Como forma de enriquecer a análise técnica do TCC, foram produzidos artefatos 
 \section{Resultados e Discussão}
 % ======================================================
 
-Até o momento, o trabalho apresenta resultados parciais significativos. O backend do \textit{Panela} foi desenvolvido em ASP.NET Core com C\# e PostgreSQL, com módulos funcionais de autenticação com JWT e recuperação de senha por e-mail, gestão de grupos e membros, registro de despesas com divisão igualitária e personalizada, cálculo de saldos, simplificação de transações, sistema de amizades, notificações, geração de relatórios em PDF e integração inicial com modelo de linguagem (Claude Haiku 5.5, Anthropic, acessado por API REST) para resumo de despesas por grupo, sugestão textual de plano de evento e sugestão estruturada de itens de orçamento a partir da descrição do grupo, e o módulo de planejamento prévio (evento, orçamento por item e responsáveis) com comparação entre planejado e realizado, cujas telas estão integradas no aplicativo Flutter.
+Até o momento, o trabalho apresenta resultados parciais significativos. O backend do \textit{Panela} foi desenvolvido em ASP.NET Core com C\# e PostgreSQL, com módulos funcionais de autenticação com JWT e recuperação de senha por e-mail, gestão de grupos e membros, registro de despesas com divisão igualitária e personalizada, cálculo de saldos, simplificação de transações, sistema de amizades, notificações, geração de relatórios em PDF e integração com modelo de linguagem (Claude Haiku 5.5, Anthropic, acessado por API REST) para resumo de despesas por grupo, sugestão textual de plano de evento e sugestão estruturada de itens de orçamento a partir da descrição do grupo, e o módulo de planejamento prévio (evento, orçamento por item e responsáveis) com comparação entre planejado e realizado, cujas telas estão integradas no aplicativo Flutter.
 
 No aplicativo Flutter, as notificações geradas pelo sistema (despesa nova com a parte que cabe ao usuário, convite para grupo, entrada de membro, encerramento de grupo e pedidos de amizade) também são enviadas como notificações \textit{push} por meio do Firebase Cloud Messaging; o aparelho registra seu identificador após o login e o remove no logout. A tela de nova despesa passou a oferecer a leitura de cupom com apoio de IA: a fotografia do cupom é usada para preencher descrição, valor e itens, que o usuário revisa antes de salvar, e a imagem não é armazenada. A tela de acesso foi redesenhada, apresentando uma tela de boas-vindas com ilustração e dois caminhos (criar conta ou entrar), com o formulário exibido em uma folha que sobe da base da tela; o cadastro solicita apenas nome, e-mail e senha, e a chave Pix é informada posteriormente no perfil. No planejamento, cada item planejado é apresentado ao usuário como uma reserva, isto é, um valor separado do orçamento para um tipo de gasto, e a despesa registrada pode ser descontada de uma reserva, o que alimenta a comparação entre previsto e realizado.
 
@@ -682,19 +682,19 @@ Como entrega atual, o MVP reúne o aplicativo móvel em Flutter e o backend em A
   \caption{Situação atual dos principais módulos do MVP}
   \label{tab:situacao-mvp}
   \small
-  \begin{tabular}{p{0.30\linewidth} p{0.24\linewidth} p{0.36\linewidth}}
+  \begin{tabular}{p{0.22\linewidth} p{0.40\linewidth} p{0.28\linewidth}}
     \toprule
     \textbf{Módulo} & \textbf{Situação atual} & \textbf{Próxima etapa} \\
     \midrule
-    Autenticação e usuários & Backend funcional & Integrar e validar telas em Flutter \\
-    Grupos e participantes & Backend funcional & Ajustar fluxos móveis de criação e convite \\
+    Autenticação e usuários & Backend funcional; telas de acesso (boas-vindas, entrar e criar conta) em Flutter & Verificar o fluxo nos testes funcionais \\
+    Grupos e participantes & Backend funcional; telas em Flutter (criação, convite de amigos, aceite e finalização) & Verificar o fluxo nos testes funcionais e de usabilidade \\
     Cadastro de despesas & Backend funcional e tela de registro integrada no aplicativo Flutter (leitura de cupom, categoria automática e despesa individual) & Implementar a edição de despesas e verificar o fluxo nos testes funcionais e de usabilidade \\
-    Cálculo de saldos e rateio & Backend funcional & Validar casos de borda e exibição ao usuário \\
+    Cálculo de saldos e rateio & Backend funcional; saldo consolidado, acerto sugerido e código Pix no aplicativo & Validar casos de borda nos testes funcionais \\
     Planejamento prévio & Backend funcional (evento, orçamento por item, responsáveis, progresso planejado \textit{versus} realizado, busca de local) e telas integradas no aplicativo Flutter & Verificar o fluxo nos testes funcionais e de usabilidade \\
     Notificações & Backend funcional, com envio \textit{push}, alertas de orçamento e resumo de fechamento & Verificar o recebimento nos testes funcionais \\
     Relatórios financeiros & Backend funcional (PDF via QuestPDF) & Expor download e compartilhamento no aplicativo \\
-    Resumo com IA & Integração inicial & Refinar prompt, contexto enviado e retorno textual \\
-    Frontend móvel & Nove telas do redesenho migradas para Flutter e integradas ao backend, além da tela de planejamento & Concluir o tema escuro e o polimento visual \\
+    Resumo com IA & Integrado, com o resumo do grupo em painel próprio; IA também em orçamento, cupom e categorização & Ajustar o texto gerado conforme as observações da avaliação de usabilidade \\
+    Frontend móvel & Todas as telas em Flutter, com tema claro e escuro & Ajustes de interface conforme os resultados da avaliação de usabilidade \\
     \bottomrule
   \end{tabular}
   \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
