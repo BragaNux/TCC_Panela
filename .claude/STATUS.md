@@ -48,3 +48,14 @@ API local no banco **`panela_teste`** (cenário do teste,
 2. **Teste de usabilidade** com ~5 colegas da faculdade (depois do 1).
 3. TCC: Resultados e Considerações Finais depois do teste.
 4. Antes da entrega: rotacionar chaves (Anthropic, Firebase, JWT_SECRET).
+
+## TCC e apresentação (15/10)
+31 páginas, compila limpo. LGPD com Photon, Resumo/Abstract com o que está
+pronto, migração para Flutter como concluída, figura do percurso
+metodológico (Figura 2) e tabela de situação do MVP atualizadas. Única seção
+vazia: **Considerações Finais** (roteiro na página auxiliar: por objetivo, 3
+contribuições, limitações; escrever só depois do teste).
+Apresentação: `apresentacao/ROTEIRO.md` revisado (12 slides, 9:40, títulos
+que concluem, prints reais; slide do teste como placeholder).
+TCC de uma colega em `tcc_amigos/`, só referência: fora do git
+(`.git/info/exclude`), nunca commitar.
