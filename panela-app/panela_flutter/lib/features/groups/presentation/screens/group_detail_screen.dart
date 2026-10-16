@@ -113,9 +113,10 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
           ),
         ),
       ),
-      bottomNavigationBar: _BottomActionBar(
-        onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome),
-      ),
+      // Encerrada não aceita despesa nova (o backend recusa): sem a barra.
+      bottomNavigationBar: group.finalizado
+          ? null
+          : _BottomActionBar(onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome)),
     );
   }
 

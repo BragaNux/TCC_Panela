@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/network/api_client.dart';
 import 'group_models.dart';
 
@@ -69,6 +71,18 @@ class GroupRepository {
     final data = await _client.get('/api/expenses/group/$groupId') as List<dynamic>;
     return data.map((e) => GroupExpense.fromJson(e as Map<String, dynamic>)).toList();
   }
+
+  /// `PUT /api/groups/{id}/finalize`: encerra a panela. Só quem criou
+  /// (403 pros outros) e só com ao menos uma despesa (400). Todos os membros
+  /// recebem o resumo de fechamento (Novidades + push).
+  Future<Group> finalizeGroup(String groupId) async {
+    final data = await _client.put('/api/groups/$groupId/finalize') as Map<String, dynamic>;
+    return Group.fromJson(data);
+  }
+
+  /// `GET /api/reports/group/{id}/pdf`: o relatório da panela (parcial se
+  /// aberta, final se encerrada). Só membros (403).
+  Future<Uint8List> downloadReport(String groupId) => _client.getBytes('/api/reports/group/$groupId/pdf');
 
   /// `DELETE /api/expenses/{id}` — 204; 400 ("Não foi possível remover a
   /// despesa") se a despesa não existe ou a panela está finalizada. Não há

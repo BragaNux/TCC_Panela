@@ -263,4 +263,68 @@ class GroupDetailViewModel extends ChangeNotifier {
     }
     return -parte;
   }
+
+  // ---- Encerrar a panela e relatório -------------------------------------
+
+  /// Só quem criou encerra (o backend devolve 403 pros outros).
+  bool get isCreator => group?.creatorId == currentUserId;
+
+  bool get isFinalized => group?.finalizado ?? false;
+
+  /// Nome de quem criou ("Bruna Lima"), pra explicar por que o botão não
+  /// aparece pros outros.
+  String get creatorName {
+    final id = group?.creatorId;
+    if (id == null) return '';
+    for (final m in members) {
+      if (m.userId == id) return m.nome;
+    }
+    return 'quem criou';
+  }
+
+  /// Despesa de verdade: acerto Pix é pagamento entre pessoas e não conta
+  /// (mesma regra do backend pra deixar encerrar).
+  bool get hasRealExpenses => expenses.any((e) => !e.descricao.trimLeft().startsWith('Acerto Pix'));
+
+  /// Gasto de verdade (sem acertos Pix), como no relatório em PDF.
+  double get gastoTotal =>
+      sumExpenses(expenses.where((e) => !e.descricao.trimLeft().startsWith('Acerto Pix')));
+
+  bool finalizing = false;
+
+  /// Encerra e recarrega (o cartão de fechamento aparece no topo do Resumo).
+  /// Devolve `null` se deu certo ou a mensagem de erro.
+  Future<String?> finalize() async {
+    if (finalizing) return null;
+    finalizing = true;
+    notifyListeners();
+    String? error;
+    try {
+      await _repository.finalizeGroup(groupId);
+      await load(silent: true);
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Não foi possível encerrar a panela. Tente de novo.';
+    } finally {
+      finalizing = false;
+      if (!_disposed) notifyListeners();
+    }
+    return error;
+  }
+
+  bool downloadingReport = false;
+
+  /// Baixa o PDF do relatório (o backend monta na hora, com o resumo de IA;
+  /// leva uns segundos). Lança [ApiException] em erro.
+  Future<Uint8List> downloadReport() async {
+    downloadingReport = true;
+    notifyListeners();
+    try {
+      return await _repository.downloadReport(groupId);
+    } finally {
+      downloadingReport = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
 }

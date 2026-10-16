@@ -16,10 +16,13 @@ import '../../../planning/presentation/widgets/plan_progress_bar.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 import 'group_ai_summary_card.dart';
+import 'group_closing.dart';
 
 /// Aba "Resumo" de `GroupDetailScreen` (1b): orçamento (RF03), quem pagou o
 /// quê, acerto sugerido e os dois blocos de IA — "Entender as contas com IA"
-/// (resumo, RF07) e "Planejar com IA" (abre a `PlanScreen`, RF03).
+/// (resumo, RF07) e "Planejar com IA" (abre a `PlanScreen`, RF03). Fechamento:
+/// encerrada, o cartão "Panela encerrada" abre a aba (com o relatório final);
+/// aberta, "Fechar a panela" fica no fim (relatório parcial e encerrar).
 class GroupSummaryTab extends StatelessWidget {
   const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenPlan, required this.onPlanWithAi});
 
@@ -42,6 +45,7 @@ class GroupSummaryTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: staggered(gap: 12, [
+        if (viewModel.isFinalized) GroupClosedCard(viewModel: viewModel),
         _BudgetCard(plan: viewModel.plan, onTap: onOpenPlan),
         AppCard(
           child: Column(
@@ -73,56 +77,60 @@ class GroupSummaryTab extends StatelessWidget {
         ),
         AppCard(child: _SuggestedSettlementSection(viewModel: viewModel)),
         GroupAiSummaryCard(viewModel: viewModel),
-        DashedBorder(
-          color: colors.lineStrong,
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            child: InkWell(
+        // Encerrada, o planejamento só pode ser lido: o card do orçamento
+        // continua levando até ele, mas "Planejar com IA" não faz sentido.
+        if (!viewModel.isFinalized)
+          DashedBorder(
+            color: colors.lineStrong,
+            child: Material(
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadius.card),
-              onTap: onPlanWithAi,
-              child: Padding(
-                padding: const EdgeInsets.all(15),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: colors.iaBg, borderRadius: BorderRadius.circular(11)),
-                      child: Icon(LucideIcons.sparkles, size: 17, color: colors.ia),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Planejar com IA',
-                            style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
-                          ),
-                          const SizedBox(height: 2),
-                          // Texto neutro (A2 do piloto): o antigo prometia
-                          // "quantas carnes…" em qualquer panela, inclusive
-                          // viagem e aniversário.
-                          Text(
-                            'Sugira itens e valores para o orçamento a partir da descrição da panela.',
-                            style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
-                          ),
-                        ],
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                onTap: onPlanWithAi,
+                child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: colors.iaBg, borderRadius: BorderRadius.circular(11)),
+                        child: Icon(LucideIcons.sparkles, size: 17, color: colors.ia),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Icon(LucideIcons.chevronRight, size: 17, color: colors.textMuted),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Planejar com IA',
+                              style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+                            ),
+                            const SizedBox(height: 2),
+                            // Texto neutro (A2 do piloto): o antigo prometia
+                            // "quantas carnes…" em qualquer panela, inclusive
+                            // viagem e aniversário.
+                            Text(
+                              'Sugira itens e valores para o orçamento a partir da descrição da panela.',
+                              style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Icon(LucideIcons.chevronRight, size: 17, color: colors.textMuted),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+        if (!viewModel.isFinalized) GroupCloseSection(viewModel: viewModel),
       ]),
     );
   }
@@ -362,7 +370,9 @@ class _SuggestedSettlementSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'O mínimo de transferências para zerar a panela, sem esperar finalizar.',
+          viewModel.isFinalized
+              ? 'O que ainda falta acertar entre vocês.'
+              : 'O mínimo de transferências para zerar a panela, sem esperar encerrar.',
           style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
         ),
         if (transactions.isEmpty)

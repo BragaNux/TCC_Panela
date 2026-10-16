@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -44,6 +45,26 @@ class ApiClient {
   Future<dynamic> put(String path, [Map<String, dynamic>? body]) => _send('PUT', path, body);
 
   Future<dynamic> delete(String path) => _send('DELETE', path);
+
+  /// GET de arquivo (ex.: o PDF do relatório): devolve os bytes crus. Erro
+  /// vira [ApiException] com a mensagem do backend, como nos outros métodos.
+  Future<Uint8List> getBytes(String path) async {
+    final session = await _tokenStorage.read();
+    final headers = {if (session != null) 'Authorization': 'Bearer ${session.token}'};
+    http.Response response;
+    try {
+      response = await _client.get(_uri(path), headers: headers);
+    } catch (_) {
+      throw const ApiException('Não foi possível conectar ao servidor. Verifique sua conexão.');
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300) return response.bodyBytes;
+    String? message;
+    try {
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is Map<String, dynamic>) message = decoded['message'] as String?;
+    } catch (_) {}
+    throw ApiException(message ?? 'Erro inesperado (${response.statusCode})', statusCode: response.statusCode);
+  }
 
   Future<dynamic> _send(String method, String path, [Map<String, dynamic>? body]) async {
     final session = await _tokenStorage.read();
