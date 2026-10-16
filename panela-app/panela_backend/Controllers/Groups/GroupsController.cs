@@ -121,9 +121,19 @@ public class GroupsController : ControllerBase
         return Ok(new { message = "Convite recusado" });
     }
 
+    /// <summary>
+    /// Encerra a panela: só quem criou, e só com ao menos uma despesa. Antes
+    /// qualquer usuário logado que soubesse o id encerrava a panela de outros.
+    /// </summary>
     [HttpPut("{id}/finalize")]
     public async Task<ActionResult<GrupoDto>> Finalizar([FromRoute] Guid id)
     {
+        var atual = await _groups.ObterAsync(id);
+        if (atual == null) return NotFound(new { message = "Panela não encontrada" });
+        if (atual.CreatorId != UserId)
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Só quem criou a panela pode encerrá-la." });
+        if (!atual.Finalizado && !await _groups.TemDespesasAsync(id))
+            return BadRequest(new { message = "Lance ao menos uma despesa antes de encerrar a panela." });
         var g = await _groups.FinalizarAsync(id);
         if (g == null) return NotFound();
         return Ok(new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm));
@@ -132,6 +142,8 @@ public class GroupsController : ControllerBase
     [HttpGet("{id}/pdf")]
     public async Task<ActionResult> GerarPdf([FromRoute] Guid id)
     {
+        if (!await _groups.EhMembroAtivoAsync(id, UserId))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
         var pdf = HttpContext.RequestServices.GetRequiredService<PdfService>();
         var bytes = await pdf.GerarRelatorioGrupoAsync(id);
         return File(bytes, "application/pdf", $"relatorio-grupo-{id}.pdf");

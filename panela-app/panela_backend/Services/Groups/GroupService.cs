@@ -159,6 +159,13 @@ public class GroupService
         return true;
     }
 
+    public Task<bool> EhMembroAtivoAsync(Guid groupId, Guid userId)
+        => _db.Members.AnyAsync(m => m.GroupId == groupId && m.UserId == userId && m.Status == MemberStatus.Active);
+
+    /// <summary>Despesas de verdade (acertos Pix não contam) — encerrar exige ao menos uma.</summary>
+    public Task<bool> TemDespesasAsync(Guid groupId)
+        => _db.Expenses.AnyAsync(e => e.GroupId == groupId && !e.Descricao.StartsWith("Acerto Pix"));
+
     public async Task<Group?> FinalizarAsync(Guid groupId)
     {
         var g = await _db.Groups.FindAsync(groupId);

@@ -1,16 +1,32 @@
 using System.Globalization;
-using QuestPDF.Fluent;
-using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
+using Regex = System.Text.RegularExpressions.Regex;
+using RegexOptions = System.Text.RegularExpressions.RegexOptions;
 using Microsoft.EntityFrameworkCore;
 using Panela.Api.Data;
 using Panela.Api.Models.Expenses;
 using Panela.Api.Models.Groups;
 using Panela.Api.Services.Ai;
 using Panela.Api.Services.Shared;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 
 namespace Panela.Api.Services.Reports;
 
+/// <summary>
+/// Relatório da panela em PDF (A4), compartilhável pelo app. Parcial
+/// enquanto a panela está aberta; final depois de encerrada.
+///
+/// Ordem pensada pra quem recebe o arquivo no WhatsApp: primeiro o que
+/// fazer (quanto gastaram e quem paga quem, com a chave Pix), depois o
+/// porquê (quem pagou e quanto consumiu, para onde foi o dinheiro, o
+/// planejado vs. realizado) e, no fim, a lista de despesas para conferir.
+/// Acertos via Pix ("Acerto Pix → Bruna") são pagamento entre pessoas, não
+/// gasto: ficam fora dos totais e aparecem numa lista própria.
+///
+/// Cores e regras do redesenho do app: verde só para "a receber" e marca,
+/// vermelho-terra para "a pagar", barras neutras, roxo só no bloco de IA.
+/// </summary>
 public class PdfService
 {
     private readonly AppDbContext _db;
@@ -27,465 +43,553 @@ public class PdfService
 
     public async Task<byte[]> GerarRelatorioGrupoAsync(Guid groupId)
     {
-        var grupo = await _db.Groups
+        var grupo = await _db.Groups.AsNoTracking()
             .Include(g => g.Creator)
             .Include(g => g.Members.Where(m => m.Status == MemberStatus.Active))
             .ThenInclude(m => m.User)
             .Include(g => g.Expenses)
-            .ThenInclude(e => e.Payer)
-            .Include(g => g.Expenses)
             .ThenInclude(e => e.Splits)
             .ThenInclude(s => s.Member)
-            .FirstOrDefaultAsync(g => g.Id == groupId);
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(g => g.Id == groupId)
+            ?? throw new InvalidOperationException("Grupo não encontrado");
 
-        if (grupo == null)
-            throw new Exception("Grupo não encontrado");
+        var plano = await _db.PlanosEvento.AsNoTracking().FirstOrDefaultAsync(p => p.GroupId == groupId);
+        var reservas = await _db.ItensPlanejados.AsNoTracking()
+            .Where(i => i.GroupId == groupId)
+            .OrderBy(i => i.Ordem).ThenBy(i => i.CriadoEm)
+            .ToListAsync();
+        var resumo = await _calculationService.ObterResumoFinanceiroAsync(groupId);
 
-        var resumoFinanceiro = await _calculationService.ObterResumoFinanceiroAsync(groupId);
+        string ia;
+        try { ia = PdfFormat.SanitizeAiText(await _aiService.SummarizeGroupAsync(groupId)); }
+        catch { ia = string.Empty; }
+        // Mensagem de erro da IA ("Erro na chamada da IA...") não vai pro relatório.
+        if (ia.StartsWith("Erro", StringComparison.OrdinalIgnoreCase) || ia.StartsWith("Não foi possível")) ia = string.Empty;
 
-        string aiSummary;
-        try { aiSummary = PdfFormat.SanitizeAiText(await _aiService.SummarizeGroupAsync(groupId)); }
-        catch { aiSummary = string.Empty; }
-
-        var document = CreateGroupReportDocument(grupo, resumoFinanceiro, aiSummary);
-        return document.GeneratePdf();
-    }
-
-    private IDocument CreateGroupReportDocument(Group grupo, ResumoFinanceiroDto resumo, string aiSummary)
-    {
-        var totalGasto = grupo.Expenses?.Sum(e => e.Amount) ?? 0;
-        var numMembros = grupo.Members?.Count ?? 1;
-        var numDespesas = grupo.Expenses?.Count ?? 0;
-        var mediaPorPessoa = numMembros > 0 ? totalGasto / numMembros : 0;
-
-        return Document.Create(container =>
-        {
-            container.Page(page =>
-            {
-                page.Size(PageSizes.A4);
-                page.Margin(32);
-                page.PageColor(Brand.White);
-                page.DefaultTextStyle(x => x.FontSize(10.5f).FontColor(Brand.TextPrimary));
-
-                page.Header().Element(header => header.GroupHeader(grupo));
-
-                page.Content().PaddingTop(20).Column(column =>
-                {
-                    column.Spacing(20);
-
-                    column.Item().Element(e => e.HeroStrip(totalGasto, numMembros, numDespesas, mediaPorPessoa));
-
-                    if (!string.IsNullOrWhiteSpace(aiSummary))
-                        column.Item().Element(e => e.AiSummaryBubble(aiSummary));
-
-                    if (grupo.Expenses?.Any() == true)
-                    {
-                        column.Item().Column(col =>
-                        {
-                            col.Item().SectionTitle("Quem Gastou Mais");
-                            col.Item().PaddingTop(10).Element(e => e.SpendingBarChart(grupo));
-                        });
-                    }
-
-                    column.Item().Column(col =>
-                    {
-                        col.Item().SectionTitle("Informações do Grupo");
-                        col.Item().PaddingTop(8).GroupInfo(grupo);
-                    });
-
-                    column.Item().Column(col =>
-                    {
-                        col.Item().SectionTitle("Membros e Saldos");
-                        col.Item().PaddingTop(8).MembersList(grupo, resumo);
-                    });
-
-                    if (grupo.Expenses?.Any() == true)
-                    {
-                        column.Item().Column(col =>
-                        {
-                            col.Item().SectionTitle("Despesas Registradas");
-                            col.Item().PaddingTop(8).ExpensesTable(grupo.Expenses);
-                        });
-                    }
-
-                    if (resumo.TransacoesSimplificadas?.Any() == true)
-                    {
-                        column.Item().Column(col =>
-                        {
-                            col.Item().SectionTitle("Como Acertar as Contas");
-                            col.Item().PaddingTop(12).Element(e => e.TransactionsTimeline(resumo.TransacoesSimplificadas));
-                        });
-                    }
-                });
-
-                page.Footer().Element(footer => footer.ReportFooter());
-            });
-        });
+        var dados = RelatorioDados.Montar(grupo, plano, reservas, resumo, ia);
+        return Document.Create(c => Relatorio.Compor(c, dados)).GeneratePdf();
     }
 }
 
-/// Paleta de cores e tipografia padronizadas usadas em todos os relatórios PDF do Panela.
+/// <summary>Tudo que o relatório mostra, já calculado (o layout só desenha).</summary>
+public sealed class RelatorioDados
+{
+    public required Group Grupo { get; init; }
+    public required List<Expense> Gastos { get; init; }
+    /// <summary>Categoria de cada gasto: a salva, a da reserva ou a da descrição.</summary>
+    public required Dictionary<Guid, string> Categorias { get; init; }
+    public required List<Expense> Acertos { get; init; }
+    public required decimal Total { get; init; }
+    public required int Pessoas { get; init; }
+    public required List<LinhaMembro> Membros { get; init; }
+    public required List<TransacaoSimplificadaDto> Transferencias { get; init; }
+    public required Dictionary<Guid, string?> ChavesPix { get; init; }
+    public required List<(string Categoria, decimal Valor)> PorCategoria { get; init; }
+    public decimal? Orcamento { get; init; }
+    public required List<(ItemPlanejado Item, decimal Realizado)> Reservas { get; init; }
+    public string? Local { get; init; }
+    public DateTime? DataPrevista { get; init; }
+    public required string ResumoIa { get; init; }
+    public required DateTime GeradoEm { get; init; }
+
+    public record LinhaMembro(string Nome, decimal Pagou, decimal Parte, decimal Saldo);
+
+    public static RelatorioDados Montar(Group g, PlanoEvento? plano, List<ItemPlanejado> reservas, ResumoFinanceiroDto resumo, string ia)
+    {
+        var despesas = g.Expenses.ToList();
+        var acertos = despesas.Where(EhAcerto).OrderBy(e => e.Date).ToList();
+        var gastos = despesas.Where(e => !EhAcerto(e)).OrderBy(e => e.Date).ToList();
+        var membros = g.Members.ToList();
+
+        var linhas = membros.Select(m => new LinhaMembro(
+                m.User?.Nome ?? "Sem nome",
+                gastos.Where(e => e.PayerId == m.UserId).Sum(e => e.Amount),
+                gastos.SelectMany(e => e.Splits).Where(s => s.MemberId == m.Id).Sum(s => s.ShareValue),
+                Math.Round(resumo.Saldos.TryGetValue(m.UserId, out var s) ? s.Saldo : 0, 2)))
+            .OrderByDescending(l => l.Saldo)
+            .ToList();
+
+        var categoriaReserva = reservas.ToDictionary(r => r.Id, r => r.Categoria);
+        string CategoriaDe(Expense e) => e.Categoria
+            ?? (e.ItemPlanejadoId is Guid id && categoriaReserva.TryGetValue(id, out var c) ? c : null)
+            ?? CategoriaInferida.Da(e.Descricao)
+            ?? "outros";
+        var categorias = gastos.ToDictionary(e => e.Id, CategoriaDe);
+        var porCategoria = gastos
+            .GroupBy(e => categorias[e.Id])
+            .Select(gr => (Categoria: gr.Key, Valor: gr.Sum(e => e.Amount)))
+            .OrderByDescending(x => x.Valor)
+            .ToList();
+
+        var realizadoPorReserva = gastos.Where(e => e.ItemPlanejadoId != null)
+            .GroupBy(e => e.ItemPlanejadoId!.Value)
+            .ToDictionary(gr => gr.Key, gr => gr.Sum(e => e.Amount));
+
+        var orcamento = plano?.OrcamentoTotal ?? (reservas.Count > 0 ? reservas.Sum(r => r.ValorPrevisto) : null);
+
+        return new RelatorioDados
+        {
+            Grupo = g,
+            Gastos = gastos,
+            Categorias = categorias,
+            Acertos = acertos,
+            Total = gastos.Sum(e => e.Amount),
+            Pessoas = Math.Max(membros.Count, 1),
+            Membros = linhas,
+            Transferencias = resumo.TransacoesSimplificadas ?? new(),
+            ChavesPix = membros.ToDictionary(m => m.UserId, m => m.User?.ChavePix),
+            PorCategoria = porCategoria,
+            Orcamento = orcamento is > 0 ? orcamento : null,
+            Reservas = reservas.Select(r => (r, realizadoPorReserva.GetValueOrDefault(r.Id))).ToList(),
+            Local = plano?.Local,
+            DataPrevista = plano?.DataPrevista,
+            ResumoIa = ia,
+            GeradoEm = DateTime.UtcNow,
+        };
+    }
+
+    private static bool EhAcerto(Expense e) => e.Descricao.TrimStart().StartsWith("Acerto Pix");
+}
+
+/// <summary>Tokens do redesenho (design_handoff_panela_redesign/README.md).</summary>
 public static class Brand
 {
-    public const string Primary = "#059669";
-    public const string PrimaryDark = "#047857";
-    public const string PrimarySoft = "#ecfdf5";
-    public const string PrimaryBorder = "#a7f3d0";
-
-    public const string Ink = "#0f172a";
-    public const string InkSoft = "#1e293b";
-
-    public const string Blue = "#3b82f6";
-    public const string Purple = "#7c3aed";
-    public const string Amber = "#d97706";
-    public const string Danger = "#dc2626";
-
-    public const string TextPrimary = "#111827";
-    public const string TextSecondary = "#4b5563";
-    public const string TextMuted = "#9ca3af";
-    public const string TextMutedDark = "#94a3b8";
-
-    public const string Surface = "#f9fafb";
-    public const string SurfaceAlt = "#f3f4f6";
-    public const string Border = "#e5e7eb";
-    public const string White = "#ffffff";
+    public const string Ink = "#1b1d18";
+    public const string Paper = "#f4f1ea";
+    public const string Surface = "#fffefb";
+    public const string SurfaceAlt = "#f0ede3";
+    public const string Line = "#e2ded3";
+    public const string Text = "#1b1d18";
+    public const string TextBody = "#4b4e46";
+    public const string TextMuted = "#85887d";
+    public const string OnInk = "#f4f1ea";
+    public const string MutedOnInk = "#8e9186";
+    public const string Receber = "#0e6b4d";
+    public const string ReceberBg = "#dfeee4";
+    public const string Pagar = "#b0472a";
+    public const string PagarBg = "#f7e4dc";
+    public const string Ia = "#5c4bb5";
+    public const string IaBg = "#e9e5f8";
+    public const string Bar = "#4b4e46";
 }
 
-/// Formatação independente de culture do SO (containers Linux nem sempre têm dados de cultura pt-BR instalados,
-/// o que faz decimal.ToString("C") cair no símbolo genérico "¤" em vez de "R$").
+/// <summary>
+/// Formatação sem depender da cultura do sistema (container Linux pode não
+/// ter dados de pt-BR): sempre "R$ 1.234,56".
+/// </summary>
 public static class PdfFormat
 {
     public static string Money(decimal value)
     {
-        var sign = value < 0 ? "-" : "";
-        return $"{sign}R$ {Math.Abs(value).ToString("N2", CultureInfo.InvariantCulture)}";
+        var n = Math.Abs(value).ToString("N2", CultureInfo.InvariantCulture)
+            .Replace(",", "#").Replace(".", ",").Replace("#", ".");
+        return $"R$ {n}";
     }
 
-    private static readonly System.Text.RegularExpressions.Regex SurrogatePairs =
-        new(@"\p{Cs}", System.Text.RegularExpressions.RegexOptions.Compiled);
-    private static readonly System.Text.RegularExpressions.Regex MarkdownMarkers =
-        new(@"^#+\s*|\*\*|__|^[-*]\s+", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.Multiline);
+    /// <summary>"+R$ 10,00", "−R$ 10,00" (sinal tipográfico) ou "R$ 0,00".</summary>
+    public static string Signed(decimal value) =>
+        value > 0 ? $"+{Money(value)}" : value < 0 ? $"−{Money(value)}" : Money(0);
+
+    private static readonly TimeZoneInfo Brasilia = FindBrasilia();
+
+    private static TimeZoneInfo FindBrasilia()
+    {
+        foreach (var id in new[] { "America/Sao_Paulo", "E. South America Standard Time" })
+        {
+            try { return TimeZoneInfo.FindSystemTimeZoneById(id); } catch { }
+        }
+        return TimeZoneInfo.CreateCustomTimeZone("BRT", TimeSpan.FromHours(-3), "BRT", "BRT");
+    }
+
+    public static DateTime Local(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Brasilia);
+
+    public static string Date(DateTime utc) => Local(utc).ToString("dd/MM/yyyy");
+
+    private static readonly string[] Meses =
+        { "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez" };
+
+    public static string ShortDate(DateTime utc)
+    {
+        var d = Local(utc);
+        return $"{d.Day} {Meses[d.Month - 1]}";
+    }
+
+    public static string Categoria(string key) => key switch
+    {
+        "comida" => "Comida",
+        "bebida" => "Bebida",
+        "mercado" => "Mercado",
+        "transporte" => "Transporte",
+        "hospedagem" => "Hospedagem",
+        "ingresso" => "Ingresso",
+        _ => "Outros",
+    };
+
+    private static readonly Regex SurrogatePairs = new(@"\p{Cs}", RegexOptions.Compiled);
+    private static readonly Regex MarkdownMarkers = new(@"^#+\s*|\*\*|__|^[-*]\s+", RegexOptions.Compiled | RegexOptions.Multiline);
 
     public static string SanitizeAiText(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return text;
         var noEmoji = SurrogatePairs.Replace(text, string.Empty);
-        var noMarkdown = MarkdownMarkers.Replace(noEmoji, string.Empty);
-        return noMarkdown.Trim();
+        return MarkdownMarkers.Replace(noEmoji, string.Empty).Replace(" — ", ", ").Replace("—", "-").Trim();
     }
 }
 
-public static class GroupReportExtensions
+internal static class Relatorio
 {
-    public static void GroupHeader(this IContainer container, Group grupo)
+    public static void Compor(IDocumentContainer container, RelatorioDados d)
     {
-        container.Column(outer =>
+        container.Page(page =>
         {
-            outer.Item().Background(Brand.Ink).Padding(22).Row(row =>
+            page.Size(PageSizes.A4);
+            page.Margin(0);
+            page.PageColor(Brand.Surface);
+            page.DefaultTextStyle(x => x.FontSize(10).FontColor(Brand.Text).LineHeight(1.25f));
+
+            // Faixa escura só na primeira página; as outras começam direto no conteúdo.
+            page.Header().ShowOnce().Element(h => Cabecalho(h, d));
+            page.Content().PaddingHorizontal(36).PaddingTop(22).PaddingBottom(10).Column(col =>
             {
-                row.AutoItem().Width(46).Height(46).Background(Brand.Primary).AlignCenter().AlignMiddle()
-                    .Text("P").FontSize(22).Bold().FontColor(Brand.White);
-
-                row.ConstantItem(14);
-
-                row.RelativeItem().Column(col =>
-                {
-                    col.Item().Text("RELATÓRIO DE RATEIO · PANELA").FontSize(8.5f).Bold().FontColor(Brand.Primary);
-                    col.Item().PaddingTop(3).Text(grupo.Nome).FontSize(20).Bold().FontColor(Brand.White);
-                    col.Item().PaddingTop(2).Text($"Código #{grupo.Id.ToString().Substring(0, 8).ToUpper()}").FontSize(8.5f).FontColor(Brand.TextMutedDark);
-                });
-
-                row.AutoItem().Column(col =>
-                {
-                    col.Item().AlignRight().Element(e => e.StatusPill(grupo.Finalizado));
-                    col.Item().AlignRight().PaddingTop(8).Text($"{DateTime.Now:dd/MM/yyyy}").FontSize(11).Bold().FontColor(Brand.White);
-                    col.Item().AlignRight().Text($"{DateTime.Now:HH:mm}").FontSize(8.5f).FontColor(Brand.TextMutedDark);
-                });
+                col.Spacing(22);
+                // Blocos curtos não se partem entre páginas (ShowEntire).
+                col.Item().ShowEntire().Element(e => Herois(e, d));
+                col.Item().ShowEntire().Element(e => Acerto(e, d));
+                if (!string.IsNullOrWhiteSpace(d.ResumoIa)) col.Item().ShowEntire().Element(e => BlocoIa(e, d.ResumoIa));
+                col.Item().ShowEntire().Element(e => Pessoas(e, d));
+                if (d.PorCategoria.Count > 0) col.Item().ShowEntire().Element(e => Categorias(e, d));
+                if (d.Reservas.Count > 0 || d.Orcamento != null) col.Item().ShowEntire().Element(e => Planejamento(e, d));
+                if (d.Gastos.Count > 0) col.Item().Element(e => Despesas(e, d));
+                if (d.Acertos.Count > 0) col.Item().Element(e => Acertos(e, d));
             });
-
-            outer.Item().Height(4).Background(Brand.Primary);
+            page.Footer().PaddingHorizontal(36).PaddingBottom(18).Element(f => Rodape(f, d));
         });
     }
 
-    public static void StatusPill(this IContainer container, bool finalizado)
+    private static void Cabecalho(IContainer c, RelatorioDados d)
     {
-        var label = finalizado ? "FINALIZADO" : "ATIVO";
-        container.Background(Brand.White).Padding(4).PaddingHorizontal(9)
-            .Text(label).FontSize(8.5f).Bold().FontColor(finalizado ? Brand.TextSecondary : Brand.Primary);
-    }
-
-    public static void ReportFooter(this IContainer container)
-    {
-        container.Column(col =>
+        var g = d.Grupo;
+        c.Background(Brand.Ink).PaddingHorizontal(36).PaddingVertical(24).Column(col =>
         {
-            col.Item().Height(2).Background(Brand.Primary);
-            col.Item().PaddingTop(8).Row(row =>
+            col.Item().Row(row =>
             {
                 row.RelativeItem().Text(t =>
                 {
-                    t.Span("PANELA").FontSize(9).Bold().FontColor(Brand.Primary);
-                    t.Span("  ·  App de Rateio de Despesas").FontSize(9).FontColor(Brand.TextMuted);
+                    t.Span("panela").FontSize(13).Bold().FontColor(Brand.OnInk);
+                    t.Span("  ·  relatório da panela").FontSize(9.5f).FontColor(Brand.MutedOnInk);
                 });
-                row.AutoItem().Text(x =>
+                var status = g.Finalizado
+                    ? $"Encerrada em {(g.FinalizadoEm is DateTime f ? PdfFormat.Date(f) : "-")}"
+                    : "Parcial · panela aberta";
+                row.AutoItem().Border(1).BorderColor(g.Finalizado ? Brand.MutedOnInk : Brand.Receber)
+                    .PaddingVertical(3).PaddingHorizontal(9)
+                    .Text(status).FontSize(8.5f).Bold().FontColor(g.Finalizado ? Brand.OnInk : "#7fc0a3");
+            });
+            col.Item().PaddingTop(14).Text(g.Nome).FontSize(22).Bold().FontColor(Brand.OnInk);
+
+            var info = new List<string>();
+            if (d.Gastos.Count > 0)
+            {
+                var ini = d.Gastos.Min(e => e.Date);
+                var fim = d.Gastos.Max(e => e.Date);
+                info.Add(PdfFormat.Date(ini) == PdfFormat.Date(fim)
+                    ? PdfFormat.Date(ini)
+                    : $"{PdfFormat.Date(ini)} a {PdfFormat.Date(fim)}");
+            }
+            if (!string.IsNullOrWhiteSpace(d.Local)) info.Add(d.Local!);
+            info.Add(d.Pessoas == 1 ? "1 pessoa" : $"{d.Pessoas} pessoas");
+            col.Item().PaddingTop(4).Text(string.Join("  ·  ", info)).FontSize(9.5f).FontColor(Brand.MutedOnInk);
+        });
+    }
+
+    private static void Herois(IContainer c, RelatorioDados d)
+    {
+        c.Row(row =>
+        {
+            row.Spacing(10);
+            row.RelativeItem(4).Element(e => Heroi(e, "GASTO TOTAL", PdfFormat.Money(d.Total),
+                d.Gastos.Count == 1 ? "1 despesa" : $"{d.Gastos.Count} despesas", destaque: true));
+            row.RelativeItem(3).Element(e => Heroi(e, "MÉDIA POR PESSOA", PdfFormat.Money(d.Total / d.Pessoas),
+                "quanto cada um gastaria dividindo igual"));
+            if (d.Orcamento is decimal o)
+            {
+                var pct = (int)Math.Round(d.Total / o * 100);
+                var estourou = d.Total > o;
+                row.RelativeItem(3).Element(e => Heroi(e, "DO ORÇAMENTO", $"{pct}%",
+                    $"{PdfFormat.Money(d.Total)} de {PdfFormat.Money(o)}", alerta: estourou));
+            }
+        });
+    }
+
+    private static void Heroi(IContainer c, string rotulo, string valor, string sub, bool destaque = false, bool alerta = false)
+    {
+        c.Background(destaque ? Brand.Ink : Brand.Paper).Border(1).BorderColor(destaque ? Brand.Ink : Brand.Line)
+            .Padding(14).Column(col =>
+            {
+                col.Item().Text(rotulo).FontSize(7.5f).Bold().LetterSpacing(0.06f)
+                    .FontColor(destaque ? Brand.MutedOnInk : Brand.TextMuted);
+                col.Item().PaddingTop(4).Text(valor).FontSize(destaque ? 22 : 17).Bold()
+                    .FontColor(destaque ? Brand.OnInk : alerta ? Brand.Pagar : Brand.Text);
+                col.Item().PaddingTop(2).Text(sub).FontSize(8.5f)
+                    .FontColor(destaque ? Brand.MutedOnInk : alerta ? Brand.Pagar : Brand.TextMuted);
+            });
+    }
+
+    private static void Secao(IContainer c, string titulo, string? sub, Action<IContainer> corpo)
+    {
+        c.Column(col =>
+        {
+            col.Item().Text(titulo).FontSize(13).Bold().FontColor(Brand.Text);
+            if (sub != null) col.Item().PaddingTop(1).Text(sub).FontSize(9).FontColor(Brand.TextMuted);
+            col.Item().PaddingTop(10).Element(corpo);
+        });
+    }
+
+    private static void Acerto(IContainer c, RelatorioDados d)
+    {
+        var ts = d.Transferencias;
+        Secao(c, "Como fechar a conta",
+            ts.Count == 0 ? null : ts.Count == 1
+                ? "Uma transferência deixa todo mundo quite."
+                : $"{ts.Count} transferências deixam todo mundo quite (o mínimo para zerar a panela).",
+            body =>
+            {
+                if (ts.Count == 0)
                 {
-                    x.Span("Página ").FontSize(9).FontColor(Brand.TextMuted);
-                    x.CurrentPageNumber().FontSize(9).FontColor(Brand.TextMuted);
-                    x.Span(" de ").FontSize(9).FontColor(Brand.TextMuted);
-                    x.TotalPages().FontSize(9).FontColor(Brand.TextMuted);
+                    body.Background(Brand.ReceberBg).Padding(14)
+                        .Text("Ninguém deve ninguém. A panela está quite.").FontSize(11).Bold().FontColor(Brand.Receber);
+                    return;
+                }
+                body.Column(col =>
+                {
+                    col.Spacing(6);
+                    foreach (var t in ts)
+                    {
+                        var pix = d.ChavesPix.GetValueOrDefault(t.CredorId);
+                        col.Item().Border(1).BorderColor(Brand.Line).Background(Brand.Paper).Padding(12).Row(row =>
+                        {
+                            row.RelativeItem().Column(inner =>
+                            {
+                                inner.Item().Text(x =>
+                                {
+                                    x.Span(t.DevedorNome).Bold();
+                                    x.Span("  paga para  ").FontColor(Brand.TextMuted).FontSize(9);
+                                    x.Span(t.CredorNome).Bold();
+                                });
+                                if (!string.IsNullOrWhiteSpace(pix))
+                                    inner.Item().PaddingTop(2).Text($"Chave Pix de {t.CredorNome}: {pix}").FontSize(8.5f).FontColor(Brand.TextBody);
+                            });
+                            row.AutoItem().AlignMiddle().Text(PdfFormat.Money(t.Valor)).FontSize(13).Bold().FontColor(Brand.Text);
+                        });
+                    }
                 });
             });
+    }
+
+    private static void BlocoIa(IContainer c, string texto)
+    {
+        c.Background(Brand.IaBg).BorderLeft(3).BorderColor(Brand.Ia).Padding(14).Column(col =>
+        {
+            col.Item().Text("Em poucas palavras").FontSize(10).Bold().FontColor(Brand.Ia);
+            col.Item().PaddingTop(4).Text(texto).FontSize(10).FontColor(Brand.Text).LineHeight(1.4f);
+            col.Item().PaddingTop(6).Text("Texto gerado por IA. Os valores exatos estão nas tabelas deste relatório.")
+                .FontSize(7.5f).FontColor(Brand.TextMuted);
         });
     }
 
-    public static void HeroStrip(this IContainer container, decimal totalGasto, int numMembros, int numDespesas, decimal mediaPorPessoa)
+    private static void Pessoas(IContainer c, RelatorioDados d)
     {
-        container.Background(Brand.PrimarySoft).Padding(18).Row(row =>
-        {
-            row.RelativeItem(2).Column(col =>
+        Secao(c, "Quem pagou e quem consumiu",
+            "Pagou: o que saiu do bolso. Parte: a cota nas despesas. Saldo: pagou menos a parte, já contando acertos.",
+            body => body.Table(table =>
             {
-                col.Item().Text("TOTAL MOVIMENTADO NO GRUPO").FontSize(8.5f).Bold().FontColor(Brand.PrimaryDark);
-                col.Item().PaddingTop(3).Text(PdfFormat.Money(totalGasto)).FontSize(27).Bold().FontColor(Brand.PrimaryDark);
-            });
-
-            row.ConstantItem(1).Height(48).Background(Brand.PrimaryBorder);
-            row.ConstantItem(18);
-
-            row.RelativeItem(1).Element(e => e.HeroMetric("MEMBROS", numMembros.ToString()));
-            row.RelativeItem(1).Element(e => e.HeroMetric("DESPESAS", numDespesas.ToString()));
-            row.RelativeItem(1).Element(e => e.HeroMetric("MÉDIA/PESSOA", PdfFormat.Money(mediaPorPessoa)));
-        });
+                table.ColumnsDefinition(cols =>
+                {
+                    cols.RelativeColumn(4);
+                    cols.RelativeColumn(2);
+                    cols.RelativeColumn(2);
+                    cols.RelativeColumn(3);
+                });
+                table.Header(h =>
+                {
+                    Cabeca(h.Cell(), "Pessoa");
+                    Cabeca(h.Cell(), "Pagou", direita: true);
+                    Cabeca(h.Cell(), "Parte", direita: true);
+                    Cabeca(h.Cell(), "Saldo", direita: true);
+                });
+                foreach (var m in d.Membros)
+                {
+                    Celula(table.Cell()).Text(m.Nome);
+                    Celula(table.Cell()).AlignRight().Text(PdfFormat.Money(m.Pagou));
+                    Celula(table.Cell()).AlignRight().Text(PdfFormat.Money(m.Parte));
+                    Celula(table.Cell()).AlignRight().Text(t =>
+                    {
+                        if (m.Saldo == 0)
+                        {
+                            t.Span("quite").FontColor(Brand.TextMuted);
+                            return;
+                        }
+                        t.Span(PdfFormat.Signed(m.Saldo)).Bold().FontColor(m.Saldo > 0 ? Brand.Receber : Brand.Pagar);
+                        t.Span(m.Saldo > 0 ? "  a receber" : "  a pagar").FontSize(8).FontColor(Brand.TextMuted);
+                    });
+                }
+            }));
     }
 
-    public static void HeroMetric(this IContainer container, string label, string value)
+    private static void Categorias(IContainer c, RelatorioDados d)
     {
-        container.Column(col =>
+        var max = d.PorCategoria.Max(x => x.Valor);
+        Secao(c, "Para onde foi o dinheiro", null, body => body.Column(col =>
         {
-            col.Item().AlignCenter().Text(value).FontSize(15).Bold().FontColor(Brand.TextPrimary);
-            col.Item().AlignCenter().PaddingTop(3).Text(label).FontSize(7.5f).Bold().FontColor(Brand.TextMuted);
-        });
-    }
-
-    public static void AiSummaryBubble(this IContainer container, string content)
-    {
-        container.Row(row =>
-        {
-            row.AutoItem().Width(34).Height(34).Background(Brand.Purple).AlignCenter().AlignMiddle()
-                .Text("IA").FontSize(11).Bold().FontColor(Brand.White);
-
-            row.ConstantItem(10);
-
-            row.RelativeItem().Background(Brand.Surface).BorderLeft(3).BorderColor(Brand.Purple).Padding(14).Column(col =>
+            col.Spacing(7);
+            foreach (var (cat, valor) in d.PorCategoria)
             {
-                col.Item().Text("Resumo Inteligente").FontSize(10.5f).Bold().FontColor(Brand.Purple);
-                col.Item().PaddingTop(5).Text(content).FontSize(10.5f).FontColor(Brand.TextPrimary).LineHeight(1.4f).Italic();
-            });
-        });
-    }
-
-    public static void SectionTitle(this IContainer container, string title)
-    {
-        container
-            .BorderBottom(2).BorderColor(Brand.Primary)
-            .PaddingBottom(4)
-            .Text(title).FontSize(13).Bold().FontColor(Brand.TextPrimary);
-    }
-
-    public static void SpendingBarChart(this IContainer container, Group grupo)
-    {
-        var totals = (grupo.Members ?? new List<Member>())
-            .Select(m => new
-            {
-                Nome = m.User?.Nome ?? "Não informado",
-                Total = grupo.Expenses?.Where(e => e.PayerId == m.UserId).Sum(e => e.Amount) ?? 0
-            })
-            .OrderByDescending(x => x.Total)
-            .ToList();
-
-        var max = totals.Count > 0 ? totals.Max(x => x.Total) : 0;
-        const float maxBarWidth = 270f;
-
-        container.Column(col =>
-        {
-            col.Spacing(10);
-            foreach (var t in totals)
-            {
-                var barWidth = max > 0 ? Math.Max((float)(t.Total / max) * maxBarWidth, 4f) : 4f;
-
+                var pct = d.Total > 0 ? (int)Math.Round(valor / d.Total * 100) : 0;
                 col.Item().Row(row =>
                 {
-                    row.ConstantItem(95).Text(t.Nome).FontSize(9.5f).FontColor(Brand.TextSecondary);
-
-                    row.RelativeItem().Height(14).Background(Brand.SurfaceAlt).Row(barRow =>
-                    {
-                        barRow.ConstantItem(barWidth).Height(14).Background(Brand.Primary);
-                        barRow.RelativeItem();
-                    });
-
+                    row.ConstantItem(90).Text(PdfFormat.Categoria(cat)).FontColor(Brand.TextBody);
+                    row.RelativeItem().AlignMiddle().Element(e => Barra(e, max > 0 ? (float)(valor / max) : 0, Brand.Bar));
                     row.ConstantItem(10);
-                    row.ConstantItem(70).AlignRight().Text(PdfFormat.Money(t.Total)).FontSize(9.5f).Bold().FontColor(Brand.TextPrimary);
+                    row.ConstantItem(78).AlignRight().Text(PdfFormat.Money(valor)).Bold();
+                    row.ConstantItem(38).AlignRight().Text($"{pct}%").FontColor(Brand.TextMuted);
                 });
             }
-        });
+        }));
     }
 
-    public static void GroupInfo(this IContainer container, Group grupo)
+    private static void Planejamento(IContainer c, RelatorioDados d)
     {
-        container.Background(Brand.Surface).Padding(2).Table(table =>
-        {
-            table.ColumnsDefinition(columns =>
+        Secao(c, "Planejado e realizado",
+            d.Orcamento is decimal o
+                ? $"Orçamento de {PdfFormat.Money(o)}; gasto {PdfFormat.Money(d.Total)} ({(d.Total > o ? "acima" : "dentro")} do previsto)."
+                : null,
+            body => body.Column(col =>
             {
-                columns.ConstantColumn(140);
-                columns.RelativeColumn();
-            });
-
-            void AddRow(string label, string value)
-            {
-                table.Cell().Element(LabelStyle).Text(label).FontSize(10).SemiBold().FontColor(Brand.TextSecondary);
-                table.Cell().Element(ValueStyle).Text(value).FontSize(10).FontColor(Brand.TextPrimary);
-            }
-
-            AddRow("Nome do Grupo:", grupo.Nome);
-            AddRow("Status:", grupo.Finalizado ? "Finalizado" : "Ativo");
-            AddRow("Criado por:", grupo.Creator?.Nome ?? "Não informado");
-            AddRow("Data de Criação:", grupo.CriadoEm.ToString("dd/MM/yyyy"));
-            if (!string.IsNullOrWhiteSpace(grupo.Descricao))
-                AddRow("Descrição:", grupo.Descricao);
-            if (grupo.Finalizado && grupo.FinalizadoEm.HasValue)
-                AddRow("Finalizado em:", grupo.FinalizadoEm.Value.ToString("dd/MM/yyyy"));
-        });
-
-        static IContainer LabelStyle(IContainer c) => c.Padding(8).BorderBottom(1).BorderColor(Brand.Border);
-        static IContainer ValueStyle(IContainer c) => c.Padding(8).BorderBottom(1).BorderColor(Brand.Border);
-    }
-
-    public static void MembersList(this IContainer container, Group grupo, ResumoFinanceiroDto resumoFinanceiro)
-    {
-        container.Table(table =>
-        {
-            table.ColumnsDefinition(columns =>
-            {
-                columns.RelativeColumn(3);
-                columns.RelativeColumn(2);
-                columns.RelativeColumn(2);
-                columns.RelativeColumn(2);
-            });
-
-            table.Header(header =>
-            {
-                header.Cell().Element(HeaderStyle).Text("Membro").FontSize(9.5f).Bold().FontColor(Brand.White);
-                header.Cell().Element(HeaderStyle).Text("Função").FontSize(9.5f).Bold().FontColor(Brand.White);
-                header.Cell().Element(HeaderStyle).Text("Total Pago").FontSize(9.5f).Bold().FontColor(Brand.White);
-                header.Cell().Element(HeaderStyle).Text("Saldo").FontSize(9.5f).Bold().FontColor(Brand.White);
-
-                static IContainer HeaderStyle(IContainer c) =>
-                    c.Padding(8).Background(Brand.Ink);
-            });
-
-            bool alt = false;
-            foreach (var membro in grupo.Members ?? new List<Member>())
-            {
-                var saldo = resumoFinanceiro.Saldos.TryGetValue(membro.UserId, out var s) ? s.Saldo : 0;
-                var totalPago = grupo.Expenses?.Where(e => e.PayerId == membro.UserId).Sum(e => e.Amount) ?? 0;
-                var bgColor = alt ? Brand.SurfaceAlt : Brand.White;
-                alt = !alt;
-
-                table.Cell().Background(bgColor).Padding(8).Row(r =>
+                col.Spacing(8);
+                foreach (var (item, realizado) in d.Reservas)
                 {
-                    r.AutoItem().Width(8).Height(8).Background(saldo >= 0 ? Brand.Primary : Brand.Danger);
-                    r.ConstantItem(6);
-                    r.RelativeItem().Text(membro.User?.Nome ?? "Não informado").FontSize(10).FontColor(Brand.TextPrimary);
-                });
-                table.Cell().Background(bgColor).Padding(8).Text(membro.UserId == grupo.CreatorId ? "Admin" : "Membro").FontSize(10).FontColor(Brand.TextSecondary);
-                table.Cell().Background(bgColor).Padding(8).Text(PdfFormat.Money(totalPago)).FontSize(10).FontColor(Brand.TextPrimary);
-                table.Cell().Background(bgColor).Padding(8).Text(t =>
-                {
-                    var cor = saldo >= 0 ? Brand.Primary : Brand.Danger;
-                    t.Span($"{(saldo >= 0 ? "+" : "")}{PdfFormat.Money(saldo)}").FontSize(10).FontColor(cor).Bold();
-                });
-            }
-        });
-    }
-
-    public static void ExpensesTable(this IContainer container, ICollection<Expense> expenses)
-    {
-        container.Table(table =>
-        {
-            table.ColumnsDefinition(columns =>
-            {
-                columns.RelativeColumn(3);
-                columns.RelativeColumn(2);
-                columns.RelativeColumn(2);
-                columns.RelativeColumn(2);
-            });
-
-            table.Header(header =>
-            {
-                header.Cell().Element(HeaderStyle).Text("Descrição").FontSize(9.5f).Bold().FontColor(Brand.White);
-                header.Cell().Element(HeaderStyle).Text("Valor").FontSize(9.5f).Bold().FontColor(Brand.White);
-                header.Cell().Element(HeaderStyle).Text("Pago por").FontSize(9.5f).Bold().FontColor(Brand.White);
-                header.Cell().Element(HeaderStyle).Text("Data").FontSize(9.5f).Bold().FontColor(Brand.White);
-
-                static IContainer HeaderStyle(IContainer c) =>
-                    c.Padding(8).Background(Brand.Ink);
-            });
-
-            bool alt = false;
-            foreach (var despesa in expenses.OrderByDescending(e => e.Date))
-            {
-                var bg = alt ? Brand.SurfaceAlt : Brand.White;
-                alt = !alt;
-
-                table.Cell().Background(bg).Padding(8).Text(despesa.Descricao).FontSize(10).FontColor(Brand.TextPrimary);
-                table.Cell().Background(bg).Padding(8).Text(t =>
-                    t.Span(PdfFormat.Money(despesa.Amount)).FontSize(10).FontColor(Brand.PrimaryDark).Bold());
-                table.Cell().Background(bg).Padding(8).Text(despesa.PagadorNome).FontSize(10).FontColor(Brand.TextSecondary);
-                table.Cell().Background(bg).Padding(8).Text(despesa.Date.ToString("dd/MM/yyyy")).FontSize(10).FontColor(Brand.TextSecondary);
-            }
-        });
-    }
-
-    public static void TransactionsTimeline(this IContainer container, List<TransacaoSimplificadaDto> transactions)
-    {
-        container.Column(column =>
-        {
-            for (int i = 0; i < transactions.Count; i++)
-            {
-                var t = transactions[i];
-                var isLast = i == transactions.Count - 1;
-
-                column.Item().Row(row =>
-                {
-                    row.ConstantItem(30).Column(badgeCol =>
+                    var previsto = item.ValorPrevisto;
+                    var estourou = previsto > 0 && realizado > previsto;
+                    col.Item().Row(row =>
                     {
-                        badgeCol.Item().Width(24).Height(24).Background(Brand.Primary).AlignCenter().AlignMiddle()
-                            .Text((i + 1).ToString()).FontSize(10.5f).Bold().FontColor(Brand.White);
-
-                        if (!isLast)
+                        row.RelativeItem(4).Column(inner =>
                         {
-                            badgeCol.Item().Height(18).Row(lineRow =>
-                            {
-                                lineRow.RelativeItem();
-                                lineRow.ConstantItem(2).Height(18).Background(Brand.Border);
-                                lineRow.RelativeItem();
-                            });
-                        }
-                    });
-
-                    row.ConstantItem(10);
-
-                    row.RelativeItem().PaddingBottom(isLast ? 0 : 10).Background(Brand.Surface).Padding(12).Row(inner =>
-                    {
-                        inner.RelativeItem().Text(t2 =>
-                        {
-                            t2.Span(t.DevedorNome).FontSize(11).Bold().FontColor(Brand.TextPrimary);
-                            t2.Span("  paga  ").FontSize(9).FontColor(Brand.TextMuted);
-                            t2.Span(t.CredorNome).FontSize(11).Bold().FontColor(Brand.TextPrimary);
+                            inner.Item().Text(item.Descricao).Bold();
+                            inner.Item().PaddingTop(3).Element(e => Barra(e,
+                                previsto > 0 ? (float)Math.Min(realizado / previsto, 1) : 0,
+                                estourou ? Brand.Pagar : Brand.Bar));
                         });
-
-                        inner.AutoItem().AlignMiddle().Text(PdfFormat.Money(t.Valor)).FontSize(13).Bold().FontColor(Brand.Primary);
+                        row.ConstantItem(14);
+                        row.RelativeItem(2).AlignRight().AlignMiddle().Text(t =>
+                        {
+                            t.Span(PdfFormat.Money(realizado)).Bold().FontColor(estourou ? Brand.Pagar : Brand.Text);
+                            t.Span($" de {PdfFormat.Money(previsto)}").FontSize(9).FontColor(Brand.TextMuted);
+                        });
                     });
+                }
+                if (d.Reservas.Count > 0)
+                {
+                    var semReserva = d.Gastos.Where(e => e.ItemPlanejadoId == null).Sum(e => e.Amount);
+                    if (semReserva > 0)
+                        col.Item().Text($"{PdfFormat.Money(semReserva)} foram gastos sem descontar de uma reserva.")
+                            .FontSize(8.5f).FontColor(Brand.TextMuted);
+                }
+            }));
+    }
+
+    private static void Despesas(IContainer c, RelatorioDados d)
+    {
+        Secao(c, "Despesas", "Em ordem de data. Divisão: quantas pessoas entraram na conta.", body => body.Table(table =>
+        {
+            table.ColumnsDefinition(cols =>
+            {
+                cols.ConstantColumn(48);
+                cols.RelativeColumn(5);
+                cols.RelativeColumn(2);
+                cols.RelativeColumn(3);
+                cols.RelativeColumn(2);
+                cols.RelativeColumn(2);
+            });
+            table.Header(h =>
+            {
+                Cabeca(h.Cell(), "Data");
+                Cabeca(h.Cell(), "Descrição");
+                Cabeca(h.Cell(), "Categoria");
+                Cabeca(h.Cell(), "Pago por");
+                Cabeca(h.Cell(), "Divisão", direita: true);
+                Cabeca(h.Cell(), "Valor", direita: true);
+            });
+            foreach (var e in d.Gastos)
+            {
+                var n = e.Splits.Count(s => s.ShareValue > 0);
+                Celula(table.Cell()).Text(PdfFormat.ShortDate(e.Date)).FontColor(Brand.TextMuted);
+                Celula(table.Cell()).Text(e.Descricao);
+                Celula(table.Cell()).Text(PdfFormat.Categoria(d.Categorias[e.Id])).FontColor(Brand.TextBody);
+                Celula(table.Cell()).Text(e.PagadorNome).FontColor(Brand.TextBody);
+                Celula(table.Cell()).AlignRight().Text(n <= 1 ? "individual" : $"{n} pessoas").FontColor(Brand.TextMuted);
+                Celula(table.Cell()).AlignRight().Text(PdfFormat.Money(e.Amount)).Bold();
+            }
+        }));
+    }
+
+    private static void Acertos(IContainer c, RelatorioDados d)
+    {
+        Secao(c, "Acertos já registrados", "Pagamentos entre pessoas: contam no saldo, não no gasto.", body => body.Column(col =>
+        {
+            col.Spacing(4);
+            foreach (var e in d.Acertos)
+            {
+                col.Item().Row(row =>
+                {
+                    row.ConstantItem(48).Text(PdfFormat.ShortDate(e.Date)).FontColor(Brand.TextMuted);
+                    // A fonte do PDF não tem a seta "→" da descrição do acerto.
+                    var para = e.Descricao.Contains('→') ? e.Descricao[(e.Descricao.IndexOf('→') + 1)..].Trim() : null;
+                    row.RelativeItem().Text(para != null ? $"{e.PagadorNome} pagou {para} via Pix" : $"{e.PagadorNome}: {e.Descricao}").FontColor(Brand.TextBody);
+                    row.AutoItem().Text(PdfFormat.Money(e.Amount)).Bold();
                 });
             }
+        }));
+    }
+
+    private static void Rodape(IContainer c, RelatorioDados d)
+    {
+        c.BorderTop(1).BorderColor(Brand.Line).PaddingTop(8).Row(row =>
+        {
+            row.RelativeItem().Text(t =>
+            {
+                t.Span("panela").Bold().FontSize(8.5f).FontColor(Brand.Receber);
+                t.Span($"  ·  gerado em {PdfFormat.Date(d.GeradoEm)} às {PdfFormat.Local(d.GeradoEm):HH:mm}").FontSize(8.5f).FontColor(Brand.TextMuted);
+            });
+            row.AutoItem().Text(x =>
+            {
+                x.Span("página ").FontSize(8.5f).FontColor(Brand.TextMuted);
+                x.CurrentPageNumber().FontSize(8.5f).FontColor(Brand.TextMuted);
+                x.Span(" de ").FontSize(8.5f).FontColor(Brand.TextMuted);
+                x.TotalPages().FontSize(8.5f).FontColor(Brand.TextMuted);
+            });
         });
     }
+
+    private static void Barra(IContainer c, float fracao, string cor)
+    {
+        c.Height(7).Background(Brand.SurfaceAlt).Row(r =>
+        {
+            var f = Math.Clamp(fracao, 0f, 1f);
+            if (f > 0) r.RelativeItem(f).Background(cor);
+            if (f < 1) r.RelativeItem(1 - f);
+        });
+    }
+
+    // A borda vem antes do alinhamento: alinhar primeiro encolhia a célula e a
+    // linha do cabeçalho ficava só embaixo do texto.
+    private static void Cabeca(IContainer c, string texto, bool direita = false)
+    {
+        var cel = c.BorderBottom(1).BorderColor(Brand.Text).PaddingBottom(5).PaddingRight(6);
+        (direita ? cel.AlignRight() : cel).Text(texto).FontSize(8).Bold().LetterSpacing(0.04f).FontColor(Brand.TextMuted);
+    }
+
+    private static IContainer Celula(IContainer c) =>
+        c.BorderBottom(1).BorderColor(Brand.Line).PaddingVertical(6).PaddingRight(6);
 }

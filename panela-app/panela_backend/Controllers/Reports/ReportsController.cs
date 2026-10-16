@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Panela.Api.Services.Groups;
 using Panela.Api.Services.Reports;
 using Panela.Api.Services.Shared;
 using System.Security.Claims;
@@ -13,12 +14,21 @@ public class ReportsController : ControllerBase
 {
     private readonly CalculationService _calculationService;
     private readonly PdfService _pdfService;
+    private readonly GroupService _groups;
     
-    public ReportsController(CalculationService calculationService, PdfService pdfService)
+    public ReportsController(CalculationService calculationService, PdfService pdfService, GroupService groups)
     {
         _calculationService = calculationService;
         _pdfService = pdfService;
+        _groups = groups;
     }
+
+    // Relatórios de uma panela: só para membros ativos (antes qualquer
+    // usuário logado com o id lia saldos e baixava o PDF de outra panela).
+    private async Task<bool> PodeVerAsync(Guid groupId) => await _groups.EhMembroAtivoAsync(groupId, UserId);
+
+    private ObjectResult NaoMembro() =>
+        StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
 
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
 
@@ -53,6 +63,7 @@ public class ReportsController : ControllerBase
     [HttpGet("group/{groupId}/summary")]
     public async Task<ActionResult> ObterResumoFinanceiro([FromRoute] Guid groupId)
     {
+        if (!await PodeVerAsync(groupId)) return NaoMembro();
         try
         {
             var resumo = await _calculationService.ObterResumoFinanceiroAsync(groupId);
@@ -67,6 +78,7 @@ public class ReportsController : ControllerBase
     [HttpGet("group/{groupId}/balances")]
     public async Task<ActionResult> ObterSaldos([FromRoute] Guid groupId)
     {
+        if (!await PodeVerAsync(groupId)) return NaoMembro();
         try
         {
             var saldos = await _calculationService.CalcularSaldosAsync(groupId);
@@ -81,6 +93,7 @@ public class ReportsController : ControllerBase
     [HttpGet("group/{groupId}/simplified-transactions")]
     public async Task<ActionResult> ObterTransacoesSimplificadas([FromRoute] Guid groupId)
     {
+        if (!await PodeVerAsync(groupId)) return NaoMembro();
         try
         {
             var saldos = await _calculationService.CalcularSaldosAsync(groupId);
@@ -96,11 +109,11 @@ public class ReportsController : ControllerBase
     [HttpGet("group/{groupId}/pdf")]
     public async Task<ActionResult> GerarPdf([FromRoute] Guid groupId)
     {
+        if (!await PodeVerAsync(groupId)) return NaoMembro();
         try
         {
             var pdfBytes = await _pdfService.GerarRelatorioGrupoAsync(groupId);
-            
-            return File(pdfBytes, "application/pdf", $"relatorio-grupo-{groupId}.pdf");
+            return File(pdfBytes, "application/pdf", "relatorio-panela.pdf");
         }
         catch (Exception ex)
         {

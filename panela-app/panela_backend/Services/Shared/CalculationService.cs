@@ -132,8 +132,11 @@ public class CalculationService
 
     public async Task<SaldoConsolidadoDto> ObterSaldoConsolidadoUsuarioAsync(Guid userId)
     {
+        // Panelas encerradas também: encerrar congela os gastos, não quita as
+        // dívidas. Antes quem encerrava com R$ 180 a receber via "Tudo em
+        // dia" no Início. Panela já quitada não gera pendência.
         var groupIds = await _db.Members
-            .Where(m => m.UserId == userId && m.Status == MemberStatus.Active && !m.Group.Finalizado)
+            .Where(m => m.UserId == userId && m.Status == MemberStatus.Active)
             .Select(m => m.GroupId)
             .ToListAsync();
 

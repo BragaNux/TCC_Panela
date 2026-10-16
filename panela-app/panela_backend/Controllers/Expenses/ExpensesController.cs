@@ -17,10 +17,13 @@ public class ExpensesController : ControllerBase
     {
         if (dto.Valor <= 0) return BadRequest("Valor deve ser positivo");
         if (string.IsNullOrWhiteSpace(dto.PagadorNome)) return BadRequest("Nome do pagador obrigatório");
-        // Bloquear criação de despesa em grupo finalizado
+        // Panela encerrada não aceita gasto novo, mas aceita o registro de
+        // acerto ("Acerto Pix → Bruna", feito pelo "Já paguei" do Início):
+        // encerrar não pode impedir de quitar o que ficou devendo.
         var g = await _expenses.ObterGrupoAsync(dto.GroupId);
         if (g == null) return NotFound("Grupo não encontrado");
-        if (g.Finalizado) return BadRequest("Não é possível adicionar despesas em grupo finalizado");
+        var ehAcerto = dto.Descricao?.TrimStart().StartsWith("Acerto Pix") == true;
+        if (g.Finalizado && !ehAcerto) return BadRequest("Não é possível adicionar despesas em grupo finalizado");
         try
         {
             var e = await _expenses.CriarAsync(dto.GroupId, UserId, dto.Descricao, dto.Valor, dto.Data ?? DateTime.UtcNow, dto.PagadorNome, dto.Splits, dto.ItemPlanejadoId, dto.Categoria);

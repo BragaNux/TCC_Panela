@@ -188,7 +188,8 @@ public class ExpenseService
     {
         var e = await _db.Expenses.Include(x => x.Group).FirstOrDefaultAsync(x => x.Id == expenseId);
         if (e == null) return false;
-        if (e.Group != null && e.Group.Finalizado) return false;
+        // Encerrada: só o acerto pode ser desfeito (o "Desfazer" do "Já paguei").
+        if (e.Group != null && e.Group.Finalizado && !EhAcerto(e.Descricao)) return false;
         _db.Expenses.Remove(e);
         await _db.SaveChangesAsync();
         return true;
