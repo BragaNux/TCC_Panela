@@ -28,6 +28,10 @@ locais (ideias do Pierre + checkpoints). Push só quando o autor pedir.
 
 251 testes, `flutter analyze` limpo.
 
+**16/10:** encerrar a panela (só o criador) + relatório PDF reformulado com
+ver/compartilhar no app; relatórios só para membros; encerrar não apaga
+dívida (saldo do Início e acerto Pix continuam). 255 testes.
+
 ## Bloqueios
 Nenhum técnico. Chave da Anthropic renovada em 2026-10-14 (a antiga dava 401).
 

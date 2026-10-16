@@ -2309,3 +2309,26 @@ Backend `514a9d8`, app `4e79fae`.
 - Armadilha: em `node -e`, `'R$'` dentro do texto de substituição de
   `String.replace` vira o padrão `$'` e duplica o arquivo; usar
   split/join (scratchpad `edlit.js`).
+
+## Encerrar a panela e relatório em PDF (2026-10-16)
+
+Backend `d512d5e`, app `a26839f`. No Expo havia "Finalizar" + tela "Rateio
+Finalizado"; a migração tinha deixado de fora.
+- **Encerrar** (`PUT /api/groups/{id}/finalize`): só o criador (403), com ao
+  menos uma despesa real (400). App: "Fechar a panela" no fim do Resumo
+  (`group_closing.dart`), confirmação listando o que muda; encerrada, o
+  cartão "Panela encerrada" vai pro topo, some a barra "Nova despesa" e o
+  "Planejar com IA".
+- **Relatório PDF** (`GET /api/reports/group/{id}/pdf`, só membros): parcial
+  ou final, "Ver relatório" (`open_filex`) e "Compartilhar" (`share_plus`,
+  arquivo temporário via `path_provider`). `PdfService` reescrito com os
+  tokens do redesenho; dinheiro sempre "R$ 1.234,56" (formatação manual,
+  sem depender da cultura do container); acertos Pix fora do gasto;
+  categoria das antigas por `CategoriaInferida` (mesmas palavras do app).
+- **Encerrar não quita dívida**: saldo do Início conta panelas encerradas
+  com pendência; "Acerto Pix" pode ser lançado e desfeito em panela
+  encerrada (gasto comum não).
+- Armadilhas: `using System.Text.RegularExpressions` conflita com o modelo
+  `Group` (usar alias `Regex = ...`); em `testWidgets`, carregar viewmodel
+  com `tester.runAsync`, não `Future.delayed` solto (o teste trava sem
+  saída); a fonte padrão do QuestPDF não tem "→" (vira quadrado).
