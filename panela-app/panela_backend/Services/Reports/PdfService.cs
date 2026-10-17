@@ -61,9 +61,13 @@ public class PdfService
             .ToListAsync();
         var resumo = await _calculationService.ObterResumoFinanceiroAsync(groupId);
 
-        string ia;
-        try { ia = PdfFormat.SanitizeAiText(await _aiService.SummarizeGroupAsync(groupId)); }
-        catch { ia = string.Empty; }
+        // Panela quite: "Como fechar a conta" já diz isso, o bloco da IA só repetiria.
+        string ia = string.Empty;
+        if (resumo.Saldos.Values.Any(s => s.Saldo != 0))
+        {
+            try { ia = PdfFormat.SanitizeAiText(await _aiService.SummarizeGroupAsync(groupId)); }
+            catch { ia = string.Empty; }
+        }
         // Mensagem de erro da IA ("Erro na chamada da IA...") não vai pro relatório.
         if (ia.StartsWith("Erro", StringComparison.OrdinalIgnoreCase) || ia.StartsWith("Não foi possível")) ia = string.Empty;
 

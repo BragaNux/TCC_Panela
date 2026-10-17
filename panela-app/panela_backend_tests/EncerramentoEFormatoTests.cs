@@ -1,3 +1,4 @@
+using Panela.Api.Services.Ai;
 using Panela.Api.Services.Notifications;
 using Panela.Api.Services.Reports;
 using Panela.Api.Services.Shared;
@@ -46,6 +47,27 @@ public class EncerramentoEFormatoTests
         Assert.False(await c.Grupos.TemDespesasAsync(c.Panela.Id));
         await c.Gasto(c.Ana, "Pizza", 30);
         Assert.True(await c.Grupos.TemDespesasAsync(c.Panela.Id));
+    }
+
+    [Fact]
+    public async Task Resumo_da_ia_de_panela_quite_nao_chama_a_ia()
+    {
+        using var c = new Cenario();
+        await c.Gasto(c.Ana, "Gasolina", 180, Cenario.Fixo((c.Ana, 180)));
+        var anterior = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
+        Environment.SetEnvironmentVariable("ANTHROPIC_API_KEY", "chave-de-teste");
+        try
+        {
+            var ai = new AiService(c.Calc, new HttpClient(new FalhaSeChamado()), c.Db);
+            Assert.Equal("Tudo certo: ninguém deve nada a ninguém nesta panela.", await ai.SummarizeGroupAsync(c.Panela.Id));
+        }
+        finally { Environment.SetEnvironmentVariable("ANTHROPIC_API_KEY", anterior); }
+    }
+
+    private sealed class FalhaSeChamado : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
+            => throw new InvalidOperationException("A IA não devia ser chamada");
     }
 
     [Theory]

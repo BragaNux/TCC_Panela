@@ -38,12 +38,15 @@ public class AiService
         var positivos = resumo.Saldos.Values.Where(s => s.Saldo > 0).OrderByDescending(s => s.Saldo).Take(3).ToList();
         var negativos = resumo.Saldos.Values.Where(s => s.Saldo < 0).OrderBy(s => s.Saldo).Take(3).ToList();
 
+        // Sem saldo nenhum o prompt iria vazio e a IA responde que "não recebeu
+        // valores"; a frase fixa é a resposta certa e não gasta chamada.
+        if (positivos.Count == 0 && negativos.Count == 0)
+            return "Tudo certo: ninguém deve nada a ninguém nesta panela.";
+
         if (string.IsNullOrWhiteSpace(_apiKey))
         {
             var topReceber = string.Join(", ", positivos.Select(p => $"{p.UserNome} +R${p.Saldo:0.00}"));
             var topPagar = string.Join(", ", negativos.Select(n => $"{n.UserNome} -R${Math.Abs(n.Saldo):0.00}"));
-            if (positivos.Count == 0 && negativos.Count == 0)
-                return "Sem movimentações: ninguém deve pagar ou receber.";
             return $"Resumo: {(positivos.Count > 0 ? "Receber → " + topReceber + ". " : "")}{(negativos.Count > 0 ? "Pagar → " + topPagar + "." : "")}";
         }
 
@@ -57,9 +60,9 @@ public class AiService
                 sb.AppendLine($"Contexto do grupo (descrição definida pelo criador): {grupo.Descricao}");
         }
         foreach (var p in positivos)
-            sb.AppendLine($"- {p.UserNome} deve RECEBER R${p.Saldo:0.00}");
+            sb.AppendLine($"- {p.UserNome} deve RECEBER {Formato.Reais(p.Saldo)}");
         foreach (var n in negativos)
-            sb.AppendLine($"- {n.UserNome} deve PAGAR R${Math.Abs(n.Saldo):0.00}");
+            sb.AppendLine($"- {n.UserNome} deve PAGAR {Formato.Reais(n.Saldo)}");
         sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas) e sem travessão (—): use vírgula, ponto ou dois-pontos.");
 
         return await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
