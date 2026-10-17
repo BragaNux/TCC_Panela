@@ -1,8 +1,8 @@
 # Status: 2026-10-17 (noite de testes, prints e TCC)
 
 ## Onde parei
-Tudo commitado na `main`. Pushado até `957503a`; depois disso, só commits
-locais (push só quando o autor pedir):
+Tudo commitado e pushado na `main` (até `5d39d7e`, em 17/10). Commits
+da noite:
 - `5152d4f` testes funcionais da API (`avaliacao/testes-funcionais/`) +
   correção do centavo perdido na divisão igual
 - `d1cfc41` testes unitários do backend (`panela_backend_tests/`, rodar com
@@ -30,7 +30,7 @@ desligado.
    sem convite, excluir panela sem ser o criador, `smtp-test` aberto).
    Mexe em autorização, então só entra com o OK dele. Com ela: 20/20; o
    relatório "depois" já está na branch e pode ir pro TCC em azul.
-2. Push dos commits acima.
+2. (feito: push em 17/10)
 3. Ler o azul do TCC (32 páginas). Pendências antigas: "Acesso em" da LGPD;
    manual da AMF só com dados reais de publicação.
 
