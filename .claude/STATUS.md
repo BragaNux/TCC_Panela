@@ -1,69 +1,55 @@
-# Status: 2026-10-14 (ideias do Pierre no ar)
+# Status: 2026-10-17 (noite de testes, prints e TCC)
 
 ## Onde parei
-Tudo do dia está commitado. Pushado até `665ecb1`; depois disso, commits
-locais (ideias do Pierre + checkpoints). Push só quando o autor pedir.
-1. **Login** (boas-vindas com o cupom cortado em 3 + folha) e **push FCM**
-   prontos e pushados. Detalhes em `panela_flutter/PROGRESS.md`.
-2. **Resumo da IA e sugestões do planejamento abrem numa folha própria**
-   (`core/widgets/ai_sheet.dart`), validado no emulador.
-3. **"Envelope" virou "reserva"** em todos os textos do app.
-4. **Prints novos** em `imagens/telas/claro|escuro/` (20 + 18, com
-   `LEIA-ME.md`); os antigos em `imagens/telas/legado_2026-10-13/`.
-5. **TCC** (agente `tcc-latex`): LGPD art. 33, Nielsen e Landauer (1993) +
-   Sauro e Lewis pro n≥5, Codd (1970), NBR 6023/10520 no Método, Resultados
-   com push, cupom, acesso novo e "reservas". 29 páginas, compila limpo.
-   O agente também ajustou a linha "Planejamento prévio" da tabela de
-   status do MVP.
-6. `git stash` do selo recusado descartado.
-7. **Revisão do autor** (data por partes com calendário, R$ nos valores,
-   reservas em largura total, despesa só sua, bug do "+R$ 165,50")
-   corrigida e validada no emulador. Busca de local pelo OpenStreetMap
-   (Photon, via `GET /api/places/search`) no Evento; "fora do acerto" no
-   lugar de "R$ 0,00".
-8. **Ideias do Pierre** (escolhidas pelo autor): alerta de reserva/orçamento
-   (80% e 100%) por push, categoria e reserva escolhidas pela descrição
-   (IA quando as palavras-chave não reconhecem) e resumo de fechamento por
-   pessoa. Tudo validado no emulador.
+Tudo commitado na `main`. Pushado até `957503a`; depois disso, só commits
+locais (push só quando o autor pedir):
+- `5152d4f` testes funcionais da API (`avaliacao/testes-funcionais/`) +
+  correção do centavo perdido na divisão igual
+- `d1cfc41` testes unitários do backend (`panela_backend_tests/`, rodar com
+  `panela-app/scripts/testes-backend.sh`; 35 passando)
+- `aa09763` kit do teste de usabilidade (`avaliacao/teste-usabilidade/`:
+  roteiro, TCLE, tarefas, SUS oficial, planilha e apuração)
+- `5e427f4` TCC (agente): Figuras 3 a 5 em TikZ (arquitetura, ER, fluxo),
+  tabela dos testes funcionais, texto dos testes unitários. Tudo em azul.
+  Figuras conferidas contra os models: batem.
+- `c7c170e` resumo da IA com panela quite (antes saía "não recebi valores"
+  no PDF) e valores no prompt como "R$ 150,00"
+- `287ca54` prints 17 a 24b no claro + 06/06b/10/10b/11 refeitos
+  (`imagens/telas/LEIA-ME.md`); escuro continua o de 14/10
+- `16e8722` `apresentacao/DEMO.md` (demo ao vivo com print reserva por
+  passo) + slide 9 do ROTEIRO com os prints novos
+- `ddf5832` PROGRESS.md
 
-251 testes, `flutter analyze` limpo.
+Detalhes técnicos de tudo isso em `panela_flutter/PROGRESS.md` (última
+seção). Cenário do teste resetado (saldo −120), modo demo do emulador
+desligado.
 
-**16/10:** encerrar a panela (só o criador) + relatório PDF reformulado com
-ver/compartilhar no app; relatórios só para membros; encerrar não apaga
-dívida (saldo do Início e acerto Pix continuam). 255 testes.
+## Precisa do autor
+1. **Branch `fix/permissoes-panela`** (`aa68aa5`): fecha as falhas que a
+   parte B dos testes achou (não-membro via/mexia em panela alheia, entrar
+   sem convite, excluir panela sem ser o criador, `smtp-test` aberto).
+   Mexe em autorização, então só entra com o OK dele. Com ela: 20/20; o
+   relatório "depois" já está na branch e pode ir pro TCC em azul.
+2. Push dos commits acima.
+3. Ler o azul do TCC (32 páginas). Pendências antigas: "Acesso em" da LGPD;
+   manual da AMF só com dados reais de publicação.
 
 ## Bloqueios
-Nenhum técnico. Chave da Anthropic renovada em 2026-10-14 (a antiga dava 401).
-
-API local no banco **`panela_teste`** (cenário do teste,
-`node scripts/teste-usabilidade.mjs reset` volta ao saldo −120). Chaves em
+Nenhum técnico. API local no banco **`panela_teste`**
+(`node scripts/teste-usabilidade.mjs reset` volta ao saldo −120). Chaves em
 `panela-app/.env` e `panela-app/secrets/` (fora do git).
 
-## Pendências com o autor
-- TCC: data de "Acesso em" da LGPD na referência; citar o manual da AMF só
-  com os dados reais de publicação.
-- TCC: citar o Photon/OpenStreetMap (busca de local) na parte de LGPD,
-  junto de Anthropic e Firebase (o texto digitado no "Local" sai pra eles).
-- Pierre: ideia 1 (perguntar à IA sobre a panela) não foi escolhida.
-
 ## Próximo passo sugerido
-1. **Servidor + APK** (decisão/investimento do autor). Domínio Hostinger
-   vence 30/11; entrega 20/11; apresentações a partir de 25/11.
-2. **Teste de usabilidade** com ~5 colegas da faculdade (depois do 1).
-3. TCC: Resultados e Considerações Finais depois do teste.
-4. Antes da entrega: rotacionar chaves (Anthropic, Firebase, JWT_SECRET).
+1. Decidir a branch de permissões (acima).
+2. **Servidor + APK** (decisão/investimento do autor). Domínio Hostinger
+   vence 30/11; entrega 20/11; apresentações a partir de 25/11 (sorteio).
+3. **Teste de usabilidade** com ~5 colegas usando o kit pronto.
+4. TCC: Resultados do teste e Considerações Finais (roteiro na página
+   auxiliar do `main.tex`).
+5. Antes da entrega: rotacionar chaves (Anthropic, Firebase, JWT_SECRET) e
+   trocar `\revisaotrue` por `\revisaofalse`.
 
-## TCC e apresentação (15/10)
-31 páginas, compila limpo. LGPD com Photon, Resumo/Abstract com o que está
-pronto, migração para Flutter como concluída, figura do percurso
-metodológico (Figura 2) e tabela de situação do MVP atualizadas. Única seção
-vazia: **Considerações Finais** (roteiro na página auxiliar: por objetivo, 3
-contribuições, limitações; escrever só depois do teste).
-Apresentação: `apresentacao/ROTEIRO.md` revisado (12 slides, 9:40, títulos
-que concluem, prints reais; slide do teste como placeholder).
-TCC de uma colega em `tcc_amigos/`, só referência: fora do git
-(`.git/info/exclude`), nunca commitar.
-**Azul de revisão:** tudo que mudou no TCC desde `f02a98c` sai em azul
-(`\novo{}`/`novobloco`, referências novas com `keywords={novo}`); removidos
-listados na página auxiliar. Antes de gerar o PDF da entrega, trocar
-`\revisaotrue` por `\revisaofalse` no preâmbulo.
+## Lembretes fixos
+- TCC de uma colega em `tcc_amigos/`: fora do git, nunca commitar.
+- Azul de revisão no TCC: tudo que mudou desde `f02a98c` sai em azul;
+  removidos listados na página auxiliar.
