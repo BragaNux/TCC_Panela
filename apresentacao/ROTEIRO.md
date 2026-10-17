@@ -62,7 +62,7 @@ Fonte: `panela-app/design_handoff_panela_redesign/README.md`.
 | 6 | O ChatGPT faz a conta de um; o Panela coordena o grupo | 0:50 | 3:40 |
 | 7 | Sete etapas, da revisão ao teste com pessoas | 0:35 | 4:15 |
 | 8 | A conta fica no servidor; a IA só explica | 0:25 | 4:40 |
-| 9 | Do orçamento ao Pix, ao vivo | 2:30 | 7:10 |
+| 9 | Do orçamento ao relatório final, ao vivo | 2:30 | 7:10 |
 | 10 | `[PENDENTE: conclusão do teste em uma frase]` | 1:20 | 8:30 |
 | 11 | Para a IA vai só o necessário | 0:30 | 9:00 |
 | 12 | O Panela cobre o antes, o durante e o depois da conta | 0:40 | 9:40 |
@@ -219,46 +219,48 @@ grava no PostgreSQL. Saldos e acerto são calculados no servidor, de forma
 determinística e auditável. Os serviços externos ficam à parte: o Claude
 para a IA, o Firebase para as notificações e o Photon para buscar o local."
 
-## 9. Do orçamento ao Pix, ao vivo (2:30, acumulado 7:10)
+## 9. Do orçamento ao relatório final, ao vivo (2:30, acumulado 7:10)
 **Na tela:** o app ao vivo, espelhado do celular ou do emulador. Nenhum
-texto além do título. Roteiro detalhado, dados e plano B ficam em
-`DEMO.md` (a criar). O app precisa de backend rodando: hoje não existe
-servidor de produção, então ou a API local está de pé na máquina da
-apresentação ou vale o plano B.
+texto além do título. Preparação, dados, falas completas e plano B estão
+em `DEMO.md`. O app precisa de backend rodando: hoje não existe servidor
+de produção, então ou a API local está de pé na máquina da apresentação ou
+vale o plano B.
 
-| Passo | O que mostrar | Tempo | Plano B (print) |
-| :-- | :-- | :-- | :-- |
-| a | Início: saldo geral e a pendência com o botão do Pix | 0:15 | `03_inicio.png` |
-| b | Panela aberta, aba Resumo: quem pagou o quê e acerto sugerido | 0:20 | `06_panela_resumo.png` |
-| c | "Entender as contas com IA" | 0:25 | `06b_panela_resumo_ia.png` |
-| d | Planejamento da viagem: orçamento, reservas, "Sugerir itens com IA" | 0:35 | `10_planejamento.png`, `10b_sugestoes_ia.png` |
-| e | Nova despesa: descrição escolhe categoria e reserva sozinha; divisão igual | 0:25 | `11_nova_despesa.png` |
-| f | Copiar o Pix com o valor | 0:15 | `03_inicio.png` (ou `12_amigos.png`) |
-| g | A notificação que chega no celular dos outros | 0:15 | `16_notificacao_push.png` |
+Cenário (fictício, do teste de usabilidade): o Alex deve R$ 120,00 à Bruna
+na panela "Aniversário da Bruna"; o planejamento é montado na preparação.
 
-Soma: 2:30. Todos os prints em `imagens/telas/claro/`.
+| Passo | Momento | O que mostrar | Tempo | Plano B (print) |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | Abertura | Início: saldo −R$ 120,00 e "Pagar Bruna Lima" | 0:15 | `03_inicio.png` |
+| 2 | Antes | Planejamento: orçamento R$ 500,00 e reservas | 0:25 | `10_planejamento.png`, `17_evento_data_local.png`, `10b_sugestoes_ia.png` |
+| 3 | Durante | Nova despesa "Gelo" R$ 45: categoria e reserva escolhidas pela descrição | 0:25 | `18_nova_despesa_reserva_auto.png` |
+| 4 | Durante | Divisão igual e o alerta "Orçamento quase no limite" (81%) | 0:20 | `11_nova_despesa.png`, `19_despesa_so_sua.png`, `20_alertas_orcamento.png` (o push do alerta não tem print: só ao vivo) |
+| 5 | Depois | Acerto sugerido e "Entender as contas com IA" | 0:25 | `06_panela_resumo.png`, `06b_panela_resumo_ia.png` |
+| 6 | Depois | Início: saldo −R$ 90,00 e "Copiar código Pix" | 0:15 | `03_inicio.png`, `12_amigos.png` |
+| 7 | Fim | Encerrar a panela (quem criou) e "Compartilhar relatório" em PDF | 0:25 | `21_fechar_panela.png` (ou `21_fechar_panela_membro.png`), `22_encerrar_confirmacao.png`, `23_panela_encerrada.png`, `24b_relatorio_parcial.png` (a folha de compartilhar só ao vivo) |
+
+Soma: 2:30. Prints em `imagens/telas/claro/`, descritos em
+`imagens/telas/LEIA-ME.md`. Vários (`10`, `17`, `18`, `20`, `23`, `24`)
+são da panela "Viagem de fim de semana": no plano B, dizer "num exemplo
+parecido".
 
 **Fala por passo (frases-guia, não decorar):**
-- a) "Abrindo o app, a pessoa já vê quanto deve no total e para quem, com o
-  Pix a um toque."
-- b) "Dentro da panela, quem pagou o quê e o acerto sugerido, com o mínimo
-  de transferências. Esse número é conta do sistema."
-- c) "Aqui a IA explica o que aconteceu no grupo. Ela recebeu os dados do
-  grupo sem ninguém digitar nada, e o próprio card avisa: os valores
-  exatos estão no acerto." (É a resposta do slide 6 na prática.)
-- d) "É aqui que entra o achado de Gneezy: combinar antes. A viagem tem
-  orçamento e reservas por tipo de gasto. Faltam cem reais sem destino; a
-  IA sugere itens, e eu reviso antes de adicionar."
-- e) "Registro uma despesa: pela descrição, o app escolhe a categoria e a
-  reserva, e eu posso trocar. Divido igual, mas podia ser por porcentagem,
-  valor fixo ou só de quem pagou."
-- f) "Na hora de acertar, o Pix sai com o valor certo."
-- g) "E quem está no grupo fica sabendo na hora, com a sua parte. O mesmo
-  canal avisa quando o orçamento passa de 80% e de 100%, e manda o resumo
-  quando a panela fecha."
+1. "Este é o Alex: o app abre dizendo que ele deve R$ 120 e para quem."
+2. "Antes de gastar, o grupo combina: orçamento e reservas por tipo de
+   gasto, cada uma com responsável. É o achado de Gneezy virando tela."
+3. "Só pela descrição, o app escolhe a categoria e a reserva; se errar, um
+   toque desfaz. Quando a palavra é desconhecida, quem sugere é a IA."
+4. "Divido igual; podia ser por porcentagem, valor fixo ou só de quem
+   pagou. A panela passou de 80% do orçamento, e todo mundo recebe o aviso."
+5. "O acerto é conta do sistema. A IA só explica, e já com o gelo que
+   acabei de lançar, sem ninguém digitar nada." (É a resposta do slide 6
+   na prática.)
+6. "Um toque e o código Pix sai com o valor e a chave da Bruna."
+7. "Quem criou a panela encerra: cada um recebe o resumo final e o PDF sai
+   pronto para mandar no grupo. Encerrar não apaga dívida."
 
-Não fazer ao vivo: leitura de cupom (depende da câmera e da rede). Se
-perguntarem, mostrar na sessão de perguntas.
+Não fazer ao vivo: leitura de cupom (depende da câmera e da rede),
+cadastro novo e digitação longa. Se perguntarem, mostrar nas perguntas.
 
 ## 10. `[PENDENTE: conclusão do teste em uma frase]` (1:20, acumulado 8:30)
 O título só existe depois do teste. Ele deve dizer o achado, por exemplo no
