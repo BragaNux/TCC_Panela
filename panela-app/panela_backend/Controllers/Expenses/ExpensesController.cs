@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Panela.Api.DTOs.Expenses;
 using Panela.Api.Services.Expenses;
+using Panela.Api.Services.Groups;
 
 namespace Panela.Api.Controllers.Expenses;
 [ApiController]
@@ -10,7 +11,12 @@ namespace Panela.Api.Controllers.Expenses;
 public class ExpensesController : ControllerBase
 {
     private readonly ExpenseService _expenses;
-    public ExpensesController(ExpenseService expenses){ _expenses = expenses; }
+    private readonly GroupService _groups;
+    public ExpensesController(ExpenseService expenses, GroupService groups){ _expenses = expenses; _groups = groups; }
+
+    // Só membros ativos lançam, listam e apagam despesas da panela (testes
+    // PB-01 e PB-02); antes bastava estar logado.
+    private ObjectResult NaoMembro() => StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
     [HttpPost]
     public async Task<ActionResult> Criar([FromBody] CriarDespesaDto dto)
@@ -22,6 +28,7 @@ public class ExpensesController : ControllerBase
         // encerrar não pode impedir de quitar o que ficou devendo.
         var g = await _expenses.ObterGrupoAsync(dto.GroupId);
         if (g == null) return NotFound("Grupo não encontrado");
+        if (!await _groups.EhMembroAtivoAsync(dto.GroupId, UserId)) return NaoMembro();
         var ehAcerto = dto.Descricao?.TrimStart().StartsWith("Acerto Pix") == true;
         if (g.Finalizado && !ehAcerto) return BadRequest("Não é possível adicionar despesas em grupo finalizado");
         try
@@ -37,6 +44,7 @@ public class ExpensesController : ControllerBase
     [HttpGet("group/{groupId}")]
     public async Task<ActionResult> Listar([FromRoute] Guid groupId)
     {
+        if (!await _groups.EhMembroAtivoAsync(groupId, UserId)) return NaoMembro();
         var lista = await _expenses.ListarPorGrupoAsync(groupId);
         // MinhaParte: a cota de quem pede (0 se não entrou na divisão); o app
         // usava amount / participantes, que errava em divisão desigual.
@@ -53,6 +61,9 @@ public class ExpensesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ActionResult> Remover([FromRoute] Guid id)
     {
+        var grupoId = await _expenses.GrupoDaDespesaAsync(id);
+        if (grupoId == null) return NotFound();
+        if (!await _groups.EhMembroAtivoAsync(grupoId.Value, UserId)) return NaoMembro();
         var ok = await _expenses.RemoverAsync(id);
         if (!ok) return BadRequest("Não foi possível remover a despesa");
         return NoContent();

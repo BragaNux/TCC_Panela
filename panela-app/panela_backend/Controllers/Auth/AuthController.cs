@@ -198,6 +198,9 @@ public class AuthController : ControllerBase
         }
     }
 
+    // Era aberto sem login: qualquer um mandava e-mail pelo servidor do app
+    // (teste PB-05). Agora exige login.
+    [Authorize]
     [HttpGet("smtp-test")]
     public async Task<ActionResult> SmtpTest([FromQuery] string email)
     {

@@ -19,6 +19,9 @@ public class AiController : ControllerBase
     [HttpGet("group/{groupId}/summary")]
     public async Task<ActionResult> Summarize([FromRoute] Guid groupId, [FromQuery] string? model = null)
     {
+        // O resumo descreve quem deve a quem: só membros (teste PB-01).
+        if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
         var s = await _ai.SummarizeGroupAsync(groupId, model);
         return Ok(new { summary = s });
     }
@@ -28,6 +31,8 @@ public class AiController : ControllerBase
     [HttpPost("group/{groupId}/plan")]
     public async Task<ActionResult> PlanEvent([FromRoute] Guid groupId, [FromBody] PlanEventDto dto)
     {
+        if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
         if (string.IsNullOrWhiteSpace(dto.DescricaoEvento))
             return BadRequest(new { message = "Descrição do evento é obrigatória" });
 
