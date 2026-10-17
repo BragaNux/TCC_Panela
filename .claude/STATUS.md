@@ -25,11 +25,9 @@ seção). Cenário do teste resetado (saldo −120), modo demo do emulador
 desligado.
 
 ## Precisa do autor
-1. **Branch `fix/permissoes-panela`** (`aa68aa5`): fecha as falhas que a
-   parte B dos testes achou (não-membro via/mexia em panela alheia, entrar
-   sem convite, excluir panela sem ser o criador, `smtp-test` aberto).
-   Mexe em autorização, então só entra com o OK dele. Com ela: 20/20; o
-   relatório "depois" já está na branch e pode ir pro TCC em azul.
+1. (feito 17/10) Branch `fix/permissoes-panela` integrada com OK do autor
+   (merge `41cbdb0`): testes funcionais 20/20 e unitários 35/35 na `main`.
+   Parte B indo pro TCC em azul pelo agente `tcc-latex`.
 2. (feito: push em 17/10)
 3. Ler o azul do TCC (32 páginas). Pendências antigas: "Acesso em" da LGPD;
    manual da AMF só com dados reais de publicação.
@@ -40,11 +38,10 @@ Nenhum técnico. API local no banco **`panela_teste`**
 `panela-app/.env` e `panela-app/secrets/` (fora do git).
 
 ## Próximo passo sugerido
-1. Decidir a branch de permissões (acima).
-2. **Servidor + APK** (decisão/investimento do autor). Domínio Hostinger
-   vence 30/11; **entrega 13/11** (antecipada); apresentações a partir de 25/11
-   (sorteio; confirmar se também mudou). Servidor: VM da AMF (1 núcleo,
-   3 GB, 40 GB) em provisionamento.
+1. VM da AMF: confirmar IP público, portas 80/443 e saída pra internet; deploy.
+2. **APK** apontando pra VM (ou plano B: API no notebook, se a VM atrasar
+   além de ~25/10). Domínio Hostinger vence 30/11; **entrega 13/11**
+   (antecipada); apresentações a partir de 25/11 (sorteio; confirmar se mudou).
 3. **Teste de usabilidade** com ~5 colegas usando o kit pronto.
 4. TCC: Resultados do teste e Considerações Finais (roteiro na página
    auxiliar do `main.tex`).
