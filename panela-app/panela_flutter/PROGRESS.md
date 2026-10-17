@@ -2332,3 +2332,25 @@ Finalizado"; a migração tinha deixado de fora.
   `Group` (usar alias `Regex = ...`); em `testWidgets`, carregar viewmodel
   com `tester.runAsync`, não `Future.delayed` solto (o teste trava sem
   saída); a fonte padrão do QuestPDF não tem "→" (vira quadrado).
+
+## Noite de testes e prints (2026-10-16/17)
+
+Sem mudança de tela no app; tudo commitado na `main`, nada pushado.
+- **Testes funcionais da API** (`scripts/testes-funcionais.mjs`, relatório
+  em `avaliacao/testes-funcionais/`): parte A (FT-01 a FT-15, fluxos) passa
+  inteira. Achou e corrigiu a divisão igual que perdia um centavo (o resto
+  vai pro pagador e depois por ordem de entrada).
+- **Permissões**: a parte B (PB-01 a PB-05) mostrou que não-membro conseguia
+  ver/mexer em panela alheia. Correção na branch `fix/permissoes-panela`
+  (20/20 com ela), **não mergeada**: mexe em autorização, espera o autor.
+- **Testes unitários do backend** (`panela_backend_tests/`, xUnit + EF
+  InMemory, `scripts/testes-backend.sh` roda no container do SDK): 35.
+- **Resumo da IA com panela quite**: o prompt ia sem nenhum saldo e a IA
+  respondia que "não recebeu valores" (saía no PDF). Agora frase fixa sem
+  chamar a IA, PDF sem o bloco quando está quite, e os valores vão no
+  prompt como "R$ 150,00".
+- **Prints** 17 a 24b no claro + 06/06b/10/10b/11 refeitos
+  (`imagens/telas/LEIA-ME.md`). Armadilhas do emulador: a barra flutuante
+  do Gboard cobre a tela (trocar pra barra horizontal e tocar no ✓ antes de
+  capturar); snackbar com ação não some sozinho com o uiautomator ativo
+  (tocar na ação).
