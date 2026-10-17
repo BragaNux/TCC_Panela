@@ -45,9 +45,16 @@ public class GroupsController : ControllerBase
         return Ok(lista.Select(g => new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm)));
     }
 
+    // Permissões (testes PB-01 a PB-04 de avaliacao/testes-funcionais): antes
+    // qualquer usuário logado com o id da panela lia, alterava, entrava e
+    // excluía. Agora: ler = membro ou convidado; alterar e convidar = membro
+    // ativo; excluir = quem criou; entrar = só com convite.
+    private ObjectResult NaoMembro() => StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
+
     [HttpGet("{id}")]
     public async Task<ActionResult> Obter([FromRoute] Guid id)
     {
+        if (!await _groups.EhMembroOuConvidadoAsync(id, UserId)) return NaoMembro();
         var g = await _groups.ObterAsync(id);
         if (g == null) return NotFound();
         return Ok(new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm));
@@ -56,6 +63,7 @@ public class GroupsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<ActionResult<GrupoDto>> Atualizar([FromRoute] Guid id, [FromBody] AtualizarGrupoDto dto)
     {
+        if (!await _groups.EhMembroAtivoAsync(id, UserId)) return NaoMembro();
         if (string.IsNullOrWhiteSpace(dto.Nome)) return BadRequest("Nome obrigatório");
         var descricao = string.IsNullOrWhiteSpace(dto.Descricao) ? string.Empty : dto.Descricao;
         var g = await _groups.AtualizarAsync(id, dto.Nome, descricao);
@@ -66,6 +74,10 @@ public class GroupsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ActionResult> Remover([FromRoute] Guid id)
     {
+        var atual = await _groups.ObterAsync(id);
+        if (atual == null) return NotFound();
+        if (atual.CreatorId != UserId)
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Só quem criou a panela pode excluí-la." });
         var ok = await _groups.RemoverAsync(id);
         if (!ok) return NotFound();
         return NoContent();
@@ -74,7 +86,10 @@ public class GroupsController : ControllerBase
     [HttpPost("{id}/join")]
     public async Task<ActionResult> Entrar([FromRoute] Guid id)
     {
-        await _groups.EntrarAsync(id, UserId);
+        // Só com convite: "entrar" vira aceitar o convite pendente. Antes
+        // qualquer um virava membro ativo de qualquer panela.
+        if (!await _groups.AceitarConviteAsync(id, UserId))
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você precisa de um convite para entrar nesta panela." });
         return NoContent();
     }
 
@@ -83,6 +98,7 @@ public class GroupsController : ControllerBase
     {
         var g = await _groups.ObterAsync(id);
         if (g == null) return NotFound();
+        if (!await _groups.EhMembroAtivoAsync(id, UserId)) return NaoMembro();
         if (g.Finalizado) return BadRequest(new { message = "Não é possível adicionar membros em grupo finalizado" });
         try
         {
@@ -100,6 +116,7 @@ public class GroupsController : ControllerBase
     {
         // Inclui convidados pendentes (status 0) além dos ativos (status 1),
         // ativos primeiro — o cliente decide como exibir via `status`.
+        if (!await _groups.EhMembroOuConvidadoAsync(id, UserId)) return NaoMembro();
         var membros = await _groups.ListarMembrosAsync(id);
         if (membros == null) return NotFound();
         return Ok(membros.Select(m => new { m.UserId, Nome = m.User!.Nome, Email = m.User!.Email, ChavePix = m.User!.ChavePix, m.Status, m.JoinedAt }));

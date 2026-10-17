@@ -192,6 +192,9 @@ public class ExpenseService
         return _db.Expenses.Where(e => e.GroupId == groupId).Include(e => e.Payer).Include(e => e.Splits).ThenInclude(s => s.Member).ToListAsync();
     }
 
+    public Task<Guid?> GrupoDaDespesaAsync(Guid expenseId)
+        => _db.Expenses.Where(e => e.Id == expenseId).Select(e => (Guid?)e.GroupId).FirstOrDefaultAsync();
+
     public async Task<bool> RemoverAsync(Guid expenseId)
     {
         var e = await _db.Expenses.Include(x => x.Group).FirstOrDefaultAsync(x => x.Id == expenseId);

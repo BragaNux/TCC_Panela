@@ -159,6 +159,11 @@ public class GroupService
         return true;
     }
 
+    /// <summary>Membro ativo ou convidado que ainda não respondeu (pode ver a panela pra decidir).</summary>
+    public Task<bool> EhMembroOuConvidadoAsync(Guid groupId, Guid userId)
+        => _db.Members.AnyAsync(m => m.GroupId == groupId && m.UserId == userId
+            && (m.Status == MemberStatus.Active || m.Status == MemberStatus.Pending));
+
     public Task<bool> EhMembroAtivoAsync(Guid groupId, Guid userId)
         => _db.Members.AnyAsync(m => m.GroupId == groupId && m.UserId == userId && m.Status == MemberStatus.Active);
 
