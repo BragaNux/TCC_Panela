@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit da sessão de usabilidade · Panela</title>
+<style>
+  /* Feito pra imprimir (A4) ou salvar em PDF pelo navegador: Ctrl+P. Cada
+     seção começa numa folha nova; o roteiro do moderador vem primeiro e não
+     é entregue ao participante. */
+  :root {
+    --ink: #1b1d18; --text: #1b1d18; --body: #4b4e46; --muted: #85887d;
+    --line: #d8d4c8; --soft: #f0ede3; --brand: #0e6b4d;
+  }
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text); font: 11pt/1.45 "Archivo", "Segoe UI", system-ui, sans-serif; }
+  .folha { max-width: 180mm; margin: 0 auto; padding: 10mm 0; }
+  .folha + .folha { break-before: page; page-break-before: always; }
+  @media screen { body { background: #e9e6dd; } .folha { background: #fff; padding: 14mm 15mm; margin: 12px auto; box-shadow: 0 1px 4px rgba(0,0,0,.08); } }
+  h1 { font-size: 17pt; margin: 0 0 2mm; letter-spacing: -.01em; }
+  h2 { font-size: 13pt; margin: 6mm 0 2mm; }
+  h3 { font-size: 11pt; margin: 4mm 0 1mm; }
+  p { margin: 0 0 2.5mm; color: var(--body); }
+  .rotulo { font-size: 8pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+  .para-quem { display: inline-block; font-size: 8pt; font-weight: 700; padding: 1mm 2.5mm; border: 1px solid var(--line); border-radius: 2mm; color: var(--muted); margin-bottom: 3mm; }
+  .fala { border-left: 3px solid var(--brand); background: var(--soft); padding: 2mm 3.5mm; font-style: italic; color: var(--text); margin: 1.5mm 0; }
+  .nota { font-size: 9pt; color: var(--muted); }
+  ul, ol { margin: 0 0 3mm 5mm; padding: 0; color: var(--body); }
+  li { margin: .8mm 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-size: 8pt; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .linha { border-bottom: 1px solid var(--text); height: 7mm; }
+  .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; margin-top: 4mm; }
+  .campo label { font-size: 8.5pt; color: var(--muted); display: block; }
+  .tarefa { border: 1px solid var(--line); border-radius: 2mm; padding: 3mm 3.5mm; margin: 2.5mm 0; break-inside: avoid; }
+  .tarefa .topo { display: flex; justify-content: space-between; gap: 4mm; }
+  .tarefa .nome { font-weight: 700; }
+  .tarefa .req { font-size: 8pt; color: var(--brand); font-weight: 700; white-space: nowrap; }
+  .registro { display: grid; grid-template-columns: 1.4fr .8fr 1.8fr; gap: 3mm; margin-top: 2mm; font-size: 9pt; color: var(--muted); }
+  .registro div { border-top: 1px solid var(--line); padding-top: 1mm; min-height: 9mm; }
+  .escala { display: grid; grid-template-columns: 6mm 1fr repeat(5, 13mm); align-items: center; border-bottom: 1px solid var(--line); padding: 2mm 0; break-inside: avoid; }
+  .escala .n { font-weight: 700; color: var(--muted); }
+  .escala .q { padding-right: 3mm; }
+  .bolinha { justify-self: center; width: 6mm; height: 6mm; border: 1.3px solid var(--text); border-radius: 50%; font-size: 7.5pt; display: grid; place-items: center; color: var(--muted); }
+  .cabeca-escala { display: grid; grid-template-columns: 6mm 1fr repeat(5, 13mm); font-size: 7pt; color: var(--muted); text-align: center; line-height: 1.15; padding-bottom: 1mm; border-bottom: 1.5px solid var(--text); }
+  .cabeca-escala span:nth-child(2) { text-align: left; }
+  .aberta { border: 1px solid var(--line); border-radius: 2mm; height: 32mm; margin: 1.5mm 0 4mm; }
+  .cartao { border: 1.5px dashed var(--text); border-radius: 3mm; padding: 6mm; width: 95mm; margin: 6mm 0; }
+  .cartao b { font-size: 13pt; }
+  .assinatura { margin-top: 12mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  .assinatura div { border-top: 1px solid var(--text); padding-top: 1mm; font-size: 9pt; color: var(--muted); }
+  .fonte { font-size: 8pt; color: var(--muted); margin-top: 3mm; }
+</style>
+</head>
+<body>
+
+<!-- ================================================== Roteiro do moderador -->
+<section class="folha">
+  <span class="para-quem">PARA O MODERADOR · não entregar</span>
+  <div class="rotulo">Avaliação de usabilidade · Panela</div>
+  <h1>Roteiro da sessão (30 a 40 minutos)</h1>
+  <p>Trabalho de Conclusão de Curso de Brayan Martins de Oliveira, Sistemas de Informação, Faculdade Antonio Meneghetti (AMF). Orientador: Fernando Emilio Puntel.</p>
+
+  <h2>Antes de cada participante</h2>
+  <ol>
+    <li>Com o Docker aberto, em <code>panela-app/</code>: <code>node scripts/teste-usabilidade.mjs reset</code>. Recria sempre o mesmo cenário (Alex deve R$ 120 à Bruna na panela "Aniversário da Bruna").</li>
+    <li>Abra o app na tela de boas-vindas ("Divida a conta, não a amizade."). Não faça login.</li>
+    <li>Separe: cartão de acesso (última folha), TCLE em duas vias, ficha do participante, este roteiro, cronômetro, SUS e percepção.</li>
+    <li>Código do participante: P1, P2, P3... Nunca escreva o nome nas fichas.</li>
+  </ol>
+
+  <h2>Abertura (leia)</h2>
+  <div class="fala">"Obrigado por participar. Vou te pedir algumas tarefas no Panela, um app de dividir despesas entre amigos. Quem está sendo avaliado é o aplicativo, não você: se algo for difícil, a culpa é dele. Pense em voz alta enquanto usa, diga o que está procurando e o que espera que aconteça. Eu não vou poder te ajudar durante as tarefas, a não ser que você peça. Pode desistir a qualquer momento."</div>
+
+  <h2>Durante as tarefas</h2>
+  <ul>
+    <li>Leia o texto da tarefa <b>exatamente</b> como está. Cronometre do fim da leitura até a conclusão.</li>
+    <li>Não ajude nem sugira. Se o participante pedir ajuda, ajude o mínimo e marque <b>A</b> (concluiu com ajuda).</li>
+    <li><b>S</b> = concluiu sem ajuda · <b>A</b> = concluiu com ajuda · <b>N</b> = não concluiu (desistiu ou passou de 4 minutos).</li>
+    <li><b>Erro</b> = ação que desvia do caminho esperado e exige correção (entrar na tela errada e voltar, apagar e redigitar um valor). <b>Dúvida</b> = pergunta ou hesitação verbalizada: anote a frase.</li>
+    <li>As tarefas são em sequência: cada uma parte do estado deixado pela anterior.</li>
+  </ul>
+
+  <h2>Depois das tarefas</h2>
+  <ol>
+    <li>Entregue o SUS e a folha de percepção (A a D) com o app ainda nas mãos do participante.</li>
+    <li>Faça as três perguntas abertas em voz alta e anote as respostas.</li>
+    <li>Passe tudo para <code>avaliacao/teste-usabilidade/registro-sessoes.csv</code> no mesmo dia e rode <code>node apurar.mjs</code>.</li>
+  </ol>
+  <p class="nota">Critérios definidos antes da aplicação (Método do TCC): tarefa bem-sucedida quando ao menos 80% dos participantes concluem sem ajuda; SUS lido contra a média de 68 pontos e as faixas de Sauro e Lewis (2016).</p>
+</section>
+
+<!-- ======================================================= Tarefas (moderador) -->
+<section class="folha">
+  <span class="para-quem">PARA O MODERADOR · um jogo por participante</span>
+  <h1>Tarefas · participante P____ · data ___/___/____</h1>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T1 · Entrar no app</span><span class="req">RF01</span></div>
+    <div class="fala">"Entre no Panela com o e-mail e a senha deste cartão."</div>
+    <p class="nota">Concluída quando a tela inicial (saldo) aparece. Caminho: "Já tenho conta", e-mail, senha, "Entrar".</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T2 · Criar uma panela</span><span class="req">RF02</span></div>
+    <div class="fala">"Você vai viajar com o Caio e a Duda. Crie uma panela chamada 'Viagem de fim de semana' com os dois."</div>
+    <p class="nota">Concluída quando a panela abre com Caio e Duda convidados. Caminho: botão central "+", nome, amigos, criar.</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T3 · Planejar antes de gastar</span><span class="req">RF03</span></div>
+    <div class="fala">"Antes da viagem, defina para essa panela um orçamento total de R$ 600 e reserve R$ 200 para combustível."</div>
+    <p class="nota">Concluída quando o planejamento mostra orçamento de R$ 600 e uma reserva de R$ 200 (Transporte ou Outros). Caminho: Resumo, "Planejar esta panela", Evento (orçamento) e "Reservar valor".</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T4 · Lançar uma despesa dividida</span><span class="req">RF04</span></div>
+    <div class="fala">"Na panela 'Aniversário da Bruna', registre que você pagou R$ 90 de decoração, dividido igualmente entre todos."</div>
+    <p class="nota">Concluída quando a despesa aparece na aba Despesas da panela (R$ 30 para cada um).</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T5 · Consultar o saldo</span><span class="req">RF05, RF06</span></div>
+    <div class="fala">"Agora descubra quanto você deve nessa panela e para quem."</div>
+    <p class="nota">Resposta esperada: R$ 60 para a Bruna (depois da decoração da T4). Vale a resposta falada.</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T6 · Resumo da panela por IA</span><span class="req">RF07</span></div>
+    <div class="fala">"Peça ao app um resumo das despesas dessa panela e leia o que ele diz."</div>
+    <p class="nota">Concluída quando o participante abre e lê o resumo ("Gerar resumo", na aba Resumo). Exige a chave de IA ativa no servidor.</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T7 · Pagar pelo Pix</span><span class="req">RF09</span></div>
+    <div class="fala">"Você quer pagar o que deve à Bruna pelo Pix. Pegue no app o que precisa para fazer esse pagamento."</div>
+    <p class="nota">Concluída quando o código Pix (ou a chave) da Bruna é copiado: "Copiar código Pix" no Início ou a chave na aba Amigos. Não precisa marcar como pago.</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+
+  <div class="tarefa"><div class="topo"><span class="nome">T8 · Cadastrar sua chave Pix</span><span class="req">RNF02</span></div>
+    <div class="fala">"Para seus amigos conseguirem te pagar, cadastre a chave Pix 'alex@email.com' no seu perfil."</div>
+    <p class="nota">Concluída quando o perfil mostra a chave cadastrada.</p>
+    <div class="registro"><div>S / A / N</div><div>Tempo (s)</div><div>Erros e dúvidas</div></div></div>
+</section>
+
+<!-- ================================================================ TCLE -->
+<section class="folha">
+  <span class="para-quem">PARA O PARTICIPANTE · duas vias (uma fica com ele)</span>
+  <h1>Termo de Consentimento Livre e Esclarecido</h1>
+  <p>Você está sendo convidado(a) a participar de uma avaliação de usabilidade do aplicativo <b>Panela</b>, parte do Trabalho de Conclusão de Curso de Brayan Martins de Oliveira, do curso de Sistemas de Informação da Faculdade Antonio Meneghetti (AMF), sob orientação do professor Fernando Emilio Puntel.</p>
+  <h3>O que vai acontecer</h3>
+  <p>Você fará oito tarefas curtas no aplicativo, como criar um grupo e registrar uma despesa, enquanto o pesquisador observa e anota o tempo e as dificuldades. Ao final, responderá a dois questionários curtos e a três perguntas abertas. A sessão dura de 30 a 40 minutos. Os dados usados no aplicativo são fictícios.</p>
+  <h3>Seus direitos</h3>
+  <ul>
+    <li>A participação é voluntária e não há pagamento nem custo.</li>
+    <li>Você pode desistir a qualquer momento, sem precisar justificar e sem nenhum prejuízo.</li>
+    <li>Não há respostas certas ou erradas: quem está sendo avaliado é o aplicativo, não você.</li>
+    <li>Os riscos são mínimos, como cansaço ou desconforto ao não conseguir concluir uma tarefa; você pode pausar ou parar quando quiser.</li>
+  </ul>
+  <h3>Seus dados</h3>
+  <p>Suas respostas são identificadas apenas por um código (P1, P2 e assim por diante), sem o seu nome. Não são coletados dados sensíveis, não há gravação de voz ou imagem do seu rosto, e as informações são usadas exclusivamente para fins acadêmicos deste trabalho, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Os resultados podem ser publicados apenas de forma agregada ou anônima.</p>
+  <p>Em caso de dúvida, fale com o pesquisador: ______________________________________ (e-mail ou telefone).</p>
+  <p><b>Declaro que li e compreendi as informações acima e concordo em participar voluntariamente desta avaliação.</b></p>
+  <div class="campos">
+    <div class="campo"><label>Código do participante</label><div class="linha"></div></div>
+    <div class="campo"><label>Data</label><div class="linha"></div></div>
+  </div>
+  <div class="assinatura"><div>Assinatura do(a) participante</div><div>Assinatura do pesquisador</div></div>
+</section>
+
+<!-- ===================================================== Ficha do participante -->
+<section class="folha">
+  <span class="para-quem">PARA O PARTICIPANTE · sem nome</span>
+  <h1>Ficha do participante</h1>
+  <p>Código: P______</p>
+  <table>
+    <tr><th style="width:45%">Pergunta</th><th>Resposta (marque ou escreva)</th></tr>
+    <tr><td>Faixa etária</td><td>( ) até 20 &nbsp; ( ) 21 a 25 &nbsp; ( ) 26 a 30 &nbsp; ( ) mais de 30</td></tr>
+    <tr><td>Ocupação</td><td>( ) estuda &nbsp; ( ) trabalha &nbsp; ( ) os dois</td></tr>
+    <tr><td>Já usou algum app de dividir despesas (Splitwise, Tricount ou outro)?</td><td>( ) sim, qual: __________ &nbsp; ( ) não</td></tr>
+    <tr><td>Em que situação você mais divide despesas?</td><td>( ) viagem &nbsp; ( ) festa ou churrasco &nbsp; ( ) moradia &nbsp; ( ) faculdade &nbsp; ( ) outra: ______</td></tr>
+    <tr><td>Como vocês costumam acertar as contas hoje?</td><td>( ) Pix na hora &nbsp; ( ) planilha &nbsp; ( ) anotação no WhatsApp &nbsp; ( ) de cabeça &nbsp; ( ) outro: ______</td></tr>
+  </table>
+
+  <div class="cartao">
+    <div class="rotulo">Cartão de acesso (recortar e entregar na T1)</div>
+    <p style="margin-top:3mm">E-mail</p><b>participante@panela.test</b>
+    <p style="margin-top:3mm">Senha</p><b>teste123</b>
+  </div>
+</section>
+
+<!-- ================================================================== SUS -->
+<section class="folha">
+  <span class="para-quem">PARA O PARTICIPANTE · responder logo após as tarefas</span>
+  <h1>Escala de Usabilidade de Sistema (SUS)</h1>
+  <p>Pensando no aplicativo que você acabou de usar, marque o quanto concorda com cada afirmação. Marque só um número por linha e responda todas, mesmo que não tenha certeza.</p>
+  <div class="cabeca-escala"><span></span><span></span><span>1<br>Discordo completamente</span><span>2<br>Discordo</span><span>3<br>Neutro</span><span>4<br>Concordo</span><span>5<br>Concordo completamente</span></div>
+  <div class="escala"><span class="n">1</span><span class="q">Eu acho que gostaria de usar esse sistema com frequência.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">2</span><span class="q">Eu acho o sistema desnecessariamente complexo.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">3</span><span class="q">Eu achei o sistema fácil de usar.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">4</span><span class="q">Eu acho que precisaria de ajuda de uma pessoa com conhecimentos técnicos para usar o sistema.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">5</span><span class="q">Eu acho que as várias funções do sistema estão muito bem integradas.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">6</span><span class="q">Eu acho que o sistema apresenta muita inconsistência.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">7</span><span class="q">Eu imagino que as pessoas aprenderão como usar esse sistema rapidamente.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">8</span><span class="q">Eu achei o sistema atrapalhado de usar.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">9</span><span class="q">Eu me senti confiante ao usar o sistema.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">10</span><span class="q">Eu precisei aprender várias coisas novas antes de conseguir usar o sistema.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <p class="fonte">Fonte: Brooke (1996), versão brasileira de Lourenço, Carmona e Lopes (2022), conforme o material de aplicação publicado pelas autoras no Repositório de Dados de Pesquisa da Unicamp (doi:10.25824/redu/8LAJ7Q).</p>
+</section>
+
+<!-- ============================================ Percepção e perguntas abertas -->
+<section class="folha">
+  <span class="para-quem">PARA O PARTICIPANTE · depois do SUS</span>
+  <h1>Sua percepção sobre organizar as contas do grupo</h1>
+  <p>Estas afirmações são deste estudo (não fazem parte do SUS). Pense nas tarefas que você fez.</p>
+  <div class="cabeca-escala"><span></span><span></span><span>1<br>Discordo totalmente</span><span>2<br>Discordo</span><span>3<br>Neutro</span><span>4<br>Concordo</span><span>5<br>Concordo totalmente</span></div>
+  <div class="escala"><span class="n">A</span><span class="q">Ficou claro para mim quem pagou o quê e quanto cada pessoa deve na panela.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">B</span><span class="q">O aplicativo facilitaria organizar as despesas do grupo sem conversas paralelas (WhatsApp, planilha, anotações).</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">C</span><span class="q">Ficou claro o que era responsabilidade minha e o que era dos outros participantes.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <div class="escala"><span class="n">D</span><span class="q">Cobrar ou ser cobrado pelo aplicativo pareceria menos desconfortável do que fazer isso diretamente com a pessoa.</span><span class="bolinha">1</span><span class="bolinha">2</span><span class="bolinha">3</span><span class="bolinha">4</span><span class="bolinha">5</span></div>
+  <p class="nota">Itens de elaboração própria, sem validação psicométrica, de caráter exploratório (ver Método).</p>
+
+  <h2>Perguntas abertas (o moderador lê e anota)</h2>
+  <h3>1. O que mais te ajudou durante as tarefas?</h3><div class="aberta"></div>
+  <h3>2. O que mais te confundiu ou incomodou?</h3><div class="aberta"></div>
+  <h3>3. O que você mudaria ou acrescentaria no aplicativo?</h3><div class="aberta"></div>
+</section>
+
+</body>
+</html>

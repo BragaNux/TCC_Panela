@@ -1,0 +1,6 @@
+﻿participante;data;faixa_etaria;ocupacao;usou_app;T1;T1_tempo;T1_erros;T1_notas;T2;T2_tempo;T2_erros;T2_notas;T3;T3_tempo;T3_erros;T3_notas;T4;T4_tempo;T4_erros;T4_notas;T5;T5_tempo;T5_erros;T5_notas;T6;T6_tempo;T6_erros;T6_notas;T7;T7_tempo;T7_erros;T7_notas;T8;T8_tempo;T8_erros;T8_notas;SUS1;SUS2;SUS3;SUS4;SUS5;SUS6;SUS7;SUS8;SUS9;SUS10;A;B;C;D;ajudou;confundiu;mudaria;observacoes
+P1;EX;21 a 25;estuda;sim;S;25;0;;S;70;1;procurou o botão de criar no topo;A;150;2;não achou onde define o orçamento;S;60;0;;S;30;0;;S;40;0;;S;35;0;;S;45;0;;4;2;4;2;4;1;5;2;4;2;5;4;4;4;o saldo grande no início;onde fica o orçamento;lembrete automático;EXEMPLO FICTÍCIO
+P2;EX;21 a 25;os dois;não;S;30;0;;S;55;0;;S;120;1;;S;50;0;;S;25;0;;S;35;0;;A;90;1;pediu ajuda pra achar o Pix;S;50;0;;5;1;5;1;4;2;5;1;5;1;5;5;4;5;cartões claros;nada;modo escuro;EXEMPLO FICTÍCIO
+P3;EX;até 20;estuda;sim;S;20;0;;S;60;0;;S;100;0;;S;45;0;;S;20;0;;N;240;2;não achou o resumo;S;30;0;;S;40;0;;4;2;4;2;3;2;4;2;4;2;4;3;4;3;;resumo escondido;;EXEMPLO FICTÍCIO
+P4;EX;26 a 30;trabalha;não;S;35;0;;S;80;1;;S;130;1;;S;55;0;;S;30;0;;S;45;0;;S;30;0;;S;60;1;;4;1;5;1;5;1;4;1;4;2;5;4;5;4;;;;EXEMPLO FICTÍCIO
+P5;EX;21 a 25;estuda;sim;S;22;0;;S;50;0;;S;95;0;;S;40;0;;S;22;0;;S;30;0;;S;28;0;;S;38;0;;5;1;5;1;5;1;5;1;5;1;5;5;5;5;;;;EXEMPLO FICTÍCIO
