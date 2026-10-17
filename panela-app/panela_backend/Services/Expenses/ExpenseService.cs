@@ -60,9 +60,17 @@ public class ExpenseService
         var cotaPorUser = new Dictionary<Guid, decimal>();
         if (splits == null || splits.Count == 0)
         {
-            var cota = valor / Math.Max(membros.Count, 1);
-            foreach (var m in membros)
+            // Divisão igual em centavos: a cota é gravada com 2 casas, então
+            // R$ 100 / 3 virava 33,33 x 3 = 99,99 e um centavo sumia dos saldos
+            // (teste FT-07). O resto vai um centavo por pessoa, começando por
+            // quem pagou: a soma das cotas sempre fecha com o total.
+            var ordem = membros.OrderByDescending(m => m.UserId == payerId).ThenBy(m => m.JoinedAt).ToList();
+            var totalCentavos = (long)Math.Round(valor * 100, MidpointRounding.AwayFromZero);
+            var n = Math.Max(ordem.Count, 1);
+            for (var i = 0; i < ordem.Count; i++)
             {
+                var m = ordem[i];
+                var cota = (totalCentavos / n + (i < totalCentavos % n ? 1 : 0)) / 100m;
                 _db.Splits.Add(new Split { ExpenseId = e.Id, MemberId = m.Id, Mode = SplitMode.Equal, ShareValue = cota });
                 cotaPorUser[m.UserId] = cota;
             }
