@@ -11,7 +11,7 @@ edite `TCC_Final/`, `panela-app/` nem `imagens/`; leia-os como fonte.
 - **10 minutos de fala**, com apoio visual. Isso comporta 10 a 12 slides
   e cerca de 120 a 140 palavras por minuto. Cada slide do roteiro tem o
   tempo planejado; a soma precisa fechar em 10:00 com folga de ~20 s.
-- Entrega do TCC em 2026-11-13 (antecipada; era 20/11); apresentações a partir de 2026-11-25 (não confirmado se mudou), dia
+- Entrega do TCC em 2026-11-13 (antecipada; era 20/11); apresentações na semana de 2026-11-20 (antecipadas; eram a partir de 25/11), dia
   definido por sorteio. Banca e data exata ainda **não** são conhecidas:
   nunca invente nomes, títulos ou datas.
 - Autor: Brayan Martins de Oliveira. Orientador: Fernando Emilio Puntel.

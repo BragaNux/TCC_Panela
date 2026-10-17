@@ -41,7 +41,7 @@ Nenhum técnico. API local no banco **`panela_teste`**
 1. VM da AMF: confirmar IP público, portas 80/443 e saída pra internet; deploy.
 2. **APK** apontando pra VM (ou plano B: API no notebook, se a VM atrasar
    além de ~25/10). Domínio Hostinger vence 30/11; **entrega 13/11**
-   (antecipada); apresentações a partir de 25/11 (sorteio; confirmar se mudou).
+   (antecipada); apresentações na semana de 20/11 (sorteio).
 3. **Teste de usabilidade** com ~5 colegas usando o kit pronto.
 4. TCC: Resultados do teste e Considerações Finais (roteiro na página
    auxiliar do `main.tex`).
