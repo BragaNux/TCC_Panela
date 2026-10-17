@@ -42,7 +42,9 @@ Nenhum técnico. API local no banco **`panela_teste`**
 ## Próximo passo sugerido
 1. Decidir a branch de permissões (acima).
 2. **Servidor + APK** (decisão/investimento do autor). Domínio Hostinger
-   vence 30/11; entrega 20/11; apresentações a partir de 25/11 (sorteio).
+   vence 30/11; **entrega 13/11** (antecipada); apresentações a partir de 25/11
+   (sorteio; confirmar se também mudou). Servidor: VM da AMF (1 núcleo,
+   3 GB, 40 GB) em provisionamento.
 3. **Teste de usabilidade** com ~5 colegas usando o kit pronto.
 4. TCC: Resultados do teste e Considerações Finais (roteiro na página
    auxiliar do `main.tex`).

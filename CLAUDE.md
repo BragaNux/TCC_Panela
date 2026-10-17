@@ -17,7 +17,8 @@ Despesas Compartilhadas" — TCC de Brayan Martins de Oliveira, orientador
 Fernando Emilio Puntel, Faculdade Antonio Meneghetti (AMF), Curso de
 Sistemas de Informação. O produto é o **Panela**, app mobile de rateio
 de despesas entre grupos de amigos com resumo por IA. **Entrega do TCC:
-2026-11-20.** Apresentações a partir de 2026-11-25, com o dia de cada
+2026-11-13** (antecipada em 1 semana; era 20/11). Apresentações a partir de
+2026-11-25 (não confirmado se também mudou), com o dia de cada
 aluno definido por sorteio — a data exata da defesa e a banca ainda não
 estão definidas, nunca invente (ver a página auxiliar dentro de
 `TCC_Final/main.tex`, seção "Onde encontrar o quê").
@@ -39,9 +40,11 @@ estão definidas, nunca invente (ver a página auxiliar dentro de
   (`134.209.71.200`, `api.panela.host`) foi desativada e o guia que a
   descrevia foi removido do repo (2026-09-17) — `panela-app/docker-compose.yml`
   continua no repo como referência do padrão usado (Docker Compose + Caddy
-  com TLS automático), mas não aponta pra nenhum servidor real hoje. Um
-  novo deploy será configurado no futuro; até lá, nunca assuma que existe
-  produção rodando, e nunca invente/reative credenciais de VPS antiga.
+  com TLS automático), mas não aponta pra nenhum servidor real hoje. O
+  próximo servidor será uma VM cedida pela AMF (1 núcleo, 3 GB de RAM,
+  40 GB; em provisionamento desde 2026-10-17); até ela estar no ar, nunca
+  assuma que existe produção rodando, e nunca invente/reative credenciais
+  de VPS antiga.
 - Backend local pra dev: `panela-app/docker-compose.dev.yml` (Postgres +
   API, self-contido — ver `panela_flutter/SETUP.md`).
 
