@@ -37,8 +37,16 @@ Nenhum técnico. API local no banco **`panela_teste`**
 (`node scripts/teste-usabilidade.mjs reset` volta ao saldo −120). Chaves em
 `panela-app/.env` e `panela-app/secrets/` (fora do git).
 
+## VM da AMF (27/10)
+No ar: Postgres + API em `~/panela` na VM (IP interno 192.168.49.54, entra
+pela VPN da AMF; chave SSH do PC já autorizada). Testes funcionais contra a
+VM: 20/20 (`avaliacao/testes-funcionais/relatorio-vm-amf.md`); banco zerado
+depois. Como atualizar: `panela-app/deploy/vm/README.md`. Falta: acesso
+público (pergunta enviada à TI da AMF: liberar 443 ou autorizar túnel).
+Trocar a senha da VM (passou pelo chat).
+
 ## Próximo passo sugerido
-1. VM da AMF: confirmar IP público, portas 80/443 e saída pra internet; deploy.
+1. Resposta da AMF sobre acesso externo; aí HTTPS (túnel ou Caddy).
 2. **APK** apontando pra VM (ou plano B: API no notebook, se a VM atrasar
    além de ~25/10). Domínio Hostinger vence 30/11; **entrega 13/11**
    (antecipada); apresentações na semana de 20/11 (sorteio).
