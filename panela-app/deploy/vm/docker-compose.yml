@@ -1,0 +1,56 @@
+# Panela na VM da AMF (Ubuntu, 2 vCPU, 3 GB). Banco e API no mesmo host.
+# O banco não publica porta; a API responde em :8080 (rede interna da AMF
+# ou VPN). Exposição pública (túnel/HTTPS) fica fora deste arquivo.
+# Segredos em .env ao lado deste arquivo, gerado na própria VM (fora do git).
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: panela-postgres
+    environment:
+      POSTGRES_DB: panela_db
+      POSTGRES_USER: panela
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U panela -d panela_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logs
+
+  api:
+    build:
+      context: ./panela_backend
+      dockerfile: Dockerfile
+    image: panela-api:latest
+    container_name: panela-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://0.0.0.0:80
+      DATABASE_URL: postgresql://panela:${POSTGRES_PASSWORD}@postgres:5432/panela_db
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      FIREBASE_CREDENTIALS_PATH: /app/secrets/firebase-service-account.json
+    volumes:
+      - ./secrets:/app/secrets:ro
+      - avatars:/app/wwwroot/avatars
+    ports:
+      - "8080:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logs
+
+volumes:
+  pgdata:
+  avatars:
