@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Só os manifestos de debug/profile trazem INTERNET; sem isto o APK de
+         release não fala com a API. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 13+: pedir pra mostrar as notificações push. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
