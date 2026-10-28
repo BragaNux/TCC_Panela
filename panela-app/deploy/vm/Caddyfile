@@ -1,0 +1,14 @@
+# HTTPS da API na VM da AMF. As portas 80/443 do IP público da faculdade são
+# do portal, então o acesso externo entra por uma porta alta redirecionada
+# pela AMF (177.86.167.218:8443 -> 192.168.49.54:8443). Sem 80/443, o Caddy
+# não consegue tirar certificado sozinho: o certificado vem do certbot por
+# validação DNS (certificado.sh) e é só lido aqui.
+{
+	auto_https off
+}
+
+api.panela.host:8443 {
+	tls /etc/letsencrypt/live/api.panela.host/fullchain.pem /etc/letsencrypt/live/api.panela.host/privkey.pem
+	encode gzip
+	reverse_proxy api:80
+}

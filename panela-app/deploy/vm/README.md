@@ -39,9 +39,21 @@ As migrations rodam sozinhas quando a API sobe. O banco fica no volume
 ssh usuario@192.168.49.54 'curl -s localhost:8080/api/health; docker compose -f ~/panela/docker-compose.yml ps'
 ```
 
-## Exposição pública
+## HTTPS público
 
-Ainda não existe. O IP é interno, então celular no 4G não alcança a API e o
-Caddy não consegue tirar certificado. Depende de a AMF liberar acesso
-externo ou autorizar um túnel de saída (Cloudflare Tunnel ou Tailscale
-Funnel).
+O IP público da AMF (`177.86.167.218`) é compartilhado, e as portas 80/443
+dele são do portal da faculdade. Por isso:
+
+- **Porta:** a AMF redireciona `177.86.167.218:8443` para `192.168.49.54:8443`.
+  O app usa `https://api.panela.host:8443`.
+- **DNS (Hostinger):** registro A `api` -> `177.86.167.218`.
+- **Certificado:** sem 80/443, o Caddy não tira sozinho. `certificado.sh` pede
+  pelo certbot com validação DNS: ele grava o valor em
+  `letsencrypt/txt-pendente.txt` e espera até 30 min o registro TXT
+  `_acme-challenge.api` aparecer na Hostinger. Vale 90 dias; para renovar,
+  rodar o script de novo e trocar o TXT.
+- **Subir o Caddy:** `docker compose --profile https up -d` (lê o certificado
+  de `letsencrypt/`, encaminha para a API).
+
+Testar de fora (com a VPN desligada):
+`curl https://api.panela.host:8443/api/health`.
