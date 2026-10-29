@@ -65,8 +65,9 @@
 
   <h2>Antes de cada participante</h2>
   <ol>
-    <li>Com o Docker aberto, em <code>panela-app/</code>: <code>node scripts/teste-usabilidade.mjs reset</code>. Recria sempre o mesmo cenário (Alex deve R$ 120 à Bruna na panela "Aniversário da Bruna").</li>
-    <li>Abra o app na tela de boas-vindas ("Divida a conta, não a amizade."). Não faça login.</li>
+    <li>Cada participante usa a própria conta, já preparada no servidor com o mesmo cenário (Alex deve R$ 120 à Bruna na panela "Aniversário da Bruna"): P1 entra com <code>p1@panela.test</code>, P2 com <code>p2@panela.test</code> e assim por diante. Ninguém herda o que o anterior fez. Para criar mais contas: <code>PANELA_API=https://api.panela.host:9443 node scripts/teste-usabilidade.mjs servidor 8</code> em <code>panela-app/</code>.</li>
+    <li>Celular com o APK atual, internet ligada e o "Não perturbe" ativo.</li>
+    <li>Abra o app na tela de boas-vindas ("Divida a conta, não a amizade."). Se estiver logado, Perfil, "Sair da conta".</li>
     <li>Separe: cartão de acesso (última folha), TCLE em duas vias, ficha do participante, este roteiro, cronômetro, SUS e percepção.</li>
     <li>Código do participante: P1, P2, P3... Nunca escreva o nome nas fichas.</li>
   </ol>
@@ -179,7 +180,8 @@
 
   <div class="cartao">
     <div class="rotulo">Cartão de acesso (recortar e entregar na T1)</div>
-    <p style="margin-top:3mm">E-mail</p><b>participante@panela.test</b>
+    <p style="margin-top:3mm">E-mail</p><b>p____@panela.test</b>
+    <p style="font-size:8pt;color:#85887d">Complete com o número do participante (P1: p1@panela.test).</p>
     <p style="margin-top:3mm">Senha</p><b>teste123</b>
   </div>
 </section>

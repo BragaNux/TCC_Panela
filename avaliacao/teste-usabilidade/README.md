@@ -25,9 +25,12 @@ percepção sobre coordenação financeira).
 
 ## Uma sessão, passo a passo
 
-1. Docker aberto; em `panela-app/`: `node scripts/teste-usabilidade.mjs reset`
-   (cenário igual para todos: Alex deve R$ 120 à Bruna). A chave de IA
-   precisa estar ativa para a T6.
+1. No servidor (padrão desde 29/10): cada participante tem a própria conta
+   com o mesmo cenário (Alex deve R$ 120 à Bruna), `p1@panela.test` a
+   `p6@panela.test`, senha `teste123`. Criadas com
+   `PANELA_API=https://api.panela.host:9443 node scripts/teste-usabilidade.mjs servidor 6`
+   (em `panela-app/`; contas que já existem ficam como estão). Sem servidor,
+   o modo local continua: Docker aberto e `node scripts/teste-usabilidade.mjs reset`.
 2. App aberto na tela de boas-vindas, sem login.
 3. TCLE assinado, ficha, abertura lida, tarefas cronometradas, SUS,
    percepção, perguntas abertas.
