@@ -21,6 +21,7 @@ class _FakeAuthRepository extends AuthRepository {
   final bool shouldFail;
   int calls = 0;
   String? lastChavePix = "não chamado";
+  bool? lastAceitouTermos;
 
   static final _user = AppUser(
     id: 'u1',
@@ -42,9 +43,11 @@ class _FakeAuthRepository extends AuthRepository {
     required String email,
     required String password,
     String? chavePix,
+    bool aceitouTermos = false,
   }) async {
     calls++;
     lastChavePix = chavePix;
+    lastAceitouTermos = aceitouTermos;
     if (shouldFail) throw const AuthException('Email já cadastrado');
     return AuthResult(token: 'fake-token', user: _user);
   }
@@ -74,6 +77,13 @@ void main() {
     await tester.ensureVisible(find.byKey(LoginScreen.submitKey));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(LoginScreen.submitKey));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> acceptTerms(WidgetTester tester) async {
+    await tester.ensureVisible(find.byKey(LoginScreen.termsCheckKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(LoginScreen.termsCheckKey));
     await tester.pumpAndSettle();
   }
 
@@ -279,10 +289,27 @@ void main() {
     expect(repo.calls, 0);
 
     await tester.enterText(find.byType(TextField).at(2), '123456');
+    await acceptTerms(tester);
     await submit(tester);
     expect(repo.calls, 1);
+    expect(repo.lastAceitouTermos, isTrue);
     expect(repo.lastChavePix, isNull); // backend: `string? ChavePix`
     expect(find.text('Saldo'), findsWidgets);
+  });
+
+  testWidgets('register without accepting the Terms (LGPD) does not call the API', (tester) async {
+    final repo = _FakeAuthRepository();
+    await tester.pumpWidget(harness(repo: repo));
+    await tester.pumpAndSettle();
+    await openSheet(tester, register: true);
+
+    await tester.enterText(find.byType(TextField).at(0), 'Bea Nunes');
+    await tester.enterText(find.byType(TextField).at(1), 'bea@example.com');
+    await tester.enterText(find.byType(TextField).at(2), '123456');
+    await submit(tester);
+
+    expect(repo.calls, 0);
+    expect(find.text('Pra criar a conta, aceite os Termos.'), findsOneWidget);
   });
 
   testWidgets('server error clears as soon as the user edits a field', (tester) async {

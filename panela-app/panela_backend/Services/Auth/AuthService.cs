@@ -36,7 +36,15 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("Email já cadastrado");
         }
         
+        // LGPD: sem o aceite dos Termos e da Política de Privacidade a conta
+        // não é criada; quando e qual versão ficam gravados.
+        if (!dto.AceitouTermos || string.IsNullOrWhiteSpace(dto.VersaoTermos))
+        {
+            throw new InvalidOperationException("Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.");
+        }
+
         // Criar usuário
+        var agora = DateTime.UtcNow;
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -44,7 +52,9 @@ public class AuthService : IAuthService
             Email = dto.Email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
             ChavePix = dto.ChavePix,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = agora,
+            TermosAceitosEm = agora,
+            TermosVersao = dto.VersaoTermos.Trim()
         };
         
         _context.Users.Add(user);

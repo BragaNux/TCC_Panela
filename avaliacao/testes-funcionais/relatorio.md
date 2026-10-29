@@ -1,14 +1,14 @@
 # Testes funcionais da API do Panela
 
-Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://localhost:8080`, código no commit `41cbdb0`. Gerado por `panela-app/scripts/testes-funcionais.mjs`; cada verificação compara a resposta da API com um valor esperado calculado à mão no script.
+Execução de 29/10/2026, 13:07:43 (rodada `20261029160743`), API em `http://localhost:8080`, código no commit `7569080`. Gerado por `panela-app/scripts/testes-funcionais.mjs`; cada verificação compara a resposta da API com um valor esperado calculado à mão no script.
 
-**Resultado:** 20 de 20 casos passaram; 90 de 90 verificações.
+**Resultado:** 20 de 20 casos passaram; 91 de 91 verificações.
 
 ## Parte A: fluxos críticos e recursos
 
 | Caso | Fluxo | O que verifica | Resultado | Verificações |
 | :-- | :-- | :-- | :-- | :-- |
-| FT-01 | Autenticação | Cadastro, login e acesso a área protegida | passou | 6/6 |
+| FT-01 | Autenticação | Cadastro, login e acesso a área protegida | passou | 7/7 |
 | FT-02 | Criação de grupo | Criar panela, convidar e aceitar | passou | 5/5 |
 | FT-03 | Inclusão de participantes | Convidado pendente não entra no rateio | passou | 5/5 |
 | FT-04 | Planejamento prévio | Evento, orçamento e reservas com progresso | passou | 5/5 |
@@ -36,24 +36,25 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 
 ## Detalhe de cada verificação
 
-### FT-01: Cadastro, login e acesso a área protegida (passou, 1178 ms)
+### FT-01: Cadastro, login e acesso a área protegida (passou, 1664 ms)
 
 - [ok] cadastro devolve token: token com 575 caracteres
 - [ok] login correto devolve token: HTTP 200
 - [ok] senha errada é recusada (401): HTTP 401
 - [ok] e-mail repetido é recusado: HTTP 400
+- [ok] sem aceitar os Termos (LGPD) a conta não é criada: HTTP 400
 - [ok] rota protegida sem token = 401: HTTP 401
 - [ok] rota protegida com token = 200: HTTP 200
 
-### FT-02: Criar panela, convidar e aceitar (passou, 245 ms)
+### FT-02: Criar panela, convidar e aceitar (passou, 218 ms)
 
-- [ok] panela criada com id: 6a834593-726e-4ef7-9f71-04310fb6dadb
+- [ok] panela criada com id: 67d684ec-4a2c-4b88-8ff5-cadc1bd66ed6
 - [ok] aparece na lista de quem criou: 1 panelas na lista
-- [ok] convidado recebe a notificação de convite: Ana Prado convidou você para o grupo 'Churrasco FT 20261017162513'. Aceite ou recuse o convite.
+- [ok] convidado recebe a notificação de convite: Ana Prado convidou você para o grupo 'Churrasco FT 20261029160743'. Aceite ou recuse o convite.
 - [ok] convidado fica pendente (status 0) até aceitar: status 0
 - [ok] após aceitar, os 3 são membros ativos: 3 ativos
 
-### FT-03: Convidado pendente não entra no rateio (passou, 274 ms)
+### FT-03: Convidado pendente não entra no rateio (passou, 270 ms)
 
 - [ok] membro adiciona convidado: HTTP 200
 - [ok] convidado aparece como pendente: status 0
@@ -61,7 +62,7 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] rateio só entre os 3 ativos (pendente fora): 3 participantes
 - [ok] convite recusado sai da lista: 3 membros
 
-### FT-04: Evento, orçamento e reservas com progresso (passou, 249 ms)
+### FT-04: Evento, orçamento e reservas com progresso (passou, 259 ms)
 
 - [ok] evento salvo (local e orçamento): Sítio do Léo, Santa Maria, R$ 600,00
 - [ok] membro vê as 4 reservas: 4 reservas
@@ -69,7 +70,7 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] responsável registrado na reserva: Bebidas: Beto
 - [ok] categoria fora da lista é recusada: HTTP 400
 
-### FT-05: Divisões igual, valor fixo e só de quem pagou; validações (passou, 142 ms)
+### FT-05: Divisões igual, valor fixo e só de quem pagou; validações (passou, 156 ms)
 
 - [ok] divisão automática igual (Ana paga R$ 300): HTTP 200
 - [ok] valor fixo 30 + 30 + 30 (Beto paga R$ 90): HTTP 200
@@ -80,7 +81,7 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] cota para quem não é membro é recusada: HTTP 400
 - [ok] divisão só com cotas zeradas é recusada: HTTP 400
 
-### FT-06: Saldos e acerto mínimo conferidos à mão (passou, 56 ms)
+### FT-06: Saldos e acerto mínimo conferidos à mão (passou, 57 ms)
 
 - [ok] Ana: +R$ 170,00: R$ 170,00
 - [ok] Beto: -R$ 40,00: R$ -40,00
@@ -89,7 +90,7 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] acerto em 2 transferências (o mínimo): Caio->Ana R$ 130,00; Beto->Ana R$ 40,00
 - [ok] Caio paga R$ 130,00 e Beto R$ 40,00 para Ana: Caio->Ana R$ 130,00; Beto->Ana R$ 40,00
 
-### FT-07: Divisão automática fecha no centavo (R$ 100 entre 3) (passou, 86 ms)
+### FT-07: Divisão automática fecha no centavo (R$ 100 entre 3) (passou, 82 ms)
 
 - [ok] despesa criada: HTTP 200
 - [ok] soma dos saldos = 0 (nenhum centavo some): R$ 66,66 / R$ -33,33 / R$ -33,33 (soma R$ 0,00)
@@ -101,56 +102,56 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] uma pendência por panela, com o id da panela: 2 pendências
 - [ok] Ana recebe o que Beto e Caio devem somados: R$ 236,66 = R$ 163,33 + R$ 73,33
 
-### FT-09: Relatório em PDF e resumo financeiro (passou, 1870 ms)
+### FT-09: Relatório em PDF e resumo financeiro (passou, 1804 ms)
 
 - [ok] PDF gerado para membro (200): HTTP 200
-- [ok] arquivo é PDF de verdade (%PDF): application/pdf, 83231 bytes
+- [ok] arquivo é PDF de verdade (%PDF): application/pdf, 83176 bytes
 - [ok] resumo traz as transferências com nomes: 2 transferências
 
-### FT-10: Resumo em linguagem natural do grupo (passou, 1103 ms)
+### FT-10: Resumo em linguagem natural do grupo (passou, 1104 ms)
 
-- [ok] resposta 200 com texto: 165 caracteres
-- [ok] não é mensagem de erro da IA: Pra fechar a conta do churrasco de sábado: a Ana tem R$ 170,00 pra receber, enqu
-- [ok] cita pessoas do grupo: Pra fechar a conta do churrasco de sábado: a Ana tem R$ 170,00 pra receber, enquanto o Caio precisa pagar R$ 130,00 e o Beto, R$ 40,00, e assim todo mundo sai q
+- [ok] resposta 200 com texto: 145 caracteres
+- [ok] não é mensagem de erro da IA: Pra fechar as contas do churrasco de sábado: a Ana vai receber R$ 170,00, enquan
+- [ok] cita pessoas do grupo: Pra fechar as contas do churrasco de sábado: a Ana vai receber R$ 170,00, enquanto o Caio paga R$ 130,00 e o Beto paga R$ 40,00 pra acertar tudo.
 
-### FT-11: Alerta de orçamento em 80% e ao passar de 100% (passou, 219 ms)
+### FT-11: Alerta de orçamento em 80% e ao passar de 100% (passou, 304 ms)
 
-- [ok] 85% da reserva: 1 alerta: A reserva 'Bebidas' da panela 'Alertas FT 20261017162513' chegou a 85%: R$ 85,00 de R$ 100,00.
+- [ok] 85% da reserva: 1 alerta: A reserva 'Bebidas' da panela 'Alertas FT 20261029160743' chegou a 85%: R$ 85,00 de R$ 100,00.
 - [ok] passou de 100%: novo alerta de estouro: 2 alertas
 - [ok] acima do limite não repete o aviso: 2 alertas
 - [ok] acerto via Pix não conta como gasto (sem alerta novo): 2 alertas
 
-### FT-12: Categoria: reserva, valor inválido e IA (passou, 945 ms)
+### FT-12: Categoria: reserva, valor inválido e IA (passou, 783 ms)
 
 - [ok] categoria inválida sem reserva fica vazia: categoria null
 - [ok] categoria inválida com reserva herda a da reserva: categoria bebida
 - [ok] IA classifica "Posto Shell" como transporte: HTTP 200, transporte
 
-### FT-13: Notificação só para quem entrou na divisão (passou, 23 ms)
+### FT-13: Notificação só para quem entrou na divisão (passou, 10 ms)
 
-- [ok] Beto é avisado da picanha com a cota dele (R$ 100,00): Nova despesa em 'Churrasco FT 20261017162513': Picanha e linguiça por Ana Prado | R$ 100,00
+- [ok] Beto é avisado da picanha com a cota dele (R$ 100,00): Nova despesa em 'Churrasco FT 20261029160743': Picanha e linguiça por Ana Prado | R$ 100,00
 - [ok] Beto não é avisado do gelo (despesa só do Caio): nenhuma
 - [ok] quem pagou não recebe aviso da própria despesa: ok
 
-### FT-14: Encerrar: regras, resumo de fechamento e acerto depois (passou, 175 ms)
+### FT-14: Encerrar: regras, resumo de fechamento e acerto depois (passou, 161 ms)
 
 - [ok] quem não criou não encerra (403): HTTP 403
 - [ok] panela sem despesa não encerra (400): HTTP 400
 - [ok] criador encerra (200): HTTP 200
-- [ok] Beto recebe o resumo com total, parte e saldo: A panela 'Churrasco FT 20261017162513' foi encerrada. Gasto total de R$ 440,00. Sua parte foi R$ 130,00 e você ainda deve R$ 40,00. | R$ -40,00
+- [ok] Beto recebe o resumo com total, parte e saldo: A panela 'Churrasco FT 20261029160743' foi encerrada. Gasto total de R$ 440,00. Sua parte foi R$ 130,00 e você ainda deve R$ 40,00. | R$ -40,00
 - [ok] panela encerrada não aceita gasto novo (400): HTTP 400
 - [ok] panela encerrada não deixa apagar gasto (400): HTTP 400
 - [ok] dívida da panela encerrada continua no saldo do Início: 2 pendências
 - [ok] acerto via Pix é aceito na panela encerrada: HTTP 200
 - [ok] depois do acerto, a pendência some: 1 pendência(s)
 
-### FT-15: Busca de local (OpenStreetMap) (passou, 988 ms)
+### FT-15: Busca de local (OpenStreetMap) (passou, 4364 ms)
 
 - [ok] responde 200 com sugestões: 5 sugestões
 - [ok] primeira sugestão traz nome e texto pra preencher: Parque Farroupilha, Porto Alegre
 - [ok] menos de 3 letras não consulta (lista vazia): 0
 
-### PB-01: Quem não é membro não lê dados da panela (passou, 132 ms)
+### PB-01: Quem não é membro não lê dados da panela (passou, 131 ms)
 
 - [ok] bloqueado: detalhes da panela: HTTP 403
 - [ok] bloqueado: membros (e-mail e chave Pix): HTTP 403
@@ -162,7 +163,7 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] bloqueado: planejamento: HTTP 403
 - [ok] bloqueado: resumo por IA: HTTP 403
 
-### PB-02: Quem não é membro não altera a panela (passou, 66 ms)
+### PB-02: Quem não é membro não altera a panela (passou, 78 ms)
 
 - [ok] bloqueado: renomear a panela: HTTP 403
 - [ok] bloqueado: lançar despesa: HTTP 403
@@ -170,24 +171,24 @@ Execução de 17/10/2026, 13:25:13 (rodada `20261017162513`), API em `http://loc
 - [ok] bloqueado: alterar o planejamento: HTTP 403
 - [ok] bloqueado: encerrar a panela: HTTP 403
 
-### PB-03: Ninguém entra numa panela sem convite (passou, 97 ms)
+### PB-03: Ninguém entra numa panela sem convite (passou, 109 ms)
 
 - [ok] bloqueado: entrar direto como membro: HTTP 403, 2 ativos
 - [ok] bloqueado: se convidar para a panela: HTTP 403, 2 membros
 
-### PB-04: Só quem criou exclui a panela (passou, 144 ms)
+### PB-04: Só quem criou exclui a panela (passou, 147 ms)
 
 - [ok] bloqueado: quem não é membro excluir: HTTP 403
 - [ok] bloqueado: membro que não criou excluir: HTTP 403
 - [ok] quem criou consegue excluir: HTTP 204
 
-### PB-05: Rotas de diagnóstico não ficam abertas (passou, 14 ms)
+### PB-05: Rotas de diagnóstico não ficam abertas (passou, 28 ms)
 
 - [ok] bloqueado sem login: teste de envio de e-mail: HTTP 401
 - [ok] bloqueado sem login: checagem do banco: HTTP 403
 
 ## Resumo gerado pela IA no FT-10 (evidência)
 
-> Pra fechar a conta do churrasco de sábado: a Ana tem R$ 170,00 pra receber, enquanto o Caio precisa pagar R$ 130,00 e o Beto, R$ 40,00, e assim todo mundo sai quite.
+> Pra fechar as contas do churrasco de sábado: a Ana vai receber R$ 170,00, enquanto o Caio paga R$ 130,00 e o Beto paga R$ 40,00 pra acertar tudo.
 
 O PDF gerado no FT-09 fica em `relatorio-exemplo.pdf`, nesta pasta.

@@ -17,7 +17,13 @@ public record RegisterDto(
     string Password,
     
     [MaxLength(200)]
-    string? ChavePix
+    string? ChavePix,
+
+    /// <summary>Marcou "Li e aceito os Termos e a Política de Privacidade".</summary>
+    bool AceitouTermos = false,
+
+    [MaxLength(20)]
+    string? VersaoTermos = null
 );
 
 public record LoginDto(

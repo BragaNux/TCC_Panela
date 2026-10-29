@@ -23,7 +23,11 @@ class SettingsList extends StatelessWidget {
     required this.onEditPassword,
     required this.darkThemeOn,
     required this.onToggleTheme,
+    this.onOpenTerms,
   });
+
+  /// "Termos e privacidade" (LGPD): o documento aceito no cadastro.
+  final VoidCallback? onOpenTerms;
 
   final String passwordSubtitle;
   final VoidCallback onEditName;
@@ -76,6 +80,15 @@ class SettingsList extends StatelessWidget {
             showDivider: true,
             trailing: ThemeSwitch(value: darkThemeOn, colors: colors),
           ),
+          if (onOpenTerms != null)
+            _SettingsRow(
+              icon: LucideIcons.shieldCheck,
+              title: 'Termos e privacidade',
+              subtitle: 'Seus dados e seus direitos (LGPD)',
+              onTap: onOpenTerms!,
+              colors: colors,
+              showDivider: true,
+            ),
         ],
       ),
     );

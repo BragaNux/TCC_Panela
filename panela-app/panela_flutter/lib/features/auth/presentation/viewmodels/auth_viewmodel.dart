@@ -56,12 +56,14 @@ class AuthViewModel extends ChangeNotifier {
     required String email,
     required String password,
     String? chavePix,
+    bool aceitouTermos = false,
   }) {
     return _submit(() => _repository.register(
           nome: nome,
           email: email,
           password: password,
           chavePix: chavePix,
+          aceitouTermos: aceitouTermos,
         ));
   }
 

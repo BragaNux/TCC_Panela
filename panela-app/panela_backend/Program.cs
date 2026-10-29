@@ -96,7 +96,9 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient(PlaceService.HttpClientName, c =>
 {
     c.BaseAddress = new Uri("https://photon.komoot.io/");
-    c.Timeout = TimeSpan.FromSeconds(5);
+    // O Photon público às vezes leva 6 a 9 s (medido em 29/10); com 5 s a
+    // busca falhava. O app segue aceitando o texto livre enquanto espera.
+    c.Timeout = TimeSpan.FromSeconds(10);
     c.DefaultRequestHeaders.UserAgent.ParseAdd("PanelaApp/1.0 (TCC AMF)");
 });
 builder.Services.AddScoped<PlaceService>();

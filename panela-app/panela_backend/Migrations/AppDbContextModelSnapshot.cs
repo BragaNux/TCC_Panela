@@ -93,6 +93,13 @@ namespace Panela.Api.Migrations
                         .HasColumnType("text")
                         .HasColumnName("PasswordHash");
 
+                    b.Property<DateTime?>("TermosAceitosEm")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TermosVersao")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")

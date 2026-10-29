@@ -27,6 +27,15 @@ public class User
 
     public DateTime? PasswordChangedAt { get; set; }
 
+    /// <summary>Quando a pessoa aceitou os Termos de Uso e a Política de
+    /// Privacidade (LGPD, art. 8º: consentimento demonstrável). Nulo em
+    /// contas criadas antes do aceite existir.</summary>
+    public DateTime? TermosAceitosEm { get; set; }
+
+    /// <summary>Versão do texto aceito (ex.: "2026-10-29").</summary>
+    [MaxLength(20)]
+    public string? TermosVersao { get; set; }
+
     // Relacionamentos
     public ICollection<Group> GroupsCreated { get; set; } = new List<Group>();
     public ICollection<Member> Memberships { get; set; } = new List<Member>();

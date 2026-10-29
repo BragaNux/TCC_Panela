@@ -18,6 +18,7 @@ import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/data/auth_models.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../friends/presentation/widgets/friend_format.dart';
+import '../../../legal/terms_screen.dart';
 import '../viewmodels/profile_viewmodel.dart';
 import '../widgets/account_card.dart';
 import '../widgets/pix_card.dart';
@@ -190,6 +191,7 @@ class _ProfileBody extends StatelessWidget {
             onEditPassword: () => _editPassword(context, viewModel),
             darkThemeOn: darkThemeOn,
             onToggleTheme: themeController.setDark,
+            onOpenTerms: () => TermsScreen.open(context),
           ),
           AccountCard(createdAt: user.createdAt),
         ]),

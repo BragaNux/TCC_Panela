@@ -42,7 +42,7 @@ async function chamar(metodo, caminho, token, corpo) {
 }
 
 async function registrar(nome, email, chavePix = null) {
-  const r = await chamar("POST", "/api/auth/register", null, { nome, email, password: SENHA, chavePix });
+  const r = await chamar("POST", "/api/auth/register", null, { nome, email, password: SENHA, chavePix, aceitouTermos: true, versaoTermos: "2026-10-29" });
   return { id: r.user.id, nome, email, token: r.token };
 }
 

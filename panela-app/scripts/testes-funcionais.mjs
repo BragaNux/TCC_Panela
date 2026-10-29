@@ -88,7 +88,7 @@ const email = (nome) => `ft${RUN}-${nome}@panela.test`;
 const pessoas = {};
 
 async function registrar(nome, chavePix = null) {
-  const r = await ok("POST", "/api/auth/register", null, { nome, email: email(nome.split(" ")[0].toLowerCase()), password: SENHA, chavePix });
+  const r = await ok("POST", "/api/auth/register", null, { nome, email: email(nome.split(" ")[0].toLowerCase()), password: SENHA, chavePix, aceitouTermos: true, versaoTermos: "2026-10-29" });
   pessoas[nome.split(" ")[0].toLowerCase()] = { id: r.user.id, nome, token: r.token, email: email(nome.split(" ")[0].toLowerCase()) };
   return pessoas[nome.split(" ")[0].toLowerCase()];
 }
@@ -124,8 +124,10 @@ async function parteA() {
     check("login correto devolve token", login.status === 200 && login.data?.token, `HTTP ${login.status}`);
     const errado = await req("POST", "/api/auth/login", null, { email: ana.email, password: "senha-errada" });
     check("senha errada é recusada (401)", errado.status === 401, `HTTP ${errado.status}`);
-    const dup = await req("POST", "/api/auth/register", null, { nome: "Outra", email: ana.email, password: SENHA });
+    const dup = await req("POST", "/api/auth/register", null, { nome: "Outra", email: ana.email, password: SENHA, aceitouTermos: true, versaoTermos: "2026-10-29" });
     check("e-mail repetido é recusado", dup.status === 400 || dup.status === 409, `HTTP ${dup.status}`);
+    const semAceite = await req("POST", "/api/auth/register", null, { nome: "Sem Aceite", email: email("semaceite"), password: SENHA });
+    check("sem aceitar os Termos (LGPD) a conta não é criada", semAceite.status === 400, `HTTP ${semAceite.status}`);
     const semToken = await req("GET", "/api/groups", null);
     check("rota protegida sem token = 401", semToken.status === 401, `HTTP ${semToken.status}`);
     const comToken = await req("GET", "/api/groups", ana.token);

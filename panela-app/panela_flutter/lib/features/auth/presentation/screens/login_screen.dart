@@ -14,6 +14,7 @@ import '../../../../core/theme/system_ui.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../legal/terms_screen.dart';
 import '../viewmodels/auth_viewmodel.dart';
 
 enum _AuthMode { login, register }
@@ -60,6 +61,7 @@ class LoginScreen extends StatefulWidget {
   static const submitKey = ValueKey('auth-submit');
   static const switchModeKey = ValueKey('auth-switch-mode');
   static const closeSheetKey = ValueKey('auth-close-sheet');
+  static const termsCheckKey = ValueKey('auth-terms-check');
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -76,6 +78,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   /// antes da primeira tentativa de envio.
   final _touched = <_Field>{};
   bool _submitted = false;
+
+  /// "Li e aceito os Termos" (LGPD): sem ele o cadastro não sai.
+  bool _acceptedTerms = false;
 
   /// Folha aberta (ou animando). Fechada, ela continua montada e escondida.
   bool _sheetOpen = false;
@@ -215,7 +220,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
     setState(() => _submitted = true);
     final fields = _isLogin ? const [_Field.email, _Field.senha] : _Field.values;
-    if (fields.any((f) => _validate(f) != null)) {
+    if (fields.any((f) => _validate(f) != null) || (!_isLogin && !_acceptedTerms)) {
       _reject();
       return;
     }
@@ -230,7 +235,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       ok = await viewModel.login(email: email, password: password);
     } else {
       // Sem chave Pix no cadastro: a pessoa cadastra depois no Perfil.
-      ok = await viewModel.register(nome: _nomeController.text.trim(), email: email, password: password);
+      ok = await viewModel.register(
+        nome: _nomeController.text.trim(),
+        email: email,
+        password: password,
+        aceitouTermos: _acceptedTerms,
+      );
     }
     if (!mounted) return;
     if (ok) {
@@ -494,6 +504,18 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             visible: !_isLogin && passwordError == null,
             child: _PasswordRule(met: _passwordController.text.length >= _minPasswordLength),
           ),
+          RevealSize(
+            visible: !_isLogin,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: _TermsConsent(
+                accepted: _acceptedTerms,
+                showError: _submitted && !_acceptedTerms,
+                onChanged: (v) => setState(() => _acceptedTerms = v),
+                onOpenTerms: () => TermsScreen.open(context),
+              ),
+            ),
+          ),
           // "Esqueci a senha" não existe: não há fluxo de recuperação (nem
           // tela, nem endpoint), o link levava a um placeholder (achado M5).
           RevealSize(
@@ -596,6 +618,23 @@ class _Welcome extends StatelessWidget {
               variant: AppButtonVariant.ghostOnInk,
               height: 54,
               onPressed: onLogin,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Entrance(
+            index: 5,
+            child: Center(
+              child: TextButton(
+                onPressed: () => TermsScreen.open(context),
+                style: TextButton.styleFrom(
+                  foregroundColor: _kSoftOnInk,
+                  minimumSize: const Size(0, AppSpacing.minTouchTarget),
+                ),
+                child: Text(
+                  'Termos de Uso e Política de Privacidade',
+                  style: AppTypography.listRowSub.copyWith(decoration: TextDecoration.underline).on(_kSoftOnInk),
+                ),
+              ),
             ),
           ),
         ],
@@ -891,6 +930,106 @@ class _SheetEdgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SheetEdgePainter oldDelegate) => oldDelegate.color != color;
+}
+
+/// Aceite dos Termos no cadastro: caixa de 24 (mesmo desenho do app) e o
+/// texto com o link que abre o documento. Sem marcar, o envio balança e
+/// aparece o motivo embaixo.
+class _TermsConsent extends StatelessWidget {
+  const _TermsConsent({
+    required this.accepted,
+    required this.showError,
+    required this.onChanged,
+    required this.onOpenTerms,
+  });
+
+  final bool accepted;
+  final bool showError;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback onOpenTerms;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final base = AppTypography.body.copyWith(fontSize: 13.5, height: 1.4, color: colors.textBody);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              checked: accepted,
+              label: 'Li e aceito os Termos de Uso e a Política de Privacidade',
+              child: InkWell(
+                key: LoginScreen.termsCheckKey,
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onChanged(!accepted),
+                child: SizedBox(
+                  width: AppSpacing.minTouchTarget - 8,
+                  height: AppSpacing.minTouchTarget - 8,
+                  child: Center(
+                    child: AnimatedContainer(
+                      duration: AppMotion.durationOf(context, AppMotion.fast),
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: accepted ? colors.receberSolid : colors.surface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: accepted ? colors.receberSolid : (showError ? colors.pagar : colors.lineStrong),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: accepted ? const Icon(LucideIcons.check, size: 15, color: Colors.white) : null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 9),
+                child: Text.rich(
+                  TextSpan(
+                    style: base,
+                    children: [
+                      const TextSpan(text: 'Li e aceito os '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          onTap: onOpenTerms,
+                          child: Text(
+                            'Termos de Uso e a Política de Privacidade',
+                            style: base.copyWith(
+                              color: colors.text,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const TextSpan(text: '.'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (showError)
+          Padding(
+            padding: const EdgeInsets.only(left: 44, top: 2),
+            child: Text(
+              'Pra criar a conta, aceite os Termos.',
+              style: AppTypography.listRowSub.on(colors.pagar),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// "Não tem conta? Criar conta" / "Já tem conta? Entrar", no pé da folha.

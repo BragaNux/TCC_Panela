@@ -1,8 +1,8 @@
 {
-  "rodada": "20261017162513",
+  "rodada": "20261029160743",
   "api": "http://localhost:8080",
-  "commit": "41cbdb0",
-  "quando": "2026-10-17T16:25:13.563Z",
+  "commit": "7569080",
+  "quando": "2026-10-29T16:07:43.397Z",
   "casos": [
     {
       "id": "FT-01",
@@ -31,6 +31,11 @@
           "evid": "HTTP 400"
         },
         {
+          "desc": "sem aceitar os Termos (LGPD) a conta não é criada",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
           "desc": "rota protegida sem token = 401",
           "ok": true,
           "evid": "HTTP 401"
@@ -42,7 +47,7 @@
         }
       ],
       "passou": true,
-      "ms": 1178
+      "ms": 1664
     },
     {
       "id": "FT-02",
@@ -53,7 +58,7 @@
         {
           "desc": "panela criada com id",
           "ok": true,
-          "evid": "6a834593-726e-4ef7-9f71-04310fb6dadb"
+          "evid": "67d684ec-4a2c-4b88-8ff5-cadc1bd66ed6"
         },
         {
           "desc": "aparece na lista de quem criou",
@@ -63,7 +68,7 @@
         {
           "desc": "convidado recebe a notificação de convite",
           "ok": true,
-          "evid": "Ana Prado convidou você para o grupo 'Churrasco FT 20261017162513'. Aceite ou recuse o convite."
+          "evid": "Ana Prado convidou você para o grupo 'Churrasco FT 20261029160743'. Aceite ou recuse o convite."
         },
         {
           "desc": "convidado fica pendente (status 0) até aceitar",
@@ -77,7 +82,7 @@
         }
       ],
       "passou": true,
-      "ms": 245
+      "ms": 218
     },
     {
       "id": "FT-03",
@@ -112,7 +117,7 @@
         }
       ],
       "passou": true,
-      "ms": 274
+      "ms": 270
     },
     {
       "id": "FT-04",
@@ -147,7 +152,7 @@
         }
       ],
       "passou": true,
-      "ms": 249
+      "ms": 259
     },
     {
       "id": "FT-05",
@@ -197,7 +202,7 @@
         }
       ],
       "passou": true,
-      "ms": 142
+      "ms": 156
     },
     {
       "id": "FT-06",
@@ -237,7 +242,7 @@
         }
       ],
       "passou": true,
-      "ms": 56
+      "ms": 57
     },
     {
       "id": "FT-07",
@@ -262,7 +267,7 @@
         }
       ],
       "passou": true,
-      "ms": 86
+      "ms": 82
     },
     {
       "id": "FT-08",
@@ -303,7 +308,7 @@
         {
           "desc": "arquivo é PDF de verdade (%PDF)",
           "ok": true,
-          "evid": "application/pdf, 83231 bytes"
+          "evid": "application/pdf, 83176 bytes"
         },
         {
           "desc": "resumo traz as transferências com nomes",
@@ -312,7 +317,7 @@
         }
       ],
       "passou": true,
-      "ms": 1870
+      "ms": 1804
     },
     {
       "id": "FT-10",
@@ -323,21 +328,21 @@
         {
           "desc": "resposta 200 com texto",
           "ok": true,
-          "evid": "165 caracteres"
+          "evid": "145 caracteres"
         },
         {
           "desc": "não é mensagem de erro da IA",
           "ok": true,
-          "evid": "Pra fechar a conta do churrasco de sábado: a Ana tem R$ 170,00 pra receber, enqu"
+          "evid": "Pra fechar as contas do churrasco de sábado: a Ana vai receber R$ 170,00, enquan"
         },
         {
           "desc": "cita pessoas do grupo",
           "ok": true,
-          "evid": "Pra fechar a conta do churrasco de sábado: a Ana tem R$ 170,00 pra receber, enquanto o Caio precisa pagar R$ 130,00 e o Beto, R$ 40,00, e assim todo mundo sai q"
+          "evid": "Pra fechar as contas do churrasco de sábado: a Ana vai receber R$ 170,00, enquanto o Caio paga R$ 130,00 e o Beto paga R$ 40,00 pra acertar tudo."
         }
       ],
       "passou": true,
-      "ms": 1103
+      "ms": 1104
     },
     {
       "id": "FT-11",
@@ -348,7 +353,7 @@
         {
           "desc": "85% da reserva: 1 alerta",
           "ok": true,
-          "evid": "A reserva 'Bebidas' da panela 'Alertas FT 20261017162513' chegou a 85%: R$ 85,00 de R$ 100,00."
+          "evid": "A reserva 'Bebidas' da panela 'Alertas FT 20261029160743' chegou a 85%: R$ 85,00 de R$ 100,00."
         },
         {
           "desc": "passou de 100%: novo alerta de estouro",
@@ -367,7 +372,7 @@
         }
       ],
       "passou": true,
-      "ms": 219
+      "ms": 304
     },
     {
       "id": "FT-12",
@@ -392,7 +397,7 @@
         }
       ],
       "passou": true,
-      "ms": 945
+      "ms": 783
     },
     {
       "id": "FT-13",
@@ -403,7 +408,7 @@
         {
           "desc": "Beto é avisado da picanha com a cota dele (R$ 100,00)",
           "ok": true,
-          "evid": "Nova despesa em 'Churrasco FT 20261017162513': Picanha e linguiça por Ana Prado | R$ 100,00"
+          "evid": "Nova despesa em 'Churrasco FT 20261029160743': Picanha e linguiça por Ana Prado | R$ 100,00"
         },
         {
           "desc": "Beto não é avisado do gelo (despesa só do Caio)",
@@ -417,7 +422,7 @@
         }
       ],
       "passou": true,
-      "ms": 23
+      "ms": 10
     },
     {
       "id": "FT-14",
@@ -443,7 +448,7 @@
         {
           "desc": "Beto recebe o resumo com total, parte e saldo",
           "ok": true,
-          "evid": "A panela 'Churrasco FT 20261017162513' foi encerrada. Gasto total de R$ 440,00. Sua parte foi R$ 130,00 e você ainda deve R$ 40,00. | R$ -40,00"
+          "evid": "A panela 'Churrasco FT 20261029160743' foi encerrada. Gasto total de R$ 440,00. Sua parte foi R$ 130,00 e você ainda deve R$ 40,00. | R$ -40,00"
         },
         {
           "desc": "panela encerrada não aceita gasto novo (400)",
@@ -472,7 +477,7 @@
         }
       ],
       "passou": true,
-      "ms": 175
+      "ms": 161
     },
     {
       "id": "FT-15",
@@ -497,7 +502,7 @@
         }
       ],
       "passou": true,
-      "ms": 988
+      "ms": 4364
     },
     {
       "id": "PB-01",
@@ -552,7 +557,7 @@
         }
       ],
       "passou": true,
-      "ms": 132
+      "ms": 131
     },
     {
       "id": "PB-02",
@@ -587,7 +592,7 @@
         }
       ],
       "passou": true,
-      "ms": 66
+      "ms": 78
     },
     {
       "id": "PB-03",
@@ -607,7 +612,7 @@
         }
       ],
       "passou": true,
-      "ms": 97
+      "ms": 109
     },
     {
       "id": "PB-04",
@@ -632,7 +637,7 @@
         }
       ],
       "passou": true,
-      "ms": 144
+      "ms": 147
     },
     {
       "id": "PB-05",
@@ -652,7 +657,7 @@
         }
       ],
       "passou": true,
-      "ms": 14
+      "ms": 28
     }
   ]
 }
