@@ -76,7 +76,12 @@ class _PlanBodyState extends State<_PlanBody> {
         !viewModel.hasContent) {
       _wizardStarted = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _openWizard(context, viewModel);
+        if (!mounted) return;
+        _openWizard(context, viewModel).then((saved) {
+          // Entrou direto no passo a passo e desistiu: volta pra panela em
+          // vez de parar no resumo vazio.
+          if (!saved && mounted && !viewModel.hasContent) Navigator.of(this.context).pop(viewModel.changed);
+        });
       });
     }
 
@@ -181,11 +186,12 @@ class _PlanBodyState extends State<_PlanBody> {
     );
   }
 
-  Future<void> _openWizard(BuildContext context, PlanViewModel viewModel) async {
+  Future<bool> _openWizard(BuildContext context, PlanViewModel viewModel) async {
     final saved = await PlanWizardScreen.open(context, viewModel);
     if (saved && context.mounted) {
       AppSnackBar.show(context, 'Planejamento salvo.', tone: SnackTone.success);
     }
+    return saved;
   }
 }
 

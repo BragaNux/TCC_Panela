@@ -112,10 +112,6 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
               GroupSummaryTab(
                 viewModel: viewModel,
                 onOpenPlan: () => _openPlan(context, viewModel),
-                // A2 do piloto: o card "Planejar com IA" só abre a tela;
-                // a sugestão roda quando a pessoa toca "Sugerir itens
-                // com IA" lá dentro (antes disparava sozinha).
-                onPlanWithAi: () => _openPlan(context, viewModel),
               ),
               GroupExpensesTab(viewModel: viewModel),
               GroupPeopleTab(viewModel: viewModel),
@@ -164,7 +160,16 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
   Future<void> _openPlan(BuildContext context, GroupDetailViewModel viewModel) async {
     final changed = await Navigator.of(
       context,
-    ).push<bool>(MaterialPageRoute(builder: (_) => PlanScreen(groupId: viewModel.groupId)));
+    ).push<bool>(
+      MaterialPageRoute(
+        // Sem nada planejado, o card já é "Planejar esta panela": entra
+        // direto no passo a passo em vez de parar na tela de resumo vazia.
+        builder: (_) => PlanScreen(
+          groupId: viewModel.groupId,
+          startWizard: !(viewModel.plan?.hasContent ?? false),
+        ),
+      ),
+    );
     if (changed == true) {
       viewModel.refresh();
     }

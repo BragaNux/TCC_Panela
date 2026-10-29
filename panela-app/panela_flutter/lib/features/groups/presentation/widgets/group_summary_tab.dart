@@ -24,16 +24,13 @@ import 'group_closing.dart';
 /// encerrada, o cartão "Panela encerrada" abre a aba (com o relatório final);
 /// aberta, "Fechar a panela" fica no fim (relatório parcial e encerrar).
 class GroupSummaryTab extends StatelessWidget {
-  const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenPlan, required this.onPlanWithAi});
+  const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenPlan});
 
   final GroupDetailViewModel viewModel;
 
   /// Abre a `PlanScreen` (card "Orçamento" / CTA "Planejar esta panela").
   final VoidCallback onOpenPlan;
 
-  /// Abre a `PlanScreen` (card "Planejar com IA") — a sugestão só roda
-  /// quando a pessoa pede lá dentro.
-  final VoidCallback onPlanWithAi;
 
   @override
   Widget build(BuildContext context) {
@@ -77,59 +74,6 @@ class GroupSummaryTab extends StatelessWidget {
         ),
         AppCard(child: _SuggestedSettlementSection(viewModel: viewModel)),
         GroupAiSummaryCard(viewModel: viewModel),
-        // Encerrada, o planejamento só pode ser lido: o card do orçamento
-        // continua levando até ele, mas "Planejar com IA" não faz sentido.
-        if (!viewModel.isFinalized)
-          DashedBorder(
-            color: colors.lineStrong,
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                onTap: onPlanWithAi,
-                child: Padding(
-                  padding: const EdgeInsets.all(15),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: colors.iaBg, borderRadius: BorderRadius.circular(11)),
-                        child: Icon(LucideIcons.sparkles, size: 17, color: colors.ia),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Planejar com IA',
-                              style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
-                            ),
-                            const SizedBox(height: 2),
-                            // Texto neutro (A2 do piloto): o antigo prometia
-                            // "quantas carnes…" em qualquer panela, inclusive
-                            // viagem e aniversário.
-                            Text(
-                              'Sugira itens e valores para o orçamento a partir da descrição da panela.',
-                              style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Icon(LucideIcons.chevronRight, size: 17, color: colors.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
         if (!viewModel.isFinalized) GroupCloseSection(viewModel: viewModel),
       ]),
     );
@@ -183,7 +127,7 @@ class _BudgetCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Data, local, orçamento e reservas por tipo de gasto, antes de gastar.',
+                          'Em 3 etapas: o evento, as reservas do orçamento (a IA ajuda) e a revisão.',
                           style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                         ),
                       ],
