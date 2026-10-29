@@ -6,7 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/member_avatar.dart';
+import '../../../../core/widgets/user_photo.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../data/dashboard_models.dart';
 import 'dashboard_format.dart';
@@ -34,6 +34,8 @@ class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
     required this.userName,
+    this.userId = '',
+    this.onProfile,
     required this.summary,
     required this.hasUnread,
     required this.onBell,
@@ -41,6 +43,12 @@ class DashboardHeader extends StatelessWidget {
   });
 
   final String userName;
+
+  /// Pra mostrar a foto de perfil no lugar das iniciais.
+  final String userId;
+
+  /// Toque na foto ou no nome.
+  final VoidCallback? onProfile;
 
   /// `null` enquanto o primeiro carregamento não terminou — o herói mostra
   /// um traço em vez de "R$ 0,00 · Tudo em dia" por engano.
@@ -63,28 +71,47 @@ class DashboardHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              MemberAvatar(
-                name: userName,
-                size: 42,
-                radius: 13,
-                fontSize: 15,
-                backgroundColor: colors.receberSolid,
-                foregroundColor: _heroWhite,
-              ),
-              const SizedBox(width: 12),
+              // Foto e nome levam ao Perfil (pedido do autor, 29/10).
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(greetingFor(DateTime.now()), style: AppTypography.listRowSub.on(colors.mutedOnInk)),
-                    Text(
-                      userName.isEmpty ? 'Você' : userName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.textOnInk),
+                child: Semantics(
+                  button: true,
+                  label: 'Abrir o perfil',
+                  child: InkWell(
+                    onTap: onProfile,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        children: [
+                          UserPhotoAvatar(
+                            userId: userId,
+                            name: userName,
+                            size: 42,
+                            radius: 13,
+                            fontSize: 15,
+                            backgroundColor: colors.receberSolid,
+                            foregroundColor: _heroWhite,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(greetingFor(DateTime.now()), style: AppTypography.listRowSub.on(colors.mutedOnInk)),
+                                Text(
+                                  userName.isEmpty ? 'Você' : userName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.textOnInk),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),

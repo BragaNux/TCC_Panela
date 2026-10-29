@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/widgets/user_photo.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
@@ -118,6 +119,8 @@ class ProfileViewModel extends ChangeNotifier {
     try {
       await _repository.uploadPhoto(bytes: bytes, filename: filename);
       avatarVersion++;
+      // O topo do Saldo também mostra a foto: avisa todo mundo.
+      ProfilePhoto.bump();
       return true;
     } catch (e) {
       photoError = e is ApiException ? e.message : 'Não foi possível atualizar a foto.';

@@ -51,6 +51,7 @@ class RootShell extends StatefulWidget {
   final ProfileViewModel? profileViewModel;
 
   static const friendsTab = 2;
+  static const profileTab = 3;
 
   /// Pedido de troca de aba vindo de fora do shell (ex.: tocar a
   /// notificação de amizade abre Amigos). O shell escuta, troca e zera.

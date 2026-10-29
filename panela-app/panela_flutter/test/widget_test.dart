@@ -93,7 +93,7 @@ void main() {
     // sessão salva, o botão "Sair" ainda aparece (não depende de dado
     // carregado). O link "Style Guide (dev)" visível saiu depois do piloto;
     // em debug (testes rodam em debug) o atalho é um long-press no header.
-    expect(find.text('Sair'), findsOneWidget);
+    expect(find.text('Sair da conta'), findsOneWidget);
     expect(find.text('Style Guide (dev)'), findsNothing);
 
     await tester.longPress(find.byType(ProfileHeader));

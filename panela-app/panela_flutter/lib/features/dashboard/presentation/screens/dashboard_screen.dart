@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/navigation/root_shell.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -169,6 +170,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: InkHeaderLayout(
         header: DashboardHeader(
           userName: user?.nome ?? '',
+          userId: user?.id ?? '',
+          onProfile: () => RootShell.tabRequest.value = RootShell.profileTab,
           summary: loaded ? viewModel.summary : null,
           saldoPhrase: viewModel.saldoPhrase,
           hasUnread: viewModel.hasUnread,

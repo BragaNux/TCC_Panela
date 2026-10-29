@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/config/api_config.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/user_photo.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/member_avatar.dart';
@@ -25,9 +25,7 @@ class ProfileHeader extends StatelessWidget {
     required this.userId,
     required this.nome,
     required this.email,
-    required this.avatarVersion,
     required this.uploadingPhoto,
-    required this.onSair,
     required this.onPickPhoto,
     this.summary,
     this.onDevLongPress,
@@ -36,9 +34,7 @@ class ProfileHeader extends StatelessWidget {
   final String userId;
   final String nome;
   final String email;
-  final int avatarVersion;
   final bool uploadingPhoto;
-  final VoidCallback onSair;
   final VoidCallback onPickPhoto;
   final ProfileSummary? summary;
 
@@ -51,7 +47,7 @@ class ProfileHeader extends StatelessWidget {
     final colors = context.colors;
     final topInset = MediaQuery.of(context).padding.top;
 
-    final avatarUrl = '${ApiConfig.baseUrl}/avatars/$userId.jpg${avatarVersion > 0 ? '?v=$avatarVersion' : ''}';
+    final avatarUrl = ProfilePhoto.urlFor(userId);
 
     final header = Container(
       width: double.infinity,
@@ -60,11 +56,7 @@ class ProfileHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: _SairButton(onPressed: onSair, colors: colors),
-          ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 18),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -131,48 +123,6 @@ class ProfileHeader extends StatelessWidget {
     return GestureDetector(onLongPress: onDevLongPress, child: header);
   }
 }
-
-class _SairButton extends StatelessWidget {
-  const _SairButton({required this.onPressed, required this.colors});
-
-  final VoidCallback onPressed;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: Material(
-        color: colors.inkAlt,
-        borderRadius: BorderRadius.circular(13),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(13),
-          onTap: onPressed,
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(LucideIcons.logOut, size: 16, color: Color(0xFFD8A08B)),
-                SizedBox(width: 7),
-                Text(
-                  'Sair',
-                  style: TextStyle(
-                    fontFamily: 'Archivo',
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12.5,
-                    color: Color(0xFFD8A08B),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Avatar extends StatelessWidget {
   const _Avatar({
     required this.nome,

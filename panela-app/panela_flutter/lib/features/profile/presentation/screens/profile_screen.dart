@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_controller.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -21,6 +22,7 @@ import '../../../friends/presentation/widgets/friend_format.dart';
 import '../../../legal/terms_screen.dart';
 import '../viewmodels/profile_viewmodel.dart';
 import '../widgets/account_card.dart';
+import '../widgets/photo_cropper.dart';
 import '../widgets/pix_card.dart';
 import '../widgets/profile_dialogs.dart';
 import '../widgets/profile_header.dart';
@@ -55,8 +57,12 @@ class _ProfileBody extends StatelessWidget {
     }
     if (file == null) return;
 
-    final bytes = await file.readAsBytes();
-    final ok = await viewModel.uploadPhoto(bytes: bytes, filename: file.name);
+    final picked = await file.readAsBytes();
+    if (!context.mounted) return;
+    // Enquadrar e dar zoom antes de enviar (pedido do autor, 29/10).
+    final bytes = await showPhotoCropper(context, picked);
+    if (bytes == null || !context.mounted) return;
+    final ok = await viewModel.uploadPhoto(bytes: bytes, filename: 'avatar.png');
     if (!context.mounted) return;
     AppSnackBar.show(
       context,
@@ -121,10 +127,8 @@ class _ProfileBody extends StatelessWidget {
           userId: user?.id ?? '',
           nome: user?.nome ?? '',
           email: user?.email ?? '',
-          avatarVersion: viewModel.avatarVersion,
           uploadingPhoto: viewModel.uploadingPhoto,
           summary: viewModel.summary,
-          onSair: () => _confirmLogout(context),
           // Atalho de dev pro style guide: só em debug, por long-press no
           // header — o link visível saiu (achado do piloto).
           onDevLongPress: kDebugMode ? () => _openStyleGuide(context) : null,
@@ -138,14 +142,30 @@ class _ProfileBody extends StatelessWidget {
   Widget _buildBody(BuildContext context, ProfileViewModel viewModel, AppUser? user) {
     final colors = context.colors;
 
+    // Sem dados (sessão expirada ou erro) ainda tem como sair da conta.
+    Widget logout() => AppButton(
+          label: 'Sair da conta',
+          icon: LucideIcons.logOut,
+          variant: AppButtonVariant.danger,
+          height: 50,
+          onPressed: () => _confirmLogout(context),
+        );
+
     if (user == null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            'Sessão expirada. Entre novamente para ver seu perfil.',
-            textAlign: TextAlign.center,
-            style: AppTypography.body.on(colors.textMuted),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Sessão expirada. Entre novamente para ver seu perfil.',
+                textAlign: TextAlign.center,
+                style: AppTypography.body.on(colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              logout(),
+            ],
           ),
         ),
       );
@@ -157,16 +177,27 @@ class _ProfileBody extends StatelessWidget {
 
     if (viewModel.status == LoadStatus.error) {
       return Center(
-        child: EmptyState(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              EmptyState(
           icon: LucideIcons.user,
           error: true,
           message: viewModel.errorMessage ?? 'Não foi possível carregar seu perfil.',
           actionLabel: 'Tentar de novo',
           actionIcon: LucideIcons.rotateCw,
-          onAction: viewModel.refresh,
+                onAction: viewModel.refresh,
+              ),
+              const SizedBox(height: 16),
+              logout(),
+            ],
+          ),
         ),
       );
     }
+
 
     final passwordSubtitle = user.passwordChangedAt != null
         ? 'Alterada ${formatRelativeTime(user.passwordChangedAt!)}'
@@ -194,6 +225,9 @@ class _ProfileBody extends StatelessWidget {
             onOpenTerms: () => TermsScreen.open(context),
           ),
           AccountCard(createdAt: user.createdAt),
+          // Sair no fim da página (antes ficava no topo, fora do padrão das
+          // outras telas; pedido do autor, 29/10).
+          logout(),
         ]),
       ),
       ),

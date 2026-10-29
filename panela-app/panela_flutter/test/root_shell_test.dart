@@ -253,7 +253,10 @@ void main() {
     expect(find.text('amigo'), findsOneWidget);
     expect(find.text('Style Guide (dev)'), findsNothing);
 
-    await tester.tap(find.text('Sair'));
+    // O botão fica no fim da lista (que só monta o que está visível).
+    await tester.scrollUntilVisible(find.text('Sair da conta'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sair da conta'));
     await tester.pumpAndSettle();
     expect(find.text('Sair da conta?'), findsOneWidget);
 
@@ -261,7 +264,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.status, AuthStatus.authenticated);
 
-    await tester.tap(find.text('Sair'));
+    // O botão fica no fim da lista (que só monta o que está visível).
+    await tester.scrollUntilVisible(find.text('Sair da conta'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sair da conta'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sair').last); // o botão do diálogo
     await tester.pumpAndSettle();
