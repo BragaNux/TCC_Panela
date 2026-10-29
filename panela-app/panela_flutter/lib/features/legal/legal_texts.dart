@@ -13,7 +13,7 @@ const termosDataLabel = '29 de outubro de 2026';
 
 /// Canal pra exercer os direitos da LGPD. Preencher com o e-mail que o autor
 /// definir; enquanto vazio, o texto aponta pro autor pelo nome.
-const contatoPrivacidade = '';
+const contatoPrivacidade = 'devbrayancomercial@gmail.com';
 
 class LegalSection {
   const LegalSection(this.title, this.paragraphs);
