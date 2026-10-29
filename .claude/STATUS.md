@@ -1,4 +1,4 @@
-# Status: 2026-10-17 (noite de testes, prints e TCC)
+# Status: 2026-10-29 (servidor no ar + revisão do autor)
 
 ## Onde parei
 Tudo commitado e pushado na `main` (até `5d39d7e`, em 17/10). Commits
@@ -46,6 +46,25 @@ em `Desktop/panela-apk/panela.apk`, testado no emulador (login + push
 registrado). Conta de teste no servidor: `vm@panela.test` / `teste123`.
 Guia: `panela-app/deploy/vm/README.md`. Trocar a senha da VM (passou pelo
 chat).
+
+## Revisão do autor (29/10), feita e commitada (7 commits sem push)
+Botões destrutivos em vermelho; planejamento e nova panela em 3 etapas;
+notificações abrindo o lugar certo e com texto completo; Termos e Política
+de Privacidade com aceite obrigatório no cadastro (migration nova). Detalhes
+em `panela_flutter/PROGRESS.md` (última seção). App 262 testes, backend 39,
+funcionais 20/20. Kit do teste: T2/T3 atualizadas (data na fala da T3).
+
+## Precisa do autor (29/10)
+1. **E-mail de contato da LGPD** (vai nos Termos; `contatoPrivacidade`).
+2. **OK pra subir no servidor da AMF** (tem migration) e **gerar APK novo**:
+   o APK de hoje cedo não manda o aceite, então cadastro novo falharia no
+   servidor atualizado (login segue funcionando).
+3. **Login com Google**: precisa de passos no console do Firebase (ativar o
+   provedor Google, SHA-1 da chave de debug, baixar o google-services.json
+   novo). Só depois disso dá pra implementar e testar.
+4. Push dos commits.
+5. TCC: o Método/Resultados citam o planejamento e as tarefas antigas;
+   atualizar em azul pelo `tcc-latex` quando o fluxo estiver aprovado.
 
 ## Próximo passo sugerido
 1. Montar o cenário do teste de usabilidade no servidor (o script hoje só

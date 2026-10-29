@@ -2354,3 +2354,31 @@ Sem mudança de tela no app; tudo commitado na `main`, nada pushado.
   do Gboard cobre a tela (trocar pra barra horizontal e tocar no ✓ antes de
   capturar); snackbar com ação não some sozinho com o uiautomator ativo
   (tocar na ação).
+
+## Revisão do autor de 29/10: etapas, notificações, LGPD
+
+Pedidos do autor (WhatsApp, 29/10), todos commitados e testados no emulador.
+- **Ações destrutivas em vermelho**: `AppButtonVariant.dangerSolid` (fundo
+  `pagar`; no escuro rótulo `ink` pelo contraste) nas confirmações finais;
+  `danger` contornado no botão que só abre a confirmação.
+- **Planejamento em 3 etapas** (`plan_wizard_screen.dart`): Evento (data
+  obrigatória) → Reservas (à mão ou IA) → Revisar e "Salvar planejamento".
+  `PlanViewModel` tem modo rascunho (`startEditing`/`commitDraft`): nada vai
+  pro servidor antes do Salvar, e o Salvar manda só as diferenças. A IA
+  recebe data, local, teto e o que já foi reservado. A `PlanScreen` virou
+  resumo só de leitura com "Editar planejamento".
+- **Nova panela em 3 etapas**: A panela → Quem participa → Pronto, com "Abrir
+  e planejar agora" (abre a `PlanScreen(startWizard: true)`). Indicador
+  compartilhado `core/widgets/step_progress.dart`.
+- **Notificações**: `NotificationRouter` decide o destino por tipo (despesa →
+  aba Despesas, entrou → Pessoas, alerta → Planejamento, convite → Novidades,
+  amizade → aba Amigos via `RootShell.tabRequest`). Push aberto marca como
+  lido; com o app aberto usa `BigTextStyle` e o nome da panela; o Início
+  atualiza o sino na hora (`PushService.received`). Servidor: títulos com
+  assunto e panela, `grupoNome` nos dados.
+- **LGPD**: tela "Termos e privacidade" (`features/legal/`), aceite
+  obrigatório no cadastro, servidor recusa sem aceite e grava
+  `Users.TermosAceitosEm`/`TermosVersao`. Contato da LGPD em
+  `legal_texts.dart` (`contatoPrivacidade`, vazio até o autor definir).
+- Armadilhas: o Photon público às vezes leva 6 a 9 s (timeout do servidor
+  subiu pra 10 s); o APK release não tinha `INTERNET` no manifesto principal.
