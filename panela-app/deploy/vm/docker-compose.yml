@@ -1,6 +1,7 @@
 # Panela na VM da AMF (Ubuntu, 2 vCPU, 3 GB). Banco e API no mesmo host.
 # O banco não publica porta; a API responde em :8080 (rede interna da AMF
-# ou VPN). O HTTPS público é o serviço caddy (perfil "https", porta 8443).
+# ou VPN). O HTTPS público é o serviço caddy (perfil "https"): a AMF manda
+# 177.86.167.221:9443 para a 443 da VM, e o Caddy atende como api.panela.host:9443.
 # Segredos em .env ao lado deste arquivo, gerado na própria VM (fora do git).
 x-logs: &logs
   driver: json-file
@@ -51,14 +52,14 @@ services:
     restart: unless-stopped
     logging: *logs
 
-  # HTTPS na 8443 (porta redirecionada pela AMF). Só sobe com o perfil, depois
+  # HTTPS (porta redirecionada pela AMF). Só sobe com o perfil, depois
   # de existir o certificado:  docker compose --profile https up -d
   caddy:
     image: caddy:2
     container_name: panela-caddy
     profiles: ["https"]
     ports:
-      - "8443:8443"
+      - "443:9443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./letsencrypt:/etc/letsencrypt:ro

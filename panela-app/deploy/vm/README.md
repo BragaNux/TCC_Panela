@@ -41,12 +41,13 @@ ssh usuario@192.168.49.54 'curl -s localhost:8080/api/health; docker compose -f 
 
 ## HTTPS público
 
-O IP público da AMF (`177.86.167.218`) é compartilhado, e as portas 80/443
-dele são do portal da faculdade. Por isso:
+As portas 80/443 do IP público principal da AMF (`177.86.167.218`) são do
+portal da faculdade. A TI deu outro IP com uma porta alta. Por isso:
 
-- **Porta:** a AMF redireciona `177.86.167.218:8443` para `192.168.49.54:8443`.
-  O app usa `https://api.panela.host:8443`.
-- **DNS (Hostinger):** registro A `api` -> `177.86.167.218`.
+- **Porta:** a AMF redireciona `177.86.167.221:9443` para `192.168.49.54:443`
+  (conferido com tcpdump na VM em 29/10). O Caddy escuta 9443 no container,
+  publicado na 443 da VM. O app usa `https://api.panela.host:9443`.
+- **DNS (Hostinger):** registro A `api` -> `177.86.167.221`.
 - **Certificado:** sem 80/443, o Caddy não tira sozinho. `certificado.sh` pede
   pelo certbot com validação DNS: ele grava o valor em
   `letsencrypt/txt-pendente.txt` e espera até 30 min o registro TXT
@@ -56,4 +57,4 @@ dele são do portal da faculdade. Por isso:
   de `letsencrypt/`, encaminha para a API).
 
 Testar de fora (com a VPN desligada):
-`curl https://api.panela.host:8443/api/health`.
+`curl https://api.panela.host:9443/api/health`.
