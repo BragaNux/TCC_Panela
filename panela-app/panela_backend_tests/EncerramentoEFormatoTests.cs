@@ -113,6 +113,20 @@ public class EncerramentoEFormatoTests
         Assert.Equal("Picanha, paga por Ana Prado. Sua parte: R$ 100,00.", texto);
     }
 
+    [Theory]
+    [InlineData("group_invite", "Ana Prado convidou você para o grupo 'Churrasco'. Aceite ou recuse o convite.",
+        "Convite para Churrasco", "Ana Prado chamou você pra panela. Toque pra entrar ou deixar pra depois.")]
+    [InlineData("member_joined", "Beto Lima aceitou o convite e entrou no grupo 'Churrasco'.",
+        "Gente nova em Churrasco", "Beto Lima entrou na panela.")]
+    [InlineData("friend_request", "Você recebeu uma solicitação de amizade de Caio Rocha",
+        "Pedido de amizade", "Caio Rocha quer adicionar você nos amigos do Panela.")]
+    [InlineData("friend_request_accepted", "Caio Rocha aceitou sua solicitação de amizade",
+        "Amizade aceita", "Agora você e Caio Rocha podem dividir panelas.")]
+    public void Push_diz_o_assunto_no_titulo_e_quem_no_texto(string tipo, string mensagem, string titulo, string texto)
+    {
+        Assert.Equal((titulo, texto), PushDispatcher.Compose(tipo, mensagem, null));
+    }
+
     [Fact]
     public void Push_que_nao_e_despesa_nao_ganha_sua_parte()
     {

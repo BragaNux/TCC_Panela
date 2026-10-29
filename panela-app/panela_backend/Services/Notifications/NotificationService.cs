@@ -36,6 +36,8 @@ public class NotificationService
         body = pushBody ?? body;
         var data = new Dictionary<string, string> { ["type"] = type, ["notificationId"] = n.Id.ToString() };
         if (groupId is Guid g) data["groupId"] = g.ToString();
+        // O app mostra o nome da panela embaixo do texto da notificação.
+        if (!string.IsNullOrWhiteSpace(grupoNome)) data["grupoNome"] = grupoNome;
         _push.Enqueue(new PushDispatcher.PushJob(userId, title, body, data));
         return n;
     }

@@ -15,8 +15,8 @@ import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../friends/presentation/widgets/friend_format.dart';
-import '../../../groups/presentation/screens/group_detail_screen.dart';
 import '../../data/notification_models.dart';
+import '../notification_router.dart';
 import '../viewmodels/notifications_viewmodel.dart';
 import '../widgets/notification_row.dart';
 
@@ -62,19 +62,15 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
     if (error != null && mounted) _snack(error);
   }
 
-  /// Tocar o item: marca como lida e, se a notificação aponta pra uma
-  /// panela, abre a `GroupDetailScreen` (recarregando ao voltar — pode ter
-  /// chegado coisa nova enquanto isso).
+  /// Tocar o item: marca como lida e abre o destino do tipo dela
+  /// ([NotificationRouter]), recarregando ao voltar (pode ter chegado coisa
+  /// nova enquanto isso).
   Future<void> _open(NotificationsViewModel viewModel, AppNotification n) async {
     final error = await viewModel.markRead(n);
     if (!mounted) return;
     if (error != null) _snack(error);
 
-    final groupId = n.groupId;
-    if (groupId == null) return;
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: groupId)),
-    );
+    await NotificationRouter.open(Navigator.of(context), type: n.type, groupId: n.groupId, fromList: true);
     if (mounted) viewModel.refresh();
   }
 
@@ -270,7 +266,7 @@ class _ReadGroupCard extends StatelessWidget {
                 message: messageFor(items[i]),
                 subtitle: subtitleFor(items[i]),
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                onTap: items[i].groupId == null ? null : () => onOpen(items[i]),
+                onTap: NotificationRouter.canOpen(items[i].type, items[i].groupId) ? () => onOpen(items[i]) : null,
               ),
             ),
         ],

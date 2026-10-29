@@ -155,6 +155,31 @@ public class PushDispatcher : BackgroundService
             title = $"Nova despesa em {despesa.Groups["grupo"].Value}";
             body = $"{despesa.Groups["desc"].Value}, paga por {despesa.Groups["quem"].Value}.";
         }
+        // Convite, gente nova e amizade: o título diz o assunto e a panela, o
+        // texto diz quem e o que fazer (antes o texto repetia a frase gravada
+        // e o título era genérico, ex. "Convite para uma panela").
+        var convite = Regex.Match(message, @"^(?<quem>.+) convidou você para o grupo '(?<grupo>.*)'");
+        if (type == "group_invite" && convite.Success)
+        {
+            title = $"Convite para {convite.Groups["grupo"].Value}";
+            body = $"{convite.Groups["quem"].Value} chamou você pra panela. Toque pra entrar ou deixar pra depois.";
+        }
+        var entrou = Regex.Match(message, @"^(?<quem>.+) aceitou o convite e entrou no grupo '(?<grupo>.*)'");
+        if (type == "member_joined" && entrou.Success)
+        {
+            title = $"Gente nova em {entrou.Groups["grupo"].Value}";
+            body = $"{entrou.Groups["quem"].Value} entrou na panela.";
+        }
+        var pedido = Regex.Match(message, @"^Você recebeu uma solicitação de amizade de (?<quem>.+?)\.?$");
+        if (type == "friend_request" && pedido.Success)
+        {
+            body = $"{pedido.Groups["quem"].Value} quer adicionar você nos amigos do Panela.";
+        }
+        var aceita = Regex.Match(message, @"^(?<quem>.+) aceitou sua solicitação de amizade");
+        if (type == "friend_request_accepted" && aceita.Success)
+        {
+            body = $"Agora você e {aceita.Groups["quem"].Value} podem dividir panelas.";
+        }
         // Só na despesa nova `valor` é a cota; no fechamento é o saldo, que
         // já vem escrito no texto.
         if (type == "new_expense" && valor is decimal v && v != 0)

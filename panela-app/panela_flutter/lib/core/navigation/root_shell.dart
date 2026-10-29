@@ -11,6 +11,7 @@ import '../../features/groups/presentation/screens/groups_list_screen.dart';
 import '../../features/groups/presentation/viewmodels/groups_list_viewmodel.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
+import '../push/push_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/motion.dart';
 import 'app_tab_bar.dart';
@@ -49,6 +50,12 @@ class RootShell extends StatefulWidget {
   @visibleForTesting
   final ProfileViewModel? profileViewModel;
 
+  static const friendsTab = 2;
+
+  /// Pedido de troca de aba vindo de fora do shell (ex.: tocar a
+  /// notificação de amizade abre Amigos). O shell escuta, troca e zera.
+  static final tabRequest = ValueNotifier<int?>(null);
+
   @override
   State<RootShell> createState() => _RootShellState();
 }
@@ -77,10 +84,23 @@ class _RootShellState extends State<RootShell> {
         widget.groupsListViewModel ?? GroupsListViewModel(currentUserId: auth.user?.id ?? '');
     _friendsViewModel = widget.friendsViewModel ?? FriendsViewModel();
     _profileViewModel = widget.profileViewModel ?? ProfileViewModel(authViewModel: auth);
+    RootShell.tabRequest.addListener(_onTabRequest);
+    PushService.instance.received.addListener(_onPush);
+  }
+
+  void _onPush() => _dashboardViewModel.refresh();
+
+  void _onTabRequest() {
+    final requested = RootShell.tabRequest.value;
+    if (requested == null || !mounted) return;
+    RootShell.tabRequest.value = null;
+    _selectTab(requested);
   }
 
   @override
   void dispose() {
+    RootShell.tabRequest.removeListener(_onTabRequest);
+    PushService.instance.received.removeListener(_onPush);
     if (widget.dashboardViewModel == null) _dashboardViewModel.dispose();
     if (widget.groupsListViewModel == null) _groupsListViewModel.dispose();
     if (widget.friendsViewModel == null) _friendsViewModel.dispose();

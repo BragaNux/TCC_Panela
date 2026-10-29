@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -6,7 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-import '../../features/groups/presentation/screens/group_detail_screen.dart';
+import '../../features/notifications/data/notification_repository.dart';
+import '../../features/notifications/presentation/notification_router.dart';
 import '../network/api_client.dart';
 
 /// Notificações push (Firebase Cloud Messaging).
@@ -17,7 +19,9 @@ import '../network/api_client.dart';
 /// - App fechado ou em segundo plano: o próprio Android mostra a notificação
 ///   (canal [channelId], ícone `ic_notification`). App aberto: o FCM não
 ///   mostra nada sozinho, então ela aparece via `flutter_local_notifications`.
-/// - Tocar a notificação de uma panela abre a panela.
+/// - Tocar a notificação abre o destino do tipo dela ([NotificationRouter]:
+///   despesa em Despesas, alerta no Planejamento, amizade em Amigos...) e já
+///   marca a notificação como lida.
 ///
 /// Sem `Firebase.initializeApp` (testes de widget, máquina sem
 /// `google-services.json`), tudo aqui vira no-op.
@@ -33,6 +37,10 @@ class PushService {
   /// notificação, fora de qualquer `BuildContext`.
   final navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Conta os push recebidos com o app aberto: o Início escuta pra atualizar
+  /// o saldo e o ponto do sino na hora, sem esperar a pessoa trocar de aba.
+  final received = ValueNotifier<int>(0);
+
   final _local = FlutterLocalNotificationsPlugin();
   final _api = ApiClient();
   bool _ready = false;
@@ -47,7 +55,7 @@ class PushService {
 
     await _local.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings('ic_notification')),
-      onDidReceiveNotificationResponse: (response) => _openGroup(response.payload),
+      onDidReceiveNotificationResponse: (response) => _openPayload(response.payload),
     );
     await _local
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
@@ -61,7 +69,7 @@ class PushService {
         );
 
     FirebaseMessaging.onMessage.listen(_showForeground);
-    FirebaseMessaging.onMessageOpenedApp.listen((m) => _openGroup(m.data['groupId']));
+    FirebaseMessaging.onMessageOpenedApp.listen((m) => _open(m.data));
   }
 
   /// Depois do login (ou ao abrir o app já logado): pede permissão (Android
@@ -76,7 +84,7 @@ class PushService {
       _tokenRefresh ??= messaging.onTokenRefresh.listen(_send);
 
       final initial = await messaging.getInitialMessage();
-      if (initial != null) _openGroup(initial.data['groupId']);
+      if (initial != null) _open(initial.data);
     } catch (e) {
       // Sem push o app continua funcionando (as notificações seguem na tela
       // Novidades); não vale derrubar o login por isso.
@@ -109,31 +117,53 @@ class PushService {
     }
   }
 
+  /// App aberto: o FCM não mostra nada sozinho. Mostra igual ao Android com
+  /// o app fechado, mas com o texto inteiro ao expandir (`BigTextStyle`) e o
+  /// nome da panela embaixo; o toque leva os dados da notificação junto.
   void _showForeground(RemoteMessage message) {
+    received.value++;
     final notification = message.notification;
     if (notification == null) return;
+    final body = notification.body ?? '';
+    final grupo = message.data['grupoNome'];
     _local.show(
       id: message.messageId?.hashCode ?? DateTime.now().millisecondsSinceEpoch ~/ 1000,
       title: notification.title,
-      body: notification.body,
-      notificationDetails: const NotificationDetails(
+      body: body,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
           'Novidades das panelas',
           icon: 'ic_notification',
-          color: Color(0xFF0E6B4D),
+          color: const Color(0xFF0E6B4D),
           importance: Importance.high,
           priority: Priority.high,
+          subText: grupo,
+          styleInformation: BigTextStyleInformation(body, contentTitle: notification.title, summaryText: grupo),
         ),
       ),
-      payload: message.data['groupId'],
+      payload: jsonEncode(message.data),
     );
   }
 
-  void _openGroup(String? groupId) {
-    if (groupId == null || groupId.isEmpty) return;
-    navigatorKey.currentState?.push(
-      MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: groupId)),
-    );
+  void _openPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    try {
+      final data = (jsonDecode(payload) as Map<String, dynamic>).map((k, v) => MapEntry(k, '$v'));
+      _open(data);
+    } catch (_) {
+      // Payload antigo (só o id da panela, antes de 29/10).
+      _open({'groupId': payload});
+    }
+  }
+
+  void _open(Map<String, dynamic> data) {
+    final id = data['notificationId'] as String?;
+    if (id != null && id.isNotEmpty) {
+      unawaited(NotificationRepository().markRead(ids: [id]).catchError((_) {}));
+    }
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) return;
+    NotificationRouter.open(navigator, type: data['type'] as String? ?? '', groupId: data['groupId'] as String?);
   }
 }

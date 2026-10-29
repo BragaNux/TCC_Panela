@@ -26,9 +26,17 @@ import '../widgets/group_summary_tab.dart';
 /// menu (⋯) no header, seguindo o handoff — e depois do piloto de
 /// usabilidade o menu foi escondido até esses destinos existirem (M5).
 class GroupDetailScreen extends StatelessWidget {
-  const GroupDetailScreen({super.key, required this.groupId});
+  const GroupDetailScreen({super.key, required this.groupId, this.initialTab = summaryTab});
 
   final String groupId;
+
+  /// Aba em que a panela abre — a notificação de despesa nova abre em
+  /// Despesas, a de "alguém entrou" em Pessoas (ver `NotificationRouter`).
+  final int initialTab;
+
+  static const summaryTab = 0;
+  static const expensesTab = 1;
+  static const peopleTab = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -36,20 +44,22 @@ class GroupDetailScreen extends StatelessWidget {
 
     return ChangeNotifierProvider(
       create: (_) => GroupDetailViewModel(groupId: groupId, currentUserId: currentUserId),
-      child: const _GroupDetailBody(),
+      child: _GroupDetailBody(initialTab: initialTab),
     );
   }
 }
 
 class _GroupDetailBody extends StatefulWidget {
-  const _GroupDetailBody();
+  const _GroupDetailBody({required this.initialTab});
+
+  final int initialTab;
 
   @override
   State<_GroupDetailBody> createState() => _GroupDetailBodyState();
 }
 
 class _GroupDetailBodyState extends State<_GroupDetailBody> {
-  int _tabIndex = 0;
+  late int _tabIndex = widget.initialTab;
 
   @override
   Widget build(BuildContext context) {
