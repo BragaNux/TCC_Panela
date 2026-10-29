@@ -14,14 +14,16 @@ echo "$CERTBOT_VALIDATION" > /etc/letsencrypt/txt-pendente.txt
 nome="_acme-challenge.$CERTBOT_DOMAIN"
 i=0
 while [ $i -lt 180 ]; do
-  for ns in ns1.dns-parking.com ns2.dns-parking.com; do
+  # Os servidores da Hostinger (dns-parking) são anycast e uma cópia pode
+  # demorar a atualizar; confere nos resolvedores públicos e dá folga no fim.
+  for ns in 8.8.8.8 1.1.1.1; do
     if nslookup -type=TXT "$nome" "$ns" 2>/dev/null | grep -q "$CERTBOT_VALIDATION"; then
       ok=1
     else
       ok=0; break
     fi
   done
-  [ "$ok" = 1 ] && { sleep 20; rm -f /etc/letsencrypt/txt-pendente.txt; exit 0; }
+  [ "$ok" = 1 ] && { sleep 90; rm -f /etc/letsencrypt/txt-pendente.txt; exit 0; }
   i=$((i+1)); sleep 10
 done
 echo "TXT não apareceu em 30 min" >&2; exit 1

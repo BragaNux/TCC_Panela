@@ -36,15 +36,14 @@ estão definidas, nunca invente (ver a página auxiliar dentro de
   este arquivo). É temporária, remover antes da entrega oficial.
   `Modelo_Antigo_TCC/` é uma versão anterior/legada, só referência.
   `Modelos_Regras_TCC/` tem o manual da AMF e o modelo de artigo oficial.
-- Infra de produção: **não existe nenhuma agora.** A VPS antiga
-  (`134.209.71.200`, `api.panela.host`) foi desativada e o guia que a
-  descrevia foi removido do repo (2026-09-17) — `panela-app/docker-compose.yml`
-  continua no repo como referência do padrão usado (Docker Compose + Caddy
-  com TLS automático), mas não aponta pra nenhum servidor real hoje. O
-  próximo servidor será uma VM cedida pela AMF (1 núcleo, 3 GB de RAM,
-  40 GB; em provisionamento desde 2026-10-17); até ela estar no ar, nunca
-  assuma que existe produção rodando, e nunca invente/reative credenciais
-  de VPS antiga.
+- Infra de produção: **VM cedida pela AMF, no ar desde 2026-10-29** em
+  `https://api.panela.host:9443` (a AMF redireciona `177.86.167.221:9443`
+  pra 443 da VM; IP interno `192.168.49.54`, SSH só pela VPN da AMF).
+  Postgres + API + Caddy com certificado Let's Encrypt por DNS (vence
+  2027-01-27). Tudo em `panela-app/deploy/vm/` (compose, Caddyfile, script
+  do certificado e guia). A VPS antiga (`134.209.71.200`) foi desativada;
+  `panela-app/docker-compose.yml` é dela e fica só como referência. Nunca
+  invente/reative credenciais da VPS antiga; senhas da VM ficam com o autor.
 - Backend local pra dev: `panela-app/docker-compose.dev.yml` (Postgres +
   API, self-contido — ver `panela_flutter/SETUP.md`).
 
@@ -64,9 +63,9 @@ estão definidas, nunca invente (ver a página auxiliar dentro de
 
 ## Regras que exigem confirmação do usuário
 - Qualquer alteração em endpoint de autenticação/autorização.
-- Configurar/apontar pra qualquer infraestrutura de produção nova — não
-  existe deploy ativo hoje (ver acima), então qualquer passo nessa
-  direção é decisão do usuário, não algo a assumir ou iniciar sozinho.
+- Mexer no servidor de produção (deploy, certificado, DNS) ou configurar
+  qualquer infraestrutura nova: decisão do usuário, não algo a iniciar
+  sozinho.
 - Apagar arquivos de handoff/referência antigos (`design_handoff_panela_redesign/`,
   `Modelo_Antigo_TCC/`, `panela_mobile/`) — ainda servem de referência
   até a migração pra Flutter (e a monografia) estarem prontas.

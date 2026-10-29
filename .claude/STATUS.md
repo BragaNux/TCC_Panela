@@ -37,19 +37,21 @@ Nenhum técnico. API local no banco **`panela_teste`**
 (`node scripts/teste-usabilidade.mjs reset` volta ao saldo −120). Chaves em
 `panela-app/.env` e `panela-app/secrets/` (fora do git).
 
-## VM da AMF (27/10)
-No ar: Postgres + API em `~/panela` na VM (IP interno 192.168.49.54, entra
-pela VPN da AMF; chave SSH do PC já autorizada). Testes funcionais contra a
-VM: 20/20 (`avaliacao/testes-funcionais/relatorio-vm-amf.md`); banco zerado
-depois. Como atualizar: `panela-app/deploy/vm/README.md`. Falta: acesso
-público (pergunta enviada à TI da AMF: liberar 443 ou autorizar túnel).
-Trocar a senha da VM (passou pelo chat).
+## Servidor (VM da AMF), no ar desde 29/10
+`https://api.panela.host:9443` (AMF redireciona 177.86.167.221:9443 para a
+443 da VM; Caddy + certificado Let's Encrypt por DNS, vence 27/01/2027).
+Postgres + API em `~/panela` na VM (IP interno 192.168.49.54, SSH pela VPN
+da AMF com a chave do PC). Testes funcionais contra a VM: 20/20. APK final
+em `Desktop/panela-apk/panela.apk`, testado no emulador (login + push
+registrado). Conta de teste no servidor: `vm@panela.test` / `teste123`.
+Guia: `panela-app/deploy/vm/README.md`. Trocar a senha da VM (passou pelo
+chat).
 
 ## Próximo passo sugerido
-1. Resposta da AMF sobre acesso externo; aí HTTPS (túnel ou Caddy).
-2. **APK** apontando pra VM (ou plano B: API no notebook, se a VM atrasar
-   além de ~25/10). Domínio Hostinger vence 30/11; **entrega 13/11**
-   (antecipada); apresentações na semana de 20/11 (sorteio).
+1. Montar o cenário do teste de usabilidade no servidor (o script hoje só
+   roda no Docker local) e testar o APK num celular real (push).
+2. Prazos: **entrega 13/11**; apresentações na semana de 20/11 (sorteio);
+   domínio Hostinger vence 30/11.
 3. **Teste de usabilidade** com ~5 colegas usando o kit pronto.
 4. TCC: Resultados do teste e Considerações Finais (roteiro na página
    auxiliar do `main.tex`).

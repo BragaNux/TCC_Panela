@@ -56,5 +56,9 @@ portal da faculdade. A TI deu outro IP com uma porta alta. Por isso:
 - **Subir o Caddy:** `docker compose --profile https up -d` (lê o certificado
   de `letsencrypt/`, encaminha para a API).
 
+**No ar desde 29/10/2026.** Certificado emitido em 29/10, vence em
+27/01/2027. O APK é gerado com
+`flutter build apk --release --dart-define=PANELA_API_URL=https://api.panela.host:9443`.
+
 Testar de fora (com a VPN desligada):
 `curl https://api.panela.host:9443/api/health`.
