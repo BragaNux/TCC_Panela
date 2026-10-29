@@ -8,19 +8,18 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
-import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
-import '../widgets/plan_ai_block.dart';
 import '../widgets/plan_category_card.dart';
-import '../widgets/plan_dialogs.dart';
 import '../widgets/plan_event_card.dart';
 import '../widgets/plan_header.dart';
 import '../widgets/plan_items_card.dart';
+import 'plan_wizard_screen.dart';
 
 /// "Planejamento" (RF03) — rota normal aberta a partir do Resumo da panela
 /// (1b). Não tem frame no handoff: header `ink` com herói PLANEJADO/REALIZADO
@@ -126,76 +125,130 @@ class _PlanBody extends StatelessWidget {
     }
 
     final readOnly = viewModel.readOnly;
+    final empty = !viewModel.hasContent;
 
-    return InkHeaderLayout(
-      header: PlanHeader(viewModel: viewModel, onBack: onBack),
-      body: EntranceGroup(
-        child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 32),
-        children: staggered(gap: 12, [
-          if (readOnly) _ReadOnlyBanner(reason: viewModel.readOnlyReason!),
-          PlanEventCard(
-            info: viewModel.info,
-            onEdit: readOnly ? null : () => _editEvent(context, viewModel),
+    // Resumo só de leitura: mexer no planejamento é sempre pelo passo a passo
+    // (`PlanWizardScreen`), que guia evento → reservas → revisar.
+    return Column(
+      children: [
+        Expanded(
+          child: InkHeaderLayout(
+            header: PlanHeader(viewModel: viewModel, onBack: onBack),
+            body: EntranceGroup(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 32),
+                children: staggered(gap: 12, [
+                  if (readOnly) _ReadOnlyBanner(reason: viewModel.readOnlyReason!),
+                  if (empty && !readOnly)
+                    _StartCard(onStart: () => _openWizard(context, viewModel))
+                  else ...[
+                    PlanEventCard(info: viewModel.info, onEdit: null),
+                    PlanItemsCard(viewModel: viewModel, onAddItem: null, onEditItem: null),
+                    PlanCategoryCard(categories: viewModel.progress.porCategoria),
+                  ],
+                ]),
+              ),
+            ),
           ),
-          PlanItemsCard(
-            viewModel: viewModel,
-            onAddItem: readOnly ? null : () => _editItem(context, viewModel, null),
-            onEditItem: readOnly ? null : (item) => _editItem(context, viewModel, item),
+        ),
+        if (!readOnly && !empty)
+          _EditBar(onEdit: () => _openWizard(context, viewModel)),
+      ],
+    );
+  }
+
+  Future<void> _openWizard(BuildContext context, PlanViewModel viewModel) async {
+    final saved = await PlanWizardScreen.open(context, viewModel);
+    if (saved && context.mounted) {
+      AppSnackBar.show(context, 'Planejamento salvo.', tone: SnackTone.success);
+    }
+  }
+}
+
+/// Panela sem planejamento: explica as 3 etapas antes de começar, pra pessoa
+/// saber o caminho (o autor viu gente pedir sugestão à IA sem data definida).
+class _StartCard extends StatelessWidget {
+  const _StartCard({required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    const steps = [
+      ('O evento', 'Do que se trata, data, local e o teto de gastos.'),
+      ('As reservas', 'Quanto separar pra cada tipo de gasto. A IA pode sugerir.'),
+      ('Revisar e salvar', 'Nada é gravado antes disso.'),
+    ];
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Planeje antes de gastar', style: AppTypography.listRowName.copyWith(fontSize: 17).on(colors.text)),
+          const SizedBox(height: 4),
+          Text(
+            'Em 3 etapas a panela ganha um orçamento, e cada despesa lançada depois mostra quanto ainda cabe.',
+            style: AppTypography.body.copyWith(fontSize: 13, height: 1.4, color: colors.textBody),
           ),
-          PlanAiBlock(
-            viewModel: viewModel,
-            onSuggest: readOnly
-                ? null
-                : () => showPlanSuggestionsSheet(
-                      context,
-                      viewModel,
-                      onAccept: () => _acceptSuggestions(context, viewModel),
+          const SizedBox(height: 14),
+          for (var i = 0; i < steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(8)),
+                    child: Text('${i + 1}', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w700).on(colors.text)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(steps[i].$1, style: AppTypography.listRowName.copyWith(fontSize: 14).on(colors.text)),
+                        Text(steps[i].$2, style: AppTypography.body.copyWith(fontSize: 12.5, color: colors.textMuted)),
+                      ],
                     ),
-            onAccept: readOnly ? null : () => _acceptSuggestions(context, viewModel),
-            onEditDescription: readOnly ? null : () => _editDescription(context, viewModel),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          AppButton(label: 'Começar planejamento', icon: LucideIcons.arrowRight, onPressed: onStart),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditBar extends StatelessWidget {
+  const _EditBar({required this.onEdit});
+
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 12, AppSpacing.lg, 12),
+          child: AppButton(
+            label: 'Editar planejamento',
+            icon: LucideIcons.pencil,
+            variant: AppButtonVariant.dark,
+            height: 52,
+            onPressed: onEdit,
           ),
-          PlanCategoryCard(categories: viewModel.progress.porCategoria),
-        ]),
-      ),
+        ),
       ),
     );
-  }
-
-  Future<void> _editEvent(BuildContext context, PlanViewModel viewModel) async {
-    final saved = await showEditPlanDialog(context, viewModel);
-    if (saved == true && context.mounted) {
-      _toast(context, 'Evento atualizado.');
-    }
-  }
-
-  Future<void> _editItem(BuildContext context, PlanViewModel viewModel, PlanItem? item) async {
-    final saved = await showPlanItemDialog(context, viewModel, item: item);
-    if (saved == true && context.mounted) {
-      _toast(context, item == null ? 'Reserva criada.' : 'Reserva atualizada.');
-    }
-  }
-
-  Future<void> _editDescription(BuildContext context, PlanViewModel viewModel) async {
-    final saved = await showEditGroupDescriptionDialog(context, viewModel);
-    if (saved == true && context.mounted) {
-      _toast(context, 'Descrição salva. A IA vai usá-la na próxima sugestão.');
-    }
-  }
-
-  Future<void> _acceptSuggestions(BuildContext context, PlanViewModel viewModel) async {
-    final count = viewModel.selectedSuggestionCount;
-    final error = await viewModel.acceptSuggestions();
-    if (!context.mounted) return;
-    _toast(
-      context,
-      error ?? (count == 1 ? '1 reserva adicionada.' : '$count reservas adicionadas.'),
-      tone: error == null ? SnackTone.success : SnackTone.error,
-    );
-  }
-
-  void _toast(BuildContext context, String message, {SnackTone tone = SnackTone.success}) {
-    AppSnackBar.show(context, message, tone: tone);
   }
 }
 

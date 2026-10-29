@@ -119,6 +119,33 @@ class _FakePlanRepository extends PlanRepository {
     return created;
   }
 
+  int updatePlanCalls = 0;
+  DateTime? lastPlanDate;
+  String? lastPlanLocal;
+  double? lastPlanBudget;
+  final updatedItems = <String>[];
+  final deletedItems = <String>[];
+
+  @override
+  Future<PlanSnapshot> updatePlan(String groupId, {DateTime? dataPrevista, String? local, double? orcamentoTotal}) async {
+    updatePlanCalls++;
+    lastPlanDate = dataPrevista;
+    lastPlanLocal = local;
+    lastPlanBudget = orcamentoTotal;
+    return snapshot;
+  }
+
+  @override
+  Future<PlanItem> updateItem(String groupId, String itemId, PlanItemInput input) async {
+    updatedItems.add(itemId);
+    return snapshot.itens.firstWhere((i) => i.id == itemId);
+  }
+
+  @override
+  Future<void> deleteItem(String groupId, String itemId) async {
+    deletedItems.add(itemId);
+  }
+
   @override
   Future<PlanSuggestionResult> suggestItems(
     String groupId, {
@@ -414,6 +441,108 @@ void main() {
       expect(groupRepo.lastUpdateDescricao, 'Aniversário, 3 pessoas');
       expect(vm.group!.descricao, 'Aniversário, 3 pessoas');
       expect(vm.changed, isTrue);
+    });
+  });
+
+  group('passo a passo (rascunho só grava no Salvar)', () {
+    PlanSnapshot saved() => PlanSnapshot.fromJson(jsonDecode(_planJson) as Map<String, dynamic>);
+
+    test('no rascunho, evento e reservas mudam só na tela', () async {
+      final repo = _FakePlanRepository(initial: saved());
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      await vm.savePlan(dataPrevista: DateTime(2026, 11, 14), local: 'Gramado', orcamentoTotal: 600);
+      await vm.addItem(const PlanItemInput(descricao: 'Pousada', categoria: 'hospedagem', valorPrevisto: 300));
+      await vm.removeItem('29e4d5a6-4f06-499d-9f89-e7494a0d5538');
+
+      expect(repo.createItemCalls, 0);
+      expect(repo.updatePlanCalls, 0);
+      expect(repo.deletedItems, isEmpty);
+      expect(vm.items.map((i) => i.descricao), ['Pousada']);
+      expect(vm.info!.local, 'Gramado');
+      expect(vm.progress.somaItens, 300);
+      expect(vm.unreservedAmount, 300);
+      expect(vm.hasDraftChanges, isTrue);
+    });
+
+    test('Salvar manda só as diferenças e sai do rascunho', () async {
+      final repo = _FakePlanRepository(initial: saved());
+      final vm = await _buildViewModel(planRepository: repo);
+      const existente = '29e4d5a6-4f06-499d-9f89-e7494a0d5538';
+
+      vm.startEditing();
+      await vm.savePlan(dataPrevista: DateTime(2026, 11, 14, 9), local: 'Gramado', orcamentoTotal: 600);
+      await vm.editItem(existente,
+          const PlanItemInput(descricao: 'Bebidas', categoria: 'bebida', valorPrevisto: 250));
+      await vm.addItem(const PlanItemInput(descricao: 'Pousada', categoria: 'hospedagem', valorPrevisto: 300));
+      final error = await vm.commitDraft();
+
+      expect(error, isNull);
+      expect(repo.updatePlanCalls, 1);
+      expect(repo.lastPlanLocal, 'Gramado');
+      expect(repo.lastPlanBudget, 600);
+      expect(repo.updatedItems, [existente]);
+      expect(repo.deletedItems, isEmpty);
+      expect(repo.lastBulk!.map((i) => i.descricao), ['Pousada']);
+      expect(vm.editing, isFalse);
+      expect(vm.changed, isTrue);
+    });
+
+    test('sem mudança, Salvar não escreve nada', () async {
+      final repo = _FakePlanRepository(initial: saved());
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      expect(vm.hasDraftChanges, isFalse);
+      await vm.commitDraft();
+
+      expect(repo.updatePlanCalls, 0);
+      expect(repo.updatedItems, isEmpty);
+      expect(repo.lastBulk, isNull);
+    });
+
+    test('sugestões aceitas no rascunho entram na lista sem chamar a API', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      await vm.suggest();
+      vm.toggleSuggestion(4);
+      final error = await vm.acceptSuggestions();
+
+      expect(error, isNull);
+      expect(repo.lastBulk, isNull);
+      expect(vm.items.length, 4);
+      expect(vm.suggestions, isNull);
+    });
+
+    test('a IA recebe data, local, teto e o que já foi reservado', () async {
+      final repo = _FakePlanRepository(suggestion: _fallbackSuggestion);
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      await vm.savePlan(dataPrevista: DateTime(2026, 11, 14), local: 'Gramado', orcamentoTotal: 600);
+      await vm.addItem(const PlanItemInput(descricao: 'Pousada', categoria: 'hospedagem', valorPrevisto: 300));
+      await vm.suggest();
+
+      expect(repo.lastContexto, contains('Formatura da turma, sábado no sítio'));
+      expect(repo.lastContexto, contains('Data do evento: 14/11/2026.'));
+      expect(repo.lastContexto, contains('Local: Gramado.'));
+      expect(repo.lastContexto, contains('Orçamento total: R\$ 600,00.'));
+      expect(repo.lastContexto, contains('Pousada (R\$ 300,00)'));
+    });
+
+    test('descartar volta ao que está gravado', () async {
+      final repo = _FakePlanRepository(initial: saved());
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      await vm.removeItem('29e4d5a6-4f06-499d-9f89-e7494a0d5538');
+      vm.discardDraft();
+
+      expect(vm.items.length, 1);
+      expect(vm.editing, isFalse);
     });
   });
 }

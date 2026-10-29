@@ -71,8 +71,8 @@ class PlanAiBlock extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'A IA monta as reservas a partir do nome e da descrição da panela, e '
-                        'você revisa os valores antes de adicionar.',
+                        'A IA monta as reservas a partir do evento (o que é, data, local e '
+                        'teto), e você revisa os valores antes de adicionar.',
                         style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                       ),
                     ],

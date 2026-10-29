@@ -23,7 +23,12 @@ class PlanItemsCard extends StatelessWidget {
     required this.viewModel,
     required this.onAddItem,
     required this.onEditItem,
+    this.showProgress = true,
   });
+
+  /// No passo a passo ainda é planejamento: "realizado R$ 0,00" e a barra
+  /// vazia em cada reserva só fazem barulho.
+  final bool showProgress;
 
   final PlanViewModel viewModel;
   final VoidCallback? onAddItem;
@@ -79,9 +84,11 @@ class PlanItemsCard extends StatelessWidget {
               _PlanItemRow(
                 item: item,
                 responsavel: viewModel.responsavelLabel(item),
+                showProgress: showProgress,
                 onTap: onEditItem == null ? null : () => onEditItem!(item),
               ),
           ],
+          if (onAddItem != null) ...[
           const SizedBox(height: 14),
           AppButton(
             label: 'Reservar valor',
@@ -90,6 +97,7 @@ class PlanItemsCard extends StatelessWidget {
             height: 44,
             onPressed: onAddItem,
           ),
+          ],
         ],
       ),
     );
@@ -130,9 +138,10 @@ class _UnreservedLine extends StatelessWidget {
 }
 
 class _PlanItemRow extends StatelessWidget {
-  const _PlanItemRow({required this.item, required this.responsavel, required this.onTap});
+  const _PlanItemRow({required this.item, required this.responsavel, required this.onTap, required this.showProgress});
 
   final PlanItem item;
+  final bool showProgress;
   final String? responsavel;
   final VoidCallback? onTap;
 
@@ -178,8 +187,10 @@ class _PlanItemRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.body.copyWith(fontSize: 12, height: 1.2, color: colors.textMuted),
                     ),
-                    const SizedBox(height: 7),
-                    PlanProgressBar(fraction: item.fraction, over: over),
+                    if (showProgress) ...[
+                      const SizedBox(height: 7),
+                      PlanProgressBar(fraction: item.fraction, over: over),
+                    ],
                   ],
                 ),
               ),
@@ -189,6 +200,7 @@ class _PlanItemRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   MoneyText(item.valorPrevisto, size: 14.5, tone: MoneyTone.neutral),
+                  if (showProgress) ...[
                   const SizedBox(height: 2),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -203,6 +215,7 @@ class _PlanItemRow extends StatelessWidget {
                       ),
                     ],
                   ),
+                  ],
                 ],
               ),
             ],

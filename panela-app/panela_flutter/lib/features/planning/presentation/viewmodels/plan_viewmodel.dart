@@ -62,7 +62,29 @@ class PlanViewModel extends ChangeNotifier {
 
   Group? group;
   List<GroupMember> members = [];
-  PlanSnapshot plan = PlanSnapshot.empty;
+
+  /// O que está gravado no servidor.
+  PlanSnapshot _saved = PlanSnapshot.empty;
+
+  /// O que a tela mostra: o rascunho enquanto o passo a passo está aberto
+  /// ([editing]), senão o gravado. Os cartões e diálogos leem só daqui, então
+  /// servem pros dois modos sem saber em qual estão.
+  PlanSnapshot get plan => editing ? _draftSnapshot() : _saved;
+
+  // ---- Rascunho do passo a passo -------------------------------------------
+  //
+  // Pedido do autor (29/10): planejar em etapas (evento, reservas, revisar) e
+  // só gravar no "Salvar planejamento". Enquanto [editing], toda escrita
+  // (evento, descrição, reservas, sugestões aceitas) muda só a memória;
+  // [commitDraft] compara com [_saved] e manda só as diferenças.
+
+  bool editing = false;
+  DateTime? _draftDate;
+  String? _draftLocal;
+  double? _draftBudget;
+  String _draftDescricao = '';
+  List<PlanItem> _draftItems = [];
+  int _draftSeq = 0;
 
   /// Alguma escrita teve sucesso desde que a tela abriu — quem abriu a
   /// `PlanScreen` (1b) usa isso pra recarregar ao voltar (`pop(changed)`).
@@ -90,7 +112,7 @@ class PlanViewModel extends ChangeNotifier {
       ]);
       group = results[0] as Group;
       members = (results[1] as List<GroupMember>).where((m) => m.isActive).toList();
-      plan = results[2] as PlanSnapshot;
+      _saved = results[2] as PlanSnapshot;
       status = LoadStatus.loaded;
     } catch (e) {
       errorMessage = e is ApiException ? e.message : 'Não foi possível carregar o planejamento.';
@@ -132,9 +154,13 @@ class PlanViewModel extends ChangeNotifier {
     return rest > 0.009 ? rest : null;
   }
 
+  /// Descrição da panela como a tela deve mostrar (a do rascunho, no passo a
+  /// passo).
+  String get descricao => editing ? _draftDescricao : (group?.descricao ?? '');
+
   /// A IA de sugestão usa o nome e a descrição da panela; sem descrição a
   /// sugestão tende a sair genérica (A2 do piloto) — a tela avisa.
-  bool get groupHasDescription => (group?.descricao ?? '').trim().isNotEmpty;
+  bool get groupHasDescription => descricao.trim().isNotEmpty;
 
   /// Nome de exibição do responsável: "Você" pro usuário logado, senão o
   /// nome que a API já devolve junto do item.
@@ -161,7 +187,7 @@ class PlanViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       await action();
-      plan = await _planRepository.fetchPlan(groupId);
+      _saved = await _planRepository.fetchPlan(groupId);
       changed = true;
       return null;
     } on ApiException catch (e) {
@@ -175,6 +201,13 @@ class PlanViewModel extends ChangeNotifier {
   }
 
   Future<String?> savePlan({DateTime? dataPrevista, String? local, double? orcamentoTotal}) {
+    if (editing) {
+      _draftDate = dataPrevista;
+      _draftLocal = local;
+      _draftBudget = orcamentoTotal;
+      notifyListeners();
+      return Future.value();
+    }
     return _write(() async {
       await _planRepository.updatePlan(
         groupId,
@@ -192,6 +225,11 @@ class PlanViewModel extends ChangeNotifier {
     final g = group;
     if (g == null) return 'Panela não carregada.';
     if (readOnly) return readOnlyReason;
+    if (editing) {
+      _draftDescricao = descricao.trim();
+      notifyListeners();
+      return null;
+    }
     saving = true;
     notifyListeners();
     try {
@@ -209,14 +247,31 @@ class PlanViewModel extends ChangeNotifier {
   }
 
   Future<String?> addItem(PlanItemInput input) {
+    if (editing) {
+      _draftItems = [..._draftItems, _draftItem(input)];
+      notifyListeners();
+      return Future.value();
+    }
     return _write(() => _planRepository.createItem(groupId, input));
   }
 
   Future<String?> editItem(String itemId, PlanItemInput input) {
+    if (editing) {
+      _draftItems = [
+        for (final i in _draftItems) i.id == itemId ? _draftItem(input, keep: i) : i,
+      ];
+      notifyListeners();
+      return Future.value();
+    }
     return _write(() => _planRepository.updateItem(groupId, itemId, input));
   }
 
   Future<String?> removeItem(String itemId) {
+    if (editing) {
+      _draftItems = _draftItems.where((i) => i.id != itemId).toList();
+      notifyListeners();
+      return Future.value();
+    }
     return _write(() => _planRepository.deleteItem(groupId, itemId));
   }
 
@@ -235,7 +290,7 @@ class PlanViewModel extends ChangeNotifier {
       final result = await _planRepository.suggestItems(
         groupId,
         descricaoEvento: g?.nome ?? 'Evento',
-        contextoAdicional: (g?.descricao ?? '').trim().isEmpty ? null : g!.descricao.trim(),
+        contextoAdicional: suggestionContext(),
       );
       suggestions = [
         for (final s in result.itens)
@@ -292,6 +347,13 @@ class PlanViewModel extends ChangeNotifier {
   Future<String?> acceptSuggestions() async {
     final selected = suggestions?.where((s) => s.selected).map((s) => s.toInput()).toList() ?? [];
     if (selected.isEmpty) return 'Marque ao menos um item.';
+    if (editing) {
+      _draftItems = [..._draftItems, for (final input in selected) _draftItem(input)];
+      suggestions = null;
+      suggestionIsFallback = false;
+      notifyListeners();
+      return null;
+    }
     final error = await _write(() => _planRepository.createItemsBulk(groupId, selected));
     if (error == null) {
       suggestions = null;
@@ -299,5 +361,202 @@ class PlanViewModel extends ChangeNotifier {
       notifyListeners();
     }
     return error;
+  }
+
+  /// O que vai pra IA além do nome da panela: a descrição e o que já se sabe
+  /// do evento. Antes ia só a descrição, e a IA sugeria sem saber data, local
+  /// nem teto (o autor viu gente pedir sugestão antes de dizer a data).
+  String? suggestionContext() {
+    final linhas = <String>[];
+    final d = descricao.trim();
+    if (d.isNotEmpty) linhas.add(d);
+    final p = plan.plano;
+    if (p?.dataPrevista != null) linhas.add('Data do evento: ${_dateLabel(p!.dataPrevista!)}.');
+    if ((p?.local ?? '').trim().isNotEmpty) linhas.add('Local: ${p!.local!.trim()}.');
+    if (p?.orcamentoTotal != null) {
+      linhas.add('Orçamento total: R\$ ${p!.orcamentoTotal!.toStringAsFixed(2).replaceAll('.', ',')}.');
+    }
+    if (plan.itens.isNotEmpty) {
+      final ja = plan.itens.map((i) => '${i.descricao} (R\$ ${i.valorPrevisto.toStringAsFixed(2).replaceAll('.', ',')})');
+      linhas.add('Já reservado: ${ja.join('; ')}. Sugira só o que falta.');
+    }
+    return linhas.isEmpty ? null : linhas.join('\n');
+  }
+
+  static String _dateLabel(DateTime date) {
+    final l = date.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(l.day)}/${two(l.month)}/${l.year}';
+  }
+
+  // ---- Passo a passo -------------------------------------------------------
+
+  /// Abre o rascunho a partir do que está gravado.
+  void startEditing() {
+    if (readOnly) return;
+    final p = _saved.plano;
+    _draftDate = p?.dataPrevista?.toLocal();
+    _draftLocal = p?.local;
+    _draftBudget = p?.orcamentoTotal;
+    _draftDescricao = (group?.descricao ?? '').trim();
+    _draftItems = List.of(_saved.itens);
+    suggestions = null;
+    suggestError = null;
+    editing = true;
+    notifyListeners();
+  }
+
+  /// Sai do passo a passo sem gravar nada.
+  void discardDraft() {
+    editing = false;
+    suggestions = null;
+    suggestError = null;
+    notifyListeners();
+  }
+
+  /// Etapa 1 completa: a IA e as reservas dependem da data do evento.
+  bool get draftEventReady => _draftDate != null;
+
+  bool get hasDraftChanges {
+    if (!editing) return false;
+    if (_draftDescricao != (group?.descricao ?? '').trim()) return true;
+    if (!_sameEvent(_saved.plano)) return true;
+    if (_draftItems.length != _saved.itens.length) return true;
+    final savedById = {for (final s in _saved.itens) s.id: s};
+    return _draftItems.any((d) => savedById[d.id] == null || !_sameItem(savedById[d.id]!, d));
+  }
+
+  /// "Salvar planejamento": grava só o que mudou, na ordem descrição →
+  /// evento → exclusões → edições → novas (em lote, atômico, por último). Se
+  /// algo falhar, recarrega o gravado e mantém o rascunho: tentar de novo
+  /// recompara e não repete o que já foi.
+  Future<String?> commitDraft() async {
+    if (!editing) return null;
+    if (readOnly) return readOnlyReason;
+    saving = true;
+    notifyListeners();
+    try {
+      final g = group!;
+      if (_draftDescricao != g.descricao.trim()) {
+        group = await _groupRepository.updateGroup(groupId, nome: g.nome, descricao: _draftDescricao);
+      }
+      if (!_sameEvent(_saved.plano)) {
+        await _planRepository.updatePlan(
+          groupId,
+          dataPrevista: _draftDate,
+          local: (_draftLocal ?? '').trim().isEmpty ? null : _draftLocal!.trim(),
+          orcamentoTotal: _draftBudget,
+        );
+      }
+      final draftIds = _draftItems.map((i) => i.id).toSet();
+      for (final s in _saved.itens) {
+        if (!draftIds.contains(s.id)) await _planRepository.deleteItem(groupId, s.id);
+      }
+      final savedById = {for (final s in _saved.itens) s.id: s};
+      final novos = <PlanItemInput>[];
+      for (final d in _draftItems) {
+        final original = savedById[d.id];
+        if (original == null) {
+          novos.add(_inputOf(d));
+        } else if (!_sameItem(original, d)) {
+          await _planRepository.updateItem(groupId, d.id, _inputOf(d));
+        }
+      }
+      if (novos.isNotEmpty) await _planRepository.createItemsBulk(groupId, novos);
+      _saved = await _planRepository.fetchPlan(groupId);
+      editing = false;
+      changed = true;
+      return null;
+    } on ApiException catch (e) {
+      await _reloadSaved();
+      return e.message;
+    } catch (_) {
+      await _reloadSaved();
+      return 'Não foi possível salvar o planejamento. Tente de novo.';
+    } finally {
+      saving = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _reloadSaved() async {
+    try {
+      _saved = await _planRepository.fetchPlan(groupId);
+      changed = true;
+    } catch (_) {}
+  }
+
+  PlanItem _draftItem(PlanItemInput input, {PlanItem? keep}) => PlanItem(
+        id: keep?.id ?? 'rascunho-${++_draftSeq}',
+        descricao: input.descricao,
+        categoria: input.categoria,
+        valorPrevisto: input.valorPrevisto,
+        responsavelUserId: input.responsavelUserId,
+        responsavelNome: input.responsavelUserId == null ? null : _memberName(input.responsavelUserId!),
+        valorRealizado: keep?.valorRealizado ?? 0,
+        despesasVinculadas: keep?.despesasVinculadas ?? 0,
+        ordem: keep?.ordem ?? _draftItems.length,
+      );
+
+  static PlanItemInput _inputOf(PlanItem i) => PlanItemInput(
+        descricao: i.descricao,
+        categoria: i.categoria,
+        valorPrevisto: i.valorPrevisto,
+        responsavelUserId: i.responsavelUserId,
+      );
+
+  static bool _sameItem(PlanItem a, PlanItem b) =>
+      a.descricao == b.descricao &&
+      a.categoria == b.categoria &&
+      (a.valorPrevisto - b.valorPrevisto).abs() < 0.005 &&
+      a.responsavelUserId == b.responsavelUserId;
+
+  bool _sameEvent(PlanInfo? p) {
+    final savedDate = p?.dataPrevista?.toUtc().millisecondsSinceEpoch;
+    final draftDate = _draftDate?.toUtc().millisecondsSinceEpoch;
+    final savedLocal = (p?.local ?? '').trim();
+    final draftLocal = (_draftLocal ?? '').trim();
+    final savedBudget = p?.orcamentoTotal;
+    final sameBudget = (savedBudget == null && _draftBudget == null) ||
+        (savedBudget != null && _draftBudget != null && (savedBudget - _draftBudget!).abs() < 0.005);
+    return savedDate == draftDate && savedLocal == draftLocal && sameBudget;
+  }
+
+  /// O rascunho no mesmo formato da resposta da API, com o progresso
+  /// recalculado aqui (o "realizado" de cada reserva vem do que já estava
+  /// gravado; reserva nova começa em zero).
+  PlanSnapshot _draftSnapshot() {
+    final hasEvent = _draftDate != null || (_draftLocal ?? '').trim().isNotEmpty || _draftBudget != null;
+    var soma = 0.0;
+    var realizado = 0.0;
+    final porCategoria = <String, List<double>>{};
+    for (final i in _draftItems) {
+      soma += i.valorPrevisto;
+      realizado += i.valorRealizado;
+      final c = porCategoria.putIfAbsent(i.categoria, () => [0, 0]);
+      c[0] += i.valorPrevisto;
+      c[1] += i.valorRealizado;
+    }
+    return PlanSnapshot(
+      plano: hasEvent
+          ? PlanInfo(
+              dataPrevista: _draftDate,
+              local: _draftLocal,
+              orcamentoTotal: _draftBudget,
+              atualizadoEm: _saved.plano?.atualizadoEm ?? DateTime.now(),
+            )
+          : null,
+      itens: _draftItems,
+      progresso: PlanProgress(
+        planejadoTotal: _draftBudget ?? soma,
+        somaItens: soma,
+        realizadoVinculado: realizado,
+        realizadoTotal: _saved.progresso.realizadoTotal,
+        porCategoria: [
+          for (final e in porCategoria.entries)
+            PlanCategoryProgress(categoria: e.key, previsto: e.value[0], realizado: e.value[1]),
+        ],
+      ),
+    );
   }
 }

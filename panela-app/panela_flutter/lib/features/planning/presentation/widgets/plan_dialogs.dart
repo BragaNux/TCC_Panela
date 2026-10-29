@@ -6,28 +6,16 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
-import '../../../../core/widgets/date_parts_field.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../groups/data/group_models.dart';
 import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
-import 'place_field.dart';
 import 'plan_format.dart';
 
-/// Diálogos da `PlanScreen` (mesmo padrão de `profile_dialogs.dart`: `Dialog`
+/// Diálogo de reserva do passo a passo (mesmo padrão de `profile_dialogs.dart`: `Dialog`
 /// radius 16, ícone em `receberBg`, `AppInput`s, Cancelar/Salvar). Todos
 /// chamam o [PlanViewModel] e devolvem `true` quando algo foi gravado.
-
-/// "Evento": data prevista, local e orçamento total (teto). Data e hora são
-/// digitadas por partes (dia / mês / ano, hora : minuto) ou escolhidas no
-/// calendário e no relógio (ver `DatePartsField`).
-Future<bool?> showEditPlanDialog(BuildContext context, PlanViewModel viewModel) {
-  return showDialog<bool>(
-    context: context,
-    builder: (_) => _EditPlanDialog(viewModel: viewModel),
-  );
-}
 
 /// "Envelope": novo (`item == null`) ou editar/excluir um existente.
 Future<bool?> showPlanItemDialog(BuildContext context, PlanViewModel viewModel, {PlanItem? item}) {
@@ -35,70 +23,6 @@ Future<bool?> showPlanItemDialog(BuildContext context, PlanViewModel viewModel, 
     context: context,
     builder: (_) => _PlanItemDialog(viewModel: viewModel, item: item),
   );
-}
-
-/// "Descrição da panela" — a IA de sugestão usa nome + descrição como
-/// contexto; aberto pelo aviso do bloco de IA quando a panela não tem
-/// descrição (A2 do piloto).
-Future<bool?> showEditGroupDescriptionDialog(BuildContext context, PlanViewModel viewModel) {
-  return showDialog<bool>(
-    context: context,
-    builder: (_) => _GroupDescriptionDialog(viewModel: viewModel),
-  );
-}
-
-class _GroupDescriptionDialog extends StatefulWidget {
-  const _GroupDescriptionDialog({required this.viewModel});
-
-  final PlanViewModel viewModel;
-
-  @override
-  State<_GroupDescriptionDialog> createState() => _GroupDescriptionDialogState();
-}
-
-class _GroupDescriptionDialogState extends State<_GroupDescriptionDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.viewModel.group?.descricao ?? '');
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (_controller.text.trim().isEmpty) {
-      setState(() => _error = 'Escreva uma descrição curta.');
-      return;
-    }
-    setState(() => _error = null);
-    final error = await widget.viewModel.saveGroupDescription(_controller.text);
-    if (!mounted) return;
-    if (error == null) {
-      Navigator.of(context).pop(true);
-    } else {
-      setState(() => _error = error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _DialogShell(
-      icon: LucideIcons.pencil,
-      title: 'Descrição da panela',
-      children: [
-        AppInput(
-          label: 'Do que se trata?',
-          controller: _controller,
-          hint: 'Ex.: aniversário da Bruna, 3 pessoas, sábado à noite',
-          errorText: _error,
-        ),
-        const SizedBox(height: 18),
-        _DialogActions(loading: widget.viewModel.saving, onSave: _submit),
-      ],
-    );
-  }
 }
 
 class _DialogShell extends StatelessWidget {
@@ -236,140 +160,6 @@ class _Chip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// ---- Evento ------------------------------------------------------------------
-
-class _EditPlanDialog extends StatefulWidget {
-  const _EditPlanDialog({required this.viewModel});
-
-  final PlanViewModel viewModel;
-
-  @override
-  State<_EditPlanDialog> createState() => _EditPlanDialogState();
-}
-
-class _EditPlanDialogState extends State<_EditPlanDialog> {
-  late final TextEditingController _localController;
-  late final TextEditingController _budgetController;
-  late DateParts _date;
-  late TimeParts _time;
-  String? _dateError;
-  String? _timeError;
-  String? _submitError;
-
-  @override
-  void initState() {
-    super.initState();
-    final info = widget.viewModel.info;
-    final data = info?.dataPrevista;
-    final teto = info?.orcamentoTotal;
-    _localController = TextEditingController(text: info?.local ?? '');
-    _date = DateParts.of(data?.toLocal());
-    _time = TimeParts.of(data?.toLocal());
-    _budgetController = TextEditingController(text: teto == null ? '' : formatMoneyInput(teto));
-  }
-
-  @override
-  void dispose() {
-    _localController.dispose();
-    _budgetController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    DateTime? data;
-    String? dateError;
-    String? timeError;
-    if (!_date.isEmpty) {
-      final day = _date.date;
-      final time = _time.isEmpty ? const TimeOfDay(hour: 0, minute: 0) : _time.time;
-      if (day == null) dateError = 'Data inválida. Confira dia, mês e ano.';
-      if (time == null) timeError = 'Hora inválida.';
-      if (day != null && time != null) data = DateTime(day.year, day.month, day.day, time.hour, time.minute);
-    } else if (!_time.isEmpty) {
-      dateError = 'Informe a data junto com a hora.';
-    }
-    if (dateError != null || timeError != null) {
-      setState(() {
-        _dateError = dateError;
-        _timeError = timeError;
-      });
-      return;
-    }
-
-    final budgetText = _budgetController.text;
-    final teto = isMoneyInputEmpty(budgetText) ? null : parseMoneyInput(budgetText);
-    final local = _localController.text.trim();
-
-    setState(() {
-      _dateError = null;
-      _timeError = null;
-      _submitError = null;
-    });
-
-    final error = await widget.viewModel.savePlan(
-      dataPrevista: data,
-      local: local.isEmpty ? null : local,
-      orcamentoTotal: teto,
-    );
-    if (!mounted) return;
-    if (error == null) {
-      Navigator.of(context).pop(true);
-    } else {
-      setState(() => _submitError = error);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final loading = widget.viewModel.saving;
-
-    return _DialogShell(
-      icon: LucideIcons.calendarDays,
-      title: 'Evento',
-      children: [
-        PlaceField(controller: _localController),
-        const SizedBox(height: 14),
-        DatePartsField(
-          label: 'Data prevista',
-          value: _date,
-          errorText: _dateError,
-          onChanged: (v) => setState(() {
-            _date = v;
-            _dateError = null;
-          }),
-        ),
-        const SizedBox(height: 14),
-        TimePartsField(
-          label: 'Hora (opcional)',
-          value: _time,
-          errorText: _timeError,
-          onChanged: (v) => setState(() {
-            _time = v;
-            _timeError = null;
-          }),
-        ),
-        const SizedBox(height: 14),
-        AppInput(
-          label: 'Orçamento total',
-          controller: _budgetController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: const [MoneyInputFormatter()],
-          prefixText: 'R\$',
-          hint: '0,00',
-          helperText: 'Teto opcional. Vazio usa a soma das reservas',
-        ),
-        if (_submitError != null) ...[
-          const SizedBox(height: 10),
-          Text(_submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
-        ],
-        const SizedBox(height: 18),
-        _DialogActions(loading: loading, onSave: _submit),
-      ],
     );
   }
 }
