@@ -44,6 +44,18 @@ class AuthRepository {
     return AuthResult.fromJson(response);
   }
 
+  /// "Continuar com Google": troca o ID token do Google por uma sessão do
+  /// Panela. Conta nova sem [aceitouTermos] volta com
+  /// `AuthException(code: 'termos_necessarios')`.
+  Future<AuthResult> loginWithGoogle({required String idToken, bool aceitouTermos = false}) async {
+    final response = await _post('/api/auth/google', {
+      'idToken': idToken,
+      'aceitouTermos': aceitouTermos,
+      'versaoTermos': aceitouTermos ? termosVersao : null,
+    });
+    return AuthResult.fromJson(response);
+  }
+
   Future<Map<String, dynamic>> _post(String path, Map<String, dynamic> body) async {
     http.Response response;
     try {
@@ -63,6 +75,6 @@ class AuthRepository {
     }
 
     final message = decoded['message'] as String?;
-    throw AuthException(message ?? 'Erro inesperado (${response.statusCode})');
+    throw AuthException(message ?? 'Erro inesperado (${response.statusCode})', code: decoded['code'] as String?);
   }
 }

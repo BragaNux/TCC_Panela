@@ -13,9 +13,12 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/system_ui.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_input.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../../legal/terms_screen.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../widgets/google_sign_in_button.dart';
+import '../widgets/terms_consent.dart';
 
 enum _AuthMode { login, register }
 
@@ -251,6 +254,35 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     }
   }
 
+  /// "Continuar com Google" (boas-vindas ou folha). Conta nova passa pelo
+  /// aceite dos Termos antes de ser criada. Erro na folha aparece no lugar
+  /// do erro do formulário; nas boas-vindas, num aviso.
+  Future<void> _continueWithGoogle() async {
+    final viewModel = context.read<AuthViewModel>();
+    if (viewModel.googleBusy || viewModel.submitting) return;
+    AppHaptics.selection();
+    var outcome = await viewModel.loginWithGoogle();
+    if (!mounted) return;
+    if (outcome == GoogleLoginOutcome.needsTerms) {
+      final accepted = await showGoogleTermsDialog(context);
+      if (accepted != true || !mounted) return;
+      outcome = await viewModel.acceptTermsAndContinueWithGoogle();
+      if (!mounted) return;
+    }
+    switch (outcome) {
+      case GoogleLoginOutcome.signedIn:
+        AppHaptics.success();
+      case GoogleLoginOutcome.failed:
+        AppHaptics.error();
+        if (!_sheetOpen) {
+          AppSnackBar.show(context, viewModel.errorMessage ?? 'Não foi possível entrar com o Google.', tone: SnackTone.error);
+        }
+      case GoogleLoginOutcome.canceled:
+      case GoogleLoginOutcome.needsTerms:
+        break;
+    }
+  }
+
   void _reject() {
     AppHaptics.error();
     if (!AppMotion.reduced(context)) _shake.forward(from: 0);
@@ -286,6 +318,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                   child: _Welcome(
                     onRegister: () => _openSheet(_AuthMode.register),
                     onLogin: () => _openSheet(_AuthMode.login),
+                    onGoogle: _continueWithGoogle,
+                    googleBusy: context.watch<AuthViewModel>().googleBusy && !_sheetOpen,
                   ),
                 ),
                 if (_sheetOpen)
@@ -508,7 +542,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             visible: !_isLogin,
             child: Padding(
               padding: const EdgeInsets.only(top: 14),
-              child: _TermsConsent(
+              child: TermsConsent(
+                checkKey: LoginScreen.termsCheckKey,
                 accepted: _acceptedTerms,
                 showError: _submitted && !_acceptedTerms,
                 onChanged: (v) => setState(() => _acceptedTerms = v),
@@ -535,6 +570,10 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
             loading: viewModel.submitting,
             onPressed: _submit,
           ),
+          const SizedBox(height: 16),
+          const OrDivider(),
+          const SizedBox(height: 16),
+          GoogleSignInButton(busy: viewModel.googleBusy, onPressed: _continueWithGoogle),
           const SizedBox(height: 6),
           _ModeSwitch(
             key: LoginScreen.switchModeKey,
@@ -550,10 +589,12 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 /// Boas-vindas: marca no canto, a ilustração do cupom dividido, o título e
 /// os dois botões no rodapé.
 class _Welcome extends StatelessWidget {
-  const _Welcome({required this.onRegister, required this.onLogin});
+  const _Welcome({required this.onRegister, required this.onLogin, required this.onGoogle, required this.googleBusy});
 
   final VoidCallback onRegister;
   final VoidCallback onLogin;
+  final VoidCallback onGoogle;
+  final bool googleBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -612,6 +653,11 @@ class _Welcome extends StatelessWidget {
           const SizedBox(height: 10),
           Entrance(
             index: 4,
+            child: GoogleSignInButton(onInk: true, busy: googleBusy, onPressed: onGoogle),
+          ),
+          const SizedBox(height: 10),
+          Entrance(
+            index: 5,
             child: AppButton(
               key: LoginScreen.loginCtaKey,
               label: 'Já tenho conta',
@@ -622,7 +668,7 @@ class _Welcome extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Entrance(
-            index: 5,
+            index: 6,
             child: Center(
               child: TextButton(
                 onPressed: () => TermsScreen.open(context),
@@ -930,106 +976,6 @@ class _SheetEdgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SheetEdgePainter oldDelegate) => oldDelegate.color != color;
-}
-
-/// Aceite dos Termos no cadastro: caixa de 24 (mesmo desenho do app) e o
-/// texto com o link que abre o documento. Sem marcar, o envio balança e
-/// aparece o motivo embaixo.
-class _TermsConsent extends StatelessWidget {
-  const _TermsConsent({
-    required this.accepted,
-    required this.showError,
-    required this.onChanged,
-    required this.onOpenTerms,
-  });
-
-  final bool accepted;
-  final bool showError;
-  final ValueChanged<bool> onChanged;
-  final VoidCallback onOpenTerms;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final base = AppTypography.body.copyWith(fontSize: 13.5, height: 1.4, color: colors.textBody);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              checked: accepted,
-              label: 'Li e aceito os Termos de Uso e a Política de Privacidade',
-              child: InkWell(
-                key: LoginScreen.termsCheckKey,
-                borderRadius: BorderRadius.circular(8),
-                onTap: () => onChanged(!accepted),
-                child: SizedBox(
-                  width: AppSpacing.minTouchTarget - 8,
-                  height: AppSpacing.minTouchTarget - 8,
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: AppMotion.durationOf(context, AppMotion.fast),
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: accepted ? colors.receberSolid : colors.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: accepted ? colors.receberSolid : (showError ? colors.pagar : colors.lineStrong),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: accepted ? const Icon(LucideIcons.check, size: 15, color: Colors.white) : null,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 9),
-                child: Text.rich(
-                  TextSpan(
-                    style: base,
-                    children: [
-                      const TextSpan(text: 'Li e aceito os '),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: GestureDetector(
-                          onTap: onOpenTerms,
-                          child: Text(
-                            'Termos de Uso e a Política de Privacidade',
-                            style: base.copyWith(
-                              color: colors.text,
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const TextSpan(text: '.'),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (showError)
-          Padding(
-            padding: const EdgeInsets.only(left: 44, top: 2),
-            child: Text(
-              'Pra criar a conta, aceite os Termos.',
-              style: AppTypography.listRowSub.on(colors.pagar),
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 /// "Não tem conta? Criar conta" / "Já tem conta? Entrar", no pé da folha.

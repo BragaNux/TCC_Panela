@@ -5,7 +5,23 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/push/push_service.dart';
 import '../../data/auth_models.dart';
 import '../../data/auth_repository.dart';
+import '../../data/google_auth_client.dart';
 import '../../data/token_storage.dart';
+
+/// Como terminou o "Continuar com Google".
+enum GoogleLoginOutcome {
+  signedIn,
+
+  /// Fechou a escolha de conta: nada a mostrar.
+  canceled,
+
+  /// Conta nova: a tela mostra os Termos e chama
+  /// [AuthViewModel.acceptTermsAndContinueWithGoogle].
+  needsTerms,
+
+  /// Erro, já em [AuthViewModel.errorMessage].
+  failed,
+}
 
 enum AuthStatus {
   /// Ainda checando se existe uma sessão salva.
@@ -17,14 +33,20 @@ enum AuthStatus {
 /// ViewModel do fluxo de auth (login/registro/logout + sessão persistida).
 /// `RootShell` só aparece quando [status] é [AuthStatus.authenticated].
 class AuthViewModel extends ChangeNotifier {
-  AuthViewModel({AuthRepository? repository, TokenStorage? storage})
+  AuthViewModel({AuthRepository? repository, TokenStorage? storage, GoogleAuthClient? google})
       : _repository = repository ?? AuthRepository(),
-        _storage = storage ?? TokenStorage() {
+        _storage = storage ?? TokenStorage(),
+        _google = google ?? GoogleAuthClient() {
     _bootstrap();
   }
 
   final AuthRepository _repository;
   final TokenStorage _storage;
+  final GoogleAuthClient _google;
+
+  /// Token do Google guardado entre o "precisa aceitar os Termos" e o aceite
+  /// (vale ~1 h, a pessoa não escolhe a conta duas vezes).
+  String? _pendingGoogleToken;
 
   AuthStatus _status = AuthStatus.bootstrapping;
   AuthStatus get status => _status;
@@ -34,6 +56,11 @@ class AuthViewModel extends ChangeNotifier {
 
   bool _submitting = false;
   bool get submitting => _submitting;
+
+  /// "Continuar com Google" em andamento (separado de [submitting] pra não
+  /// girar o botão do e-mail e senha junto).
+  bool _googleBusy = false;
+  bool get googleBusy => _googleBusy;
 
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
@@ -65,6 +92,60 @@ class AuthViewModel extends ChangeNotifier {
           chavePix: chavePix,
           aceitouTermos: aceitouTermos,
         ));
+  }
+
+  /// "Continuar com Google": escolhe a conta, troca o token por uma sessão.
+  /// Conta que já existe (inclusive criada com senha, mesmo e-mail) entra
+  /// direto; conta nova volta [GoogleLoginOutcome.needsTerms].
+  Future<GoogleLoginOutcome> loginWithGoogle() async {
+    _googleBusy = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final token = await _google.idToken();
+      if (token == null) return GoogleLoginOutcome.canceled;
+      _pendingGoogleToken = token;
+      return await _googleSession(token, aceitouTermos: false);
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      return GoogleLoginOutcome.failed;
+    } finally {
+      _googleBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Depois que a pessoa aceitou os Termos na tela: cria a conta.
+  Future<GoogleLoginOutcome> acceptTermsAndContinueWithGoogle() async {
+    final token = _pendingGoogleToken;
+    if (token == null) return loginWithGoogle();
+    _googleBusy = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      return await _googleSession(token, aceitouTermos: true);
+    } on AuthException catch (e) {
+      _errorMessage = e.message;
+      return GoogleLoginOutcome.failed;
+    } finally {
+      _googleBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<GoogleLoginOutcome> _googleSession(String token, {required bool aceitouTermos}) async {
+    try {
+      final result = await _repository.loginWithGoogle(idToken: token, aceitouTermos: aceitouTermos);
+      _pendingGoogleToken = null;
+      await _storage.save(result);
+      _user = result.user;
+      _status = AuthStatus.authenticated;
+      unawaited(PushService.instance.registerDevice());
+      return GoogleLoginOutcome.signedIn;
+    } on AuthException catch (e) {
+      if (e.code == 'termos_necessarios') return GoogleLoginOutcome.needsTerms;
+      rethrow;
+    }
   }
 
   Future<bool> _submit(Future<AuthResult> Function() action) async {
@@ -100,6 +181,7 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> logout() async {
     // Antes de apagar a sessão: a chamada que tira o aparelho precisa do token.
     await PushService.instance.unregisterDevice();
+    await _google.signOut();
     await _storage.clear();
     _user = null;
     _status = AuthStatus.unauthenticated;

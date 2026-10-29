@@ -18,12 +18,38 @@ public class AuthController : ControllerBase
     private readonly IAuthService _authService;
     private readonly AppDbContext _db;
     private readonly EmailService _emailService;
+    private readonly IGoogleTokenValidator _google;
     
-    public AuthController(IAuthService authService, AppDbContext db, EmailService emailService)
+    public AuthController(IAuthService authService, AppDbContext db, EmailService emailService, IGoogleTokenValidator google)
     {
         _authService = authService;
         _db = db;
         _emailService = emailService;
+        _google = google;
+    }
+
+    /// <summary>
+    /// "Continuar com Google". 401 se o token não vale; 409 com
+    /// <c>code = "termos_necessarios"</c> quando a conta ainda não existe e
+    /// falta o aceite dos Termos (o app mostra os Termos e repete).
+    /// </summary>
+    [HttpPost("google")]
+    public async Task<ActionResult<AuthResponseDto>> Google([FromBody] GoogleLoginDto dto)
+    {
+        var identidade = await _google.ValidateAsync(dto.IdToken);
+        if (identidade == null) return Unauthorized(new { message = "Não foi possível confirmar a conta do Google. Tente de novo." });
+        try
+        {
+            return Ok(await _authService.LoginWithGoogleAsync(identidade, dto.AceitouTermos, dto.VersaoTermos));
+        }
+        catch (TermosNecessariosException ex)
+        {
+            return Conflict(new { code = "termos_necessarios", message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
     
     [HttpPost("register")]

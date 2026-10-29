@@ -78,6 +78,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 });
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<PlanService>();
 builder.Services.AddScoped<ExpenseService>();

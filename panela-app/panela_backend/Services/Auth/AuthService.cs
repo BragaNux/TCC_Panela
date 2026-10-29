@@ -13,6 +13,7 @@ public interface IAuthService
 {
     Task<AuthResponseDto> RegisterAsync(RegisterDto dto);
     Task<AuthResponseDto> LoginAsync(LoginDto dto);
+    Task<AuthResponseDto> LoginWithGoogleAsync(GoogleIdentity identidade, bool aceitouTermos, string? versaoTermos);
     Task<AuthResponseDto> UpdateProfileAsync(Guid userId, UpdateProfileDto dto);
     Task UpdatePasswordAsync(Guid userId, UpdatePasswordDto dto);
     string GenerateJwtToken(Guid userId, string email);
@@ -74,6 +75,47 @@ public class AuthService : IAuthService
                 user.PasswordChangedAt
             )
         );
+    }
+
+    /// <summary>
+    /// "Continuar com Google" (o token já foi conferido pelo
+    /// <see cref="IGoogleTokenValidator"/>). E-mail que já tem conta entra
+    /// nela, seja de cadastro com senha ou de outro login pelo Google. Conta
+    /// nova exige o aceite dos Termos (LGPD), como o cadastro com senha, e
+    /// nasce sem senha utilizável (só entra pelo Google).
+    /// </summary>
+    public async Task<AuthResponseDto> LoginWithGoogleAsync(GoogleIdentity identidade, bool aceitouTermos, string? versaoTermos)
+    {
+        if (!identidade.EmailVerificado)
+            throw new InvalidOperationException("Este e-mail do Google ainda não foi verificado.");
+
+        var email = identidade.Email.Trim();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
+        if (user == null)
+        {
+            if (!aceitouTermos || string.IsNullOrWhiteSpace(versaoTermos))
+                throw new TermosNecessariosException();
+
+            var agora = DateTime.UtcNow;
+            user = new User
+            {
+                Id = Guid.NewGuid(),
+                Nome = identidade.Nome.Trim(),
+                Email = email,
+                // Senha aleatória que ninguém conhece: a conta é do Google.
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")),
+                CreatedAt = agora,
+                TermosAceitosEm = agora,
+                TermosVersao = versaoTermos.Trim(),
+            };
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+        }
+
+        var token = GenerateJwtToken(user.Id, user.Email);
+        return new AuthResponseDto(
+            token,
+            new UserDto(user.Id, user.Nome, user.Email, user.ChavePix, user.CreatedAt, user.PasswordChangedAt));
     }
 
     public async Task<AuthResponseDto> LoginAsync(LoginDto dto)

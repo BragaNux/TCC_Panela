@@ -74,8 +74,12 @@ class AuthResult {
 /// Erro de negócio vindo da API (400/401 com `{ "message": "..." }`) —
 /// mensagem já pronta pra mostrar pro usuário, sem precisar traduzir.
 class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.code});
   final String message;
+
+  /// Código de máquina que a API manda junto (ex.: `termos_necessarios` no
+  /// login com Google de conta nova).
+  final String? code;
 
   @override
   String toString() => message;

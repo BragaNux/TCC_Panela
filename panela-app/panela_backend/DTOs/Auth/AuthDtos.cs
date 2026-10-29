@@ -26,6 +26,14 @@ public record RegisterDto(
     string? VersaoTermos = null
 );
 
+/// <summary>"Continuar com Google": o ID token que o app recebeu do Google
+/// e, quando a conta ainda não existe, o aceite dos Termos.</summary>
+public record GoogleLoginDto(
+    [Required] string IdToken,
+    bool AceitouTermos = false,
+    [MaxLength(20)] string? VersaoTermos = null
+);
+
 public record LoginDto(
     [Required(ErrorMessage = "Email é obrigatório")]
     [EmailAddress]
