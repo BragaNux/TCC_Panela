@@ -55,16 +55,17 @@ em `panela_flutter/PROGRESS.md` (última seção). App 262 testes, backend 39,
 funcionais 20/20. Kit do teste: T2/T3 atualizadas (data na fala da T3).
 
 ## Precisa do autor (29/10)
-1. **E-mail de contato da LGPD** (vai nos Termos; `contatoPrivacidade`).
-2. **OK pra subir no servidor da AMF** (tem migration) e **gerar APK novo**:
-   o APK de hoje cedo não manda o aceite, então cadastro novo falharia no
-   servidor atualizado (login segue funcionando).
-3. **Login com Google**: precisa de passos no console do Firebase (ativar o
-   provedor Google, SHA-1 da chave de debug, baixar o google-services.json
-   novo). Só depois disso dá pra implementar e testar.
-4. Push dos commits.
-5. TCC: o Método/Resultados citam o planejamento e as tarefas antigas;
-   atualizar em azul pelo `tcc-latex` quando o fluxo estiver aprovado.
+- (feito) E-mail da LGPD: devbrayancomercial@gmail.com nos Termos.
+- (feito) Servidor da AMF atualizado (migration dos Termos aplicada) e APK
+  novo em `Desktop/panela-apk/panela.apk` (https://api.panela.host:9443).
+- **Login com Google**: provedor ativado (cliente web no google-services.json
+  novo, já no repo). Falta o autor cadastrar no Firebase (Configurações do
+  projeto → app Android) a SHA-1 da chave do app:
+  53:E4:05:CA:66:72:81:8A:FA:65:32:1A:4D:2F:7F:49:DE:57:C6:16
+  (chave de debug, que também assina o release). Depois disso: implementar
+  (endpoint /api/auth/google + botão), testar, subir e novo APK.
+- Push dos commits.
+- TCC: Método/Resultados citam o planejamento e as tarefas antigas.
 
 ## Próximo passo sugerido
 1. Montar o cenário do teste de usabilidade no servidor (o script hoje só
