@@ -16,4 +16,9 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="2.88.6" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="2.8.2.3" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Logo do relatório em PDF, embutido na DLL (não depende de arquivo no container). -->
+    <EmbeddedResource Include="Assets\panela-logo.png" LogicalName="panela-logo.png" />
+  </ItemGroup>
+
 </Project>

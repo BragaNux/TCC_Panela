@@ -244,6 +244,18 @@ public static class PdfFormat
 
 internal static class Relatorio
 {
+    /// <summary>Logo do Panela (panela-logo.png embutido no assembly).</summary>
+    private static readonly byte[]? Logo = CarregarLogo();
+
+    private static byte[]? CarregarLogo()
+    {
+        using var s = typeof(Relatorio).Assembly.GetManifestResourceStream("panela-logo.png");
+        if (s == null) return null;
+        using var ms = new MemoryStream();
+        s.CopyTo(ms);
+        return ms.ToArray();
+    }
+
     public static void Compor(IDocumentContainer container, RelatorioDados d)
     {
         container.Page(page =>
@@ -277,21 +289,29 @@ internal static class Relatorio
         var g = d.Grupo;
         c.Background(Brand.Ink).PaddingHorizontal(36).PaddingVertical(24).Column(col =>
         {
+            // Marca: logo + "Panela" + o que é o documento; à direita, o estado.
             col.Item().Row(row =>
             {
-                row.RelativeItem().Text(t =>
+                if (Logo != null)
                 {
-                    t.Span("panela").FontSize(13).Bold().FontColor(Brand.OnInk);
-                    t.Span("  ·  relatório da panela").FontSize(9.5f).FontColor(Brand.MutedOnInk);
+                    row.ConstantItem(38).AlignMiddle().Image(Logo).FitWidth();
+                    row.ConstantItem(10);
+                }
+                row.RelativeItem().AlignMiddle().Column(marca =>
+                {
+                    marca.Item().Text("Panela").FontSize(15).Bold().FontColor(Brand.OnInk);
+                    marca.Item().Text("Relatório da panela").FontSize(8.5f).FontColor(Brand.MutedOnInk);
                 });
                 var status = g.Finalizado
                     ? $"Encerrada em {(g.FinalizadoEm is DateTime f ? PdfFormat.Date(f) : "-")}"
-                    : "Parcial · panela aberta";
-                row.AutoItem().Border(1).BorderColor(g.Finalizado ? Brand.MutedOnInk : Brand.Receber)
-                    .PaddingVertical(3).PaddingHorizontal(9)
+                    : "Parcial · Panela aberta";
+                row.AutoItem().AlignMiddle().Background(g.Finalizado ? "#2b2e27" : "#163a2c")
+                    .Border(1).BorderColor(g.Finalizado ? "#3c4036" : Brand.Receber)
+                    .PaddingVertical(5).PaddingHorizontal(11)
                     .Text(status).FontSize(8.5f).Bold().FontColor(g.Finalizado ? Brand.OnInk : "#7fc0a3");
             });
-            col.Item().PaddingTop(14).Text(g.Nome).FontSize(22).Bold().FontColor(Brand.OnInk);
+            col.Item().PaddingTop(18).LineHorizontal(1).LineColor("#33362f");
+            col.Item().PaddingTop(16).Text(g.Nome).FontSize(24).Bold().FontColor(Brand.OnInk);
 
             var info = new List<string>();
             if (d.Gastos.Count > 0)
@@ -316,7 +336,7 @@ internal static class Relatorio
             row.RelativeItem(4).Element(e => Heroi(e, "GASTO TOTAL", PdfFormat.Money(d.Total),
                 d.Gastos.Count == 1 ? "1 despesa" : $"{d.Gastos.Count} despesas", destaque: true));
             row.RelativeItem(3).Element(e => Heroi(e, "MÉDIA POR PESSOA", PdfFormat.Money(d.Total / d.Pessoas),
-                "quanto cada um gastaria dividindo igual"));
+                "Quanto cada um gastaria dividindo igual"));
             if (d.Orcamento is decimal o)
             {
                 var pct = (int)Math.Round(d.Total / o * 100);
@@ -345,9 +365,18 @@ internal static class Relatorio
     {
         c.Column(col =>
         {
-            col.Item().Text(titulo).FontSize(13).Bold().FontColor(Brand.Text);
-            if (sub != null) col.Item().PaddingTop(1).Text(sub).FontSize(9).FontColor(Brand.TextMuted);
-            col.Item().PaddingTop(10).Element(corpo);
+            // Filete verde marca o início de cada seção.
+            col.Item().Row(row =>
+            {
+                row.ConstantItem(3).Background(Brand.Receber);
+                row.ConstantItem(9);
+                row.RelativeItem().Column(t =>
+                {
+                    t.Item().Text(titulo).FontSize(13).Bold().FontColor(Brand.Text);
+                    if (sub != null) t.Item().PaddingTop(1).Text(sub).FontSize(9).FontColor(Brand.TextMuted);
+                });
+            });
+            col.Item().PaddingTop(11).Element(corpo);
         });
     }
 
@@ -423,20 +452,22 @@ internal static class Relatorio
                     Cabeca(h.Cell(), "Parte", direita: true);
                     Cabeca(h.Cell(), "Saldo", direita: true);
                 });
-                foreach (var m in d.Membros)
+                for (var i = 0; i < d.Membros.Count; i++)
                 {
-                    Celula(table.Cell()).Text(m.Nome);
-                    Celula(table.Cell()).AlignRight().Text(PdfFormat.Money(m.Pagou));
-                    Celula(table.Cell()).AlignRight().Text(PdfFormat.Money(m.Parte));
-                    Celula(table.Cell()).AlignRight().Text(t =>
+                    var m = d.Membros[i];
+                    var listra = i % 2 == 1;
+                    Celula(table.Cell(), listra).Text(m.Nome).SemiBold();
+                    Celula(table.Cell(), listra).AlignRight().Text(PdfFormat.Money(m.Pagou));
+                    Celula(table.Cell(), listra).AlignRight().Text(PdfFormat.Money(m.Parte));
+                    Celula(table.Cell(), listra).AlignRight().Text(t =>
                     {
                         if (m.Saldo == 0)
                         {
-                            t.Span("quite").FontColor(Brand.TextMuted);
+                            t.Span("Quite").FontColor(Brand.TextMuted);
                             return;
                         }
                         t.Span(PdfFormat.Signed(m.Saldo)).Bold().FontColor(m.Saldo > 0 ? Brand.Receber : Brand.Pagar);
-                        t.Span(m.Saldo > 0 ? "  a receber" : "  a pagar").FontSize(8).FontColor(Brand.TextMuted);
+                        t.Span(m.Saldo > 0 ? "  A receber" : "  A pagar").FontSize(8).FontColor(Brand.TextMuted);
                     });
                 }
             }));
@@ -525,15 +556,17 @@ internal static class Relatorio
                 Cabeca(h.Cell(), "Divisão", direita: true);
                 Cabeca(h.Cell(), "Valor", direita: true);
             });
-            foreach (var e in d.Gastos)
+            for (var i = 0; i < d.Gastos.Count; i++)
             {
+                var e = d.Gastos[i];
+                var listra = i % 2 == 1;
                 var n = e.Splits.Count(s => s.ShareValue > 0);
-                Celula(table.Cell()).Text(PdfFormat.ShortDate(e.Date)).FontColor(Brand.TextMuted);
-                Celula(table.Cell()).Text(e.Descricao);
-                Celula(table.Cell()).Text(PdfFormat.Categoria(d.Categorias[e.Id])).FontColor(Brand.TextBody);
-                Celula(table.Cell()).Text(e.PagadorNome).FontColor(Brand.TextBody);
-                Celula(table.Cell()).AlignRight().Text(n <= 1 ? "individual" : $"{n} pessoas").FontColor(Brand.TextMuted);
-                Celula(table.Cell()).AlignRight().Text(PdfFormat.Money(e.Amount)).Bold();
+                Celula(table.Cell(), listra).Text(PdfFormat.ShortDate(e.Date)).FontColor(Brand.TextMuted);
+                Celula(table.Cell(), listra).Text(e.Descricao);
+                Celula(table.Cell(), listra).Text(PdfFormat.Categoria(d.Categorias[e.Id])).FontColor(Brand.TextBody);
+                Celula(table.Cell(), listra).Text(e.PagadorNome).FontColor(Brand.TextBody);
+                Celula(table.Cell(), listra).AlignRight().Text(n <= 1 ? "Individual" : $"{n} pessoas").FontColor(Brand.TextMuted);
+                Celula(table.Cell(), listra).AlignRight().Text(PdfFormat.Money(e.Amount)).Bold();
             }
         }));
     }
@@ -561,14 +594,19 @@ internal static class Relatorio
     {
         c.BorderTop(1).BorderColor(Brand.Line).PaddingTop(8).Row(row =>
         {
-            row.RelativeItem().Text(t =>
+            if (Logo != null)
             {
-                t.Span("panela").Bold().FontSize(8.5f).FontColor(Brand.Receber);
-                t.Span($"  ·  gerado em {PdfFormat.Date(d.GeradoEm)} às {PdfFormat.Local(d.GeradoEm):HH:mm}").FontSize(8.5f).FontColor(Brand.TextMuted);
+                row.ConstantItem(16).AlignMiddle().Image(Logo).FitWidth();
+                row.ConstantItem(6);
+            }
+            row.RelativeItem().AlignMiddle().Text(t =>
+            {
+                t.Span("Panela").Bold().FontSize(8.5f).FontColor(Brand.Receber);
+                t.Span($"  ·  Gerado em {PdfFormat.Date(d.GeradoEm)} às {PdfFormat.Local(d.GeradoEm):HH:mm}").FontSize(8.5f).FontColor(Brand.TextMuted);
             });
-            row.AutoItem().Text(x =>
+            row.AutoItem().AlignMiddle().Text(x =>
             {
-                x.Span("página ").FontSize(8.5f).FontColor(Brand.TextMuted);
+                x.Span("Página ").FontSize(8.5f).FontColor(Brand.TextMuted);
                 x.CurrentPageNumber().FontSize(8.5f).FontColor(Brand.TextMuted);
                 x.Span(" de ").FontSize(8.5f).FontColor(Brand.TextMuted);
                 x.TotalPages().FontSize(8.5f).FontColor(Brand.TextMuted);
@@ -590,10 +628,12 @@ internal static class Relatorio
     // linha do cabeçalho ficava só embaixo do texto.
     private static void Cabeca(IContainer c, string texto, bool direita = false)
     {
-        var cel = c.BorderBottom(1).BorderColor(Brand.Text).PaddingBottom(5).PaddingRight(6);
-        (direita ? cel.AlignRight() : cel).Text(texto).FontSize(8).Bold().LetterSpacing(0.04f).FontColor(Brand.TextMuted);
+        var cel = c.Background(Brand.SurfaceAlt).PaddingVertical(6).PaddingHorizontal(6);
+        (direita ? cel.AlignRight() : cel).Text(texto.ToUpperInvariant()).FontSize(7.5f).Bold().LetterSpacing(0.06f).FontColor(Brand.TextBody);
     }
 
-    private static IContainer Celula(IContainer c) =>
-        c.BorderBottom(1).BorderColor(Brand.Line).PaddingVertical(6).PaddingRight(6);
+    /// <summary>Célula de tabela; com <paramref name="listra"/> pinta a linha alternada.</summary>
+    private static IContainer Celula(IContainer c, bool listra = false) =>
+        c.Background(listra ? Brand.Paper : Brand.Surface).BorderBottom(1).BorderColor(Brand.Line)
+            .PaddingVertical(7).PaddingHorizontal(6);
 }
