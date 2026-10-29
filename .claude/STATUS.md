@@ -60,8 +60,8 @@ funcionais 20/20. Kit do teste: T2/T3 atualizadas (data na fala da T3).
   novo em `Desktop/panela-apk/panela.apk` (https://api.panela.host:9443).
 - **Login com Google**: implementado e commitado (`32f39e9`; SHA-1 já
   cadastrada pelo autor). Testado: unidade (backend 44, app 265) e no emulador
-  até a escolha de conta (emulador sem conta Google). Falta: OK do autor pra
-  subir a API na VM, copiar o APK novo pro Desktop e testar no celular dele.
+  até a escolha de conta (emulador sem conta Google). No servidor desde 29/10
+  e APK novo no Desktop; falta o autor testar no celular.
 - Push dos commits.
 - TCC: Método/Resultados citam o planejamento e as tarefas antigas.
 
