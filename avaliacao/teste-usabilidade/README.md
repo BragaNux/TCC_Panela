@@ -77,3 +77,10 @@ percepção sobre coordenação financeira).
 | T6 Resumo por IA | RF07 | abre e lê o resumo |
 | T7 Pagar pelo Pix | RF09 | copia o código Pix ou a chave da Bruna |
 | T8 Cadastrar chave Pix | RNF02 | o perfil mostra a chave |
+
+## Para imprimir
+
+`impressao/` tem o kit separado por parte (gerado do `kit-sessao.pdf` com
+`pdfseparate`/`pdfunite`; refazer se o kit mudar). O mais prático é
+`0_KIT_POR_PARTICIPANTE`: tarefas, TCLE em duas vias, ficha, SUS e percepção
+em 7 páginas, uma cópia por pessoa; o roteiro do moderador vai à parte.
