@@ -29,9 +29,13 @@ import 'plan_wizard_screen.dart';
 /// Fecha com `pop(true)` se alguma escrita teve sucesso, pra
 /// `GroupDetailScreen` recarregar (mesmo gancho da "Nova despesa").
 class PlanScreen extends StatelessWidget {
-  const PlanScreen({super.key, required this.groupId, this.autoSuggest = false});
+  const PlanScreen({super.key, required this.groupId, this.autoSuggest = false, this.startWizard = false});
 
   final String groupId;
+
+  /// Abre o passo a passo assim que carregar, se ainda não há planejamento
+  /// (é o "Abrir e planejar agora" da Nova panela).
+  final bool startWizard;
 
   /// Abre já pedindo sugestões pra IA. Ninguém usa desde o piloto (A2): a
   /// sugestão só roda quando a pessoa toca "Sugerir itens com IA".
@@ -43,18 +47,38 @@ class PlanScreen extends StatelessWidget {
 
     return ChangeNotifierProvider(
       create: (_) => PlanViewModel(groupId: groupId, currentUserId: currentUserId, autoSuggest: autoSuggest),
-      child: const _PlanBody(),
+      child: _PlanBody(startWizard: startWizard),
     );
   }
 }
 
-class _PlanBody extends StatelessWidget {
-  const _PlanBody();
+class _PlanBody extends StatefulWidget {
+  const _PlanBody({required this.startWizard});
+
+  final bool startWizard;
+
+  @override
+  State<_PlanBody> createState() => _PlanBodyState();
+}
+
+class _PlanBodyState extends State<_PlanBody> {
+  bool _wizardStarted = false;
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<PlanViewModel>();
     final colors = context.colors;
+
+    if (widget.startWizard &&
+        !_wizardStarted &&
+        viewModel.status == LoadStatus.loaded &&
+        !viewModel.readOnly &&
+        !viewModel.hasContent) {
+      _wizardStarted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openWizard(context, viewModel);
+      });
+    }
 
     void close() => Navigator.of(context).pop(viewModel.changed);
 

@@ -15,6 +15,7 @@ import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/step_progress.dart';
 import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
 import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
@@ -158,7 +159,10 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
                   subtitle: vm.group?.nome,
                   onBack: _back,
                   backIcon: _step == 0 ? LucideIcons.x : LucideIcons.arrowLeft,
-                  bottom: _StepIndicator(current: _step),
+                  bottom: Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: StepProgress(steps: _stepTitles, current: _step, onInk: true),
+                  ),
                 ),
                 body: AnimatedSwitcher(
                   duration: AppMotion.durationOf(context, AppMotion.medium),
@@ -313,56 +317,6 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
 }
 
 // ---- Peças ---------------------------------------------------------------------
-
-/// "1 Evento · 2 Reservas · 3 Revisar" sob o título, na faixa escura.
-class _StepIndicator extends StatelessWidget {
-  const _StepIndicator({required this.current});
-
-  final int current;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Semantics(
-        label: 'Etapa ${current + 1} de ${_stepTitles.length}: ${_stepTitles[current]}',
-        child: ExcludeSemantics(
-          child: Row(
-            children: [
-              for (var i = 0; i < _stepTitles.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AnimatedContainer(
-                        duration: AppMotion.durationOf(context, AppMotion.medium),
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: i <= current ? colors.receber : colors.textOnInk.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${i + 1}. ${_stepTitles[i]}',
-                        style: AppTypography.listRowTrailingLegend.copyWith(
-                          fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
-                          color: colors.textOnInk.withValues(alpha: i == current ? 1 : 0.55),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _StepIntro extends StatelessWidget {
   const _StepIntro({required this.icon, required this.title, required this.text});
