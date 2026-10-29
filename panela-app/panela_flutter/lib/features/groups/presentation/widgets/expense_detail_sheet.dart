@@ -234,7 +234,7 @@ Future<bool> confirmDeleteExpense(BuildContext context, {required String descric
                   Expanded(
                     child: AppButton(
                       label: 'Excluir',
-                      variant: AppButtonVariant.danger,
+                      variant: AppButtonVariant.dangerSolid,
                       height: 48,
                       onPressed: () => Navigator.of(dialogContext).pop(true),
                     ),

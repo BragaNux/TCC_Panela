@@ -544,7 +544,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
                 child: AppButton(
                   label: 'Excluir',
                   icon: LucideIcons.trash2,
-                  variant: AppButtonVariant.dark,
+                  variant: AppButtonVariant.dangerSolid,
                   height: 48,
                   loading: loading,
                   onPressed: loading ? null : _delete,

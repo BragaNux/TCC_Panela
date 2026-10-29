@@ -79,7 +79,7 @@ Future<bool?> showConfirmLogoutDialog(BuildContext context) {
               Expanded(
                 child: AppButton(
                   label: 'Sair',
-                  variant: AppButtonVariant.dark,
+                  variant: AppButtonVariant.dangerSolid,
                   height: 48,
                   onPressed: () => Navigator.of(dialogContext).pop(true),
                 ),

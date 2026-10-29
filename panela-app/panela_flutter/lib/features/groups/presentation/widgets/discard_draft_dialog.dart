@@ -61,7 +61,7 @@ Future<bool> confirmDiscardDraft(
               const SizedBox(height: 10),
               AppButton(
                 label: 'Descartar',
-                variant: AppButtonVariant.outline,
+                variant: AppButtonVariant.dangerSolid,
                 height: 48,
                 onPressed: () => Navigator.of(dialogContext).pop(true),
               ),

@@ -17,6 +17,12 @@ enum AppButtonVariant {
   /// despesa". Nunca verde: apagar não é ação primária.
   danger,
 
+  /// Confirmação destrutiva — `pagar` sólido. É o botão final de quem já
+  /// decidiu apagar/descartar ("Excluir", "Descartar", "Sair"); o [danger]
+  /// contornado fica pro botão que só abre essa confirmação. Pedido do autor
+  /// (29/10): apagar e descartar precisavam de mais destaque.
+  dangerSolid,
+
   /// Secundário — fundo `surface`, borda `lineStrong`. Ex: ações "Recusar",
   /// "Ver contas".
   outline,
@@ -89,6 +95,11 @@ class AppButton extends StatelessWidget {
         bg = colors.surface;
         fg = colors.pagar;
         border = Border.all(color: colors.pagar.withValues(alpha: 0.6));
+      case AppButtonVariant.dangerSolid:
+        // No escuro o `pagar` é claro (#E98B64): rótulo `ink` em vez de
+        // branco, senão o contraste cai abaixo de 3:1.
+        bg = colors.pagar;
+        fg = isDark ? colors.ink : colors.textOnInk;
       case AppButtonVariant.outline:
         bg = colors.surface;
         fg = colors.text;

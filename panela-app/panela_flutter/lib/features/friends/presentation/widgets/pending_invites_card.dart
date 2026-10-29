@@ -150,7 +150,7 @@ class _InviteRow extends StatelessWidget {
             const SizedBox(width: 8),
             AppButton(
               label: 'Recusar',
-              variant: AppButtonVariant.outline,
+              variant: AppButtonVariant.danger,
               height: 44,
               expand: false,
               onPressed: busy ? null : onReject,

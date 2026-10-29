@@ -230,17 +230,18 @@ Future<void> showPlanSuggestionsSheet(
             height: AppSpacing.minTouchTarget + 6,
             onPressed: selectedCount == 0 ? null : () => Navigator.of(context).pop(true),
           ),
-          const SizedBox(height: 4),
-          TextButton(
+          const SizedBox(height: 8),
+          // Era um texto cinza que ninguém via (autor, 29/10): descartar
+          // apaga a lista inteira, então ganha o vermelho de ação destrutiva.
+          AppButton(
+            label: 'Descartar sugestões',
+            icon: LucideIcons.x,
+            variant: AppButtonVariant.danger,
+            height: AppSpacing.minTouchTarget,
             onPressed: () {
               viewModel.clearSuggestions();
               Navigator.of(context).pop(false);
             },
-            style: TextButton.styleFrom(
-              foregroundColor: context.colors.textMuted,
-              minimumSize: const Size(0, AppSpacing.minTouchTarget),
-            ),
-            child: const Text('Descartar sugestões'),
           ),
         ],
       );
