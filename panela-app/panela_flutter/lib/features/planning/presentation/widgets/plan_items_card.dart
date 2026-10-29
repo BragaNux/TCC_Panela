@@ -182,7 +182,7 @@ class _PlanItemRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      responsavel == null ? 'sem responsável' : 'responsável: $responsavel',
+                      responsavel == null ? 'Sem responsável' : 'Responsável: $responsavel',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.body.copyWith(fontSize: 12, height: 1.2, color: colors.textMuted),
@@ -205,7 +205,7 @@ class _PlanItemRow extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('realizado ', style: AppTypography.body.copyWith(fontSize: 11.5, height: 1.2, color: colors.textMuted)),
+                      Text('Realizado ', style: AppTypography.body.copyWith(fontSize: 11.5, height: 1.2, color: colors.textMuted)),
                       MoneyText(
                         item.valorRealizado,
                         size: 11.5,

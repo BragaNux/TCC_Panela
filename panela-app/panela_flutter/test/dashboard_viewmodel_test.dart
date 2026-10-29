@@ -258,7 +258,7 @@ void main() {
       final vm = await _build(summaries: [BalanceSummary.empty], groups: []);
 
       expect(vm.hasPendencias, isFalse);
-      expect(vm.pendenciasCountLabel, 'nada pendente');
+      expect(vm.pendenciasCountLabel, 'Nada pendente');
       expect(vm.saldoPhrase, 'Tudo em dia');
       expect(vm.openGroups, isEmpty);
     });

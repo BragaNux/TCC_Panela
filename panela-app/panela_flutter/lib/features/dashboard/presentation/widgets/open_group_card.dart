@@ -26,13 +26,13 @@ class OpenGroupCard extends StatelessWidget {
     final String status;
     final Color statusColor;
     if (saldo > 0.005) {
-      status = 'sobra ${formatBrl(saldo)} pra você';
+      status = 'Sobra ${formatBrl(saldo)} pra você';
       statusColor = colors.receber;
     } else if (saldo < -0.005) {
-      status = 'você deve ${formatBrl(saldo)}';
+      status = 'Você deve ${formatBrl(saldo)}';
       statusColor = colors.pagar;
     } else {
-      status = 'em dia';
+      status = 'Em dia';
       statusColor = colors.textMuted;
     }
 

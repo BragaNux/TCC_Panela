@@ -81,7 +81,7 @@ class GroupClosedCard extends StatelessWidget {
                           ? 'Você paga'
                           : 'Seu saldo',
                   child: saldo.abs() < 0.005
-                      ? Text('quite', style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.textMuted))
+                      ? Text('Quite', style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.textMuted))
                       : MoneyText(saldo.abs(), size: 15, tone: saldo > 0 ? MoneyTone.receber : MoneyTone.pagar),
                 ),
               ),

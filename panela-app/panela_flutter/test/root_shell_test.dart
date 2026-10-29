@@ -37,6 +37,7 @@ import 'package:panela_flutter/features/groups/presentation/viewmodels/groups_li
 import 'package:panela_flutter/features/profile/data/profile_models.dart';
 import 'package:panela_flutter/features/profile/data/profile_repository.dart';
 import 'package:panela_flutter/features/profile/presentation/viewmodels/profile_viewmodel.dart';
+import 'package:panela_flutter/features/profile/presentation/widgets/profile_header.dart';
 
 class _FakeDashboardRepository extends DashboardRepository {
   @override
@@ -196,7 +197,7 @@ void main() {
     expect(profileRepo.fetchCalls, 2);
     // O resumo novo (2 panelas, R$ 450) já aparece — sem puxar pra atualizar.
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('panelas'), findsOneWidget);
+    expect(find.descendant(of: find.byType(ProfileHeader), matching: find.text('Panelas')), findsOneWidget);
 
     await tester.tap(find.text('Saldo'));
     await tester.pumpAndSettle();
@@ -249,8 +250,8 @@ void main() {
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
 
-    expect(find.text('panela'), findsOneWidget);
-    expect(find.text('amigo'), findsOneWidget);
+    expect(find.text('Panela'), findsOneWidget);
+    expect(find.text('Amigo'), findsOneWidget);
     expect(find.text('Style Guide (dev)'), findsNothing);
 
     // O botão fica no fim da lista (que só monta o que está visível).

@@ -192,7 +192,7 @@ class _YouRow extends StatelessWidget {
           fontSize: 13,
         ),
         name: 'Você',
-        subtitle: 'organizador',
+        subtitle: 'Organizador',
         checkbox: const _Checkbox(checked: true),
       ),
     );

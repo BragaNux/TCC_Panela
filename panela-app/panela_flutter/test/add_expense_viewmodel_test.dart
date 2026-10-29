@@ -303,7 +303,7 @@ void main() {
       final vm = await _buildViewModel();
       vm.setTotalValue(90);
       expect(vm.restante.tone, RestanteTone.receber);
-      expect(vm.restante.label, 'dividido certinho');
+      expect(vm.restante.label, 'Dividido certinho');
     });
 
     test('falta atribuir: "faltam R\$ X" em pagar', () async {
@@ -313,7 +313,7 @@ void main() {
       vm.setFixedShare('u1', 10);
       // u2/u3 continuam no default (30 + 30): 70 de 90.
       expect(vm.restante.tone, RestanteTone.pagar);
-      expect(vm.restante.label, startsWith('faltam'));
+      expect(vm.restante.label, startsWith('Faltam'));
       expect(vm.restante.label, contains('20,00'));
     });
 
@@ -323,7 +323,7 @@ void main() {
       vm.setMode(SplitMode.valorFixo);
       vm.setFixedShare('u1', 50);
       expect(vm.restante.tone, RestanteTone.pagar);
-      expect(vm.restante.label, startsWith('passou'));
+      expect(vm.restante.label, startsWith('Passou'));
       expect(vm.restante.label, contains('20,00'));
     });
 
@@ -334,9 +334,9 @@ void main() {
       vm.setPercentShare('u1', 50);
       vm.setPercentShare('u2', 30);
       vm.setPercentShare('u3', 10);
-      expect(vm.restante.label, 'faltam 10%');
+      expect(vm.restante.label, 'Faltam 10%');
       vm.setPercentShare('u3', 30);
-      expect(vm.restante.label, 'passou 10%');
+      expect(vm.restante.label, 'Passou 10%');
     });
   });
 
@@ -507,7 +507,7 @@ void main() {
       vm.setSplitWithGroup(false);
 
       expect(vm.canSubmit, isTrue);
-      expect(vm.restante.label, 'só você');
+      expect(vm.restante.label, 'Só você');
       await vm.submit();
       expect(fakeRepo.lastSplits!.map((s) => s.userId), ['u1']);
       expect(fakeRepo.lastSplits!.single.shareValue, 80);

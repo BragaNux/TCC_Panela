@@ -264,7 +264,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
                   child: Text(
-                    'ver todas',
+                    'Ver todas',
                     style: AppTypography.metaSmall
                         .copyWith(fontSize: 12, fontWeight: FontWeight.w500)
                         .on(colors.receber),

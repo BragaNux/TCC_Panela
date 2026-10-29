@@ -110,7 +110,7 @@ class DashboardViewModel extends ChangeNotifier {
 
   String get pendenciasCountLabel {
     final n = pendencias.length;
-    if (n == 0) return 'nada pendente';
+    if (n == 0) return 'Nada pendente';
     return n == 1 ? '1 pendência' : '$n pendências';
   }
 

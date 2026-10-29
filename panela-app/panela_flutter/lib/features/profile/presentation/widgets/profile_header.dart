@@ -98,15 +98,15 @@ class ProfileHeader extends StatelessWidget {
                 children: [
                   _Stat(
                     value: '${summary!.panelasCount}',
-                    label: summary!.panelasCount == 1 ? 'panela' : 'panelas',
+                    label: summary!.panelasCount == 1 ? 'Panela' : 'Panelas',
                     colors: colors,
                   ),
                   const SizedBox(width: 22),
-                  _StatMoney(value: summary!.totalMovimentado, label: 'movimentados', colors: colors),
+                  _StatMoney(value: summary!.totalMovimentado, label: 'Movimentados', colors: colors),
                   const SizedBox(width: 22),
                   _Stat(
                     value: '${summary!.amigosCount}',
-                    label: summary!.amigosCount == 1 ? 'amigo' : 'amigos',
+                    label: summary!.amigosCount == 1 ? 'Amigo' : 'Amigos',
                     colors: colors,
                     // HE14: contagem é valor neutro — o handoff pedia #4ec294 aqui,
                     // mas isso quebrava a regra "verde só pra a receber".

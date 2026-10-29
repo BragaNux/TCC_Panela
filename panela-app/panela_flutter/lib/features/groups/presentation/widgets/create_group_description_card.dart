@@ -36,7 +36,7 @@ class CreateGroupDescriptionCard extends StatelessWidget {
                   style: AppTypography.listRowName.copyWith(fontSize: 13).on(colors.text),
                 ),
               ),
-              Text('opcional', style: AppTypography.listRowTrailingLegend.on(colors.textMuted)),
+              Text('Opcional', style: AppTypography.listRowTrailingLegend.on(colors.textMuted)),
             ],
           ),
           const SizedBox(height: 6),

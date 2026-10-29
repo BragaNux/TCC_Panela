@@ -371,13 +371,13 @@ class AddExpenseViewModel extends ChangeNotifier {
       return const RestanteInfo(label: '', tone: RestanteTone.neutral);
     }
     if (!splitWithGroup) {
-      return const RestanteInfo(label: 'só você', tone: RestanteTone.neutral);
+      return const RestanteInfo(label: 'Só você', tone: RestanteTone.neutral);
     }
     if (closes) {
-      return const RestanteInfo(label: 'dividido certinho', tone: RestanteTone.receber);
+      return const RestanteInfo(label: 'Dividido certinho', tone: RestanteTone.receber);
     }
     final r = remaining;
-    final verb = r > 0 ? 'faltam' : 'passou';
+    final verb = r > 0 ? 'Faltam' : 'Passou';
     if (mode == SplitMode.porcentagem) {
       final totalPercent = members.fold(0.0, (sum, m) => sum + percentShareFor(m.userId));
       final diff = (100 - totalPercent).abs();

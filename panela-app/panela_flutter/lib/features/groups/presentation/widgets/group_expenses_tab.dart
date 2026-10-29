@@ -123,7 +123,7 @@ class _ExpenseRow extends StatelessWidget {
             // "R$ 0,00" parecia erro; diz o que acontece.
             if (impacto.abs() < 0.005)
               Text(
-                'fora do acerto',
+                'Fora do acerto',
                 style: AppTypography.body.copyWith(fontSize: 11.5, fontWeight: FontWeight.w500, color: colors.textMuted),
               )
             else
