@@ -54,6 +54,11 @@ de Privacidade com aceite obrigatório no cadastro (migration nova). Detalhes
 em `panela_flutter/PROGRESS.md` (última seção). App 262 testes, backend 39,
 funcionais 20/20. Kit do teste: T2/T3 atualizadas (data na fala da T3).
 
+## Últimos ajustes (29/10, no servidor e no APK do Desktop)
+Recorte da foto de perfil e foto no topo do Saldo (toque leva ao Perfil);
+"Sair da conta" no fim do Perfil; maiúsculas nos rótulos soltos; relatório
+PDF com logo, "Panela" e tabelas mais legíveis. App 265 testes, backend 44.
+
 ## Precisa do autor (29/10)
 - (feito) E-mail da LGPD: devbrayancomercial@gmail.com nos Termos.
 - (feito) Servidor da AMF atualizado (migration dos Termos aplicada) e APK
