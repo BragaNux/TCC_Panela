@@ -101,21 +101,11 @@ mexer nisso, existe `docker-compose.dev.yml` (mesma pasta): sobe um
 docker compose -f docker-compose.dev.yml up -d --build
 ```
 
-API fica em `http://localhost:8080` (mesma porta que o app RN antigo já
-usava em dev, ver `panela_mobile/src/config/api.ts`), Postgres em
+API fica em `http://localhost:8080`, Postgres em
 `localhost:5432` (`panela_db` / `postgres` / `postgres`). O backend roda
 as migrations/scripts de init sozinho na primeira subida.
 
-## 3. Só se for mexer no app RN legado (`panela_mobile`)
-
-Não é o foco agora (a migração é pra Flutter), mas se precisar tocar nele:
-
-| Ferramenta | Onde baixar |
-| --- | --- |
-| **Node.js** (LTS) | https://nodejs.org |
-| **Expo CLI** | `npm install -g expo-cli` (ou usar `npx expo` direto, não precisa instalar global) |
-
-## 4. Acesso ao GitHub
+## 3. Acesso ao GitHub
 
 O repositório é `BragaNux/TCC_Panela` (**privado** — precisa de conta com
 acesso pra `git clone`/`gh repo clone`, não só pra `git push`). Pra

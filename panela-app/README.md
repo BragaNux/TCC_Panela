@@ -85,13 +85,12 @@ Aplicativo de rateio entre amigos para criar grupos, registrar despesas, dividir
 - Sem exposição de credenciais no repositório
 
 ## Build Android (Release)
-- Pré-requisitos: Android SDK/JDK
-- Comando: no diretório `panela_mobile/android` executar `./gradlew.bat assembleRelease`
-- Saída: `panela_mobile/android/app/build/outputs/apk/release/app-release.apk`
-- Instalação (ADB): `adb install -r panela_mobile/android/app/build/outputs/apk/release/app-release.apk`
+- Pré-requisitos: Flutter SDK, Android SDK/JDK (ver `panela_flutter/SETUP.md`)
+- Comando: em `panela_flutter/`, `flutter build apk --release --dart-define=PANELA_API_URL=https://api.panela.host:9443`
+- Saída: `panela_flutter/build/app/outputs/flutter-apk/app-release.apk`
 
 ## Estrutura de Pastas
 - `panela_backend/` (API .NET)
-- `panela_mobile/` (app React Native)
+- `panela_flutter/` (app Flutter)
 - `docker-compose.yml` (dev)
 - `.env`

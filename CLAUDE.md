@@ -25,16 +25,17 @@ estão definidas, nunca invente (ver a página auxiliar dentro de
 
 - Backend: ASP.NET Core 8 / C#, EF Core, PostgreSQL 16, JWT —
   `panela-app/panela_backend/`
-- Frontend: **migrando de Expo/React Native para Flutter.** O RN antigo
-  (`panela-app/panela_mobile/`) fica intocado como legado/referência; todo
-  trabalho novo de tela é em `panela-app/panela_flutter/` (feature-first,
-  MVVM — ver `panela_flutter/PROGRESS.md` pro estado exato de cada tela).
+- Frontend: Flutter em `panela-app/panela_flutter/` (feature-first, MVVM;
+  ver `panela_flutter/PROGRESS.md` pro estado de cada tela). O app antigo em
+  Expo/React Native (`panela_mobile/`) foi apagado em 31/10, depois da
+  migração; está no histórico do git se precisar.
 - Monografia: LaTeX, norma AMF — `TCC_Final/main.tex`. **Tem uma página
   auxiliar pra assistentes de IA no final do próprio arquivo** (depois de
   `\printbibliography`) — leia-a antes de mexer no `.tex`, é mantida
   pelo autor e é mais confiável que qualquer resumo externo (inclusive
   este arquivo). É temporária, remover antes da entrega oficial.
-  `Modelo_Antigo_TCC/` é uma versão anterior/legada, só referência.
+  A versão antiga do TCC (`Modelo_Antigo_TCC/`) foi apagada em 31/10; está
+  no histórico do git.
   `Modelos_Regras_TCC/` tem o manual da AMF e o modelo de artigo oficial.
 - Infra de produção: **VM cedida pela AMF, no ar desde 2026-10-29** em
   `https://api.panela.host:9443` (a AMF redireciona `177.86.167.221:9443`
@@ -66,9 +67,8 @@ estão definidas, nunca invente (ver a página auxiliar dentro de
 - Mexer no servidor de produção (deploy, certificado, DNS) ou configurar
   qualquer infraestrutura nova: decisão do usuário, não algo a iniciar
   sozinho.
-- Apagar arquivos de handoff/referência antigos (`design_handoff_panela_redesign/`,
-  `Modelo_Antigo_TCC/`, `panela_mobile/`) — ainda servem de referência
-  até a migração pra Flutter (e a monografia) estarem prontas.
+- Apagar `design_handoff_panela_redesign/` (os tokens de design do app
+  continuam vindo dele).
 
 ## Onde encontrar o quê
 - Estado atual e próximo passo da migração Flutter, decisões técnicas e

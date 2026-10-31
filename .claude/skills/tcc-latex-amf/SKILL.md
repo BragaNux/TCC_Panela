@@ -24,8 +24,8 @@ o PDF que começa com `Manual_para_elabora` dentro de
 problema de encoding no disco, ache por glob) e
 `Modelos_Regras_TCC/Modelo do Artigo.pdf` / `main.tex` (modelo oficial).
 
-`Modelo_Antigo_TCC/main_versao_antiga.tex` é uma versão anterior do
-próprio trabalho — só referência, não editar.
+A versão anterior do trabalho (`Modelo_Antigo_TCC/`) foi apagada em
+31/10; se precisar dela, está no histórico do git.
 
 **Identificação do trabalho** (confirmado, pode citar sem checar de
 novo): "Desenvolvimento de um Aplicativo Móvel para Gestão e Divisão de
