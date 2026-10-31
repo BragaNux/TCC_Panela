@@ -62,7 +62,7 @@ function criarFormulario() {
     .addListItem()
     .setTitle('Seu código')
     .setHelpText('Está na mensagem que você recebeu (é o mesmo número do e-mail de acesso).')
-    .setChoiceValues(['P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'])
+    .setChoiceValues(['P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9'])
     .setRequired(true);
   escolha(form, 'Faixa etária', ['até 20', '21 a 25', '26 a 30', 'mais de 30']);
   escolha(form, 'Ocupação', ['estuda', 'trabalha', 'os dois']);
