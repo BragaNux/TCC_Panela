@@ -2201,7 +2201,7 @@ usabilidade". Mudanças que valem pro app inteiro:
 ## Login: boas-vindas + folha (2026-10-14)
 
 O autor recusou a versão com anéis e o selo e pediu pra pesquisar padrões e
-surpreender. Plano e pesquisa em `.claude/PLANO_LOGIN.md`. Como ficou:
+surpreender. Plano e pesquisa no histórico do git (`.claude/PLANO_LOGIN.md`, removido em 31/10). Como ficou:
 - **Boas-vindas** (`ink`): marca no canto, ilustração `_SplitReceipt`
   (um cupom de papel com barras abstratas é cortado por uma tesoura em 3
   tiras, as tiras se afastam e uma pessoa aparece embaixo de cada uma; a
