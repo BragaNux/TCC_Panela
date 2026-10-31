@@ -123,13 +123,15 @@ class _FakePlanRepository extends PlanRepository {
   DateTime? lastPlanDate;
   String? lastPlanLocal;
   double? lastPlanBudget;
+  DateTime? lastPlanDataFim;
   final updatedItems = <String>[];
   final deletedItems = <String>[];
 
   @override
-  Future<PlanSnapshot> updatePlan(String groupId, {DateTime? dataPrevista, String? local, double? orcamentoTotal}) async {
+  Future<PlanSnapshot> updatePlan(String groupId, {DateTime? dataPrevista, DateTime? dataFim, String? local, double? orcamentoTotal}) async {
     updatePlanCalls++;
     lastPlanDate = dataPrevista;
+    lastPlanDataFim = dataFim;
     lastPlanLocal = local;
     lastPlanBudget = orcamentoTotal;
     return snapshot;
@@ -489,6 +491,20 @@ void main() {
       expect(vm.changed, isTrue);
     });
 
+    test('data de término vai pro Salvar e pro contexto da IA', () async {
+      final repo = _FakePlanRepository(initial: saved());
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      await vm.savePlan(dataPrevista: DateTime(2026, 11, 14), dataFim: DateTime(2026, 11, 16), local: 'Gramado');
+      expect(vm.hasDraftChanges, isTrue);
+      expect(vm.suggestionContext(), contains('14/11/2026 a 16/11/2026 (3 dias)'));
+      await vm.commitDraft();
+
+      expect(repo.updatePlanCalls, 1);
+      expect(repo.lastPlanDataFim, DateTime(2026, 11, 16));
+    });
+
     test('sem mudança, Salvar não escreve nada', () async {
       final repo = _FakePlanRepository(initial: saved());
       final vm = await _buildViewModel(planRepository: repo);
@@ -527,7 +543,7 @@ void main() {
       await vm.suggest();
 
       expect(repo.lastContexto, contains('Formatura da turma, sábado no sítio'));
-      expect(repo.lastContexto, contains('Data do evento: 14/11/2026.'));
+      expect(repo.lastContexto, contains('Data do evento: 14/11/2026 (um dia só).'));
       expect(repo.lastContexto, contains('Local: Gramado.'));
       expect(repo.lastContexto, contains('Orçamento total: R\$ 600,00.'));
       expect(repo.lastContexto, contains('Pousada (R\$ 300,00)'));

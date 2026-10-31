@@ -197,7 +197,6 @@ Future<void> showPlanSuggestionsSheet(
               ),
             ),
           for (var i = 0; i < suggestions.length; i++) ...[
-            if (i > 0) Divider(height: 1, color: colors.divider),
             _SuggestionRow(
               key: ValueKey('suggestion-$i-${suggestions[i].descricao}'),
               draft: suggestions[i],
@@ -267,70 +266,97 @@ class _SuggestionRow extends StatelessWidget {
     final colors = context.colors;
     final category = planCategoryFor(draft.categoria);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Opacity(
-        opacity: draft.selected ? 1 : 0.55,
-        child: Row(
+    // Cartão por sugestão (autor, 31/10: com descrições longas a lista ficava
+    // "tudo grudado"). Nome inteiro em cima, justificativa embaixo em linha
+    // própria e o valor numa faixa separada, à direita.
+    return AnimatedOpacity(
+      duration: AppMotion.durationOf(context, AppMotion.fast),
+      opacity: draft.selected ? 1 : 0.5,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: draft.selected ? colors.receber.withValues(alpha: 0.35) : colors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Checkbox(checked: draft.selected, onTap: onToggle),
-            const SizedBox(width: 10),
-            Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(9)),
-              child: Icon(category.icon, size: 15, color: colors.textBody),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onToggle,
-                child: Column(
+            InkWell(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              onTap: onToggle,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 10, 14, 6),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // HE10: até 3 linhas — com 1–2 o "…" escondia justamente
-                    // o que a pessoa precisa ler antes de aceitar.
-                    Text(
-                      draft.descricao,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.listRowName.copyWith(fontSize: 13.5, height: 1.3).on(colors.text),
-                    ),
-                    if (draft.justificativa.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        draft.justificativa,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.body.copyWith(fontSize: 11.5, height: 1.25, color: colors.textMuted),
+                    _Checkbox(checked: draft.selected, onTap: onToggle),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(9)),
+                        child: Icon(category.icon, size: 15, color: colors.textBody),
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              draft.descricao,
+                              style: AppTypography.listRowName.copyWith(fontSize: 14.5, height: 1.3).on(colors.text),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              category.label,
+                              style: AppTypography.listRowTrailingLegend.on(colors.textMuted),
+                            ),
+                            if (draft.justificativa.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                draft.justificativa,
+                                style: AppTypography.body.copyWith(fontSize: 12.5, height: 1.4, color: colors.textBody),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-            // `IntrinsicWidth`: um `TextField` dentro de `Row` sem `Expanded`
-            // precisa de largura finita (ver "Armadilhas" no PROGRESS.md) —
-            // mesmo truque das cotas por membro da 1c.
-            IntrinsicWidth(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 84),
-                child: Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.centerRight,
-                  decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-                  child: _SuggestionValueField(initial: draft.valorPrevisto, onChanged: onValueChanged),
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 26,
-              child: Center(
-                child: Text('R\$', style: AppTypography.meta.copyWith(fontSize: 12).on(colors.textMuted)),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 12, 10),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
+              child: Row(
+                children: [
+                  Text('Valor previsto', style: AppTypography.listRowSub.on(colors.textMuted)),
+                  const Spacer(),
+                  Text('R\$', style: AppTypography.meta.copyWith(fontSize: 12).on(colors.textMuted)),
+                  const SizedBox(width: 6),
+                  // `IntrinsicWidth`: um `TextField` dentro de `Row` sem `Expanded`
+                  // precisa de largura finita (ver "Armadilhas" no PROGRESS.md).
+                  IntrinsicWidth(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: 96),
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        alignment: Alignment.centerRight,
+                        decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+                        child: _SuggestionValueField(initial: draft.valorPrevisto, onChanged: onValueChanged),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

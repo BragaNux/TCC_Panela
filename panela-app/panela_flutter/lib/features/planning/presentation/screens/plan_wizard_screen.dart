@@ -66,7 +66,9 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
   );
   late DateParts _date = DateParts.of(_vm.info?.dataPrevista?.toLocal());
   late TimeParts _time = TimeParts.of(_vm.info?.dataPrevista?.toLocal());
+  late DateParts _endDate = DateParts.of(_vm.info?.dataFim?.toLocal());
   String? _dateError;
+  String? _endDateError;
   String? _timeError;
 
   @override
@@ -95,16 +97,26 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
       dateError = 'Data inválida. Confira dia, mês e ano.';
     }
     if (time == null) timeError = 'Hora inválida.';
+    // Término é opcional (viagem de vários dias); não pode vir antes do início.
+    final end = _endDate.date;
+    String? endError;
+    if (!_endDate.isEmpty && end == null) {
+      endError = 'Data inválida. Confira dia, mês e ano.';
+    } else if (end != null && day != null && end.isBefore(DateTime(day.year, day.month, day.day))) {
+      endError = 'O término não pode ser antes do início.';
+    }
     setState(() {
       _dateError = dateError;
       _timeError = timeError;
+      _endDateError = endError;
     });
-    if (dateError != null || timeError != null) return;
+    if (dateError != null || timeError != null || endError != null) return;
 
     final local = _local.text.trim();
     await _vm.saveGroupDescription(_descricao.text);
     await _vm.savePlan(
       dataPrevista: DateTime(day!.year, day.month, day.day, time!.hour, time.minute),
+      dataFim: end == null ? null : DateTime(end.year, end.month, end.day),
       local: local.isEmpty ? null : local,
       orcamentoTotal: isMoneyInputEmpty(_budget.text) ? null : parseMoneyInput(_budget.text),
     );
@@ -238,6 +250,23 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
                 _time = v;
                 _timeError = null;
               }),
+            ),
+            const SizedBox(height: 14),
+            DatePartsField(
+              label: 'Data de término (opcional)',
+              value: _endDate,
+              errorText: _endDateError,
+              onChanged: (v) => setState(() {
+                _endDate = v;
+                _endDateError = null;
+              }),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(
+                'Para viagens de vários dias. A IA usa isso pra calcular diárias.',
+                style: AppTypography.listRowSub.on(context.colors.textMuted),
+              ),
             ),
             const SizedBox(height: 14),
             PlaceField(controller: _local),

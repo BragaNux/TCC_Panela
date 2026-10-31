@@ -21,6 +21,9 @@ public class PlanoEvento
 
     public DateTime? DataPrevista { get; set; }
 
+    /// <summary>Último dia do evento (viagem de vários dias); nulo = um dia só.</summary>
+    public DateTime? DataFim { get; set; }
+
     [MaxLength(200)]
     public string? Local { get; set; }
 

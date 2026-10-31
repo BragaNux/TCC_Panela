@@ -6,7 +6,8 @@ namespace Panela.Api.DTOs.Groups;
 public record AtualizarPlanoDto(
     DateTime? DataPrevista,
     string? Local,
-    decimal? OrcamentoTotal
+    decimal? OrcamentoTotal,
+    DateTime? DataFim = null
 );
 
 /// <summary>Criação/edição de um item planejado ("envelope").</summary>
@@ -28,7 +29,8 @@ public record PlanoDto(
     DateTime? DataPrevista,
     string? Local,
     decimal? OrcamentoTotal,
-    DateTime AtualizadoEm
+    DateTime AtualizadoEm,
+    DateTime? DataFim = null
 );
 
 public record ItemPlanejadoDto(

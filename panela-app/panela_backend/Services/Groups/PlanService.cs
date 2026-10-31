@@ -85,6 +85,10 @@ public class PlanService
             throw new InvalidOperationException("Local deve ter no máximo 200 caracteres");
         if (dto.OrcamentoTotal.HasValue && dto.OrcamentoTotal.Value < 0)
             throw new InvalidOperationException("Orçamento total não pode ser negativo");
+        if (dto.DataFim.HasValue && !dto.DataPrevista.HasValue)
+            throw new InvalidOperationException("Informe a data de início junto com a de término");
+        if (dto.DataFim.HasValue && dto.DataPrevista.HasValue && NormalizarUtc(dto.DataFim)!.Value.Date < NormalizarUtc(dto.DataPrevista)!.Value.Date)
+            throw new InvalidOperationException("A data de término não pode ser antes do início");
 
         var plano = await _db.PlanosEvento.FirstOrDefaultAsync(p => p.GroupId == groupId);
         if (plano == null)
@@ -94,6 +98,7 @@ public class PlanService
         }
 
         plano.DataPrevista = NormalizarUtc(dto.DataPrevista);
+        plano.DataFim = NormalizarUtc(dto.DataFim);
         plano.Local = string.IsNullOrWhiteSpace(dto.Local) ? null : dto.Local.Trim();
         plano.OrcamentoTotal = dto.OrcamentoTotal;
         plano.AtualizadoEm = DateTime.UtcNow;
@@ -235,7 +240,7 @@ public class PlanService
     }
 
     private static PlanoDto MapPlano(PlanoEvento p)
-        => new(p.DataPrevista, p.Local, p.OrcamentoTotal, p.AtualizadoEm);
+        => new(p.DataPrevista, p.Local, p.OrcamentoTotal, p.AtualizadoEm, p.DataFim);
 
     private static ItemPlanejadoDto MapItem(ItemPlanejado i, decimal realizado, int qtd)
         => new(i.Id, i.Descricao, i.Categoria, i.ValorPrevisto, i.ResponsavelUserId, i.Responsavel?.Nome, realizado, qtd, i.Ordem);

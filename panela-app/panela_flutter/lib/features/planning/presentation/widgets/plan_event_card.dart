@@ -21,6 +21,7 @@ class PlanEventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final data = info?.dataPrevista;
+    final dias = data == null ? 1 : planEventDays(data, info?.dataFim);
     final local = info?.local;
     final teto = info?.orcamentoTotal;
 
@@ -39,8 +40,8 @@ class PlanEventCard extends StatelessWidget {
           const SizedBox(height: 12),
           _InfoRow(
             icon: LucideIcons.calendarDays,
-            label: 'Data prevista',
-            value: data == null ? null : formatPlanDate(data),
+            label: dias > 1 ? 'Período ($dias dias)' : 'Data prevista',
+            value: data == null ? null : formatPlanPeriod(data, info?.dataFim),
             placeholder: 'Não definida',
           ),
           const SizedBox(height: 10),

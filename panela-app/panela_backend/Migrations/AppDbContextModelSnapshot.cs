@@ -397,6 +397,9 @@ namespace Panela.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("CriadoEm");
 
+                    b.Property<DateTime?>("DataFim")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("DataPrevista")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("DataPrevista");

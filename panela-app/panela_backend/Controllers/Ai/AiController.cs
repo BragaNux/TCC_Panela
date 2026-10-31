@@ -55,8 +55,16 @@ public class AiController : ControllerBase
         if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro ativo desta panela" });
 
-        var sugestao = await _ai.SuggestPlanItemsAsync(groupId, dto.DescricaoEvento, dto.NumeroPessoas, dto.ContextoAdicional);
-        return Ok(sugestao);
+        try
+        {
+            var sugestao = await _ai.SuggestPlanItemsAsync(groupId, dto.DescricaoEvento, dto.NumeroPessoas, dto.ContextoAdicional);
+            return Ok(sugestao);
+        }
+        catch (AiRecusadoException ex)
+        {
+            // O app mostra a mensagem no lugar das sugestões.
+            return UnprocessableEntity(new { message = ex.Message });
+        }
     }
 
     /// <summary>

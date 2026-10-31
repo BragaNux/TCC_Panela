@@ -6,6 +6,7 @@ import '../../../groups/data/group_models.dart';
 import '../../../groups/data/group_repository.dart';
 import '../../data/plan_models.dart';
 import '../../data/plan_repository.dart';
+import '../widgets/plan_format.dart' show planEventDays;
 
 /// Uma sugestão da IA na lista "aceitar/editar" da `PlanScreen`: começa
 /// marcada, com o valor sugerido; o usuário pode desmarcar ou trocar o valor
@@ -80,6 +81,7 @@ class PlanViewModel extends ChangeNotifier {
 
   bool editing = false;
   DateTime? _draftDate;
+  DateTime? _draftDataFim;
   String? _draftLocal;
   double? _draftBudget;
   String _draftDescricao = '';
@@ -200,9 +202,10 @@ class PlanViewModel extends ChangeNotifier {
     }
   }
 
-  Future<String?> savePlan({DateTime? dataPrevista, String? local, double? orcamentoTotal}) {
+  Future<String?> savePlan({DateTime? dataPrevista, DateTime? dataFim, String? local, double? orcamentoTotal}) {
     if (editing) {
       _draftDate = dataPrevista;
+      _draftDataFim = dataFim;
       _draftLocal = local;
       _draftBudget = orcamentoTotal;
       notifyListeners();
@@ -212,6 +215,7 @@ class PlanViewModel extends ChangeNotifier {
       await _planRepository.updatePlan(
         groupId,
         dataPrevista: dataPrevista,
+        dataFim: dataFim,
         local: local,
         orcamentoTotal: orcamentoTotal,
       );
@@ -371,7 +375,12 @@ class PlanViewModel extends ChangeNotifier {
     final d = descricao.trim();
     if (d.isNotEmpty) linhas.add(d);
     final p = plan.plano;
-    if (p?.dataPrevista != null) linhas.add('Data do evento: ${_dateLabel(p!.dataPrevista!)}.');
+    if (p?.dataPrevista != null) {
+      final dias = planEventDays(p!.dataPrevista!, p.dataFim);
+      linhas.add(dias > 1
+          ? 'Data do evento: ${_dateLabel(p.dataPrevista!)} a ${_dateLabel(p.dataFim!)} ($dias dias).'
+          : 'Data do evento: ${_dateLabel(p.dataPrevista!)} (um dia só).');
+    }
     if ((p?.local ?? '').trim().isNotEmpty) linhas.add('Local: ${p!.local!.trim()}.');
     if (p?.orcamentoTotal != null) {
       linhas.add('Orçamento total: R\$ ${p!.orcamentoTotal!.toStringAsFixed(2).replaceAll('.', ',')}.');
@@ -396,6 +405,7 @@ class PlanViewModel extends ChangeNotifier {
     if (readOnly) return;
     final p = _saved.plano;
     _draftDate = p?.dataPrevista?.toLocal();
+    _draftDataFim = p?.dataFim?.toLocal();
     _draftLocal = p?.local;
     _draftBudget = p?.orcamentoTotal;
     _draftDescricao = (group?.descricao ?? '').trim();
@@ -444,6 +454,7 @@ class PlanViewModel extends ChangeNotifier {
         await _planRepository.updatePlan(
           groupId,
           dataPrevista: _draftDate,
+          dataFim: _draftDataFim,
           local: (_draftLocal ?? '').trim().isEmpty ? null : _draftLocal!.trim(),
           orcamentoTotal: _draftBudget,
         );
@@ -514,12 +525,13 @@ class PlanViewModel extends ChangeNotifier {
   bool _sameEvent(PlanInfo? p) {
     final savedDate = p?.dataPrevista?.toUtc().millisecondsSinceEpoch;
     final draftDate = _draftDate?.toUtc().millisecondsSinceEpoch;
+    final sameFim = p?.dataFim?.toUtc().millisecondsSinceEpoch == _draftDataFim?.toUtc().millisecondsSinceEpoch;
     final savedLocal = (p?.local ?? '').trim();
     final draftLocal = (_draftLocal ?? '').trim();
     final savedBudget = p?.orcamentoTotal;
     final sameBudget = (savedBudget == null && _draftBudget == null) ||
         (savedBudget != null && _draftBudget != null && (savedBudget - _draftBudget!).abs() < 0.005);
-    return savedDate == draftDate && savedLocal == draftLocal && sameBudget;
+    return savedDate == draftDate && sameFim && savedLocal == draftLocal && sameBudget;
   }
 
   /// O rascunho no mesmo formato da resposta da API, com o progresso
@@ -541,6 +553,7 @@ class PlanViewModel extends ChangeNotifier {
       plano: hasEvent
           ? PlanInfo(
               dataPrevista: _draftDate,
+              dataFim: _draftDataFim,
               local: _draftLocal,
               orcamentoTotal: _draftBudget,
               atualizadoEm: _saved.plano?.atualizadoEm ?? DateTime.now(),

@@ -9,9 +9,12 @@ const planCategoryKeys = ['comida', 'bebida', 'mercado', 'transporte', 'hospedag
 
 /// Espelha `PlanoDto` (cabeçalho do planejamento: data, local, teto).
 class PlanInfo {
-  const PlanInfo({this.dataPrevista, this.local, this.orcamentoTotal, required this.atualizadoEm});
+  const PlanInfo({this.dataPrevista, this.dataFim, this.local, this.orcamentoTotal, required this.atualizadoEm});
 
   final DateTime? dataPrevista;
+
+  /// Último dia do evento (viagem de vários dias); nulo = um dia só.
+  final DateTime? dataFim;
   final String? local;
 
   /// Teto opcional. Quando nulo, o backend usa a soma dos envelopes como
@@ -21,6 +24,7 @@ class PlanInfo {
 
   factory PlanInfo.fromJson(Map<String, dynamic> json) => PlanInfo(
         dataPrevista: json['dataPrevista'] == null ? null : DateTime.parse(json['dataPrevista'] as String),
+        dataFim: json['dataFim'] == null ? null : DateTime.parse(json['dataFim'] as String),
         local: json['local'] as String?,
         orcamentoTotal: (json['orcamentoTotal'] as num?)?.toDouble(),
         atualizadoEm: DateTime.parse(json['atualizadoEm'] as String),

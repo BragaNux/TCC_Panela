@@ -43,6 +43,7 @@ public class AiService
         if (positivos.Count == 0 && negativos.Count == 0)
             return "Tudo certo: ninguém deve nada a ninguém nesta panela.";
 
+        var semIa = ResumoSemIa(positivos, negativos);
         if (string.IsNullOrWhiteSpace(_apiKey))
         {
             var topReceber = string.Join(", ", positivos.Select(p => $"{p.UserNome} +R${p.Saldo:0.00}"));
@@ -53,7 +54,9 @@ public class AiService
         var sb = new StringBuilder();
         sb.AppendLine("Gere um resumo curto e amigável (1-2 frases em português) do rateio de despesas de um grupo.");
         sb.AppendLine("Foque em quem deve pagar e quem deve receber, usando linguagem informal e clara.");
-        if (grupo != null)
+        // Nome ou descrição com pedido perigoso não entram no prompt: o resumo
+        // é só sobre quem deve a quem.
+        if (grupo != null && !AiGuard.Bloqueado(grupo.Nome, grupo.Descricao))
         {
             sb.AppendLine($"Grupo: {grupo.Nome}.");
             if (!string.IsNullOrWhiteSpace(grupo.Descricao))
@@ -65,7 +68,19 @@ public class AiService
             sb.AppendLine($"- {n.UserNome} deve PAGAR {Formato.Reais(n.Saldo)}");
         sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas) e sem travessão (—): use vírgula, ponto ou dois-pontos.");
 
-        return await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
+        var resposta = await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
+        return AiGuard.Recusou(resposta) ? semIa : resposta;
+    }
+
+    /// <summary>Resumo dos saldos sem IA (fallback e quando a IA recusa).</summary>
+    private static string ResumoSemIa(List<SaldoInfoDto> positivos, List<SaldoInfoDto> negativos)
+    {
+        var partes = new List<string>();
+        if (positivos.Count > 0)
+            partes.Add("Recebem: " + string.Join(", ", positivos.Select(p => $"{p.UserNome} ({Formato.Reais(p.Saldo)})")) + ".");
+        if (negativos.Count > 0)
+            partes.Add("Pagam: " + string.Join(", ", negativos.Select(n => $"{n.UserNome} ({Formato.Reais(n.Saldo)})")) + ".");
+        return string.Join(" ", partes);
     }
 
     public async Task<string> PlanEventAsync(Guid groupId, string descricaoEvento, int? numeroPessoas = null, string? contextoAdicional = null)
@@ -78,6 +93,7 @@ public class AiService
         var nomesMembros = grupo?.Members.Select(m => m.User.Nome).Where(n => !string.IsNullOrWhiteSpace(n)).ToList() ?? new List<string>();
         var qtdPessoas = numeroPessoas ?? grupo?.Members.Count ?? 1;
         var nomeGrupo = grupo?.Nome ?? "Grupo";
+        if (AiGuard.Bloqueado(nomeGrupo, descricaoEvento, grupo?.Descricao, contextoAdicional)) return AiGuard.Recusa;
 
         List<Expense> despesasExistentes = new();
         decimal totalJaGasto = 0;
@@ -137,7 +153,8 @@ public class AiService
         sb.AppendLine("Use emojis nos títulos das seções para ficar visual, mas seja direto e objetivo no conteúdo.");
         sb.AppendLine("Não use markdown (não use **, #, sublinhados); para listas, comece cada linha com '- '.");
 
-        return await CallClaudeAsync(sb.ToString(), _model, 1400);
+        var plano = await CallClaudeAsync(sb.ToString(), _model, 1400);
+        return AiGuard.Recusou(plano) ? AiGuard.Recusa : plano;
     }
 
     /// <summary>
@@ -156,6 +173,8 @@ public class AiService
 
         var qtdPessoas = Math.Max(1, numeroPessoas ?? grupo?.Members.Count ?? 1);
         var nomeGrupo = grupo?.Nome ?? "Grupo";
+        if (AiGuard.Bloqueado(nomeGrupo, descricaoEvento, grupo?.Descricao, contextoAdicional))
+            throw new AiRecusadoException();
 
         if (string.IsNullOrWhiteSpace(_apiKey))
             return FallbackPlanItems(qtdPessoas);
@@ -193,6 +212,7 @@ public class AiService
         sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa, sem travessão (—).");
 
         var raw = await TryCallClaudeAsync(sb.ToString(), _model, 1200);
+        if (AiGuard.Recusou(raw)) throw new AiRecusadoException();
         var itens = raw == null ? null : ParsePlanItems(raw);
         if (itens == null || itens.Count == 0)
             return FallbackPlanItems(qtdPessoas);
@@ -217,6 +237,7 @@ public class AiService
 
         var desc = descricao.Trim();
         if (desc.Length > 200) desc = desc[..200];
+        if (AiGuard.Bloqueado(desc)) return new CategoriaDespesaDto(null, null);
         var sb = new StringBuilder();
         sb.AppendLine("Classifique um gasto lançado num app de divisão de despesas entre amigos no Brasil.");
         sb.AppendLine($"Descrição do gasto: \"{desc.Replace("\"", "'")}\"");
@@ -234,6 +255,7 @@ public class AiService
 
         var raw = await TryCallClaudeAsync(sb.ToString(), _model, 60);
         if (raw == null) return null;
+        if (AiGuard.Recusou(raw)) return new CategoriaDespesaDto(null, null);
         var start = raw.IndexOf('{');
         var end = raw.LastIndexOf('}');
         if (start < 0 || end <= start) return new CategoriaDespesaDto(null, null);
@@ -499,6 +521,9 @@ public class AiService
             // Haiku 5.5 pensa por padrão: o raciocínio viria antes do texto e
             // consumiria o max_tokens curto destes prompts.
             thinking = new { type = "disabled" },
+            // Proteções: o que veio do usuário é dado, e pedido perigoso
+            // vira "RECUSADO" (ver AiGuard).
+            system = AiGuard.SystemPrompt,
             messages = new[]
             {
                 new { role = "user", content }

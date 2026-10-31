@@ -30,3 +30,23 @@ String formatPlanDate(DateTime date) {
   return '$base, ${_two(d.hour)}:${_two(d.minute)}';
 }
 
+/// Quantos dias o evento ocupa, contando o primeiro e o último (1 = um dia só).
+int planEventDays(DateTime start, DateTime? end) {
+  if (end == null) return 1;
+  final s = start.toLocal();
+  final e = end.toLocal();
+  final n = DateTime.utc(e.year, e.month, e.day).difference(DateTime.utc(s.year, s.month, s.day)).inDays + 1;
+  return n < 1 ? 1 : n;
+}
+
+/// "10 a 12 de outubro de 2026" (ou "30 de outubro a 2 de novembro de 2026");
+/// sem término, ou no mesmo dia, cai no [formatPlanDate] com a hora.
+String formatPlanPeriod(DateTime start, DateTime? end) {
+  if (planEventDays(start, end) <= 1) return formatPlanDate(start);
+  final s = start.toLocal();
+  final e = end!.toLocal();
+  final fim = '${e.day} de ${_months[e.month - 1]} de ${e.year}';
+  if (s.year == e.year && s.month == e.month) return '${s.day} a $fim';
+  if (s.year == e.year) return '${s.day} de ${_months[s.month - 1]} a $fim';
+  return '${s.day} de ${_months[s.month - 1]} de ${s.year} a $fim';
+}

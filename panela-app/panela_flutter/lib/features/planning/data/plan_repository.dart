@@ -27,11 +27,13 @@ class PlanRepository {
   Future<PlanSnapshot> updatePlan(
     String groupId, {
     DateTime? dataPrevista,
+    DateTime? dataFim,
     String? local,
     double? orcamentoTotal,
   }) async {
     final data = await _client.put(_base(groupId), {
       'dataPrevista': dataPrevista?.toUtc().toIso8601String(),
+      'dataFim': dataFim?.toUtc().toIso8601String(),
       'local': local,
       'orcamentoTotal': orcamentoTotal,
     }) as Map<String, dynamic>;
