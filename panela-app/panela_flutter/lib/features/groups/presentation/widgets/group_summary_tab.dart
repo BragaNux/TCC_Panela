@@ -61,6 +61,7 @@ class GroupSummaryTab extends StatelessWidget {
               else
                 for (var i = 0; i < members.length; i++) ...[
                   _PaidByRow(
+                    userId: members[i].userId,
                     avatarName: members[i].nome,
                     label: viewModel.nameFor(members[i].userId),
                     amount: paid[members[i].userId] ?? 0,
@@ -216,6 +217,7 @@ class _BudgetCard extends StatelessWidget {
 
 class _PaidByRow extends StatelessWidget {
   const _PaidByRow({
+    required this.userId,
     required this.avatarName,
     required this.label,
     required this.amount,
@@ -223,6 +225,7 @@ class _PaidByRow extends StatelessWidget {
     required this.color,
   });
 
+  final String userId;
   final String avatarName;
   final String label;
   final double amount;
@@ -238,6 +241,7 @@ class _PaidByRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         MemberAvatar(
+          userId: userId,
           name: avatarName,
           size: 32,
           radius: 10,

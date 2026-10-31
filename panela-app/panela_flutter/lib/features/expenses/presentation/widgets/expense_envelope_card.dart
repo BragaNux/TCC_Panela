@@ -48,7 +48,7 @@ class ExpenseEnvelopeCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const StatusBadge(label: 'opcional', tone: StatusBadgeTone.neutral),
+              const StatusBadge(label: 'Opcional', tone: StatusBadgeTone.neutral),
             ],
           ),
           const SizedBox(height: 4),

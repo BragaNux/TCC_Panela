@@ -107,6 +107,7 @@ class _InviteRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             MemberAvatar(
+              userId: request.senderId,
               name: request.senderNome,
               size: 40,
               radius: 13,

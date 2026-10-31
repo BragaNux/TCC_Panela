@@ -263,6 +263,7 @@ class _ShareRowLayout extends StatelessWidget {
       child: Row(
         children: [
           MemberAvatar(
+            userId: member.userId,
             name: member.nome,
             size: 34,
             radius: 11,

@@ -64,8 +64,9 @@ class GroupHeader extends StatelessWidget {
               // entre o voltar e um vazio ele parecia um título solto).
               StatusBadge(
                 label: group.finalizado ? 'Encerrada' : 'Aberta',
-                tone: group.finalizado ? StatusBadgeTone.neutral : StatusBadgeTone.receber,
-                dot: !group.finalizado,
+                // Encerrada em vermelho, aberta em verde (autor, 31/10).
+                tone: group.finalizado ? StatusBadgeTone.pagar : StatusBadgeTone.receber,
+                dot: true,
                 onDark: true,
               ),
               if (onMore != null) ...[
@@ -192,6 +193,7 @@ class _AvatarStack extends StatelessWidget {
         Positioned(
           left: i * (_size - _overlap),
           child: MemberAvatar(
+            userId: visibleMembers[i].userId,
             name: visibleMembers[i].nome,
             size: _size,
             radius: _size / 2,

@@ -67,7 +67,7 @@ class OpenGroupCard extends StatelessWidget {
                     // Só aparece na aba Panelas (o Início lista só abertas).
                     if (summary.group.finalizado) ...[
                       const SizedBox(height: 8),
-                      const StatusBadge(label: 'Encerrada', tone: StatusBadgeTone.neutral),
+                      const StatusBadge(label: 'Encerrada', tone: StatusBadgeTone.pagar),
                     ],
                   ],
                 ),

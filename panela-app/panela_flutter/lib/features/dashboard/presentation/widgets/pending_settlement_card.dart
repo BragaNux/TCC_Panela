@@ -78,6 +78,7 @@ class PendingSettlementCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               MemberAvatar(
+                userId: pendencia.userId,
                 name: pendencia.nome,
                 size: 40,
                 radius: 12,

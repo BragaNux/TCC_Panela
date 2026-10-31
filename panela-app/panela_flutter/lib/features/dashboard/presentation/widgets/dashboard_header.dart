@@ -132,7 +132,15 @@ class DashboardHeader extends StatelessWidget {
                     size: 44,
                     signed: true,
                     countFrom: 0,
-                    style: AppTypography.moneyHero.on(_heroWhite),
+                    // Devendo em vermelho, a receber em verde, quite em branco
+                    // (autor, 31/10). Tons do tema escuro: leem sobre a faixa.
+                    style: AppTypography.moneyHero.on(
+                      summary!.saldoLiquido < -0.005
+                          ? AppColors.dark.pagar
+                          : summary!.saldoLiquido > 0.005
+                              ? AppColors.dark.receber
+                              : _heroWhite,
+                    ),
                   ),
           ),
           const SizedBox(height: 8),

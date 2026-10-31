@@ -70,6 +70,10 @@ class AppSnackBar {
       SnackBar(
         duration: duration,
         action: action,
+        // Desde o Flutter 3.27 um aviso com botão fica na tela até alguém
+        // tocar (`persist` vira true sozinho); o autor viu o "Despesa salva ·
+        // Ver" nunca sumir. Aqui todo aviso some no tempo dele.
+        persist: false,
         content: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -40,7 +40,8 @@ class AccountCard extends StatelessWidget {
           _Row(
             label: 'Status da conta',
             colors: colors,
-            trailing: const StatusBadge(label: 'Ativa', tone: StatusBadgeTone.neutral, dot: true),
+            // Estado bom em verde (pedido do autor, 31/10: "ativo não está verde").
+            trailing: const StatusBadge(label: 'Ativa', tone: StatusBadgeTone.receber, dot: true),
           ),
         ],
       ),

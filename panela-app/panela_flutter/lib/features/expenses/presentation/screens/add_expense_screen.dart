@@ -18,6 +18,7 @@ import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
 import '../../data/receipt_repository.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
+import '../widgets/expense_saved_celebration.dart';
 import '../widgets/receipt_card.dart';
 import '../widgets/receipt_sheets.dart';
 import '../widgets/expense_description_card.dart';
@@ -127,9 +128,15 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
 
   Future<void> _submit(AddExpenseViewModel viewModel) async {
     final ok = await viewModel.submit();
-    if (ok && mounted) {
-      Navigator.of(context).pop(true);
-    }
+    if (!ok || !mounted) return;
+    await showExpenseSavedCelebration(
+      context,
+      amount: viewModel.totalValue,
+      detail: viewModel.splitWithGroup
+          ? 'Os saldos da panela já foram atualizados.'
+          : 'Só sua, sem dividir com a panela.',
+    );
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -154,6 +161,7 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
           header: ExpenseHeader(
             groupName: widget.groupName,
             payerName: viewModel.currentUserName,
+            payerId: viewModel.currentUserId,
             totalController: _totalController,
             onTotalChanged: (text) => viewModel.setTotalValue(parseMoneyInput(text)),
             onClose: () => Navigator.of(context).maybePop(),

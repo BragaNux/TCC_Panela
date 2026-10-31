@@ -101,7 +101,10 @@ class AppButton extends StatelessWidget {
         bg = colors.pagar;
         fg = isDark ? colors.ink : colors.textOnInk;
       case AppButtonVariant.outline:
-        bg = colors.surface;
+        // Fundo `surfaceAlt` (antes `surface`): o secundário branco sobre
+        // cartão branco parecia sem cor ("Ver relatório", "Voltar"; autor,
+        // 31/10).
+        bg = colors.surfaceAlt;
         fg = colors.text;
         border = Border.all(color: colors.lineStrong);
       case AppButtonVariant.ghostOnInk:

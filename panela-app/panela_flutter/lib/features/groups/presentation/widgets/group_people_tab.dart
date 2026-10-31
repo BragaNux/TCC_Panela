@@ -127,6 +127,7 @@ class _MemberRow extends StatelessWidget {
 
     return ListRow(
       leading: MemberAvatar(
+        userId: member.userId,
         name: member.nome,
         size: 40,
         radius: 13,
@@ -160,6 +161,7 @@ class _PendingRow extends StatelessWidget {
           Opacity(
             opacity: 0.6,
             child: MemberAvatar(
+              userId: member.userId,
               name: member.nome,
               size: 40,
               radius: 13,

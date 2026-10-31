@@ -78,6 +78,7 @@ class FriendRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               MemberAvatar(
+                userId: friend.id,
                 name: friend.nome,
                 size: 42,
                 radius: 13,

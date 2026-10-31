@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -141,17 +140,11 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> {
     );
     if (saved == true) {
       viewModel.refresh();
-      if (!context.mounted) return;
-      // Antes a tela só recarregava em silêncio: sem confirmação, quem
-      // estava no Resumo nem via a despesa nova.
-      AppSnackBar.show(
-        context,
-        'Despesa salva. Os saldos já foram atualizados.',
-        tone: SnackTone.success,
-        action: _tabIndex == 1
-            ? null
-            : SnackBarAction(label: 'Ver', onPressed: () => setState(() => _tabIndex = 1)),
-      );
+      if (!mounted) return;
+      // A confirmação é a animação da Nova despesa; aqui a panela já abre
+      // em Despesas, com a nova no topo (o antigo aviso "Ver" não fazia nada
+      // e não sumia, autor 31/10).
+      setState(() => _tabIndex = 1);
     }
   }
 

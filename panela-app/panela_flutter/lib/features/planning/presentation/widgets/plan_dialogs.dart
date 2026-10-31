@@ -395,6 +395,7 @@ class _MemberChip extends StatelessWidget {
       active: active,
       onTap: onTap,
       leading: MemberAvatar(
+        userId: member.userId,
         name: member.nome,
         size: 20,
         radius: 6,

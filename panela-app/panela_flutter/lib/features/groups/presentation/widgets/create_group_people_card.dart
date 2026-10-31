@@ -217,6 +217,7 @@ class _FriendRow extends StatelessWidget {
       },
       child: _PersonRow(
         avatar: MemberAvatar(
+          userId: friend.id,
           name: friend.nome,
           size: 38,
           radius: 12,

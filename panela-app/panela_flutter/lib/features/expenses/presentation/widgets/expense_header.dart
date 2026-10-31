@@ -22,6 +22,7 @@ class ExpenseHeader extends StatelessWidget {
     super.key,
     required this.groupName,
     required this.payerName,
+    this.payerId,
     required this.totalController,
     required this.onTotalChanged,
     required this.onClose,
@@ -37,6 +38,9 @@ class ExpenseHeader extends StatelessWidget {
   /// Nome de quem está lançando (o pagador) — só para as iniciais do avatar
   /// da linha "Pago por você".
   final String payerName;
+
+  /// Pra mostrar a foto de quem paga (você).
+  final String? payerId;
   final TextEditingController totalController;
   final ValueChanged<String> onTotalChanged;
   final VoidCallback onClose;
@@ -148,6 +152,7 @@ class ExpenseHeader extends StatelessWidget {
           Row(
             children: [
               MemberAvatar(
+                userId: payerId,
                 name: payerName,
                 size: 24,
                 radius: 8,
