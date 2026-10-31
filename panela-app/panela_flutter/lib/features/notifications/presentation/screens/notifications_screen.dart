@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/push/live_refresh.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -48,7 +49,11 @@ class _NotificationsBody extends StatefulWidget {
   State<_NotificationsBody> createState() => _NotificationsBodyState();
 }
 
-class _NotificationsBodyState extends State<_NotificationsBody> {
+class _NotificationsBodyState extends State<_NotificationsBody> with LiveRefresh {
+  /// Notificação nova chegando com a lista aberta entra no topo.
+  @override
+  void onLiveRefresh({required bool fromPush}) => context.read<NotificationsViewModel>().refresh();
+
   void _snack(String message, {SnackTone tone = SnackTone.error}) {
     AppSnackBar.show(context, message, tone: tone);
   }

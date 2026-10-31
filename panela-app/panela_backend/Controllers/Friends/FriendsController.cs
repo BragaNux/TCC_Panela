@@ -164,12 +164,15 @@ public class FriendsController : ControllerBase
 
     
 
+    // Só o destinatário aceita, só convite pendente, e quem convidou é
+    // avisado (push): era por isso que a lista de Amigos de quem convidou
+    // não atualizava (autor, 31/10).
     [HttpPut("requests/{id}/accept")]
     public async Task<ActionResult> AceitarSolicitacao([FromRoute] Guid id)
     {
         try
         {
-            var ok = await _friendService.AceitarSolicitacaoAsync(id);
+            var ok = await _friendService.ResponderSolicitacaoAsync(id, GetUserId(), aceitar: true);
             if (!ok) return NotFound();
             return NoContent();
         }
@@ -184,7 +187,7 @@ public class FriendsController : ControllerBase
     {
         try
         {
-            var ok = await _friendService.RecusarSolicitacaoAsync(id);
+            var ok = await _friendService.ResponderSolicitacaoAsync(id, GetUserId(), aceitar: false);
             if (!ok) return NotFound();
             return NoContent();
         }

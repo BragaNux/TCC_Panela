@@ -72,6 +72,13 @@ class GroupRepository {
     return data.map((e) => GroupExpense.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  /// `POST /api/groups/{id}/members` com `{ userId }`: convida alguém pra
+  /// panela (fica "Convite pendente" até aceitar; a pessoa recebe push).
+  /// 400 se a panela está encerrada.
+  Future<void> inviteMember(String groupId, String userId) {
+    return _client.post('/api/groups/$groupId/members', {'userId': userId});
+  }
+
   /// `PUT /api/groups/{id}/finalize`: encerra a panela. Só quem criou
   /// (403 pros outros) e só com ao menos uma despesa (400). Todos os membros
   /// recebem o resumo de fechamento (Novidades + push).

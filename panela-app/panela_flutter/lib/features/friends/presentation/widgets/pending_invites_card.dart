@@ -15,12 +15,7 @@ import 'friend_format.dart';
 /// aqui) — deriva de `colors.receber` com baixa opacidade em vez de um hex
 /// fixo, pra continuar coerente se o tema escuro mudar o tom do verde.
 class PendingInvitesCard extends StatefulWidget {
-  const PendingInvitesCard({
-    super.key,
-    required this.requests,
-    required this.onAccept,
-    required this.onReject,
-  });
+  const PendingInvitesCard({super.key, required this.requests, required this.onAccept, required this.onReject});
 
   final List<FriendRequestInfo> requests;
   final Future<bool> Function(FriendRequestInfo request) onAccept;
@@ -65,10 +60,12 @@ class _PendingInvitesCardState extends State<PendingInvitesCard> {
             ],
           ),
           for (var i = 0; i < requests.length; i++) ...[
-            if (i > 0) Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Divider(height: 1, color: colors.divider),
-            ) else
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Divider(height: 1, color: colors.divider),
+              )
+            else
               const SizedBox(height: 12),
             _InviteRow(
               request: requests[i],
@@ -84,12 +81,7 @@ class _PendingInvitesCardState extends State<PendingInvitesCard> {
 }
 
 class _InviteRow extends StatelessWidget {
-  const _InviteRow({
-    required this.request,
-    required this.busy,
-    required this.onAccept,
-    required this.onReject,
-  });
+  const _InviteRow({required this.request, required this.busy, required this.onAccept, required this.onReject});
 
   final FriendRequestInfo request;
   final bool busy;
@@ -127,10 +119,7 @@ class _InviteRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.listRowName.copyWith(fontSize: 14).on(colors.text),
                   ),
-                  Text(
-                    formatRelativeTime(request.createdAt),
-                    style: AppTypography.listRowSub.on(colors.textMuted),
-                  ),
+                  Text(formatRelativeTime(request.createdAt), style: AppTypography.listRowSub.on(colors.textMuted)),
                 ],
               ),
             ),

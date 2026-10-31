@@ -56,3 +56,19 @@ public record AuthResponseDto(
     string Token,
     UserDto User
 );
+/// <summary>
+/// Cartão de uma pessoa (busca por e-mail e perfil). Relacao: voce, amigo,
+/// enviado (você convidou), recebido (ela convidou você) ou nenhum.
+/// ChavePix só vem pra amigo ou alguém de panela em comum.
+/// </summary>
+public record PessoaDto(
+    Guid Id,
+    string Nome,
+    string Email,
+    string Relacao,
+    Guid? SolicitacaoId,
+    int PanelasJuntas,
+    DateTime? AmigosDesde,
+    string? ChavePix,
+    DateTime MembroDesde
+);

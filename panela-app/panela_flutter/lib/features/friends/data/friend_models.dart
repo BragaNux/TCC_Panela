@@ -31,14 +31,14 @@ class Friend {
   bool get contaAberta => saldo != 0;
 
   factory Friend.fromJson(Map<String, dynamic> json) => Friend(
-        id: json['id'] as String,
-        nome: json['nome'] as String,
-        email: json['email'] as String,
-        friendshipDate: DateTime.parse(json['friendshipDate'] as String),
-        chavePix: json['chavePix'] as String?,
-        saldo: (json['saldo'] as num).toDouble(),
-        panelasJuntas: json['panelasJuntas'] as int? ?? 0,
-      );
+    id: json['id'] as String,
+    nome: json['nome'] as String,
+    email: json['email'] as String,
+    friendshipDate: DateTime.parse(json['friendshipDate'] as String),
+    chavePix: json['chavePix'] as String?,
+    saldo: (json['saldo'] as num).toDouble(),
+    panelasJuntas: json['panelasJuntas'] as int? ?? 0,
+  );
 }
 
 /// Espelha `SolicitacaoAmizadeDto` — convite de amizade (pendente, aceito ou
@@ -64,12 +64,12 @@ class FriendRequestInfo {
   final DateTime createdAt;
 
   factory FriendRequestInfo.fromJson(Map<String, dynamic> json) => FriendRequestInfo(
-        id: json['id'] as String,
-        senderId: json['senderId'] as String,
-        senderNome: json['senderNome'] as String,
-        receiverId: json['receiverId'] as String,
-        receiverNome: json['receiverNome'] as String,
-        status: json['status'] as String,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+    id: json['id'] as String,
+    senderId: json['senderId'] as String,
+    senderNome: json['senderNome'] as String,
+    receiverId: json['receiverId'] as String,
+    receiverNome: json['receiverNome'] as String,
+    status: json['status'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 }

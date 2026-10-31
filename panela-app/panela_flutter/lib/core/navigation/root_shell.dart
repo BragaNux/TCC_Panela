@@ -11,7 +11,7 @@ import '../../features/groups/presentation/screens/groups_list_screen.dart';
 import '../../features/groups/presentation/viewmodels/groups_list_viewmodel.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
-import '../push/push_service.dart';
+import '../push/live_refresh.dart';
 import '../theme/app_colors.dart';
 import '../widgets/motion.dart';
 import 'app_tab_bar.dart';
@@ -61,7 +61,7 @@ class RootShell extends StatefulWidget {
   State<RootShell> createState() => _RootShellState();
 }
 
-class _RootShellState extends State<RootShell> {
+class _RootShellState extends State<RootShell> with LiveRefresh {
   static const _dashboardTab = 0;
   static const _groupsTab = 1;
   static const _friendsTab = 2;
@@ -86,10 +86,31 @@ class _RootShellState extends State<RootShell> {
     _friendsViewModel = widget.friendsViewModel ?? FriendsViewModel();
     _profileViewModel = widget.profileViewModel ?? ProfileViewModel(authViewModel: auth);
     RootShell.tabRequest.addListener(_onTabRequest);
-    PushService.instance.received.addListener(_onPush);
   }
 
-  void _onPush() => _dashboardViewModel.refresh();
+  /// Push com o app aberto pode ter mudado qualquer aba (amizade aceita,
+  /// convite, despesa nova): todas recarregam em silêncio. Na volta do
+  /// segundo plano basta a aba à vista; as outras recarregam ao ganhar foco.
+  @override
+  void onLiveRefresh({required bool fromPush}) {
+    if (fromPush) {
+      _dashboardViewModel.refresh();
+      _groupsListViewModel.refresh();
+      _friendsViewModel.refresh();
+      _profileViewModel.refresh();
+      return;
+    }
+    switch (_index) {
+      case _dashboardTab:
+        _dashboardViewModel.refresh();
+      case _groupsTab:
+        _groupsListViewModel.refresh();
+      case _friendsTab:
+        _friendsViewModel.refresh();
+      case _profileTab:
+        _profileViewModel.refresh();
+    }
+  }
 
   void _onTabRequest() {
     final requested = RootShell.tabRequest.value;
@@ -101,7 +122,6 @@ class _RootShellState extends State<RootShell> {
   @override
   void dispose() {
     RootShell.tabRequest.removeListener(_onTabRequest);
-    PushService.instance.received.removeListener(_onPush);
     if (widget.dashboardViewModel == null) _dashboardViewModel.dispose();
     if (widget.groupsListViewModel == null) _groupsListViewModel.dispose();
     if (widget.friendsViewModel == null) _friendsViewModel.dispose();

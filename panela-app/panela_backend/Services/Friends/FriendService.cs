@@ -242,32 +242,6 @@ public class FriendService
         }).ToList();
     }
 
-    public async Task<bool> AceitarSolicitacaoAsync(Guid requestId)
-    {
-        var solicitacao = await _db.FriendRequests.FirstOrDefaultAsync(fr => fr.Id == requestId);
-        if (solicitacao == null) return false;
-        solicitacao.Status = "aceito";
-        solicitacao.UpdatedAt = DateTime.UtcNow;
-        var amizade = new Friendship
-        {
-            UserId1 = solicitacao.RemetenteId,
-            UserId2 = solicitacao.DestinatarioId,
-            CreatedAt = DateTime.UtcNow
-        };
-        _db.Friendships.Add(amizade);
-        await _db.SaveChangesAsync();
-        return true;
-    }
-
-    public async Task<bool> RecusarSolicitacaoAsync(Guid requestId)
-    {
-        var solicitacao = await _db.FriendRequests.FirstOrDefaultAsync(fr => fr.Id == requestId);
-        if (solicitacao == null) return false;
-        solicitacao.Status = "recusado";
-        solicitacao.UpdatedAt = DateTime.UtcNow;
-        await _db.SaveChangesAsync();
-        return true;
-    }
     public async Task<bool> RemoverAmigoAsync(Guid userId, Guid friendId)
     {
         var amizade = await _db.Friendships

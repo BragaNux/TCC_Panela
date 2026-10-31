@@ -102,7 +102,12 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
       description: 'Isto envia um convite de amizade pelo e-mail cadastrado no Panela. '
           'Quando a pessoa aceitar, ela aparece nesta lista para entrar na panela.',
     );
-    if (sent == true && mounted) {
+    if (!mounted || sent == null) return;
+    if (sent == InviteOutcome.accepted) {
+      // Já são amigos: entra na lista pra marcar agora.
+      viewModel.loadFriends();
+      AppSnackBar.show(context, 'Convite aceito. A pessoa já aparece na lista.', tone: SnackTone.success);
+    } else {
       AppSnackBar.show(
         context,
         'Convite de amizade enviado. Assim que for aceito, a pessoa aparece na lista.',

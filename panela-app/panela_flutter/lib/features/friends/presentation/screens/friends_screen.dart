@@ -21,6 +21,7 @@ import '../viewmodels/friends_viewmodel.dart';
 import '../widgets/friend_format.dart';
 import '../widgets/friend_row.dart';
 import '../widgets/pending_invites_card.dart';
+import '../../../people/presentation/person_sheet.dart';
 import '../widgets/send_invite_dialog.dart';
 
 /// Cor "sobre `inkAlt`" fixa do handoff (`#82857a`) usada pela barra de
@@ -65,9 +66,22 @@ class _FriendsBodyState extends State<_FriendsBody> {
         return ok ? null : (viewModel.inviteError ?? 'Não foi possível enviar o convite.');
       },
     );
-    if (sent == true && mounted) {
-      AppSnackBar.show(context, 'Convite enviado. Assim que for aceito, a pessoa aparece aqui.', tone: SnackTone.success);
+    if (!mounted || sent == null) return;
+    if (sent == InviteOutcome.accepted) {
+      viewModel.refresh();
+      AppSnackBar.show(context, 'Convite aceito. Vocês já são amigos.', tone: SnackTone.success);
+    } else {
+      AppSnackBar.show(
+        context,
+        'Convite enviado. Assim que for aceito, a pessoa aparece aqui.',
+        tone: SnackTone.success,
+      );
     }
+  }
+
+  Future<void> _openPerson(FriendsViewModel viewModel, Friend friend) async {
+    final changed = await showPersonSheet(context, userId: friend.id, name: friend.nome);
+    if (changed == true) viewModel.refresh();
   }
 
   /// "Copiar código Pix" — mesma ação do Início: BR Code copia-e-cola com a
@@ -93,10 +107,16 @@ class _FriendsBodyState extends State<_FriendsBody> {
   Future<void> _cobrar(Friend friend) async {
     final minhaChave = context.read<AuthViewModel>().user?.chavePix;
     await Clipboard.setData(
-      ClipboardData(text: reminderMessage(nome: friend.nome, valor: friend.saldo.abs(), minhaChavePix: minhaChave)),
+      ClipboardData(
+        text: reminderMessage(nome: friend.nome, valor: friend.saldo.abs(), minhaChavePix: minhaChave),
+      ),
     );
     if (!mounted) return;
-    AppSnackBar.show(context, 'Lembrete copiado. Cole na conversa com ${firstName(friend.nome)}.', tone: SnackTone.success);
+    AppSnackBar.show(
+      context,
+      'Lembrete copiado. Cole na conversa com ${firstName(friend.nome)}.',
+      tone: SnackTone.success,
+    );
   }
 
   @override
@@ -114,10 +134,7 @@ class _FriendsBodyState extends State<_FriendsBody> {
           title: 'Amigos',
           subtitle: subtitle,
           trailing: _InviteButton(onTap: () => _openInviteDialog(viewModel)),
-          bottom: _SearchBar(
-            controller: _searchController,
-            onChanged: viewModel.setSearchQuery,
-          ),
+          bottom: _SearchBar(controller: _searchController, onChanged: viewModel.setSearchQuery),
         ),
         body: _buildBody(context, viewModel),
       ),
@@ -128,11 +145,7 @@ class _FriendsBodyState extends State<_FriendsBody> {
     final colors = context.colors;
 
     if (viewModel.status == LoadStatus.loading) {
-      return const SkeletonList(
-        count: 4,
-        header: SkeletonBox(width: 110, height: 11),
-        card: SkeletonCard(lines: 2),
-      );
+      return const SkeletonList(count: 4, header: SkeletonBox(width: 110, height: 11), card: SkeletonCard(lines: 2));
     }
 
     if (viewModel.status == LoadStatus.error) {
@@ -167,81 +180,86 @@ class _FriendsBodyState extends State<_FriendsBody> {
 
     return EntranceGroup(
       child: RefreshIndicator(
-      color: colors.receber,
-      onRefresh: viewModel.refresh,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, AppSpacing.lg),
-        children: [
-          if (viewModel.actionError != null) ...[
-            Text(viewModel.actionError!, style: AppTypography.listRowSub.on(colors.pagar)),
-            const SizedBox(height: 12),
-          ],
-          if (viewModel.justAcceptedName != null) ...[
-            _AcceptedBanner(name: viewModel.justAcceptedName!),
-            const SizedBox(height: 18),
-          ],
-          if (viewModel.pendingRequests.isNotEmpty) ...[
-            Entrance(
-              index: 0,
-              child: PendingInvitesCard(
-                requests: viewModel.pendingRequests,
-                onAccept: viewModel.acceptRequest,
-                onReject: viewModel.rejectRequest,
+        color: colors.receber,
+        onRefresh: viewModel.refresh,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 18, AppSpacing.lg, AppSpacing.lg),
+          children: [
+            if (viewModel.actionError != null) ...[
+              Text(viewModel.actionError!, style: AppTypography.listRowSub.on(colors.pagar)),
+              const SizedBox(height: 12),
+            ],
+            if (viewModel.justAcceptedName != null) ...[
+              _AcceptedBanner(name: viewModel.justAcceptedName!),
+              const SizedBox(height: 18),
+            ],
+            if (viewModel.pendingRequests.isNotEmpty) ...[
+              Entrance(
+                index: 0,
+                child: PendingInvitesCard(
+                  requests: viewModel.pendingRequests,
+                  onAccept: viewModel.acceptRequest,
+                  onReject: viewModel.rejectRequest,
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (noMatches)
-            const EmptyState(icon: LucideIcons.searchX, message: 'Nenhum amigo encontrado para essa busca.'),
-          if (open.isNotEmpty) ...[
-            Text('CONTAS ABERTAS', style: AppTypography.label.on(colors.textMuted)),
-            const SizedBox(height: 10),
-            Entrance(
-              index: 1,
-              child: AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-              child: Column(
-                children: [
-                  for (var i = 0; i < open.length; i++)
-                    Container(
-                      decoration: i == 0
-                          ? null
-                          : BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
-                      child: FriendRow(
-                        friend: open[i],
-                        onCopiarPix: () => _copiarCodigoPix(open[i]),
-                        onCobrar: () => _cobrar(open[i]),
-                      ),
-                    ),
-                ],
+              const SizedBox(height: 18),
+            ],
+            if (noMatches)
+              const EmptyState(icon: LucideIcons.searchX, message: 'Nenhum amigo encontrado para essa busca.'),
+            if (open.isNotEmpty) ...[
+              Text('CONTAS ABERTAS', style: AppTypography.label.on(colors.textMuted)),
+              const SizedBox(height: 10),
+              Entrance(
+                index: 1,
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < open.length; i++)
+                        Container(
+                          decoration: i == 0
+                              ? null
+                              : BoxDecoration(
+                                  border: Border(top: BorderSide(color: colors.divider)),
+                                ),
+                          child: FriendRow(
+                            friend: open[i],
+                            onCopiarPix: () => _copiarCodigoPix(open[i]),
+                            onCobrar: () => _cobrar(open[i]),
+                            onTap: () => _openPerson(viewModel, open[i]),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (settled.isNotEmpty) ...[
-            Text('EM DIA', style: AppTypography.label.on(colors.textMuted)),
-            const SizedBox(height: 10),
-            Entrance(
-              index: 2,
-              child: AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-              child: Column(
-                children: [
-                  for (var i = 0; i < settled.length; i++)
-                    Container(
-                      decoration: i == 0
-                          ? null
-                          : BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
-                      child: FriendRow(friend: settled[i]),
-                    ),
-                ],
+              const SizedBox(height: 18),
+            ],
+            if (settled.isNotEmpty) ...[
+              Text('EM DIA', style: AppTypography.label.on(colors.textMuted)),
+              const SizedBox(height: 10),
+              Entrance(
+                index: 2,
+                child: AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < settled.length; i++)
+                        Container(
+                          decoration: i == 0
+                              ? null
+                              : BoxDecoration(
+                                  border: Border(top: BorderSide(color: colors.divider)),
+                                ),
+                          child: FriendRow(friend: settled[i], onTap: () => _openPerson(viewModel, settled[i])),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            ),
+            ],
           ],
-        ],
-      ),
+        ),
       ),
     );
   }

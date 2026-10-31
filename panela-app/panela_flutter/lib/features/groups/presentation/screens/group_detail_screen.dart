@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/push/live_refresh.dart';
 import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -57,8 +58,12 @@ class _GroupDetailBody extends StatefulWidget {
   State<_GroupDetailBody> createState() => _GroupDetailBodyState();
 }
 
-class _GroupDetailBodyState extends State<_GroupDetailBody> {
+class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
   late int _tabIndex = widget.initialTab;
+
+  /// Alguém lançou, acertou ou aceitou o convite: a panela aberta acompanha.
+  @override
+  void onLiveRefresh({required bool fromPush}) => context.read<GroupDetailViewModel>().refresh();
 
   @override
   Widget build(BuildContext context) {

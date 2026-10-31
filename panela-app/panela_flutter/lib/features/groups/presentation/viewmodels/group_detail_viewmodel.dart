@@ -149,6 +149,26 @@ class GroupDetailViewModel extends ChangeNotifier {
   /// piscar o spinner.
   Future<void> refresh() => load(silent: status == LoadStatus.loaded);
 
+  /// Quem já está (ativo ou convidado): fica fora da lista de convite.
+  Set<String> get memberAndInvitedIds => {...members.map((m) => m.userId), ...pendingMembers.map((m) => m.userId)};
+
+  /// Convida amigos pra esta panela e recarrega a aba Pessoas (eles entram
+  /// como "Convite pendente"). Devolve `null` ou a mensagem de erro.
+  Future<String?> inviteMembers(List<String> userIds) async {
+    try {
+      for (final id in userIds) {
+        await _repository.inviteMember(groupId, id);
+      }
+      await load(silent: true);
+      return null;
+    } on ApiException catch (e) {
+      await load(silent: true);
+      return e.message;
+    } catch (_) {
+      return 'Não foi possível enviar os convites. Tente de novo.';
+    }
+  }
+
   /// Pede o resumo em linguagem natural (`GET /api/ai/group/{id}/summary`).
   /// Só roda quando a pessoa toca "Gerar resumo" (custa uma chamada de IA).
   /// Em erro mantém o resumo anterior, se houver, e expõe uma mensagem

@@ -49,10 +49,7 @@ class FriendsViewModel extends ChangeNotifier {
     }
 
     try {
-      final results = await Future.wait([
-        _repository.fetchFriends(),
-        _repository.fetchPendingRequests(),
-      ]);
+      final results = await Future.wait([_repository.fetchFriends(), _repository.fetchPendingRequests()]);
       friends = results[0] as List<Friend>;
       pendingRequests = results[1] as List<FriendRequestInfo>;
       errorMessage = null;
