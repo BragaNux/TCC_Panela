@@ -185,6 +185,9 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
   String? _submitError;
   bool _confirmingDelete = false;
 
+  /// A pessoa tocou numa categoria: o nome digitado não muda mais a escolha.
+  bool _categoryTouched = false;
+
   bool get _isEditing => widget.item != null;
 
   @override
@@ -197,6 +200,15 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
     );
     _categoria = item?.categoria ?? planCategories.first.key;
     _responsavelUserId = item?.responsavelUserId;
+    // Reserva nova: "Hospedagem", "Gasolina", "Bebidas"... já marcam a
+    // categoria certa (pedido do autor, 31/10). Editando, a escolha salva vale.
+    if (item == null) _descricaoController.addListener(_autoCategory);
+  }
+
+  void _autoCategory() {
+    if (_categoryTouched) return;
+    final key = categoryKeyForDescription(_descricaoController.text);
+    if (key != null && key != _categoria) setState(() => _categoria = key);
   }
 
   @override
@@ -278,7 +290,10 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
                 label: c.label,
                 icon: c.icon,
                 active: _categoria == c.key,
-                onTap: () => setState(() => _categoria = c.key),
+                onTap: () => setState(() {
+                  _categoria = c.key;
+                  _categoryTouched = true;
+                }),
               ),
           ],
         ),

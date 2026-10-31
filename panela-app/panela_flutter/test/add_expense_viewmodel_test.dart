@@ -453,13 +453,13 @@ void main() {
     test('sem reservas, só a categoria da IA (com aviso) e "outros" é ignorado', () async {
       final fakeRepo = _FakeExpenseRepository()..guess = const ExpenseCategoryGuess(categoria: 'comida');
       final vm = await _buildViewModel(expenseRepository: fakeRepo);
-      vm.setDescricao('Ifood');
+      vm.setDescricao('Pedido no app');
       await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));
       expect(vm.activeCategory, 'comida');
       expect(vm.categoryFromAi, isTrue);
 
       // Mudou a descrição: o palpite antigo não vale mais.
-      vm.setDescricao('Ifood 2');
+      vm.setDescricao('Pedido no app 2');
       expect(vm.categoryFromAi, isFalse);
       fakeRepo.guess = const ExpenseCategoryGuess(categoria: 'outros');
       await Future<void>.delayed(AddExpenseViewModel.aiDebounce + const Duration(milliseconds: 50));

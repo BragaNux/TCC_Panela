@@ -36,28 +36,53 @@ PlanCategory planCategoryFor(String key) {
   return planCategories.last;
 }
 
+// Palavras sem acento (a descrição é normalizada antes), casando pelo
+// começo pra pegar plural e variações ("salgad" casa salgado, salgadinhos).
 const _keywords = <String, List<String>>{
   // A ordem só desempata descrições mistas ("carne e cerveja").
-  'bebida': ['bebida', 'suco', 'refri', 'cerveja', 'vinho', 'água', 'agua', 'gelo', 'drink', 'chopp', 'chope'],
+  'bebida': [
+    'bebida', 'suco', 'refri', 'cerveja', 'breja', 'vinho', 'agua', 'gelo', 'drink', 'chopp', 'chope',
+    'whisky', 'vodka', 'cachaca', ' gin ', 'energetico', 'destilad', 'espumante',
+  ],
   'comida': [
-    'carne', 'churrasco', 'carvão', 'carvao', 'picanha', 'linguiça', 'linguica', 'frango', 'açougue', 'acougue',
-    'comida', 'bolo', 'salgad', 'doce', 'pizza', 'lanche', 'jantar', 'almoço', 'almoco', 'restaurante',
-    'hamburg', 'sushi', 'café', 'cafe', 'sobremesa',
+    'carne', 'churrasco', 'carvao', 'picanha', 'linguica', 'frango', 'acougue', 'costela', 'maminha',
+    'comida', 'bolo', 'salgad', 'doce', 'pizza', 'lanche', 'jantar', 'janta', 'almoco', 'restaurante',
+    'hamburg', 'sushi', 'cafe', 'sobremesa', 'refeic', 'marmita', 'ifood', 'petisco', 'aperitivo', 'torta',
   ],
-  'mercado': ['mercado', 'compra', 'feira', 'padaria', 'hortifruti', 'atacad'],
+  'mercado': [
+    'mercado', 'supermerc', 'compra', 'feira', 'padaria', 'hortifruti', 'atacad', 'descart', 'limpeza',
+    'utensil', 'tempero',
+  ],
   'transporte': [
-    'uber', 'táxi', 'taxi', 'gasolina', 'combust', 'pedágio', 'pedagio', 'ônibus', 'onibus', 'passagem',
-    'transporte', 'estacionamento', 'carro',
+    'uber', 'taxi', 'gasolina', 'combust', 'etanol', 'diesel', 'pedagio', 'onibus', 'passage', 'transporte',
+    'estacionamento', 'carro', 'aviao', ' voo', 'aereo', ' van ', 'metro', ' trem', 'frete',
   ],
-  'hospedagem': ['hotel', 'pousada', 'airbnb', 'hospedagem', 'hostel', 'diária', 'diaria', 'chalé', 'chale'],
-  'ingresso': ['ingresso', 'show', 'entrada', 'ticket', 'cinema', 'teatro', 'balada'],
+  'hospedagem': [
+    'hotel', 'pousada', 'airbnb', 'hospedag', 'hostel', 'diaria', 'chale', 'resort', 'camping',
+    'acampamento', 'cabana', 'casa de praia', 'casa alugada', 'quarto',
+  ],
+  'ingresso': ['ingresso', 'show', 'entrada', 'ticket', 'cinema', 'teatro', 'balada', 'festival', 'parque', 'museu'],
 };
 
-/// Categoria inferida da descrição de uma despesa (o backend não guarda
-/// categoria de despesa) — `null` quando nada casa (vira "Outros" no ícone).
+/// Minúsculas, sem acento e com espaço nas pontas (palavras-chave como
+/// " van " só casam a palavra inteira).
+String _normalize(String s) {
+  const from = 'áàâãäéèêëíìîïóòôõöúùûüç';
+  const to = 'aaaaaeeeeiiiiooooouuuuc';
+  final b = StringBuffer(' ');
+  for (final ch in s.toLowerCase().split('')) {
+    final k = from.indexOf(ch);
+    b.write(k >= 0 ? to[k] : ch);
+  }
+  b.write(' ');
+  return b.toString().replaceAll(RegExp('[^a-z0-9 ]'), ' ');
+}
+
+/// Categoria inferida da descrição (de despesa ou de reserva) — `null`
+/// quando nada casa (a IA tenta depois, ou vira "Outros" no ícone).
 String? categoryKeyForDescription(String descricao) {
-  final d = descricao.toLowerCase();
-  if (d.trim().isEmpty) return null;
+  if (descricao.trim().isEmpty) return null;
+  final d = _normalize(descricao);
   for (final entry in _keywords.entries) {
     if (entry.value.any(d.contains)) return entry.key;
   }

@@ -85,6 +85,13 @@ class PushService {
 
       final initial = await messaging.getInitialMessage();
       if (initial != null) _open(initial.data);
+
+      // App fechado aberto pelo toque numa notificação que ESTE app mostrou
+      // (push que chegou com o app aberto): o plugin não chama o callback de
+      // toque nesse caso, só deixa o aviso aqui. Era o "às vezes não abre
+      // nada" do convite (autor, 31/10).
+      final launch = await _local.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) _openPayload(launch!.notificationResponse?.payload);
     } catch (e) {
       // Sem push o app continua funcionando (as notificações seguem na tela
       // Novidades); não vale derrubar o login por isso.
@@ -162,8 +169,21 @@ class PushService {
     if (id != null && id.isNotEmpty) {
       unawaited(NotificationRepository().markRead(ids: [id]).catchError((_) {}));
     }
+    _whenNavigatorReady((navigator) {
+      NotificationRouter.open(navigator, type: data['type'] as String? ?? '', groupId: data['groupId'] as String?);
+    });
+  }
+
+  /// O toque pode chegar antes de a primeira tela existir (app abrindo):
+  /// espera alguns quadros pelo navegador em vez de perder o destino.
+  void _whenNavigatorReady(void Function(NavigatorState navigator) action, [int tries = 0]) {
     final navigator = navigatorKey.currentState;
-    if (navigator == null) return;
-    NotificationRouter.open(navigator, type: data['type'] as String? ?? '', groupId: data['groupId'] as String?);
+    if (navigator != null) {
+      action(navigator);
+      return;
+    }
+    if (tries > 60) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _whenNavigatorReady(action, tries + 1));
+    WidgetsBinding.instance.scheduleFrame();
   }
 }

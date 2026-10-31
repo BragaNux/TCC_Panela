@@ -19,8 +19,12 @@ public class PlaceService
 {
     public const string HttpClientName = "photon";
 
-    // Só o Brasil (oeste, sul, leste, norte), pra "Centro" não virar Lisboa.
-    private const string BrasilBbox = "-74.0,-33.8,-34.7,5.3";
+    // Antes a busca era presa ao Brasil (bbox) e viagem pro exterior não
+    // achava nada (autor, 31/10). Agora é mundial com preferência pelo Brasil:
+    // o Photon puxa pra perto deste ponto (centro do país), então "Centro"
+    // continua dando o centro de uma cidade brasileira, mas "Toronto" acha o
+    // Canadá.
+    private const string BiasBrasil = "&lat=-15.8&lon=-47.9&location_bias_scale=0.3&zoom=4";
 
     private readonly IHttpClientFactory _http;
     private readonly IMemoryCache _cache;
@@ -43,7 +47,7 @@ public class PlaceService
         try
         {
             var client = _http.CreateClient(HttpClientName);
-            var url = $"api/?q={Uri.EscapeDataString(q)}&limit=8&bbox={BrasilBbox}";
+            var url = $"api/?q={Uri.EscapeDataString(q)}&limit=8{BiasBrasil}";
             using var resp = await client.GetAsync(url, ct);
             if (!resp.IsSuccessStatusCode)
             {
@@ -77,6 +81,8 @@ public class PlaceService
             var district = Prop(p, "district");
             var city = Prop(p, "city");
             var state = Prop(p, "state");
+            // Fora do Brasil o país entra no detalhe ("Toronto, Ontário, Canadá").
+            var country = Prop(p, "countrycode") is "BR" ? null : Prop(p, "country");
 
             var address = street == null ? null : number == null ? street : $"{street}, {number}";
             var nome = name ?? address;
@@ -84,7 +90,7 @@ public class PlaceService
 
             var detalhe = new List<string>();
             if (name != null && address != null) detalhe.Add(address);
-            foreach (var part in new[] { district, city, state })
+            foreach (var part in new[] { district, city, state, country })
             {
                 if (part != null && part != nome && !detalhe.Contains(part)) detalhe.Add(part);
             }

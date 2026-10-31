@@ -169,7 +169,7 @@ class AddExpenseViewModel extends ChangeNotifier {
   Timer? _aiDebounce;
 
   /// Espera a pessoa parar de digitar antes de perguntar à IA.
-  static const aiDebounce = Duration(milliseconds: 900);
+  static const aiDebounce = Duration(milliseconds: 600);
 
   static String _aiKey(String s) => s.trim().toLowerCase();
 
