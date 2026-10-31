@@ -21,7 +21,37 @@ import 'plan_format.dart';
 Future<bool?> showPlanItemDialog(BuildContext context, PlanViewModel viewModel, {PlanItem? item}) {
   return showDialog<bool>(
     context: context,
-    builder: (_) => _PlanItemDialog(viewModel: viewModel, item: item),
+    builder: (_) => _PlanItemDialog(
+      members: viewModel.members,
+      currentUserId: viewModel.currentUserId,
+      item: item,
+      onSave: (input) => item == null ? viewModel.addItem(input) : viewModel.editItem(item.id, input),
+      onDelete: item == null ? null : () => viewModel.removeItem(item.id),
+    ),
+  );
+}
+
+/// Reserva nova fora do Planejar (Nova despesa): mesmo diálogo, já com o
+/// que a pessoa digitou na despesa. [onSave] grava e devolve `null` ou o erro.
+Future<bool?> showNewReservaDialog(
+  BuildContext context, {
+  required List<GroupMember> members,
+  required String currentUserId,
+  required Future<String?> Function(PlanItemInput input) onSave,
+  String? initialDescricao,
+  String? initialCategoria,
+  double? initialValor,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (_) => _PlanItemDialog(
+      members: members,
+      currentUserId: currentUserId,
+      onSave: onSave,
+      initialDescricao: initialDescricao,
+      initialCategoria: initialCategoria,
+      initialValor: initialValor,
+    ),
   );
 }
 
@@ -59,9 +89,7 @@ class _DialogShell extends StatelessWidget {
                     child: Icon(icon, size: 17, color: colors.receber),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(title, style: AppTypography.listRowName.copyWith(fontSize: 16).on(colors.text)),
-                  ),
+                  Expanded(child: Text(title, style: AppTypography.listRowName.copyWith(fontSize: 16).on(colors.text))),
                 ],
               ),
               const SizedBox(height: 16),
@@ -152,10 +180,7 @@ class _Chip extends StatelessWidget {
             children: [
               if (leading != null) ...[leading!, const SizedBox(width: 6)],
               if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 6)],
-              Text(
-                label,
-                style: AppTypography.listRowTrailingLegend.copyWith(fontWeight: FontWeight.w600).on(fg),
-              ),
+              Text(label, style: AppTypography.listRowTrailingLegend.copyWith(fontWeight: FontWeight.w600).on(fg)),
             ],
           ),
         ),
@@ -167,10 +192,25 @@ class _Chip extends StatelessWidget {
 // ---- Envelope ------------------------------------------------------------------
 
 class _PlanItemDialog extends StatefulWidget {
-  const _PlanItemDialog({required this.viewModel, this.item});
+  const _PlanItemDialog({
+    required this.members,
+    required this.currentUserId,
+    required this.onSave,
+    this.onDelete,
+    this.item,
+    this.initialDescricao,
+    this.initialCategoria,
+    this.initialValor,
+  });
 
-  final PlanViewModel viewModel;
+  final List<GroupMember> members;
+  final String currentUserId;
+  final Future<String?> Function(PlanItemInput input) onSave;
+  final Future<String?> Function()? onDelete;
   final PlanItem? item;
+  final String? initialDescricao;
+  final String? initialCategoria;
+  final double? initialValor;
 
   @override
   State<_PlanItemDialog> createState() => _PlanItemDialogState();
@@ -184,6 +224,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
   String? _descricaoError;
   String? _submitError;
   bool _confirmingDelete = false;
+  bool _loading = false;
 
   /// A pessoa tocou numa categoria: o nome digitado não muda mais a escolha.
   bool _categoryTouched = false;
@@ -194,11 +235,15 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
   void initState() {
     super.initState();
     final item = widget.item;
-    _descricaoController = TextEditingController(text: item?.descricao ?? '');
-    _valorController = TextEditingController(
-      text: item == null ? '' : formatMoneyInput(item.valorPrevisto),
-    );
-    _categoria = item?.categoria ?? planCategories.first.key;
+    _descricaoController = TextEditingController(text: item?.descricao ?? widget.initialDescricao ?? '');
+    final valor = item?.valorPrevisto ?? widget.initialValor;
+    _valorController = TextEditingController(text: valor == null || valor <= 0 ? '' : formatMoneyInput(valor));
+    _categoria =
+        item?.categoria ??
+        widget.initialCategoria ??
+        categoryKeyForDescription(widget.initialDescricao ?? '') ??
+        planCategories.first.key;
+    _categoryTouched = item == null && widget.initialCategoria != null;
     _responsavelUserId = item?.responsavelUserId;
     // Reserva nova: "Hospedagem", "Gasolina", "Bebidas"... já marcam a
     // categoria certa (pedido do autor, 31/10). Editando, a escolha salva vale.
@@ -229,6 +274,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
     setState(() {
       _descricaoError = null;
       _submitError = null;
+      _loading = true;
     });
 
     final input = PlanItemInput(
@@ -237,20 +283,24 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
       valorPrevisto: valor,
       responsavelUserId: _responsavelUserId,
     );
-    final error = _isEditing
-        ? await widget.viewModel.editItem(widget.item!.id, input)
-        : await widget.viewModel.addItem(input);
+    final error = await widget.onSave(input);
     if (!mounted) return;
     if (error == null) {
       Navigator.of(context).pop(true);
     } else {
-      setState(() => _submitError = error);
+      setState(() {
+        _submitError = error;
+        _loading = false;
+      });
     }
   }
 
   Future<void> _delete() async {
-    setState(() => _submitError = null);
-    final error = await widget.viewModel.removeItem(widget.item!.id);
+    setState(() {
+      _submitError = null;
+      _loading = true;
+    });
+    final error = await widget.onDelete!();
     if (!mounted) return;
     if (error == null) {
       Navigator.of(context).pop(true);
@@ -258,6 +308,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
       setState(() {
         _submitError = error;
         _confirmingDelete = false;
+        _loading = false;
       });
     }
   }
@@ -265,8 +316,8 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final loading = widget.viewModel.saving;
-    final members = widget.viewModel.members;
+    final loading = _loading;
+    final members = widget.members;
 
     return _DialogShell(
       icon: _isEditing ? LucideIcons.pencil : LucideIcons.plus,
@@ -322,7 +373,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
               _MemberChip(
                 member: members[i],
                 index: i,
-                isYou: members[i].userId == widget.viewModel.currentUserId,
+                isYou: members[i].userId == widget.currentUserId,
                 active: _responsavelUserId == members[i].userId,
                 onTap: () => setState(() => _responsavelUserId = members[i].userId),
               ),
@@ -359,7 +410,7 @@ class _PlanItemDialogState extends State<_PlanItemDialog> {
           )
         else
           _DialogActions(loading: loading, onSave: _submit, saveLabel: _isEditing ? 'Salvar' : 'Reservar'),
-        if (_isEditing && !_confirmingDelete) ...[
+        if (_isEditing && widget.onDelete != null && !_confirmingDelete) ...[
           const SizedBox(height: 12),
           Center(
             child: InkWell(

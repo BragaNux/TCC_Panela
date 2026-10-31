@@ -76,6 +76,22 @@ class _FakePlanRepository extends PlanRepository {
     if (failWith != null) throw ApiException(failWith!);
     return PlanSnapshot(itens: _items, progresso: PlanProgress.empty);
   }
+
+  PlanItemInput? lastCreated;
+
+  @override
+  Future<PlanItem> createItem(String groupId, PlanItemInput input) async {
+    lastCreated = input;
+    return PlanItem(
+      id: 'item-novo',
+      descricao: input.descricao,
+      categoria: input.categoria,
+      valorPrevisto: input.valorPrevisto,
+      valorRealizado: 0,
+      despesasVinculadas: 0,
+      ordem: 9,
+    );
+  }
 }
 
 const _members = [
@@ -236,6 +252,24 @@ void main() {
   });
 
   group('envelope do planejamento (RF03)', () {
+    test('Nova reserva criada daqui já fica marcada na despesa', () async {
+      final fakeRepo = _FakeExpenseRepository();
+      final vm = await _buildViewModel(expenseRepository: fakeRepo, planItems: _planItems);
+      vm.setTotalValue(180);
+      vm.setDescricao('Pousada');
+
+      final error = await vm.createPlanItem(
+        const PlanItemInput(descricao: 'Pousada', categoria: 'hospedagem', valorPrevisto: 180),
+      );
+      expect(error, isNull);
+      expect(vm.planItems.last.id, 'item-novo');
+      expect(vm.selectedItemId, 'item-novo');
+      expect(vm.activeCategory, 'hospedagem');
+
+      await vm.submit();
+      expect(fakeRepo.lastItemPlanejadoId, 'item-novo');
+    });
+
     test('sem itens planejados a seção não existe e o payload vai sem itemPlanejadoId', () async {
       final fakeRepo = _FakeExpenseRepository();
       final vm = await _buildViewModel(expenseRepository: fakeRepo);

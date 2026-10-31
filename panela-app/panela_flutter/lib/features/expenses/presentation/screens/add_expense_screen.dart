@@ -16,6 +16,7 @@ import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
+import '../../../planning/presentation/widgets/plan_dialogs.dart' show showNewReservaDialog;
 import '../../data/receipt_repository.dart';
 import '../viewmodels/add_expense_viewmodel.dart';
 import '../widgets/expense_saved_celebration.dart';
@@ -40,11 +41,7 @@ class AddExpenseScreen extends StatelessWidget {
     final user = context.read<AuthViewModel>().user!;
 
     return ChangeNotifierProvider(
-      create: (_) => AddExpenseViewModel(
-        groupId: groupId,
-        currentUserId: user.id,
-        currentUserName: user.nome,
-      ),
+      create: (_) => AddExpenseViewModel(groupId: groupId, currentUserId: user.id, currentUserName: user.nome),
       child: _AddExpenseBody(groupName: groupName),
     );
   }
@@ -118,12 +115,42 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
   void _syncFieldsFrom(AddExpenseViewModel viewModel) {
     final total = viewModel.totalValue > 0.009 ? formatMoneyInput(viewModel.totalValue) : '';
     if (parseMoneyInput(_totalController.text) != viewModel.totalValue || _totalController.text.isEmpty) {
-      _totalController.value = TextEditingValue(text: total, selection: TextSelection.collapsed(offset: total.length));
+      _totalController.value = TextEditingValue(
+        text: total,
+        selection: TextSelection.collapsed(offset: total.length),
+      );
     }
     if (_descricaoController.text != viewModel.descricao) {
       final d = viewModel.descricao;
-      _descricaoController.value = TextEditingValue(text: d, selection: TextSelection.collapsed(offset: d.length));
+      _descricaoController.value = TextEditingValue(
+        text: d,
+        selection: TextSelection.collapsed(offset: d.length),
+      );
     }
+  }
+
+  /// "Nova reserva" sem sair da despesa: abre o diálogo do planejamento já
+  /// com a descrição, a categoria e o valor digitados; a reserva criada fica
+  /// marcada nesta despesa.
+  Future<void> _createReserva(AddExpenseViewModel viewModel) async {
+    FocusScope.of(context).unfocus();
+    final created = await showNewReservaDialog(
+      context,
+      members: viewModel.members,
+      currentUserId: viewModel.currentUserId,
+      onSave: viewModel.createPlanItem,
+      initialDescricao: viewModel.descricao.trim().isEmpty ? null : viewModel.descricao.trim(),
+      initialCategoria: viewModel.activeCategory,
+      initialValor: viewModel.totalValue > 0.009 ? viewModel.totalValue : null,
+    );
+    if (created != true || !mounted) return;
+    final item = viewModel.selectedItem;
+    if (item != null && _descricaoController.text.trim().isEmpty) {
+      _descricaoController.text = item.descricao;
+      _descricaoController.selection = TextSelection.collapsed(offset: item.descricao.length);
+      viewModel.setDescricao(item.descricao);
+    }
+    AppSnackBar.show(context, 'Reserva criada e marcada nesta despesa.', tone: SnackTone.success);
   }
 
   Future<void> _submit(AddExpenseViewModel viewModel) async {
@@ -235,9 +262,11 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
             }
           },
         ),
-        if (viewModel.hasPlanItems) ...[
+        // Sempre visível: sem reservas, vira o convite de criar a primeira.
+        ...[
           const SizedBox(height: 14),
           ExpenseEnvelopeCard(
+            onCreate: () => _createReserva(viewModel),
             items: viewModel.planItems,
             selectedId: viewModel.selectedItemId,
             autoPick: viewModel.itemAutoPick,
@@ -280,7 +309,10 @@ class _Footer extends StatelessWidget {
     final colors = context.colors;
 
     return DecoratedBox(
-      decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.line)),
+      ),
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: 16),
@@ -290,12 +322,7 @@ class _Footer extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DisabledReason(reason: disabledReason),
-              AppButton(
-                label: 'Salvar despesa',
-                height: 52,
-                loading: loading,
-                onPressed: enabled ? onPressed : null,
-              ),
+              AppButton(label: 'Salvar despesa', height: 52, loading: loading, onPressed: enabled ? onPressed : null),
             ],
           ),
         ),

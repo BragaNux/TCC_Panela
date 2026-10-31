@@ -154,6 +154,24 @@ class AddExpenseViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Cria uma reserva no planejamento da panela sem sair da Nova despesa
+  /// (autor, 31/10) e já desconta esta despesa dela. Devolve `null` ou o erro.
+  Future<String?> createPlanItem(PlanItemInput input) async {
+    try {
+      final item = await _planRepository.createItem(groupId, input);
+      planItems = [...planItems, item];
+      selectedItemId = item.id;
+      _itemTouched = true;
+      itemAutoPick = null;
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Não foi possível criar a reserva. Tente de novo.';
+    }
+  }
+
   // ---- Reserva e categoria automáticas -------------------------------------
 
   /// A pessoa tocou num chip de reserva.
