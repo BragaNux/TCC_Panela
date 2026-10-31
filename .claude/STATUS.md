@@ -1,44 +1,51 @@
-# Status: 2026-10-31 (revisão do autor de 31/10 feita)
+# Status: 2026-10-31 (noite: servidor atualizado, push feito, 1a sessão do teste)
 
 ## Onde parei
-Os 18 pedidos do WhatsApp de 31/10 estão feitos e commitados em 8 commits
-(`16fc337` a `d3705e0`). Ainda **sem push**: 14 commits à frente de
-`origin/main`. Testes: app 277, backend 72. Endpoints novos conferidos na
-API local; telas novas vistas no emulador. Detalhes em
-`panela_flutter/PROGRESS.md` (última seção).
+- Todos os pedidos do autor de 31/10 estão feitos, no servidor da AMF e com push
+  (até `197cc4c`). App 279 testes, backend 72, funcionais 20/20 contra a VM.
+  APK final em `Desktop/panela-apk/panela.apk`.
+- Últimos ajustes de 31/10:
+  - datas de início e término lado a lado; término no mesmo dia com hora
+    (ex.: 19h às 23h);
+  - avisos no topo da tela;
+  - toque em qualquer parte do campo reabre a edição;
+  - foto do "Você" na Nova panela.
+- **Teste de usabilidade: 1a sessão feita (P1, 31/10).**
+  - 8/8 tarefas sem ajuda, SUS 85,0.
+  - Registro em `avaliacao/teste-usabilidade/registro-sessoes.csv` (anônimo,
+    sem nome) e apuração em `resultados.md`.
+  - O autor usa "N" na folha para "não precisou de ajuda": conferir o código
+    a cada sessão (no kit, N = não concluiu).
+- TCC: agente `tcc-latex` incluindo em azul as mudanças de 31/10 e os
+  resultados parciais (n = 1).
 
 ## Precisa do autor
-1. (feito 31/10) Servidor atualizado: backup em `~/backups/` na VM, migrations
-   `AddPlanoDataFim` e `AddGroupFoto` aplicadas, testes funcionais 20/20 contra
-   a VM. APK novo em `Desktop/panela-apk/panela.apk` (login e busca de pessoa
-   conferidos no emulador contra o servidor).
-2. **Push**: o autor libera depois de testar o APK no celular.
-3. Conferir a correção de segurança no aceite de amizade: só o
-   destinatário aceita ou recusa, e o remetente recebe push.
-   Vale citar no TCC?
-4. Pendências antigas: ler o azul do TCC; "Acesso em" da LGPD.
+1. Próximas sessões do teste (P2 em diante): passar os dados como na P1 e
+   rodar `node avaliacao/teste-usabilidade/apurar.mjs`.
+2. Ler o azul do TCC.
+3. Pendências antigas: "Acesso em" da LGPD.
 
 ## Bloqueios
-Nenhum. API local no banco `panela_teste`
-(`node scripts/teste-usabilidade.mjs reset` volta ao saldo -120). Chaves em
-`panela-app/.env` e `panela-app/secrets/` (fora do git).
+Nenhum. Depois de reiniciar o PC: abrir o Docker Desktop e
+`DATABASE_URL=postgresql://postgres:postgres@postgres:5432/panela_teste docker compose -f docker-compose.dev.yml up -d`
+em `panela-app/`. Servidor só pela VPN da AMF.
 
 ## Servidor (VM da AMF)
-`https://api.panela.host:9443`, com tudo até a revisão de 31/10. Deploy: `git archive` de `panela_backend` por SSH e depois
-`docker compose up -d --build api` (guia em `panela-app/deploy/vm/README.md`).
-Contas do teste de usabilidade: `p1..p6@panela.test` / `teste123`.
-Certificado vence em 27/01/2027. Trocar a senha da VM (passou pelo chat).
+- Endereço: `https://api.panela.host:9443`, com tudo até 31/10.
+- Backups do banco em `~/backups/` na VM (um antes de cada deploy de 31/10).
+- Deploy: guia em `panela-app/deploy/vm/README.md`.
+- Contas do teste: `p1..p6@panela.test` / `teste123`.
+- Certificado vence em 27/01/2027. Trocar a senha da VM (passou pelo chat).
 
 ## Próximo passo sugerido
-1. Autor testa o APK novo no celular; depois, push.
-2. Teste de usabilidade com os colegas (kit em `avaliacao/teste-usabilidade/`).
-3. TCC em azul: planejamento em etapas, data de término, guardas da IA,
-   busca de pessoas e foto da panela; depois Resultados do teste e
-   Considerações Finais.
-4. Prazos: **entrega 13/11**; apresentações na semana de 20/11 (sorteio);
+1. Teste de usabilidade com os outros participantes.
+2. TCC: Resultados finais do teste e Considerações Finais.
+3. Prazos: **entrega 13/11**; apresentações na semana de 20/11 (sorteio);
    domínio vence 30/11.
-5. Antes da entrega: rotacionar chaves (Anthropic, Firebase, JWT_SECRET) e
-   trocar `\revisaotrue` por `\revisaofalse`.
+4. Antes da entrega:
+   - rotacionar as chaves (Anthropic, Firebase, JWT_SECRET);
+   - trocar `\revisaotrue` por `\revisaofalse`;
+   - remover a página auxiliar do `main.tex`.
 
 ## Lembretes fixos
 - TCC de uma colega em `tcc_amigos/`: fora do git, nunca commitar.
