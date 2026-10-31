@@ -1,0 +1,227 @@
+{
+  "arquivo": "registro-sessoes.csv",
+  "sus": {
+    "porParticipante": [
+      {
+        "id": "P1",
+        "sus": 85
+      },
+      {
+        "id": "P2",
+        "sus": null
+      },
+      {
+        "id": "P3",
+        "sus": null
+      },
+      {
+        "id": "P4",
+        "sus": null
+      },
+      {
+        "id": "P5",
+        "sus": null
+      }
+    ],
+    "grupo": {
+      "n": 1,
+      "media": 85,
+      "mediana": 85,
+      "desvio": 0,
+      "min": 85,
+      "max": 85,
+      "grau": "A+",
+      "acimaDe68": 1
+    }
+  },
+  "tarefas": [
+    {
+      "tarefa": "T1",
+      "nome": "Entrar no app",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 25,
+      "tempoMedia": 25,
+      "errosTotal": 0,
+      "errosMedia": 0,
+      "notas": []
+    },
+    {
+      "tarefa": "T2",
+      "nome": "Criar uma panela",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 22,
+      "tempoMedia": 22,
+      "errosTotal": 0,
+      "errosMedia": 0,
+      "notas": []
+    },
+    {
+      "tarefa": "T3",
+      "nome": "Planejar antes de gastar",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 35,
+      "tempoMedia": 35,
+      "errosTotal": 0,
+      "errosMedia": 0,
+      "notas": []
+    },
+    {
+      "tarefa": "T4",
+      "nome": "Lançar despesa dividida",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 38,
+      "tempoMedia": 38,
+      "errosTotal": 1,
+      "errosMedia": 1,
+      "notas": [
+        [
+          "P1",
+          "dúvida sobre o enunciado da tarefa"
+        ]
+      ]
+    },
+    {
+      "tarefa": "T5",
+      "nome": "Consultar o saldo",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 35,
+      "tempoMedia": 35,
+      "errosTotal": 0,
+      "errosMedia": 0,
+      "notas": []
+    },
+    {
+      "tarefa": "T6",
+      "nome": "Resumo por IA",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 27,
+      "tempoMedia": 27,
+      "errosTotal": 0,
+      "errosMedia": 0,
+      "notas": []
+    },
+    {
+      "tarefa": "T7",
+      "nome": "Pagar pelo Pix",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 14,
+      "tempoMedia": 14,
+      "errosTotal": 1,
+      "errosMedia": 1,
+      "notas": [
+        [
+          "P1",
+          "ficou meio perdida para achar o Pix da Bruna"
+        ]
+      ]
+    },
+    {
+      "tarefa": "T8",
+      "nome": "Cadastrar chave Pix",
+      "n": 1,
+      "semAjuda": 1,
+      "comAjuda": 0,
+      "naoConcluiu": 0,
+      "taxaSemAjuda": 1,
+      "atingiuCriterio": true,
+      "tempoMediana": 18,
+      "tempoMedia": 18,
+      "errosTotal": 0,
+      "errosMedia": 0,
+      "notas": []
+    }
+  ],
+  "percepcao": [
+    {
+      "item": "A",
+      "desc": "Transparência (quem pagou o quê e quanto cada um deve)",
+      "n": 1,
+      "mediana": 5,
+      "freq": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "concordam": 1
+    },
+    {
+      "item": "B",
+      "desc": "Coordenação sem conversas paralelas",
+      "n": 1,
+      "mediana": 5,
+      "freq": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "concordam": 1
+    },
+    {
+      "item": "C",
+      "desc": "Clareza das responsabilidades",
+      "n": 1,
+      "mediana": 5,
+      "freq": [
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "concordam": 1
+    },
+    {
+      "item": "D",
+      "desc": "Menos desconforto para cobrar e ser cobrado",
+      "n": 1,
+      "mediana": 3,
+      "freq": [
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "concordam": 0
+    }
+  ]
+}
