@@ -21,11 +21,15 @@ class CreateGroupPeopleCard extends StatelessWidget {
     super.key,
     required this.viewModel,
     required this.currentUserName,
+    this.currentUserId,
     required this.onInviteByEmail,
   });
 
   final CreateGroupViewModel viewModel;
   final String currentUserName;
+
+  /// Pra mostrar a sua foto no "Você" (autor, 31/10: aparecia só a sigla).
+  final String? currentUserId;
   final VoidCallback onInviteByEmail;
 
   @override
@@ -56,7 +60,7 @@ class CreateGroupPeopleCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
           child: Column(
             children: [
-              _YouRow(name: currentUserName),
+              _YouRow(name: currentUserName, userId: currentUserId),
               ..._friendRows(context),
               _InviteRow(onTap: onInviteByEmail),
             ],
@@ -172,9 +176,10 @@ class _Divided extends StatelessWidget {
 }
 
 class _YouRow extends StatelessWidget {
-  const _YouRow({required this.name});
+  const _YouRow({required this.name, this.userId});
 
   final String name;
+  final String? userId;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +189,7 @@ class _YouRow extends StatelessWidget {
       opacity: 0.65,
       child: _PersonRow(
         avatar: MemberAvatar(
+          userId: userId,
           name: name,
           size: 38,
           radius: 12,

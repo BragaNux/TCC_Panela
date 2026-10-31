@@ -168,6 +168,7 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
                     CreateGroupPeopleCard(
                       viewModel: viewModel,
                       currentUserName: user?.nome ?? 'Você',
+                      currentUserId: user?.id,
                       onInviteByEmail: () => _inviteByEmail(viewModel),
                     ),
                   ],
