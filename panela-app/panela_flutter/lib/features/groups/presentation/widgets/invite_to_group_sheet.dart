@@ -130,16 +130,20 @@ class _InviteSheetState extends State<_InviteSheet> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 8, AppSpacing.lg, 0),
                 child: Text(_sendError!, style: AppTypography.listRowSub.on(colors.pagar)),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 12, AppSpacing.lg, AppSpacing.lg),
-              child: AppButton(
-                label: n == 0 ? 'Marque quem convidar' : (n == 1 ? 'Convidar 1 pessoa' : 'Convidar $n pessoas'),
-                icon: LucideIcons.send,
-                height: 50,
-                loading: _sending,
-                onPressed: n == 0 || _sending ? null : _send,
-              ),
-            ),
+            // Sem ninguém pra convidar, o botão some (desabilitado parecia quebrado).
+            if (available == null || available.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 12, AppSpacing.lg, AppSpacing.lg),
+                child: AppButton(
+                  label: n == 0 ? 'Marque quem convidar' : (n == 1 ? 'Convidar 1 pessoa' : 'Convidar $n pessoas'),
+                  icon: LucideIcons.send,
+                  height: 50,
+                  loading: _sending,
+                  onPressed: n == 0 ? null : _send,
+                ),
+              )
+            else
+              const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),
