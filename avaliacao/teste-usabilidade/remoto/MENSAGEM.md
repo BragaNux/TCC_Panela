@@ -7,7 +7,7 @@ só pode ser usada por uma pessoa.
 
 Oi! Pode me ajudar com o teste do meu TCC? Leva uns 15 minutos, pelo celular (Android).
 
-1. Abra o formulário: [LINK DO FORMS]
+1. Abra o formulário: https://docs.google.com/forms/d/e/1FAIpQLSfaZHAv_73QM_TC5vxRVcL8UrVuGsYkU7NoImWYT7kJbTXsJA/viewform
 2. Ele vai pedir para instalar o app por este link: [LINK DO APK]
 3. Seus dados de acesso no app:
    - código: **PN**
