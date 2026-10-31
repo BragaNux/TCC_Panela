@@ -66,7 +66,7 @@ public class AiService
             sb.AppendLine($"- {p.UserNome} deve RECEBER {Formato.Reais(p.Saldo)}");
         foreach (var n in negativos)
             sb.AppendLine($"- {n.UserNome} deve PAGAR {Formato.Reais(n.Saldo)}");
-        sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas) e sem travessão (—): use vírgula, ponto ou dois-pontos.");
+        sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas) e sem travessão (traço longo, U+2014): use vírgula, ponto ou dois-pontos.");
 
         var resposta = await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
         return AiGuard.Recusou(resposta) ? semIa : resposta;
@@ -113,7 +113,7 @@ public class AiService
         }
 
         var sb = new StringBuilder();
-        sb.AppendLine("Você é um assistente especialista em planejamento de eventos e divisão de despesas em grupo. Responda SEMPRE em português do Brasil. Não use travessão (—) no texto; use vírgula, ponto ou dois-pontos.");
+        sb.AppendLine("Você é um assistente especialista em planejamento de eventos e divisão de despesas em grupo. Responda SEMPRE em português do Brasil. Não use travessão (traço longo, U+2014) no texto; use vírgula, ponto ou dois-pontos.");
         sb.AppendLine($"O grupo '{nomeGrupo}' está planejando o seguinte evento: {descricaoEvento}");
         sb.AppendLine($"Número de participantes: {qtdPessoas} pessoas.");
 
@@ -200,20 +200,54 @@ public class AiService
         if (reservados.Count > 0)
             sb.AppendLine("Itens já reservados (não repita): " +
                 string.Join("; ", reservados.Select(i => $"{i.Descricao} R$ {i.ValorPrevisto:0.00}")) + ".");
+        // Data, duração e local vêm do próprio plano (antes só do texto que o
+        // app mandava): a IA calcula diárias e refeições pelo número de dias.
+        if (plano?.DataPrevista is DateTime inicioUtc)
+        {
+            // Gravado em UTC; o Brasil está em UTC-3 o ano todo (sem horário de verão desde 2019).
+            var inicio = inicioUtc.AddHours(-3);
+            var fim = (plano.DataFim ?? inicioUtc).AddHours(-3);
+            var dias = Math.Max(1, (fim.Date - inicio.Date).Days + 1);
+            sb.AppendLine(dias > 1
+                ? $"Período: {inicio:dd/MM/yyyy} a {fim:dd/MM/yyyy}, {dias} dias e {dias - 1} noites. Hospedagem cobre todas as noites e comida/bebida cobrem todos os dias."
+                : $"Data: {inicio:dd/MM/yyyy}, um dia só (sem hospedagem, a não ser que a descrição peça).");
+        }
+        if (!string.IsNullOrWhiteSpace(plano?.Local))
+            sb.AppendLine($"Local: {plano!.Local}. Use preços típicos desse lugar, sempre em reais; se for longe, inclua o transporte até lá.");
         if (plano?.OrcamentoTotal is decimal teto && teto > 0)
         {
             var disponivel = Math.Max(0, teto - totalReservado);
-            sb.AppendLine($"Orçamento total do grupo: R$ {teto:0.00}. Ainda disponível para novos itens: R$ {disponivel:0.00}. A SOMA dos valorPrevisto sugeridos NÃO pode passar de R$ {disponivel:0.00}; se o valor for apertado, sugira menos itens e mais simples.");
+            sb.AppendLine($"Orçamento total do grupo: R$ {teto:0.00}. Ainda disponível para novos itens: R$ {disponivel:0.00}. A SOMA de quantidade x precoUnitario de todos os itens NÃO pode passar de R$ {disponivel:0.00}; se o valor for apertado, sugira menos itens e mais simples.");
         }
         sb.AppendLine();
-        sb.AppendLine("Sugira de 3 a 8 itens de gasto para o orçamento coletivo do evento. \"valorPrevisto\" é o valor TOTAL do item para o grupo inteiro em reais (BRL), nunca preço unitário, por pessoa ou por km, usando preços realistas do mercado brasileiro atual.");
+        sb.AppendLine("Sugira de 3 a 8 itens de gasto para o orçamento coletivo do evento. A quantidade cobre o grupo inteiro e o evento todo (ex.: 2 noites, 3,2 kg para 8 pessoas), com preços realistas do mercado brasileiro atual.");
+        sb.AppendLine("Cubra o que o evento realmente precisa (ex.: viagem pede transporte e hospedagem; churrasco pede carne, bebida e carvão) e não repita a mesma coisa em dois itens. Ordene do maior gasto para o menor.");
+        sb.AppendLine("\"descricao\" é um nome curto, como numa lista de compras (até 40 caracteres, ex.: \"Pousada 2 noites\", \"Gasolina ida e volta\").");
+        sb.AppendLine("Em vez do total, informe \"quantidade\", \"unidade\" (ex.: noites, kg, litros, pessoas, diárias) e \"precoUnitario\" em reais: o app calcula quantidade x precoUnitario. Use unidades que dá pra contar (combustível em litros, hospedagem em noites, refeição por pessoa); quantidade 1 só quando é mesmo um item único. Pedágio, taxa ou margem viram item próprio ou entram no preço unitário. \"observacao\" é opcional, até 80 caracteres, só com o que a conta não diz (ex.: \"chalé para 4\").");
         sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown, sem cercas de código e sem nenhum texto antes ou depois, exatamente neste formato:");
-        sb.AppendLine("{\"itens\":[{\"descricao\":\"Carne para o churrasco\",\"categoria\":\"comida\",\"valorPrevisto\":350.00,\"justificativa\":\"~400g por pessoa a R$ 45/kg\"}]}");
-        sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"valorPrevisto\" é número (ponto decimal, sem símbolo). \"descricao\" tem no máximo 200 caracteres. \"justificativa\" é uma frase curta explicando a estimativa, sem travessão (—).");
+        sb.AppendLine("{\"itens\":[{\"descricao\":\"Carne do churrasco\",\"categoria\":\"comida\",\"quantidade\":3.2,\"unidade\":\"kg\",\"precoUnitario\":45.00,\"observacao\":\"400 g por pessoa\"}]}");
+        sb.AppendLine($"Regras: \"categoria\" deve ser exatamente uma de: {categorias}. \"quantidade\" e \"precoUnitario\" são números (ponto decimal, sem símbolo). Sem travessão (traço longo, U+2014) nos textos.");
 
-        var raw = await TryCallClaudeAsync(sb.ToString(), _model, 1200);
-        if (AiGuard.Recusou(raw)) throw new AiRecusadoException();
-        var itens = raw == null ? null : ParsePlanItems(raw);
+        decimal? limite = plano?.OrcamentoTotal is decimal tetoTotal && tetoTotal > 0
+            ? Math.Max(0, tetoTotal - totalReservado)
+            : null;
+
+        var prompt = sb.ToString();
+        List<ItemSugeridoDto>? itens = null;
+        // O modelo às vezes ignora o teto: passou do disponível, pede de novo
+        // uma vez dizendo quanto passou (autor, 31/10: retornos melhores).
+        for (var tentativa = 0; tentativa < 2; tentativa++)
+        {
+            var raw = await TryCallClaudeAsync(prompt, _model, 1200);
+            if (AiGuard.Recusou(raw)) throw new AiRecusadoException();
+            var lidos = raw == null ? null : SugestaoParser.Ler(raw)?.Where(i => i.ValorPrevisto > 0).ToList();
+            if (lidos == null || lidos.Count == 0) break;
+            itens = lidos;
+            var soma = itens.Sum(i => i.ValorPrevisto);
+            if (limite is not decimal max || soma <= max + 1) break;
+            prompt = sb + $"\nSua lista anterior somou R$ {soma:0.00} e passou do disponível (R$ {max:0.00}). " +
+                     "Refaça a lista inteira cabendo no disponível: menos itens, quantidades menores ou opções mais simples.";
+        }
         if (itens == null || itens.Count == 0)
             return FallbackPlanItems(qtdPessoas);
         return new SugestaoItensDto(itens, "ia");
@@ -278,52 +312,6 @@ public class AiService
         }
     }
 
-    private static List<ItemSugeridoDto>? ParsePlanItems(string raw)
-    {
-        // Tolera cercas ```json ... ``` ou texto fora do objeto.
-        var start = raw.IndexOf('{');
-        var end = raw.LastIndexOf('}');
-        if (start < 0 || end <= start) return null;
-        var json = raw.Substring(start, end - start + 1);
-
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("itens", out var arr) || arr.ValueKind != JsonValueKind.Array)
-                return null;
-
-            var lista = new List<ItemSugeridoDto>();
-            foreach (var el in arr.EnumerateArray())
-            {
-                if (el.ValueKind != JsonValueKind.Object) continue;
-                var descricao = el.TryGetProperty("descricao", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString()?.Trim() : null;
-                if (string.IsNullOrWhiteSpace(descricao)) continue;
-                if (descricao.Length > 200) descricao = descricao[..200];
-
-                var categoria = el.TryGetProperty("categoria", out var c) && c.ValueKind == JsonValueKind.String ? (c.GetString() ?? "").Trim().ToLowerInvariant() : "outros";
-                if (!PlanService.CategoriasValidas.Contains(categoria)) categoria = "outros";
-
-                decimal valor = 0m;
-                if (el.TryGetProperty("valorPrevisto", out var v))
-                {
-                    if (v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var dec)) valor = dec;
-                    else if (v.ValueKind == JsonValueKind.String && decimal.TryParse(v.GetString(), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed)) valor = parsed;
-                }
-                if (valor < 0) valor = 0m;
-                valor = Math.Round(valor, 2);
-
-                var just = el.TryGetProperty("justificativa", out var j) && j.ValueKind == JsonValueKind.String ? (j.GetString() ?? "").Trim() : "";
-
-                lista.Add(new ItemSugeridoDto(descricao, categoria, valor, just));
-            }
-            return lista;
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
     // ----- Leitura de cupom/nota fiscal (foto -> sugestão de despesa) -----
 
     /// <summary>
@@ -359,7 +347,7 @@ public class AiService
         sb.AppendLine("- \"itens\": até 15 itens principais, com o valor total de cada linha (não o unitário). Pode ser lista vazia se não der para ler.");
         sb.AppendLine("- \"confianca\": \"alta\" se o total está nítido, \"media\" se precisou deduzir algo, \"baixa\" se está difícil de ler.");
         sb.AppendLine("Se a imagem não for um cupom, nota ou recibo, ou se o total não estiver legível, responda com \"confianca\":\"baixa\" e \"valor\":null. Não invente valores.");
-        sb.AppendLine("Não use travessão (—) em nenhum texto.");
+        sb.AppendLine("Não use travessão (traço longo, U+2014) em nenhum texto.");
         sb.AppendLine("Responda SOMENTE com JSON válido, sem markdown, sem cercas de código e sem nenhum texto antes ou depois, exatamente neste formato:");
         sb.AppendLine("{\"descricao\":\"Supermercado Bom Preço\",\"valor\":87.40,\"data\":\"2026-10-12\",\"categoria\":\"mercado\",\"itens\":[{\"descricao\":\"Carvão 5kg\",\"valor\":24.90}],\"confianca\":\"alta\"}");
         sb.AppendLine("Números usam ponto decimal, sem símbolo de moeda.");
