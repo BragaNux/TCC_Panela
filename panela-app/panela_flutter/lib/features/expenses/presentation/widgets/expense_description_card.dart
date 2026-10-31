@@ -8,6 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/spend_categories.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/motion.dart';
+import '../../../../core/widgets/tap_to_edit.dart';
 
 /// Cartão "Descrição" de `AddExpenseScreen` (1c).
 ///
@@ -48,35 +49,34 @@ class ExpenseDescriptionCard extends StatelessWidget {
         children: [
           Text('Descrição', style: AppTypography.listRowName.copyWith(fontSize: 13).on(colors.text)),
           const SizedBox(height: 10),
-          Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: colors.lineStrong),
-            ),
-            child: Center(
-              child: TextField(
-                controller: controller,
-                onChanged: onChanged,
-                style: AppTypography.input.on(colors.text),
-                cursorColor: colors.receber,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  isCollapsed: true,
-                  hintText: 'Do que se trata essa despesa?',
-                  hintStyle: AppTypography.input.on(colors.textMuted),
+          TapToEdit(
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: colors.lineStrong),
+              ),
+              child: Center(
+                child: TextField(
+                  controller: controller,
+                  onChanged: onChanged,
+                  style: AppTypography.input.on(colors.text),
+                  cursorColor: colors.receber,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isCollapsed: true,
+                    hintText: 'Do que se trata essa despesa?',
+                    hintStyle: AppTypography.input.on(colors.textMuted),
+                  ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 5),
-          _CategoryStrip(
-            activeCategory: activeCategory,
-            onCategoryTap: onCategoryTap,
-          ),
+          _CategoryStrip(activeCategory: activeCategory, onCategoryTap: onCategoryTap),
           // Depois do campo, nunca antes: inserir algo acima do TextField
           // na mesma Column derruba o foco (ver PROGRESS, armadilhas).
           RevealSize(
@@ -303,4 +303,3 @@ class _CategoryChip extends StatelessWidget {
     );
   }
 }
-

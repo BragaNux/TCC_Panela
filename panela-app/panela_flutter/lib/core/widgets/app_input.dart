@@ -7,6 +7,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'motion.dart';
+import 'tap_to_edit.dart';
 
 /// O `Input` do design system: rótulo 12/600 acima, campo 52 radius 14
 /// borda `lineStrong`, anel de foco `receber` (ou `pagar` com erro).
@@ -124,16 +125,16 @@ class _AppInputState extends State<AppInput> {
     final borderColor = hasError
         ? colors.pagar
         : _focused
-            ? colors.receber
-            : colors.lineStrong;
+        ? colors.receber
+        : colors.lineStrong;
     // Anel de foco também no erro (em `pagar`): o campo com problema é o que
     // mais precisa chamar o olho.
     final ringColor = hasError ? colors.pagar : colors.receber;
     final iconColor = hasError
         ? colors.pagar
         : _focused
-            ? colors.text
-            : colors.textMuted;
+        ? colors.text
+        : colors.textMuted;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +146,7 @@ class _AppInputState extends State<AppInput> {
         const SizedBox(height: 6),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: widget.enabled ? _focusNode.requestFocus : null,
+          onTap: widget.enabled ? () => TapToEdit.editFieldIn(context) : null,
           child: AnimatedContainer(
             duration: fast,
             curve: AppMotion.standard,
@@ -176,7 +177,9 @@ class _AppInputState extends State<AppInput> {
                 if (widget.prefixText != null) ...[
                   Text(
                     widget.prefixText!,
-                    style: AppTypography.input.copyWith(fontWeight: FontWeight.w600).on(hasError ? colors.pagar : colors.textMuted),
+                    style: AppTypography.input
+                        .copyWith(fontWeight: FontWeight.w600)
+                        .on(hasError ? colors.pagar : colors.textMuted),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -252,9 +255,7 @@ class _AppInputState extends State<AppInput> {
                         child: Icon(LucideIcons.circleAlert, size: 13, color: colors.pagar),
                       ),
                       const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(widget.errorText!, style: AppTypography.listRowSub.on(colors.pagar)),
-                      ),
+                      Expanded(child: Text(widget.errorText!, style: AppTypography.listRowSub.on(colors.pagar))),
                     ],
                   ),
                 )

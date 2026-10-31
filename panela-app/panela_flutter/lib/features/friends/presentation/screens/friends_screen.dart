@@ -23,6 +23,7 @@ import '../widgets/friend_row.dart';
 import '../widgets/pending_invites_card.dart';
 import '../../../people/presentation/person_sheet.dart';
 import '../widgets/send_invite_dialog.dart';
+import '../../../../core/widgets/tap_to_edit.dart';
 
 /// Cor "sobre `inkAlt`" fixa do handoff (`#82857a`) usada pela barra de
 /// busca — a barra fica dentro da faixa `ink` (sempre escura, não muda com
@@ -301,29 +302,31 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Container(
-      height: 46,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(color: colors.inkAlt, borderRadius: BorderRadius.circular(AppRadius.input)),
-      child: Row(
-        children: [
-          const Icon(LucideIcons.search, size: 17, color: _mutedOnDarkBar),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              style: AppTypography.input.copyWith(fontSize: 14).on(colors.textOnInk),
-              cursorColor: colors.receber,
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                isCollapsed: true,
-                hintText: 'Buscar por nome ou e-mail',
-                hintStyle: AppTypography.input.copyWith(fontSize: 14).on(_mutedOnDarkBar),
+    return TapToEdit(
+      child: Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(color: colors.inkAlt, borderRadius: BorderRadius.circular(AppRadius.input)),
+        child: Row(
+          children: [
+            const Icon(LucideIcons.search, size: 17, color: _mutedOnDarkBar),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                onChanged: onChanged,
+                style: AppTypography.input.copyWith(fontSize: 14).on(colors.textOnInk),
+                cursorColor: colors.receber,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  isCollapsed: true,
+                  hintText: 'Buscar por nome ou e-mail',
+                  hintStyle: AppTypography.input.copyWith(fontSize: 14).on(_mutedOnDarkBar),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

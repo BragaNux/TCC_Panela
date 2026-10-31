@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import 'tap_to_edit.dart';
 
 /// Data digitada em partes (dia, mês, ano), como ficou no campo.
 class DateParts {
@@ -284,7 +285,7 @@ class _PartsFieldState extends State<_PartsField> {
   /// Toque fora das partes: vai pra primeira parte vazia (ou a última).
   void _focusFirstEmpty() {
     final i = _controllers.indexWhere((c) => c.text.isEmpty);
-    _nodes[i < 0 ? _nodes.length - 1 : i].requestFocus();
+    focusAndShowKeyboard(_nodes[i < 0 ? _nodes.length - 1 : i]);
   }
 
   Future<void> _pick() async {

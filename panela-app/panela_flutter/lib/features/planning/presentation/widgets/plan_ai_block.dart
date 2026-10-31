@@ -12,6 +12,7 @@ import '../../../../core/widgets/money_text.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import 'plan_format.dart';
+import '../../../../core/widgets/tap_to_edit.dart';
 
 /// Bloco de IA da `PlanScreen` (borda tracejada + ícone em `iaBg`, como o
 /// "Planejar com IA" da 1b). É só a porta de entrada: "Sugerir itens com IA"
@@ -163,11 +164,7 @@ Future<void> showPlanSuggestionsSheet(
       final suggestions = viewModel.suggestions;
       if (viewModel.suggesting) {
         return const AiThinking(
-          messages: [
-            'Lendo a descrição da panela…',
-            'Pensando no que costuma faltar…',
-            'Encaixando no orçamento…',
-          ],
+          messages: ['Lendo a descrição da panela…', 'Pensando no que costuma faltar…', 'Encaixando no orçamento…'],
           lines: 4,
         );
       }
@@ -224,7 +221,7 @@ Future<void> showPlanSuggestionsSheet(
             label: selectedCount == 0
                 ? 'Marque ao menos um item'
                 : '${selectedCount == 1 ? 'Adicionar 1 item' : 'Adicionar $selectedCount itens'}'
-                    ' · ${MoneyText.format(viewModel.selectedSuggestionTotal)}',
+                      ' · ${MoneyText.format(viewModel.selectedSuggestionTotal)}',
             icon: LucideIcons.plus,
             height: AppSpacing.minTouchTarget + 6,
             onPressed: selectedCount == 0 ? null : () => Navigator.of(context).pop(true),
@@ -250,12 +247,7 @@ Future<void> showPlanSuggestionsSheet(
 }
 
 class _SuggestionRow extends StatelessWidget {
-  const _SuggestionRow({
-    super.key,
-    required this.draft,
-    required this.onToggle,
-    required this.onValueChanged,
-  });
+  const _SuggestionRow({super.key, required this.draft, required this.onToggle, required this.onValueChanged});
 
   final SuggestionDraft draft;
   final VoidCallback onToggle;
@@ -314,10 +306,7 @@ class _SuggestionRow extends StatelessWidget {
                               style: AppTypography.listRowName.copyWith(fontSize: 14.5, height: 1.3).on(colors.text),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              category.label,
-                              style: AppTypography.listRowTrailingLegend.on(colors.textMuted),
-                            ),
+                            Text(category.label, style: AppTypography.listRowTrailingLegend.on(colors.textMuted)),
                             if (draft.justificativa.isNotEmpty) ...[
                               const SizedBox(height: 6),
                               Text(
@@ -335,7 +324,9 @@ class _SuggestionRow extends StatelessWidget {
             ),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 8, 12, 10),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: colors.divider)),
+              ),
               child: Row(
                 children: [
                   Text('Valor previsto', style: AppTypography.listRowSub.on(colors.textMuted)),
@@ -347,12 +338,14 @@ class _SuggestionRow extends StatelessWidget {
                   IntrinsicWidth(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minWidth: 96),
-                      child: Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        alignment: Alignment.centerRight,
-                        decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-                        child: _SuggestionValueField(initial: draft.valorPrevisto, onChanged: onValueChanged),
+                      child: TapToEdit(
+                        child: Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          alignment: Alignment.centerRight,
+                          decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+                          child: _SuggestionValueField(initial: draft.valorPrevisto, onChanged: onValueChanged),
+                        ),
                       ),
                     ),
                   ),
@@ -379,8 +372,7 @@ class _SuggestionValueField extends StatefulWidget {
 }
 
 class _SuggestionValueFieldState extends State<_SuggestionValueField> {
-  late final TextEditingController _controller =
-      TextEditingController(text: formatMoneyInput(widget.initial));
+  late final TextEditingController _controller = TextEditingController(text: formatMoneyInput(widget.initial));
 
   @override
   void dispose() {
@@ -419,29 +411,29 @@ class _Checkbox extends StatelessWidget {
       checked: checked,
       label: 'Incluir sugestão',
       child: SizedBox(
-      width: AppSpacing.minTouchTarget - 12,
-      height: AppSpacing.minTouchTarget - 12,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: onTap,
-          child: Center(
-            child: AnimatedContainer(
-              duration: AppMotion.durationOf(context, AppMotion.fast),
-              curve: AppMotion.standard,
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: checked ? colors.receberSolid : colors.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: checked ? colors.receberSolid : colors.lineStrong, width: 1.5),
+        width: AppSpacing.minTouchTarget - 12,
+        height: AppSpacing.minTouchTarget - 12,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: onTap,
+            child: Center(
+              child: AnimatedContainer(
+                duration: AppMotion.durationOf(context, AppMotion.fast),
+                curve: AppMotion.standard,
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: checked ? colors.receberSolid : colors.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: checked ? colors.receberSolid : colors.lineStrong, width: 1.5),
+                ),
+                child: checked ? const Icon(LucideIcons.check, size: 15, color: Colors.white) : null,
               ),
-              child: checked ? const Icon(LucideIcons.check, size: 15, color: Colors.white) : null,
             ),
           ),
         ),
-      ),
       ),
     );
   }
