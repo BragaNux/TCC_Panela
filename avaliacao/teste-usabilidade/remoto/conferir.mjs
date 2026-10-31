@@ -56,8 +56,14 @@ reserva as (select i."ValorPrevisto", i."Descricao", i."CriadoEm" from "ItensPla
 aniv as (select g."Id" from "Groups" g join "Members" m on m."GroupId" = g."Id" join u on m."UserId" = u."Id"
   where g."Nome" = 'Aniversário da Bruna' limit 1),
 despesa as (select e."Amount", e."Descricao", e."CreatedAt" from "Expenses" e join aniv on e."GroupId" = aniv."Id"
-  join u on e."PayerId" = u."Id" where e."Amount" = 90 order by e."CreatedAt" limit 1)
+  join u on e."PayerId" = u."Id" where e."Amount" = 90 order by e."CreatedAt" limit 1),
+-- Planejamento em qualquer outra panela da conta (a pessoa pode ter planejado na panela errada).
+outros as (select string_agg(g."Nome" || ': orçamento ' || coalesce(p."OrcamentoTotal"::text, '-') || ', reservas '
+    || coalesce((select string_agg(i."ValorPrevisto"::text, '+') from "ItensPlanejados" i where i."GroupId" = g."Id"), '-'), '; ')
+  as txt from "Groups" g join "Members" m on m."GroupId" = g."Id" join u on m."UserId" = u."Id"
+  join "PlanosEvento" p on p."GroupId" = g."Id" where g."Id" not in (select "Id" from nova))
 select json_build_object(
+  'outrosPlanos', (select txt from outros),
   'existe', (select count(*) from u) > 0,
   'pix', (select "ChavePix" from u),
   'login', (select em from login),
@@ -106,6 +112,7 @@ for (const n of numeros) {
       `| T1 Entrar | primeiro aparelho registrado | ${ok(!!r.login)} | ${fmtHora(r.login)} | - |`,
       `| T2 Criar panela | ${r.panela ?? "nenhuma"}${r.convidados ? ` (${r.convidados})` : ""} | ${ok(t2)} | ${fmtHora(r.panelaEm)} | ${seg(r.login, r.panelaEm) ?? "-"} |`,
       `| T3 Planejar | orçamento ${r.orcamento ?? "-"}, reserva ${r.reserva ?? "-"}${r.reservaNome ? ` (${r.reservaNome})` : ""}${r.dataEvento ? `, data ${data(r.dataEvento).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""} | ${ok(t3)} | ${fmtHora(ultimoT3)} | ${seg(r.panelaEm, ultimoT3) ?? "-"} |`,
+      ...(r.outrosPlanos ? [`| (T3 em outra panela) | ${r.outrosPlanos} | conferir | - | - |`] : []),
       `| T4 Despesa | ${r.despesa ? `R$ ${r.despesa} (${r.despesaNome})` : "nenhuma de R$ 90"} | ${ok(t4)} | ${fmtHora(r.despesaEm)} | ${seg(ultimoT3, r.despesaEm) ?? "-"} |`,
       "| T5 Saldo | (resposta no Forms) | conferir | - | - |",
       "| T6 Resumo IA | (frase colada no Forms) | conferir | - | - |",

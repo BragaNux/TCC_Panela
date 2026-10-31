@@ -1,6 +1,6 @@
 # Resultados do teste de usabilidade
 
-Apurado de `registro-sessoes.csv` em 31/10/2026, 17:33:13 por `apurar.mjs`. 5 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
+Apurado de `registro-sessoes.csv` em 31/10/2026, 18:11:01 por `apurar.mjs`. 5 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
 
 ## SUS
 
@@ -68,5 +68,5 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 
 **Observações do moderador**
 
-- P1: Divide despesas em festas e churrascos. Hoje acerta anotando no WhatsApp. Sobre a T7: desde 31/10 a chave Pix aparece no perfil da pessoa dentro da panela
+- P1: Divide despesas em festas e churrascos. Hoje acerta anotando no WhatsApp. Sobre a T7: desde 31/10 a chave Pix aparece no perfil da pessoa dentro da panela. Na T8 o moderador pediu para cadastrar a sua chave Pix (não a do enunciado) e ela cadastrou uma chave pessoal: conta como concluída
 
