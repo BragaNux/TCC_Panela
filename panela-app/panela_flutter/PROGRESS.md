@@ -2382,3 +2382,45 @@ Pedidos do autor (WhatsApp, 29/10), todos commitados e testados no emulador.
   `legal_texts.dart` (`contatoPrivacidade`, vazio até o autor definir).
 - Armadilhas: o Photon público às vezes leva 6 a 9 s (timeout do servidor
   subiu pra 10 s); o APK release não tinha `INTERNET` no manifesto principal.
+
+## Revisão do autor de 31/10: 18 pedidos do WhatsApp
+
+Sete lotes (`16fc337` a `3ddde14`) e um ajuste (`d3705e0`). App com 277
+testes e backend com 72. Tudo foi conferido na API local; as telas novas
+também foram vistas no emulador.
+- **Lotes 1 e 2**: celebração ao lançar uma despesa (o aviso "Ver" saiu;
+  `persist: false` no `AppSnackBar`). Cores semânticas: Encerrada em
+  `pagar`, Aberta e Ativa em `receber`, valores com sinal colorido. Botão
+  `outline` com fundo `surfaceAlt`. Foto da pessoa em todas as listas
+  (`MemberAvatar.userId`). Busca de local mundial (Photon com
+  `location_bias`, sem bbox). Toque no push com o app fechado volta a abrir
+  o destino (`getNotificationAppLaunchDetails`). A categoria é escolhida
+  pelo nome da reserva.
+- **Lote 3**: `AiGuard`, um filtro regex estreito mais um system prompt.
+  Pedido perigoso recebe "RECUSADO", que vira 422 com mensagem. Sugestões
+  da IA em cartões. Data de término do evento (`PlanoEvento.DataFim`): no
+  passo a passo, no cartão como período e no contexto da IA.
+- **Lote 4**: "Convidar amigo" busca primeiro (`GET /api/users/lookup`) e
+  mostra quem é. A folha de perfil da pessoa (`features/people/`,
+  `GET /api/users/{id}/card`) mostra o Pix só para amigo ou quem divide
+  panela. "Convidar pessoas" na aba Pessoas. Mixin `LiveRefresh`
+  (`core/push/live_refresh.dart`) recarrega no push e na volta ao app.
+  **Correção de segurança**: `PUT /api/friends/requests/{id}/accept|reject`
+  aceitava o id de qualquer pessoa e não avisava o remetente. Agora usa
+  `ResponderSolicitacaoAsync`.
+- **Lote 5**: "Nova reserva" de dentro da Nova despesa. O
+  `_PlanItemDialog` passou a receber callbacks (`showNewReservaDialog`).
+- **Lote 6**: foto da panela (`POST/DELETE /api/groups/{id}/photo`,
+  `Group.FotoEm`, `GrupoDto.FotoUrl` com `?v=`). Os arquivos ficam em
+  `wwwroot/avatars/groups/`, dentro do volume que já existe. Folha "Editar
+  panela" com foto, nome e descrição; `GroupAvatar` no cabeçalho e nos
+  cartões.
+- **Lote 7**: a IA de sugestão devolve quantidade, unidade e preço
+  unitário; `SugestaoParser` calcula o total e escreve a conta. Usa o
+  período e o local do plano, descarta item zerado e, se passar do teto,
+  pede de novo uma vez.
+- Armadilhas:
+  - `dart format` sem `-l 120` (ou na pasta inteira) reformata arquivos
+    que não foram tocados. Formatar só os arquivos editados, com `-l 120`.
+  - Collection-if com `else` não leva vírgula antes do `else`.
+  - O claim do JWT é `userId`, não `NameIdentifier`.
