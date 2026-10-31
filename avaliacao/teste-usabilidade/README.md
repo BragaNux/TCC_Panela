@@ -10,6 +10,7 @@ percepção sobre coordenação financeira).
 | `kit-sessao.html` | Fonte do PDF. Para regerar: abra no Chrome e Ctrl+P, "Salvar como PDF", sem cabeçalho e rodapé. |
 | `registro-sessoes.csv` | Planilha de registro (P1 a P5 já na primeira coluna). Abre no Excel; separador `;`. |
 | `apurar.mjs` | Calcula SUS, taxa de conclusão, tempos, erros e percepção, e gera `resultados.md` e `resultados.json`. |
+| `remoto/` | Sessões remotas pelo Google Forms (a partir da P2): `FORMS.md` (texto pronto para montar o formulário), `MENSAGEM.md` (convite com a conta de cada um) e `conferir.mjs` (confere no servidor, pela VPN, o que cada conta fez e os horários). |
 | `exemplo/` | Registro **fictício** só para testar o `apurar.mjs`. Não é resultado e não deve ser citado. |
 
 ## O kit (7 páginas)

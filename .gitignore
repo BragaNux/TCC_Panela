@@ -22,3 +22,4 @@
 # Segredos locais (chave de serviço do Firebase etc.): nunca no git
 panela-app/secrets/*
 !panela-app/secrets/.gitkeep
+avaliacao/teste-usabilidade/remoto/conferencia.md
