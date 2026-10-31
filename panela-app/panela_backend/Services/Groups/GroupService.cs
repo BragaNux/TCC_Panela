@@ -82,6 +82,16 @@ public class GroupService
         return g;
     }
 
+    /// <summary>Marca (ou limpa) a foto da panela. O arquivo é do controller.</summary>
+    public async Task<Group?> DefinirFotoAsync(Guid groupId, bool temFoto)
+    {
+        var g = await _db.Groups.FindAsync(groupId);
+        if (g == null) return null;
+        g.FotoEm = temFoto ? DateTime.UtcNow : null;
+        await _db.SaveChangesAsync();
+        return g;
+    }
+
     public async Task<bool> RemoverAsync(Guid groupId)
     {
         var g = await _db.Groups.FindAsync(groupId);

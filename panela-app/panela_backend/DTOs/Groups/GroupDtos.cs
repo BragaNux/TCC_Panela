@@ -18,7 +18,8 @@ public record GrupoDto(
     Guid CreatorId,
     bool Finalizado,
     DateTime? FinalizadoEm,
-    DateTime CriadoEm
+    DateTime CriadoEm,
+    string? FotoUrl = null
 );
 
 public record EntrarGrupoDto(Guid GroupId);

@@ -31,6 +31,9 @@ public class Group
     public bool Finalizado { get; set; } = false;
     
     public DateTime? FinalizadoEm { get; set; }
+
+    /// <summary>Quando a foto da panela foi trocada; nulo = sem foto. Vira o ?v= da URL.</summary>
+    public DateTime? FotoEm { get; set; }
     
     // Relacionamentos
     public ICollection<Member> Members { get; set; } = new List<Member>();

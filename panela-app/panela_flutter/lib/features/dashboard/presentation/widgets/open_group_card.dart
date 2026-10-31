@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/group_avatar.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -44,6 +45,14 @@ class OpenGroupCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              GroupAvatar(
+                fotoUrl: summary.group.fotoUrl,
+                size: 42,
+                radius: 13,
+                backgroundColor: colors.surfaceAlt,
+                iconColor: colors.textBody,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,10 +88,7 @@ class OpenGroupCard extends StatelessWidget {
                 children: [
                   AnimatedMoneyText(summary.total, size: 16, tone: MoneyTone.neutral),
                   const SizedBox(height: 2),
-                  Text(
-                    status,
-                    style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w500).on(statusColor),
-                  ),
+                  Text(status, style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w500).on(statusColor)),
                 ],
               ),
             ],

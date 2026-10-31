@@ -9,6 +9,7 @@ class Group {
     required this.finalizado,
     this.finalizadoEm,
     required this.criadoEm,
+    this.fotoUrl,
   });
 
   final String id;
@@ -19,16 +20,19 @@ class Group {
   final DateTime? finalizadoEm;
   final DateTime criadoEm;
 
+  /// Caminho da foto da panela (`/avatars/groups/{id}.jpg?v=...`); nulo = sem foto.
+  final String? fotoUrl;
+
   factory Group.fromJson(Map<String, dynamic> json) => Group(
-        id: json['id'] as String,
-        nome: json['nome'] as String,
-        descricao: json['descricao'] as String? ?? '',
-        creatorId: json['creatorId'] as String,
-        finalizado: json['finalizado'] as bool? ?? false,
-        finalizadoEm:
-            json['finalizadoEm'] == null ? null : DateTime.parse(json['finalizadoEm'] as String),
-        criadoEm: DateTime.parse(json['criadoEm'] as String),
-      );
+    id: json['id'] as String,
+    nome: json['nome'] as String,
+    descricao: json['descricao'] as String? ?? '',
+    creatorId: json['creatorId'] as String,
+    finalizado: json['finalizado'] as bool? ?? false,
+    finalizadoEm: json['finalizadoEm'] == null ? null : DateTime.parse(json['finalizadoEm'] as String),
+    criadoEm: DateTime.parse(json['criadoEm'] as String),
+    fotoUrl: json['fotoUrl'] as String?,
+  );
 }
 
 /// Espelha o objeto anônimo devolvido por `GET /api/groups/{id}/members`.
@@ -59,12 +63,12 @@ class GroupMember {
   bool get temChavePix => chavePix != null && chavePix!.trim().isNotEmpty;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) => GroupMember(
-        userId: json['userId'] as String,
-        nome: json['nome'] as String,
-        email: json['email'] as String,
-        chavePix: json['chavePix'] as String?,
-        status: json['status'] as int? ?? 0,
-      );
+    userId: json['userId'] as String,
+    nome: json['nome'] as String,
+    email: json['email'] as String,
+    chavePix: json['chavePix'] as String?,
+    status: json['status'] as int? ?? 0,
+  );
 }
 
 /// Espelha o objeto anônimo devolvido por `GET /api/expenses/group/{id}`.
@@ -110,17 +114,17 @@ class GroupExpense {
   final double? minhaParte;
 
   factory GroupExpense.fromJson(Map<String, dynamic> json) => GroupExpense(
-        id: json['id'] as String,
-        descricao: json['descricao'] as String,
-        amount: (json['amount'] as num).toDouble(),
-        date: DateTime.parse(json['date'] as String),
-        payerId: json['payerId'] as String,
-        pagadorNome: json['pagadorNome'] as String,
-        participantesCount: json['participantesCount'] as int? ?? 0,
-        itemPlanejadoId: json['itemPlanejadoId'] as String?,
-        categoria: json['categoria'] as String?,
-        minhaParte: (json['minhaParte'] as num?)?.toDouble(),
-      );
+    id: json['id'] as String,
+    descricao: json['descricao'] as String,
+    amount: (json['amount'] as num).toDouble(),
+    date: DateTime.parse(json['date'] as String),
+    payerId: json['payerId'] as String,
+    pagadorNome: json['pagadorNome'] as String,
+    participantesCount: json['participantesCount'] as int? ?? 0,
+    itemPlanejadoId: json['itemPlanejadoId'] as String?,
+    categoria: json['categoria'] as String?,
+    minhaParte: (json['minhaParte'] as num?)?.toDouble(),
+  );
 }
 
 /// Espelha `TransacaoSimplificada` (a classe **sem** `Dto`, não
@@ -132,19 +136,15 @@ class GroupExpense {
 /// isso os nomes aqui vêm de `GroupDetailViewModel.nameFor`, casado com a
 /// lista de membros, não de um campo deste modelo.
 class SimplifiedTransaction {
-  const SimplifiedTransaction({
-    required this.devedorId,
-    required this.credorId,
-    required this.valor,
-  });
+  const SimplifiedTransaction({required this.devedorId, required this.credorId, required this.valor});
 
   final String devedorId;
   final String credorId;
   final double valor;
 
   factory SimplifiedTransaction.fromJson(Map<String, dynamic> json) => SimplifiedTransaction(
-        devedorId: json['devedorId'] as String,
-        credorId: json['credorId'] as String,
-        valor: (json['valor'] as num).toDouble(),
-      );
+    devedorId: json['devedorId'] as String,
+    credorId: json['credorId'] as String,
+    valor: (json['valor'] as num).toDouble(),
+  );
 }

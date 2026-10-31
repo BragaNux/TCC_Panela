@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/push/live_refresh.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -17,6 +18,7 @@ import '../../../expenses/presentation/screens/add_expense_screen.dart';
 import '../../../planning/presentation/screens/plan_screen.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 import '../widgets/group_expenses_tab.dart';
+import '../widgets/edit_group_sheet.dart';
 import '../widgets/group_header.dart';
 import '../widgets/group_people_tab.dart';
 import '../widgets/group_summary_tab.dart';
@@ -108,15 +110,13 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
           tabIndex: _tabIndex,
           onTabChanged: (i) => setState(() => _tabIndex = i),
           onBack: () => Navigator.of(context).maybePop(),
+          onEdit: () => _editGroup(viewModel),
         ),
         body: EntranceGroup(
           child: FadeIndexedStack(
             index: _tabIndex,
             children: [
-              GroupSummaryTab(
-                viewModel: viewModel,
-                onOpenPlan: () => _openPlan(context, viewModel),
-              ),
+              GroupSummaryTab(viewModel: viewModel, onOpenPlan: () => _openPlan(context, viewModel)),
               GroupExpensesTab(viewModel: viewModel),
               GroupPeopleTab(viewModel: viewModel),
             ],
@@ -128,6 +128,13 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
           ? null
           : _BottomActionBar(onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome)),
     );
+  }
+
+  Future<void> _editGroup(GroupDetailViewModel viewModel) async {
+    final changed = await showEditGroupSheet(context, viewModel);
+    if (changed == true && mounted) {
+      AppSnackBar.show(context, 'Panela atualizada.', tone: SnackTone.success);
+    }
   }
 
   Future<void> _openAddExpense(
@@ -156,16 +163,11 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
   /// `PlanScreen` (RF03) fecha com `pop(true)` se alguma escrita no
   /// planejamento teve sucesso — mesmo gancho da "Nova despesa" acima.
   Future<void> _openPlan(BuildContext context, GroupDetailViewModel viewModel) async {
-    final changed = await Navigator.of(
-      context,
-    ).push<bool>(
+    final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         // Sem nada planejado, o card já é "Planejar esta panela": entra
         // direto no passo a passo em vez de parar na tela de resumo vazia.
-        builder: (_) => PlanScreen(
-          groupId: viewModel.groupId,
-          startWizard: !(viewModel.plan?.hasContent ?? false),
-        ),
+        builder: (_) => PlanScreen(groupId: viewModel.groupId, startWizard: !(viewModel.plan?.hasContent ?? false)),
       ),
     );
     if (changed == true) {
@@ -266,13 +268,18 @@ class GroupDetailSkeleton extends StatelessWidget {
       // Reserva o lugar da barra "Nova despesa" (mesma altura), sem botão
       // ativo enquanto a panela não carregou.
       bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.line)),
+        ),
         child: const SafeArea(
           top: false,
           minimum: EdgeInsets.only(bottom: 30),
           child: Padding(
             padding: EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
-            child: Skeleton(child: SkeletonBox(width: double.infinity, height: 50, radius: AppRadius.button)),
+            child: Skeleton(
+              child: SkeletonBox(width: double.infinity, height: 50, radius: AppRadius.button),
+            ),
           ),
         ),
       ),

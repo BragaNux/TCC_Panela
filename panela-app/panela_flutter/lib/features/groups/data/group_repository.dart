@@ -1,6 +1,11 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
+
+import '../../../core/config/api_config.dart';
 import '../../../core/network/api_client.dart';
+import '../../auth/data/token_storage.dart';
 import 'group_models.dart';
 
 /// Chama os endpoints `/api/groups`, `/api/expenses/group/*` e
@@ -22,16 +27,10 @@ class GroupRepository {
   /// status `Pending` até a pessoa aceitar) — a aba "Pessoas" mostra esses
   /// convites como "Convite pendente" (`GET .../members` devolve os
   /// pendentes depois dos ativos). Devolve o `GrupoDto` da panela criada.
-  Future<Group> createGroup({
-    required String nome,
-    required String descricao,
-    List<String>? membrosUserIds,
-  }) async {
-    final data = await _client.post('/api/groups', {
-      'nome': nome,
-      'descricao': descricao,
-      'membrosUserIds': membrosUserIds,
-    }) as Map<String, dynamic>;
+  Future<Group> createGroup({required String nome, required String descricao, List<String>? membrosUserIds}) async {
+    final data =
+        await _client.post('/api/groups', {'nome': nome, 'descricao': descricao, 'membrosUserIds': membrosUserIds})
+            as Map<String, dynamic>;
     return Group.fromJson(data);
   }
 
@@ -47,10 +46,8 @@ class GroupRepository {
   /// obrigatório, `descricao`). Usado pela `PlanScreen` pra preencher a
   /// descrição que a IA de sugestão usa como contexto.
   Future<Group> updateGroup(String groupId, {required String nome, required String descricao}) async {
-    final data = await _client.put('/api/groups/$groupId', {
-      'nome': nome,
-      'descricao': descricao,
-    }) as Map<String, dynamic>;
+    final data =
+        await _client.put('/api/groups/$groupId', {'nome': nome, 'descricao': descricao}) as Map<String, dynamic>;
     return Group.fromJson(data);
   }
 
@@ -77,6 +74,40 @@ class GroupRepository {
   /// 400 se a panela está encerrada.
   Future<void> inviteMember(String groupId, String userId) {
     return _client.post('/api/groups/$groupId/members', {'userId': userId});
+  }
+
+  /// `POST /api/groups/{id}/photo` (multipart, campo `file`, JPG/PNG): troca a
+  /// foto da panela. `ApiClient` só fala JSON, então vai como o envio da foto
+  /// de perfil (`ProfileRepository.uploadPhoto`). Devolve a panela com a
+  /// `fotoUrl` nova.
+  Future<Group> uploadGroupPhoto(String groupId, Uint8List bytes) async {
+    final session = await TokenStorage().read();
+    final request = http.MultipartRequest('POST', Uri.parse('${ApiConfig.baseUrl}/api/groups/$groupId/photo'))
+      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: 'panela.png'))
+      ..headers.addAll({if (session != null) 'Authorization': 'Bearer ${session.token}'});
+    http.Response response;
+    try {
+      response = await http.Response.fromStream(await request.send()).timeout(const Duration(seconds: 40));
+    } catch (_) {
+      throw const ApiException('Não foi possível conectar ao servidor. Verifique sua conexão.');
+    }
+    dynamic body;
+    try {
+      body = jsonDecode(utf8.decode(response.bodyBytes));
+    } catch (_) {
+      body = null;
+    }
+    if (response.statusCode >= 200 && response.statusCode < 300 && body is Map<String, dynamic>) {
+      return Group.fromJson(body);
+    }
+    final message = body is Map<String, dynamic> ? body['message'] as String? : null;
+    throw ApiException(message ?? 'Não foi possível enviar a foto.', statusCode: response.statusCode);
+  }
+
+  /// `DELETE /api/groups/{id}/photo`: volta pro ícone da panela.
+  Future<Group> removeGroupPhoto(String groupId) async {
+    final data = await _client.delete('/api/groups/$groupId/photo') as Map<String, dynamic>;
+    return Group.fromJson(data);
   }
 
   /// `PUT /api/groups/{id}/finalize`: encerra a panela. Só quem criou
@@ -115,8 +146,7 @@ class GroupRepository {
   }
 
   Future<List<SimplifiedTransaction>> fetchSimplifiedTransactions(String groupId) async {
-    final data =
-        await _client.get('/api/reports/group/$groupId/simplified-transactions') as List<dynamic>;
+    final data = await _client.get('/api/reports/group/$groupId/simplified-transactions') as List<dynamic>;
     return data.map((e) => SimplifiedTransaction.fromJson(e as Map<String, dynamic>)).toList();
   }
 }

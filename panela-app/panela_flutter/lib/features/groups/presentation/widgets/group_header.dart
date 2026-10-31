@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/group_avatar.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -27,6 +28,7 @@ class GroupHeader extends StatelessWidget {
     required this.onTabChanged,
     required this.onBack,
     this.onMore,
+    this.onEdit,
   });
 
   final GroupDetailViewModel viewModel;
@@ -37,6 +39,9 @@ class GroupHeader extends StatelessWidget {
   /// Menu ⋯ da panela — `null` esconde o botão (pós-piloto M5: os três
   /// itens que ele tinha levavam a telas ainda não implementadas).
   final VoidCallback? onMore;
+
+  /// "Editar panela" (foto, nome, descrição). Também abre ao tocar a foto.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +74,10 @@ class GroupHeader extends StatelessWidget {
                 dot: true,
                 onDark: true,
               ),
+              if (onEdit != null) ...[
+                const SizedBox(width: 10),
+                InkIconButton(icon: LucideIcons.pencil, tooltip: 'Editar panela', iconSize: 17, onPressed: onEdit),
+              ],
               if (onMore != null) ...[
                 const SizedBox(width: 10),
                 InkIconButton(icon: LucideIcons.moreHorizontal, tooltip: 'Mais opções', onPressed: onMore),
@@ -76,17 +85,41 @@ class GroupHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
-            group.nome,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.screenTitleLarge.on(colors.textOnInk),
+          Row(
+            children: [
+              // Foto da panela (autor, 31/10); sem foto, o ícone da panela.
+              GestureDetector(
+                onTap: onEdit,
+                child: GroupAvatar(
+                  fotoUrl: group.fotoUrl,
+                  size: 54,
+                  radius: 17,
+                  backgroundColor: colors.inkAlt,
+                  iconColor: kIconOnInk,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      group.nome,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.screenTitleLarge.on(colors.textOnInk),
+                    ),
+                    const SizedBox(height: 4),
+                    // Contador de pessoas (A3 do piloto): os convites
+                    // pendentes aparecem aqui também, pra quem acabou de criar
+                    // a panela não achar que os convidados se perderam.
+                    Text(viewModel.peopleCountLabel, style: AppTypography.listRowSub.on(colors.mutedOnInk)),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          // Contador de pessoas (A3 do piloto): os convites pendentes
-          // aparecem aqui também, pra quem acabou de criar a panela não achar
-          // que os convidados se perderam.
-          Text(viewModel.peopleCountLabel, style: AppTypography.listRowSub.on(colors.mutedOnInk)),
           const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,

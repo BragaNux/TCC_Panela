@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Panela.Api.DTOs.Groups;
+using Panela.Api.Models.Groups;
 using Panela.Api.Services.Groups;
 using Panela.Api.Services.Reports;
 
@@ -13,6 +14,49 @@ public class GroupsController : ControllerBase
     private readonly GroupService _groups;
     public GroupsController(GroupService groups){ _groups = groups; }
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
+
+    private static GrupoDto Dto(Group g) => new(
+        g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm,
+        g.FotoEm == null ? null : $"/avatars/groups/{g.Id}.jpg?v={g.FotoEm.Value.Ticks}");
+
+    private static string PastaFotos()
+    {
+        var pasta = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "avatars", "groups");
+        Directory.CreateDirectory(pasta);
+        return pasta;
+    }
+
+    /// <summary>Foto da panela (multipart, campo file). Qualquer membro ativo troca.</summary>
+    [HttpPost("{id}/photo")]
+    [RequestSizeLimit(10_000_000)]
+    public async Task<ActionResult<GrupoDto>> EnviarFoto([FromRoute] Guid id, [FromForm] IFormFile file)
+    {
+        if (!await _groups.EhMembroAtivoAsync(id, UserId)) return NaoMembro();
+        if (file == null || file.Length == 0) return BadRequest(new { message = "Arquivo inválido" });
+        if (file.Length > 8_000_000) return BadRequest(new { message = "A foto passa de 8 MB" });
+
+        // Só imagem de verdade (JPEG ou PNG), pelo começo do arquivo.
+        var cabeca = new byte[8];
+        await using (var s = file.OpenReadStream()) { _ = await s.ReadAsync(cabeca); }
+        var jpeg = cabeca[0] == 0xFF && cabeca[1] == 0xD8;
+        var png = cabeca[0] == 0x89 && cabeca[1] == 0x50 && cabeca[2] == 0x4E && cabeca[3] == 0x47;
+        if (!jpeg && !png) return BadRequest(new { message = "Envie uma foto JPG ou PNG" });
+
+        await using (var destino = new FileStream(Path.Combine(PastaFotos(), $"{id}.jpg"), FileMode.Create))
+            await file.CopyToAsync(destino);
+        var g = await _groups.DefinirFotoAsync(id, true);
+        return g == null ? NotFound() : Ok(Dto(g));
+    }
+
+    [HttpDelete("{id}/photo")]
+    public async Task<ActionResult<GrupoDto>> RemoverFoto([FromRoute] Guid id)
+    {
+        if (!await _groups.EhMembroAtivoAsync(id, UserId)) return NaoMembro();
+        var caminho = Path.Combine(PastaFotos(), $"{id}.jpg");
+        if (System.IO.File.Exists(caminho)) System.IO.File.Delete(caminho);
+        var g = await _groups.DefinirFotoAsync(id, false);
+        return g == null ? NotFound() : Ok(Dto(g));
+    }
 
     [HttpPost]
     public async Task<ActionResult<GrupoDto>> Criar([FromBody] CriarGrupoDto dto)
@@ -30,7 +74,7 @@ public class GroupsController : ControllerBase
                         await _groups.ConvidarMembroAsync(g.Id, uid, UserId);
                 }
             }
-            return Ok(new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm));
+            return Ok(Dto(g));
         }
         catch (Exception ex)
         {
@@ -42,7 +86,7 @@ public class GroupsController : ControllerBase
     public async Task<ActionResult> Listar()
     {
         var lista = await _groups.ListarAsync(UserId);
-        return Ok(lista.Select(g => new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm)));
+        return Ok(lista.Select(g => Dto(g)));
     }
 
     // Permissões (testes PB-01 a PB-04 de avaliacao/testes-funcionais): antes
@@ -57,7 +101,7 @@ public class GroupsController : ControllerBase
         if (!await _groups.EhMembroOuConvidadoAsync(id, UserId)) return NaoMembro();
         var g = await _groups.ObterAsync(id);
         if (g == null) return NotFound();
-        return Ok(new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm));
+        return Ok(Dto(g));
     }
 
     [HttpPut("{id}")]
@@ -68,7 +112,7 @@ public class GroupsController : ControllerBase
         var descricao = string.IsNullOrWhiteSpace(dto.Descricao) ? string.Empty : dto.Descricao;
         var g = await _groups.AtualizarAsync(id, dto.Nome, descricao);
         if (g == null) return NotFound();
-        return Ok(new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm));
+        return Ok(Dto(g));
     }
 
     [HttpDelete("{id}")]
@@ -153,7 +197,7 @@ public class GroupsController : ControllerBase
             return BadRequest(new { message = "Lance ao menos uma despesa antes de encerrar a panela." });
         var g = await _groups.FinalizarAsync(id);
         if (g == null) return NotFound();
-        return Ok(new GrupoDto(g.Id, g.Nome, g.Descricao ?? string.Empty, g.CreatorId, g.Finalizado, g.FinalizadoEm, g.CriadoEm));
+        return Ok(Dto(g));
     }
 
     [HttpGet("{id}/pdf")]

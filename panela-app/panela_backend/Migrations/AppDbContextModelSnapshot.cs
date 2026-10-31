@@ -289,6 +289,9 @@ namespace Panela.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("FinalizadoEm");
 
+                    b.Property<DateTime?>("FotoEm")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(200)

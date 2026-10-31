@@ -18,8 +18,8 @@ class GroupDetailViewModel extends ChangeNotifier {
     required this.currentUserId,
     GroupRepository? repository,
     PlanRepository? planRepository,
-  })  : _repository = repository ?? GroupRepository(),
-        _planRepository = planRepository ?? PlanRepository() {
+  }) : _repository = repository ?? GroupRepository(),
+       _planRepository = planRepository ?? PlanRepository() {
     load();
   }
 
@@ -148,6 +148,28 @@ class GroupDetailViewModel extends ChangeNotifier {
   /// Com dado na tela (volta da Nova despesa/Planejamento) recarrega sem
   /// piscar o spinner.
   Future<void> refresh() => load(silent: status == LoadStatus.loaded);
+
+  // ---- Editar panela (autor, 31/10) -----------------------------------------
+
+  /// Nome e descrição. Devolve `null` ou a mensagem de erro.
+  Future<String?> updateInfo({required String nome, required String descricao}) =>
+      _updateGroup(() => _repository.updateGroup(groupId, nome: nome, descricao: descricao));
+
+  Future<String?> uploadPhoto(Uint8List bytes) => _updateGroup(() => _repository.uploadGroupPhoto(groupId, bytes));
+
+  Future<String?> removePhoto() => _updateGroup(() => _repository.removeGroupPhoto(groupId));
+
+  Future<String?> _updateGroup(Future<Group> Function() call) async {
+    try {
+      group = await call();
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Não foi possível salvar. Tente de novo.';
+    }
+  }
 
   /// Quem já está (ativo ou convidado): fica fora da lista de convite.
   Set<String> get memberAndInvitedIds => {...members.map((m) => m.userId), ...pendingMembers.map((m) => m.userId)};
@@ -307,8 +329,7 @@ class GroupDetailViewModel extends ChangeNotifier {
   bool get hasRealExpenses => expenses.any((e) => !e.descricao.trimLeft().startsWith('Acerto Pix'));
 
   /// Gasto de verdade (sem acertos Pix), como no relatório em PDF.
-  double get gastoTotal =>
-      sumExpenses(expenses.where((e) => !e.descricao.trimLeft().startsWith('Acerto Pix')));
+  double get gastoTotal => sumExpenses(expenses.where((e) => !e.descricao.trimLeft().startsWith('Acerto Pix')));
 
   bool finalizing = false;
 
