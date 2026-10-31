@@ -67,9 +67,11 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
   late DateParts _date = DateParts.of(_vm.info?.dataPrevista?.toLocal());
   late TimeParts _time = TimeParts.of(_vm.info?.dataPrevista?.toLocal());
   late DateParts _endDate = DateParts.of(_vm.info?.dataFim?.toLocal());
+  late TimeParts _endTime = TimeParts.of(_vm.info?.dataFim?.toLocal());
   String? _dateError;
   String? _endDateError;
   String? _timeError;
+  String? _endTimeError;
 
   @override
   void dispose() {
@@ -97,26 +99,49 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
       dateError = 'Data inválida. Confira dia, mês e ano.';
     }
     if (time == null) timeError = 'Hora inválida.';
-    // Término é opcional (viagem de vários dias); não pode vir antes do início.
-    final end = _endDate.date;
+
+    // Término é opcional. Vários dias: a data do fim. Um dia só (ex.: das 19h
+    // às 23h): só a hora do fim, ou a mesma data com a hora.
+    final endDay = _endDate.isEmpty ? day : _endDate.date;
+    final endTime = _endTime.isEmpty ? null : _endTime.time;
     String? endError;
-    if (!_endDate.isEmpty && end == null) {
-      endError = 'Data inválida. Confira dia, mês e ano.';
-    } else if (end != null && day != null && end.isBefore(DateTime(day.year, day.month, day.day))) {
-      endError = 'O término não pode ser antes do início.';
+    String? endTimeError;
+    DateTime? dataFim;
+    if (!_endDate.isEmpty && endDay == null) {
+      endError = 'Data inválida.';
+    } else if (!_endTime.isEmpty && endTime == null) {
+      endTimeError = 'Hora inválida.';
+    } else if (day != null && time != null && endDay != null && (!_endDate.isEmpty || endTime != null)) {
+      final start = DateTime(day.year, day.month, day.day, time.hour, time.minute);
+      final startDay = DateTime(day.year, day.month, day.day);
+      final endOnly = DateTime(endDay.year, endDay.month, endDay.day);
+      if (endOnly.isBefore(startDay)) {
+        endError = 'Termina antes de começar.';
+      } else if (endTime != null) {
+        final end = DateTime(endDay.year, endDay.month, endDay.day, endTime.hour, endTime.minute);
+        if (!end.isAfter(start)) {
+          endTimeError = 'Tem que ser depois do início.';
+        } else {
+          dataFim = end;
+        }
+      } else if (endOnly.isAfter(startDay)) {
+        dataFim = endOnly;
+      }
+      // Mesma data e sem hora do fim: é um dia só, nada a gravar.
     }
     setState(() {
       _dateError = dateError;
       _timeError = timeError;
       _endDateError = endError;
+      _endTimeError = endTimeError;
     });
-    if (dateError != null || timeError != null || endError != null) return;
+    if (dateError != null || timeError != null || endError != null || endTimeError != null) return;
 
     final local = _local.text.trim();
     await _vm.saveGroupDescription(_descricao.text);
     await _vm.savePlan(
       dataPrevista: DateTime(day!.year, day.month, day.day, time!.hour, time.minute),
-      dataFim: end == null ? null : DateTime(end.year, end.month, end.day),
+      dataFim: dataFim,
       local: local.isEmpty ? null : local,
       orcamentoTotal: isMoneyInputEmpty(_budget.text) ? null : parseMoneyInput(_budget.text),
     );
@@ -232,40 +257,75 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
               textCapitalization: TextCapitalization.sentences,
             ),
             const SizedBox(height: 14),
-            DatePartsField(
-              label: 'Data do evento',
-              value: _date,
-              errorText: _dateError,
-              onChanged: (v) => setState(() {
-                _date = v;
-                _dateError = null;
-              }),
+            // Início e término lado a lado: datas numa linha, horas na outra
+            // (autor, 31/10: a hora no meio das duas datas ficava estranha).
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: DatePartsField(
+                    label: 'Começa',
+                    compact: true,
+                    value: _date,
+                    errorText: _dateError,
+                    onChanged: (v) => setState(() {
+                      _date = v;
+                      _dateError = null;
+                    }),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: DatePartsField(
+                    label: 'Termina (opcional)',
+                    compact: true,
+                    value: _endDate,
+                    errorText: _endDateError,
+                    onChanged: (v) => setState(() {
+                      _endDate = v;
+                      _endDateError = null;
+                    }),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
-            TimePartsField(
-              label: 'Hora (opcional)',
-              value: _time,
-              errorText: _timeError,
-              onChanged: (v) => setState(() {
-                _time = v;
-                _timeError = null;
-              }),
-            ),
-            const SizedBox(height: 14),
-            DatePartsField(
-              label: 'Data de término (opcional)',
-              value: _endDate,
-              errorText: _endDateError,
-              onChanged: (v) => setState(() {
-                _endDate = v;
-                _endDateError = null;
-              }),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TimePartsField(
+                    label: 'Hora de início',
+                    compact: true,
+                    value: _time,
+                    errorText: _timeError,
+                    onChanged: (v) => setState(() {
+                      _time = v;
+                      _timeError = null;
+                    }),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TimePartsField(
+                    label: 'Hora do fim',
+                    compact: true,
+                    value: _endTime,
+                    errorText: _endTimeError,
+                    onChanged: (v) => setState(() {
+                      _endTime = v;
+                      _endTimeError = null;
+                    }),
+                  ),
+                ),
+              ],
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 6, left: 4),
+              padding: const EdgeInsets.only(top: 8, left: 4),
               child: Text(
-                'Para viagens de vários dias. A IA usa isso pra calcular diárias.',
-                style: AppTypography.listRowSub.on(context.colors.textMuted),
+                'Horas são opcionais. Um dia só? Deixe "Termina" vazio e use a hora do fim. '
+                'Vários dias? A IA calcula as diárias pelo término.',
+                style: AppTypography.listRowSub.copyWith(height: 1.45).on(context.colors.textMuted),
               ),
             ),
             const SizedBox(height: 14),

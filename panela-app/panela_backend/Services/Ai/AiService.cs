@@ -72,6 +72,17 @@ public class AiService
         return AiGuard.Recusou(resposta) ? semIa : resposta;
     }
 
+    /// <summary>", das 19:00 às 23:00" (horários já no fuso de Brasília); vazio sem hora.</summary>
+    private static string Horario(DateTime inicio, DateTime? fim)
+    {
+        var temInicio = inicio.TimeOfDay != TimeSpan.Zero;
+        var temFim = fim is DateTime f && f.TimeOfDay != TimeSpan.Zero;
+        if (temInicio && temFim) return $", das {inicio:HH:mm} às {fim!.Value:HH:mm}";
+        if (temInicio) return $", às {inicio:HH:mm}";
+        if (temFim) return $", até {fim!.Value:HH:mm}";
+        return "";
+    }
+
     /// <summary>Resumo dos saldos sem IA (fallback e quando a IA recusa).</summary>
     private static string ResumoSemIa(List<SaldoInfoDto> positivos, List<SaldoInfoDto> negativos)
     {
@@ -210,7 +221,7 @@ public class AiService
             var dias = Math.Max(1, (fim.Date - inicio.Date).Days + 1);
             sb.AppendLine(dias > 1
                 ? $"Período: {inicio:dd/MM/yyyy} a {fim:dd/MM/yyyy}, {dias} dias e {dias - 1} noites. Hospedagem cobre todas as noites e comida/bebida cobrem todos os dias."
-                : $"Data: {inicio:dd/MM/yyyy}, um dia só (sem hospedagem, a não ser que a descrição peça).");
+                : $"Data: {inicio:dd/MM/yyyy}{Horario(inicio, plano.DataFim?.AddHours(-3))}, um dia só (sem hospedagem, a não ser que a descrição peça).");
         }
         if (!string.IsNullOrWhiteSpace(plano?.Local))
             sb.AppendLine($"Local: {plano!.Local}. Use preços típicos desse lugar, sempre em reais; se for longe, inclua o transporte até lá.");

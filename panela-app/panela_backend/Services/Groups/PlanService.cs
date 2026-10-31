@@ -87,8 +87,13 @@ public class PlanService
             throw new InvalidOperationException("Orçamento total não pode ser negativo");
         if (dto.DataFim.HasValue && !dto.DataPrevista.HasValue)
             throw new InvalidOperationException("Informe a data de início junto com a de término");
-        if (dto.DataFim.HasValue && dto.DataPrevista.HasValue && NormalizarUtc(dto.DataFim)!.Value.Date < NormalizarUtc(dto.DataPrevista)!.Value.Date)
+        // No horário de Brasília (UTC-3, sem horário de verão): o fim pode ser no
+        // mesmo dia (ex.: das 19h às 23h), só não antes do início.
+        if (dto.DataFim.HasValue && dto.DataPrevista.HasValue && NormalizarUtc(dto.DataFim)!.Value.AddHours(-3).Date < NormalizarUtc(dto.DataPrevista)!.Value.AddHours(-3).Date)
             throw new InvalidOperationException("A data de término não pode ser antes do início");
+        if (dto.DataFim.HasValue && dto.DataPrevista.HasValue && NormalizarUtc(dto.DataFim)!.Value.AddHours(-3).TimeOfDay != TimeSpan.Zero
+            && NormalizarUtc(dto.DataFim)!.Value <= NormalizarUtc(dto.DataPrevista)!.Value)
+            throw new InvalidOperationException("O fim tem que ser depois do início");
 
         var plano = await _db.PlanosEvento.FirstOrDefaultAsync(p => p.GroupId == groupId);
         if (plano == null)

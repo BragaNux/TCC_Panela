@@ -379,7 +379,7 @@ class PlanViewModel extends ChangeNotifier {
       final dias = planEventDays(p!.dataPrevista!, p.dataFim);
       linhas.add(dias > 1
           ? 'Data do evento: ${_dateLabel(p.dataPrevista!)} a ${_dateLabel(p.dataFim!)} ($dias dias).'
-          : 'Data do evento: ${_dateLabel(p.dataPrevista!)} (um dia só).');
+          : 'Data do evento: ${_dateLabel(p.dataPrevista!)}${_hoursLabel(p.dataPrevista!, p.dataFim)} (um dia só).');
     }
     if ((p?.local ?? '').trim().isNotEmpty) linhas.add('Local: ${p!.local!.trim()}.');
     if (p?.orcamentoTotal != null) {
@@ -390,6 +390,19 @@ class PlanViewModel extends ChangeNotifier {
       linhas.add('Já reservado: ${ja.join('; ')}. Sugira só o que falta.');
     }
     return linhas.isEmpty ? null : linhas.join('\n');
+  }
+
+  /// ", das 19:00 às 23:00" quando há hora; vazio sem hora.
+  static String _hoursLabel(DateTime start, DateTime? end) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final s = start.toLocal();
+    final e = end?.toLocal();
+    final hasStart = s.hour != 0 || s.minute != 0;
+    final hasEnd = e != null && (e.hour != 0 || e.minute != 0);
+    if (hasStart && hasEnd) return ', das ${two(s.hour)}:${two(s.minute)} às ${two(e.hour)}:${two(e.minute)}';
+    if (hasStart) return ', às ${two(s.hour)}:${two(s.minute)}';
+    if (hasEnd) return ', até ${two(e.hour)}:${two(e.minute)}';
+    return '';
   }
 
   static String _dateLabel(DateTime date) {

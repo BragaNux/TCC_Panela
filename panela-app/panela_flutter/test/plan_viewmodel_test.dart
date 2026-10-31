@@ -505,6 +505,15 @@ void main() {
       expect(repo.lastPlanDataFim, DateTime(2026, 11, 16));
     });
 
+    test('um dia só com hora do fim vai pra IA como horário', () async {
+      final repo = _FakePlanRepository(initial: saved());
+      final vm = await _buildViewModel(planRepository: repo);
+
+      vm.startEditing();
+      await vm.savePlan(dataPrevista: DateTime(2026, 11, 7, 19), dataFim: DateTime(2026, 11, 7, 23));
+      expect(vm.suggestionContext(), contains('07/11/2026, das 19:00 às 23:00 (um dia só)'));
+    });
+
     test('sem mudança, Salvar não escreve nada', () async {
       final repo = _FakePlanRepository(initial: saved());
       final vm = await _buildViewModel(planRepository: repo);

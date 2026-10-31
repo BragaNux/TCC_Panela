@@ -16,5 +16,11 @@ void main() {
           '30 de dezembro de 2026 a 2 de janeiro de 2027');
       expect(planEventDays(DateTime(2026, 10, 30, 20), DateTime(2026, 11, 2)), 4);
     });
+
+    test('mesmo dia com hora do fim (Noite do Vinho)', () {
+      expect(formatPlanPeriod(DateTime(2026, 11, 7, 19), DateTime(2026, 11, 7, 23)), '7 de novembro de 2026, 19:00 às 23:00');
+      expect(formatPlanPeriod(DateTime(2026, 11, 7), DateTime(2026, 11, 7, 23)), '7 de novembro de 2026, até 23:00');
+      expect(planEventDays(DateTime(2026, 11, 7, 19), DateTime(2026, 11, 7, 23)), 1);
+    });
   });
 }

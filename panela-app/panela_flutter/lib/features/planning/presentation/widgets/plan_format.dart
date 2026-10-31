@@ -42,7 +42,16 @@ int planEventDays(DateTime start, DateTime? end) {
 /// "10 a 12 de outubro de 2026" (ou "30 de outubro a 2 de novembro de 2026");
 /// sem término, ou no mesmo dia, cai no [formatPlanDate] com a hora.
 String formatPlanPeriod(DateTime start, DateTime? end) {
-  if (planEventDays(start, end) <= 1) return formatPlanDate(start);
+  if (planEventDays(start, end) <= 1) {
+    final e = end?.toLocal();
+    if (e != null && (e.hour != 0 || e.minute != 0)) {
+      final s = start.toLocal();
+      final base = '${s.day} de ${_months[s.month - 1]} de ${s.year}';
+      final from = s.hour == 0 && s.minute == 0 ? '' : ', ${_two(s.hour)}:${_two(s.minute)}';
+      return from.isEmpty ? '$base, até ${_two(e.hour)}:${_two(e.minute)}' : '$base$from às ${_two(e.hour)}:${_two(e.minute)}';
+    }
+    return formatPlanDate(start);
+  }
   final s = start.toLocal();
   final e = end!.toLocal();
   final fim = '${e.day} de ${_months[e.month - 1]} de ${e.year}';

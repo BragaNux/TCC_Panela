@@ -74,10 +74,14 @@ class DatePartsField extends StatelessWidget {
     this.errorText,
     this.firstDate,
     this.lastDate,
+    this.compact = false,
   });
 
   final String label;
   final DateParts value;
+
+  /// Versão estreita, pra dois campos lado a lado (início e término).
+  final bool compact;
   final ValueChanged<DateParts> onChanged;
   final String? errorText;
   final DateTime? firstDate;
@@ -88,6 +92,7 @@ class DatePartsField extends StatelessWidget {
     return _PartsField(
       label: label,
       errorText: errorText,
+      compact: compact,
       specs: const [
         _PartSpec(hint: 'dd', length: 2, padAbove: 3),
         _PartSpec(hint: 'mm', length: 2, padAbove: 1),
@@ -117,9 +122,17 @@ class DatePartsField extends StatelessWidget {
 /// Campo de hora `hh : mm`, mesmo comportamento do [DatePartsField], com o
 /// relógio do Material no ícone.
 class TimePartsField extends StatelessWidget {
-  const TimePartsField({super.key, required this.label, required this.value, required this.onChanged, this.errorText});
+  const TimePartsField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.errorText,
+    this.compact = false,
+  });
 
   final String label;
+  final bool compact;
   final TimeParts value;
   final ValueChanged<TimeParts> onChanged;
   final String? errorText;
@@ -129,6 +142,7 @@ class TimePartsField extends StatelessWidget {
     return _PartsField(
       label: label,
       errorText: errorText,
+      compact: compact,
       specs: const [
         _PartSpec(hint: 'hh', length: 2, padAbove: 2),
         _PartSpec(hint: 'mm', length: 2, padAbove: 5),
@@ -172,7 +186,10 @@ class _PartsField extends StatefulWidget {
     required this.pickTooltip,
     required this.onPick,
     this.errorText,
+    this.compact = false,
   });
+
+  final bool compact;
 
   final String label;
   final List<_PartSpec> specs;
@@ -291,19 +308,21 @@ class _PartsFieldState extends State<_PartsField> {
             ? colors.receber
             : colors.lineStrong;
     final ringColor = hasError ? colors.pagar : colors.receber;
-    final textStyle = AppTypography.input.on(colors.text);
+    final compact = widget.compact;
+    final textStyle = AppTypography.input.copyWith(fontSize: compact ? 14 : null).on(colors.text);
+    final hintStyle = AppTypography.input.copyWith(fontSize: compact ? 14 : null).on(colors.textMuted);
 
     final children = <Widget>[];
     for (var i = 0; i < widget.specs.length; i++) {
       final spec = widget.specs[i];
       if (i > 0) {
         children.add(Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: Text(widget.separator, style: AppTypography.input.on(colors.textMuted)),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 1 : 3),
+          child: Text(widget.separator, style: hintStyle),
         ));
       }
       children.add(SizedBox(
-        width: spec.length * 11.0 + 8,
+        width: compact ? spec.length * 11.0 + 7 : spec.length * 11.0 + 8,
         child: Focus(
           onKeyEvent: (_, e) => _onKey(i, e),
           child: TextField(
@@ -324,7 +343,7 @@ class _PartsFieldState extends State<_PartsField> {
               border: InputBorder.none,
               isCollapsed: true,
               hintText: spec.hint,
-              hintStyle: AppTypography.input.on(colors.textMuted),
+              hintStyle: hintStyle,
             ),
           ),
         ),
@@ -351,18 +370,29 @@ class _PartsFieldState extends State<_PartsField> {
                 BoxShadow(color: ringColor.withValues(alpha: _focused ? 0.1 : 0), blurRadius: 0, spreadRadius: _focused ? 3 : 0),
               ],
             ),
-            child: Row(
-              children: [
-                const SizedBox(width: 10),
-                ...children,
-                const Spacer(),
-                IconButton(
-                  tooltip: widget.pickTooltip,
-                  onPressed: _pick,
-                  icon: Icon(widget.pickIcon, size: 18, color: colors.textMuted),
-                ),
-                const SizedBox(width: 2),
-              ],
+            // Estreito demais (celular pequeno, campos lado a lado): o ícone
+            // do calendário sai e dá pra digitar do mesmo jeito.
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final showPick = !compact || box.maxWidth >= 150;
+                return Row(
+                  children: [
+                    SizedBox(width: compact ? 8 : 10),
+                    ...children,
+                    const Spacer(),
+                    if (showPick)
+                      IconButton(
+                        tooltip: widget.pickTooltip,
+                        onPressed: _pick,
+                        visualDensity: compact ? VisualDensity.compact : null,
+                        constraints: compact ? const BoxConstraints(minWidth: 34, minHeight: 40) : null,
+                        padding: compact ? EdgeInsets.zero : null,
+                        icon: Icon(widget.pickIcon, size: compact ? 16 : 18, color: colors.textMuted),
+                      ),
+                    SizedBox(width: compact ? 0 : 2),
+                  ],
+                );
+              },
             ),
           ),
         ),
