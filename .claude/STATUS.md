@@ -8,10 +8,11 @@ API local; telas novas vistas no emulador. Detalhes em
 `panela_flutter/PROGRESS.md` (última seção).
 
 ## Precisa do autor
-1. **OK para subir no servidor** (VM da AMF). Há 2 migrations novas,
-   `AddPlanoDataFim` e `AddGroupFoto`, que rodam sozinhas no start da API.
-   Depois do deploy, gerar o APK novo em `Desktop/panela-apk/panela.apk`.
-2. **OK para o push** dos 14 commits.
+1. (feito 31/10) Servidor atualizado: backup em `~/backups/` na VM, migrations
+   `AddPlanoDataFim` e `AddGroupFoto` aplicadas, testes funcionais 20/20 contra
+   a VM. APK novo em `Desktop/panela-apk/panela.apk` (login e busca de pessoa
+   conferidos no emulador contra o servidor).
+2. **Push**: o autor libera depois de testar o APK no celular.
 3. Conferir a correção de segurança no aceite de amizade: só o
    destinatário aceita ou recusa, e o remetente recebe push.
    Vale citar no TCC?
@@ -23,14 +24,13 @@ Nenhum. API local no banco `panela_teste`
 `panela-app/.env` e `panela-app/secrets/` (fora do git).
 
 ## Servidor (VM da AMF)
-`https://api.panela.host:9443`, com tudo até 29/10 (sem os pedidos de
-31/10). Deploy: `git archive` de `panela_backend` por SSH e depois
+`https://api.panela.host:9443`, com tudo até a revisão de 31/10. Deploy: `git archive` de `panela_backend` por SSH e depois
 `docker compose up -d --build api` (guia em `panela-app/deploy/vm/README.md`).
 Contas do teste de usabilidade: `p1..p6@panela.test` / `teste123`.
 Certificado vence em 27/01/2027. Trocar a senha da VM (passou pelo chat).
 
 ## Próximo passo sugerido
-1. Deploy e APK novo (com o OK), testar no celular.
+1. Autor testa o APK novo no celular; depois, push.
 2. Teste de usabilidade com os colegas (kit em `avaliacao/teste-usabilidade/`).
 3. TCC em azul: planejamento em etapas, data de término, guardas da IA,
    busca de pessoas e foto da panela; depois Resultados do teste e
