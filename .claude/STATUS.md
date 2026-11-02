@@ -1,73 +1,97 @@
-# Status: 2026-10-31 (noite: servidor atualizado, push feito, 1a sessão do teste)
+# Status: 2026-11-02 (manhã: teste com n = 5, TCC escrito, pente fino de segurança)
 
 ## Onde parei
-- Todos os pedidos do autor de 31/10 estão feitos, no servidor da AMF e com push
-  (até `197cc4c`). App 279 testes, backend 72, funcionais 20/20 contra a VM.
-  APK final em `Desktop/panela-apk/panela.apk`.
-- Últimos ajustes de 31/10:
-  - datas de início e término lado a lado; término no mesmo dia com hora
-    (ex.: 19h às 23h);
-  - avisos no topo da tela;
-  - toque em qualquer parte do campo reabre a edição;
-  - foto do "Você" na Nova panela.
-- **Teste de usabilidade: 1a sessão feita (P1, 31/10).**
-  - 8/8 tarefas sem ajuda, SUS 85,0.
-  - Registro em `avaliacao/teste-usabilidade/registro-sessoes.csv` (anônimo,
-    sem nome) e apuração em `resultados.md`.
-  - O autor usa "N" na folha para "não precisou de ajuda": conferir o código
-    a cada sessão (no kit, N = não concluiu).
-- TCC: agente `tcc-latex` incluindo em azul as mudanças de 31/10 e os
-  resultados parciais (n = 1).
+- **Sem push desde 31/10.** O autor quer revisar as mudanças antes. Tudo está
+  em commits locais no `main` e no branch `seguranca-pente-fino`.
+- **Servidor e APK sem mudança desde 31/10.** Não publicar nada até os testes
+  de usabilidade acabarem (prazo de respostas: cerca de 05/11), para todos os
+  participantes testarem a mesma versão.
+- **Teste de usabilidade (n = 5):** P1, P3, P4, P9 e P10 lançados em
+  `avaliacao/teste-usabilidade/registro-sessoes.csv`.
+  - SUS: média 78,5 (B+), mediana 87,5. O P9 deu 40 com um padrão de escala
+    invertida; o valor fica como respondido.
+  - Tarefas: 7 de 8 no critério. A T5 ficou em 60% (P9 e P10 erraram o
+    "quanto você deve").
+  - Faltam P2, P5, P6, P7 e P8; P11 a P15 são contas livres. O
+    `apurar.mjs` agora recusa linha com colunas a mais ou a menos.
+- **TCC:** resultados com n = 5, Considerações Finais escritas e Tabela 5
+  atualizada, tudo em azul. São 42 páginas.
+  - Os números do SUS estão nas macros `\sus...`. Se mais gente responder,
+    rodar o `apurar.mjs` e atualizar as macros, as Tabelas 7 e 8 e os
+    parágrafos indicados na página auxiliar.
+  - **Não escrever "A" nem "acima de 80" sem a apuração mostrar isso.** O
+    autor pediu, e foi recusado.
 
-## Teste remoto (a partir da P2), em andamento desde 31/10
-- Forms criado pelo `avaliacao/teste-usabilidade/remoto/criar-forms.gs` (link de
-  resposta em `MENSAGEM.md`). Convites enviados por WhatsApp para P2 a P9.
-- Planilha de controle no Drive do autor: "Panela - teste de usabilidade (logins)"
-  (nomes ficam só lá; no repo e no TCC só códigos).
-- Contas p1 a p15 no servidor (p1 já usada); o Forms lista P2 a P15
-  (autor acrescentou em 02/11). P10 = [nome omitido]; P11 a P15 livres.
-- P10 (02/11, madrugada) lançado: em chamada com o autor, sem ajuda. T2 com
-  nome curto de propósito (não conta). T3 = N: preencheu e saiu sem salvar
-  (nada no banco). T5 = N: respondeu 150 (o que a Bruna recebe).
-- Com P10, n = 5: SUS médio 78,5 (mediana 87,5); 7 de 8 tarefas no
-  critério, T5 em 60% (P9 e P10 erraram). Depois dos testes, olhar a tela
-  de saldo (a pessoa não acha o quanto ela deve) e o rascunho do
-  planejamento (se perde ao sair).
-- O conferir.mjs roda pelo Claude com a VPN ligada.
-- Melhoria já no código (commit `09935fa`), **sem deploy e sem APK** até os
-  testes acabarem: rascunho do planejamento guardado no aparelho e aviso
-  "Planejamento não salvo" (achado da P10). E a da T5: cabeçalho da panela
-  com o saldo final ("VOCÊ DEVE") no lugar de "SUA PARTE" e cartão "Seu
-  acerto" no topo do Resumo. Prints do TCC com "SUA PARTE" ficam
-  desatualizados quando publicar.
+## Melhorias no app (no `main`, sem deploy nem APK)
+- Rascunho do planejamento guardado no aparelho, com o aviso "Sair sem
+  salvar?" e o card "Planejamento não salvo" (`09935fa`). Corrige o bug do X
+  na 1a etapa, que perdia o que estava só digitado.
+- Cabeçalho da panela com "VOCÊ DEVE R$ X" no lugar de "SUA PARTE", e cartão
+  "Seu acerto" com o atalho para o Pix (`7f9e3b5`).
+- Aviso "Essa data já passou" no planejamento (`1262ced`). O TCC ainda diz
+  que isso é trabalho futuro: ajustar o texto se for publicado antes da
+  entrega.
+- Prints dessas telas no emulador em `Desktop/panela-telas-novas/`.
+- App com 287 testes passando.
+
+## Pente fino de segurança (branch `seguranca-pente-fino`, não juntado)
+- Relatório em `avaliacao/seguranca/RELATORIO.md` (só no branch, porque
+  descreve falhas abertas no servidor).
+  - **Alta gravidade:**
+    - código de redefinição de senha sem limite de tentativas;
+    - login sem limite de tentativas;
+    - pacotes NuGet vulneráveis.
+  - **Média gravidade:**
+    - Pix exposto por `users/search`;
+    - IA sem limite e com `?model=`;
+    - `smtp-test`;
+    - porta 8080 aberta na VM.
+  - Corrigidos todos, menos o token que continua valendo depois de trocar a
+    senha (precisa mudar o app junto).
+- Mexe em endpoint de autenticação: **precisa do OK do autor** para ir ao
+  `main` e ao servidor. Ao publicar, copiar também o
+  `deploy/vm/docker-compose.yml`, que deixa a porta 8080 só local.
+- Backend com 74 testes passando e funcionais 20/20 no local. A IA resistiu
+  a 8 de 8 injeções de prompt.
+
+## Teste de carga da VM (02/11, só leitura, conta p15)
+- 83.951 requisições, de 5 a 200 usuários simultâneos, **zero erros**. A
+  vazão estabiliza perto de 1.000 req/s, com p95 de 400 ms em 200 usuários.
+  Detalhes em `avaliacao/teste-carga/RESULTADO.md`; script em
+  `panela-app/scripts/teste-carga.mjs`.
 
 ## Precisa do autor
-1. Próximas sessões do teste (P2 em diante): passar os dados como na P1 e
-   rodar `node avaliacao/teste-usabilidade/apurar.mjs`.
-2. Ler o azul do TCC.
-3. Pendências antigas: "Acesso em" da LGPD.
+1. Revisar as mudanças, dar o OK para o push e decidir sobre o branch de
+   segurança.
+2. Depois de 05/11: OK para o deploy (VPN ligada). Eu publico o branch de
+   segurança e as melhorias, gero o APK e refaço os prints.
+3. Ler o azul do TCC. Pontos abertos:
+   - MCP e voz sem referência na bibliografia;
+   - o tom de "parcialmente atendido" no Objetivo II.
+4. Pendência antiga: o "Acesso em" da referência da LGPD.
 
 ## Bloqueios
-Nenhum. Depois de reiniciar o PC: abrir o Docker Desktop e
-`DATABASE_URL=postgresql://postgres:postgres@postgres:5432/panela_teste docker compose -f docker-compose.dev.yml up -d`
-em `panela-app/`. Servidor só pela VPN da AMF.
+Nenhum. Depois de reiniciar o PC:
+- abrir o Docker Desktop e rodar, em `panela-app/`:
+  `DATABASE_URL=postgresql://postgres:postgres@postgres:5432/panela_teste docker compose -f docker-compose.dev.yml up -d`;
+- o servidor só é acessível pela VPN da AMF;
+- **emulador:** o Steam ocupa `127.0.0.1:8080`, então o `10.0.2.2` cai nele.
+  Gerar o APK de dev com `--dart-define=PANELA_API_URL=http://<IP do PC>:8080`.
 
 ## Servidor (VM da AMF)
 - Endereço: `https://api.panela.host:9443`, com tudo até 31/10.
-- Backups do banco em `~/backups/` na VM (um antes de cada deploy de 31/10).
+- Backups do banco em `~/backups/` na VM.
 - Deploy: guia em `panela-app/deploy/vm/README.md`.
-- Contas do teste: `p1..p15@panela.test` / `teste123` (p10 a p15 criadas em 02/11).
-- Certificado vence em 27/01/2027. Trocar a senha da VM (passou pelo chat).
+- Contas do teste: `p1..p15@panela.test` / `teste123`.
+- Certificado vence em 27/01/2027. Trocar a senha da VM, que passou pelo chat.
 
-## Próximo passo sugerido
-1. Teste de usabilidade com os outros participantes.
-2. TCC: Resultados finais do teste e Considerações Finais.
-3. Prazos: **entrega 13/11**; apresentações na semana de 20/11 (sorteio);
-   domínio vence 30/11.
-4. Antes da entrega:
-   - rotacionar as chaves (Anthropic, Firebase, JWT_SECRET);
-   - trocar `\revisaotrue` por `\revisaofalse`;
-   - remover a página auxiliar do `main.tex`.
+## Prazos e antes da entrega
+- **Entrega 13/11**; apresentações na semana de 20/11 (sorteio); o domínio
+  vence em 30/11.
+- Antes da entrega:
+  - rotacionar as chaves (Anthropic, Firebase, JWT_SECRET);
+  - trocar `\revisaotrue` por `\revisaofalse`;
+  - remover a página auxiliar do `main.tex`.
 
 ## Lembretes fixos
 - TCC de uma colega em `tcc_amigos/`: fora do git, nunca commitar.
