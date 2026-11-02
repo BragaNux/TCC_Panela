@@ -1,14 +1,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Panela.Api.DTOs.Ai;
 using Panela.Api.Services.Ai;
 using Panela.Api.Services.Groups;
+using Panela.Api.Services.Shared;
 
 namespace Panela.Api.Controllers.Ai;
 
 [ApiController]
 [Route("api/ai")]
 [Authorize]
+// Cada chamada custa: limite por pessoa (pente fino de segurança, 02/11).
+[EnableRateLimiting("ai")]
 public class AiController : ControllerBase
 {
     private readonly AiService _ai;
@@ -16,13 +20,15 @@ public class AiController : ControllerBase
     public AiController(AiService ai, PlanService plan){ _ai = ai; _plan = plan; }
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
 
+    // Sem o antigo ?model=: o app escolhia o modelo e qualquer membro podia
+    // pedir um bem mais caro que o padrão (pente fino, 02/11).
     [HttpGet("group/{groupId}/summary")]
-    public async Task<ActionResult> Summarize([FromRoute] Guid groupId, [FromQuery] string? model = null)
+    public async Task<ActionResult> Summarize([FromRoute] Guid groupId)
     {
         // O resumo descreve quem deve a quem: só membros (teste PB-01).
         if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
-        var s = await _ai.SummarizeGroupAsync(groupId, model);
+        var s = await _ai.SummarizeGroupAsync(groupId);
         return Ok(new { summary = s });
     }
 
@@ -140,15 +146,7 @@ public class AiController : ControllerBase
         };
     }
 
-    private static string? DetectarTipoImagem(byte[] b)
-    {
-        if (b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) return "image/jpeg";
-        if (b.Length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47
-            && b[4] == 0x0D && b[5] == 0x0A && b[6] == 0x1A && b[7] == 0x0A) return "image/png";
-        if (b.Length >= 12 && b[0] == (byte)'R' && b[1] == (byte)'I' && b[2] == (byte)'F' && b[3] == (byte)'F'
-            && b[8] == (byte)'W' && b[9] == (byte)'E' && b[10] == (byte)'B' && b[11] == (byte)'P') return "image/webp";
-        return null;
-    }
+    private static string? DetectarTipoImagem(byte[] b) => ImagemUpload.Tipo(b);
 
     [HttpPost("plan")]
     public async Task<ActionResult> PlanEventGeneral([FromBody] PlanEventDto dto)
