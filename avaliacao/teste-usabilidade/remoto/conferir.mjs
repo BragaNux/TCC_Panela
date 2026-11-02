@@ -74,6 +74,9 @@ select json_build_object(
   'planoEm', (select "AtualizadoEm" from plano),
   'reserva', (select "ValorPrevisto" from reserva), 'reservaNome', (select "Descricao" from reserva),
   'reservaEm', (select "CriadoEm" from reserva),
+  'todasReservas', (select string_agg(i."Descricao" || ' ' || i."ValorPrevisto"::text || ' em '
+    || to_char(i."CriadoEm" at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI'), '; ' order by i."CriadoEm")
+    from "ItensPlanejados" i join nova on i."GroupId" = nova."Id"),
   'despesa', (select "Amount" from despesa), 'despesaNome', (select "Descricao" from despesa),
   'despesaEm', (select "CreatedAt" from despesa));`;
 }
@@ -113,6 +116,7 @@ for (const n of numeros) {
       `| T1 Entrar | primeiro aparelho registrado | ${ok(!!r.login)} | ${fmtHora(r.login)} | - |`,
       `| T2 Criar panela | ${r.panela ?? "nenhuma"}${r.convidados ? ` (${r.convidados})` : ""} | ${ok(t2)} | ${fmtHora(r.panelaEm)} | ${seg(r.login, r.panelaEm) ?? "-"} |`,
       `| T3 Planejar | orçamento ${r.orcamento ?? "-"}, reserva ${r.reserva ?? "-"}${r.reservaNome ? ` (${r.reservaNome})` : ""}${r.dataEvento ? `, data ${data(r.dataEvento).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""} | ${ok(t3)} | ${fmtHora(ultimoT3)} | ${seg(r.panelaEm, ultimoT3) ?? "-"} |`,
+      ...(r.todasReservas && Number(r.reserva) !== 200 ? [`| (reservas na panela) | ${r.todasReservas} | conferir | - | - |`] : []),
       ...(r.outrosPlanos ? [`| (T3 em outra panela) | ${r.outrosPlanos} | conferir | - | - |`] : []),
       `| T4 Despesa | ${r.despesa ? `R$ ${r.despesa} (${r.despesaNome})` : "nenhuma de R$ 90"} | ${ok(t4)} | ${fmtHora(r.despesaEm)} | ${seg(ultimoT3, r.despesaEm) ?? "-"} |`,
       "| T5 Saldo | (resposta no Forms) | conferir | - | - |",
