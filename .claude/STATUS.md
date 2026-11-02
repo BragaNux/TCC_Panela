@@ -17,7 +17,8 @@
     invertida; o valor fica como respondido.
   - Tarefas: 7 de 8 no critério. A T5 ficou em 60% (P9 e P10 erraram o
     "quanto você deve").
-  - Faltam P2, P6, P7, P8 e P11 ([nome omitido]); P12 a P15 estão livres. O
+  - P13 foi usado pelo [relação omitida] (válido, 21 a 25 anos). Faltam P2, P6, P7, P8, P11
+    ([nome omitido]), P12 ([nome omitido]) e P14 ([nome omitido], [relação omitida]); P15 livre. O
     `apurar.mjs` agora recusa linha com colunas a mais ou a menos.
 - **TCC:** resultados com n = 5, Considerações Finais escritas e Tabela 5
   atualizada, tudo em azul. São 42 páginas.
