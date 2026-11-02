@@ -34,9 +34,16 @@
   4. rodar `apurar.mjs`;
   5. atualizar o TCC: Método (sessões remotas, sem moderador, tempo estimado
      pelo servidor) e as Tabelas 7 e 8.
-- Em 31/10 à noite, nenhuma das contas p2 a p8 tinha tarefa feita ainda.
-- Leituras do banco de produção pelo Claude foram bloqueadas pelo auto mode:
-  quem roda o conferir.mjs é o autor (ou ele libera a permissão).
+- Em 02/11: P3, P4 e P9 feitos e lançados no registro (commit `48bf897`),
+  junto com a P1, n = 4. Faltam P2, P5, P6, P7 e P8.
+  - P9 marcou "P6" no Forms (sem opção P9): a resposta de 31/10 19:42 com
+    código P6 é dele.
+  - P9: T5 respondida errada, contada como N pelo critério (com 4
+    participantes isso deixa a T5 em 75%, abaixo de 80%). O SUS dele (40)
+    destoa do resto e foi mantido como respondido, com nota.
+  - P3 e P9 não usaram o nome de panela pedido na T2; P9 pôs 2011 na data
+    da T3 (o app aceita data no passado sem aviso).
+- O conferir.mjs roda pelo Claude com a VPN ligada.
 
 ## Precisa do autor
 1. Próximas sessões do teste (P2 em diante): passar os dados como na P1 e
