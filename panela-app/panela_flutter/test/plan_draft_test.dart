@@ -202,4 +202,46 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
+
+  testWidgets("data de início no passado mostra o aviso (P9 pôs 2011)", (tester) async {
+    final plans = _FakePlanRepository();
+    final vm = _vm(plans);
+    await tester.runAsync(() => _loaded(vm));
+    await tester.runAsync(
+      () => const PlanDraftStore().save("u1", "g1", const {
+        "step": 0,
+        "form": {
+          "descricao": "",
+          "local": "",
+          "budget": "",
+          "date": ["14", "11", "2011"],
+          "time": ["", ""],
+          "endDate": ["", "", ""],
+          "endTime": ["", ""],
+        },
+        "itens": [],
+      }),
+    );
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: vm,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(onPressed: () => PlanWizardScreen.open(context, vm), child: const Text("abrir")),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text("abrir"));
+    await tester.pumpAndSettle();
+    expect(find.text("Essa data já passou. Confira o ano."), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
 }

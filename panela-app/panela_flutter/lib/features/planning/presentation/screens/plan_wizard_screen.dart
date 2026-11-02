@@ -163,6 +163,18 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBinding
 
   bool get _hasUnsaved => _vm.hasDraftChanges || _formDirty;
 
+  /// Data de início que já passou (teste de usabilidade, 02/11: um
+  /// participante pôs 2011 no ano da viagem e o app aceitou calado). Só
+  /// avisa, não bloqueia; e não avisa se for a data já gravada (planejamento
+  /// revisto depois do evento).
+  bool get _startsInPast {
+    final d = _date.date;
+    if (d == null) return false;
+    final saved = _vm.savedInfo?.dataPrevista?.toLocal();
+    if (saved != null && DateUtils.isSameDay(saved, d)) return false;
+    return d.isBefore(DateUtils.dateOnly(DateTime.now()));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -440,6 +452,7 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBinding
                 ),
               ],
             ),
+            if (_startsInPast) const _PastDateNote(),
             const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,6 +649,31 @@ Future<_LeaveChoice> _confirmLeave(BuildContext context) async {
     },
   );
   return result ?? _LeaveChoice.stay;
+}
+
+/// Aviso discreto embaixo das datas quando o início já passou.
+class _PastDateNote extends StatelessWidget {
+  const _PastDateNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, left: 4),
+      child: Row(
+        children: [
+          Icon(LucideIcons.triangleAlert, size: 14, color: colors.textBody),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'Essa data já passou. Confira o ano.',
+              style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textBody),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StepIntro extends StatelessWidget {

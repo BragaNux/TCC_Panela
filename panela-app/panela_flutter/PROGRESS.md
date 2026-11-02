@@ -2467,3 +2467,13 @@ também foram vistas no emulador.
   desatualizados quando isso for publicado.
 - Sem deploy e sem APK enquanto o teste de usabilidade roda. Testes em
   `test/my_settlement_test.dart`.
+
+## Aviso de data no passado no planejamento (2026-11-02)
+- Origem: P9 colocou 2011 no ano da viagem (T3) e o app aceitou calado.
+- Na etapa do evento, se o início já passou, aparece embaixo das datas:
+  "Essa data já passou. Confira o ano." Só avisa, não bloqueia. Também não
+  avisa quando a data é a mesma já gravada, porque o planejamento pode ser
+  revisto depois do evento.
+- O TCC diz que isso ficou como trabalho futuro. Se for publicado antes da
+  entrega, é preciso ajustar esse trecho (Resultados e Considerações
+  Finais).
