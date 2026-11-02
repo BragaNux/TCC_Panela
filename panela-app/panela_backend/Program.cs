@@ -108,7 +108,22 @@ builder.Services.AddHttpClient(PlaceService.HttpClientName, c =>
 builder.Services.AddScoped<PlaceService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<EmailService>();
-builder.Services.AddControllers();
+// Erro de validação no mesmo formato dos outros ({ "message": ... }), que é o
+// que o app mostra; o padrão do ASP.NET (ProblemDetails) aparecia como
+// "Erro inesperado (400)".
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
+    o.InvalidModelStateResponseFactory = ctx =>
+    {
+        var erros = ctx.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)
+            .Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
+        // Mensagem nossa (em português) primeiro; as do framework (JSON
+        // malformado etc.) viram uma genérica.
+        var nossa = erros.FirstOrDefault(m => m.Contains("máximo") || m.Contains("R$") || m.Contains("Dá pra"));
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+        {
+            message = nossa ?? "Algum dado veio inválido. Confira e tente de novo.",
+        });
+    });
 
 // IP real de quem chama: na VM a API fica atrás do Caddy, que repassa o IP no
 // X-Forwarded-For. ForwardLimit 1 usa só a entrada que o próprio Caddy põe

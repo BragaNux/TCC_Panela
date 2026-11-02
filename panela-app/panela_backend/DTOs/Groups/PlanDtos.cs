@@ -9,23 +9,23 @@ namespace Panela.Api.DTOs.Groups;
 // do banco e teto de valor. Antes o excesso virava erro 500.
 public record AtualizarPlanoDto(
     DateTime? DataPrevista,
-    [StringLength(200)] string? Local,
-    [Range(typeof(decimal), "0", "10000000")] decimal? OrcamentoTotal,
+    [StringLength(200, ErrorMessage = "O local pode ter no máximo 200 caracteres.")] string? Local,
+    [Range(typeof(decimal), "0", "10000000", ErrorMessage = "O orçamento vai de R$ 0 a R$ 10.000.000,00.")] decimal? OrcamentoTotal,
     DateTime? DataFim = null
 );
 
 /// <summary>Criação/edição de um item planejado ("envelope").</summary>
 public record ItemPlanejadoInputDto(
-    [StringLength(200)] string Descricao,
-    [StringLength(40)] string Categoria,
-    [Range(typeof(decimal), "0", "10000000")] decimal ValorPrevisto,
+    [StringLength(200, ErrorMessage = "A descrição da reserva pode ter no máximo 200 caracteres.")] string Descricao,
+    [StringLength(40, ErrorMessage = "A categoria pode ter no máximo 40 caracteres.")] string Categoria,
+    [Range(typeof(decimal), "0", "10000000", ErrorMessage = "Uma reserva vai de R$ 0 a R$ 10.000.000,00.")] decimal ValorPrevisto,
     Guid? ResponsavelUserId
 );
 
 /// <summary>Criação em lote (ex.: aceitar as sugestões da IA de uma vez).</summary>
 // A IA sugere de 3 a 12 itens; 50 cobre qualquer uso real (antes aceitava 5000).
 public record BulkItensPlanejadosDto(
-    [MaxLength(50)] List<ItemPlanejadoInputDto> Itens
+    [MaxLength(50, ErrorMessage = "Dá pra criar no máximo 50 reservas de uma vez.")] List<ItemPlanejadoInputDto> Itens
 );
 
 // ----- Saída -----
