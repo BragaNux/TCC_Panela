@@ -20,18 +20,18 @@
       },
       {
         "id": "P10",
-        "sus": 87.5
+        "sus": null
       }
     ],
     "grupo": {
-      "n": 5,
-      "media": 78.5,
+      "n": 4,
+      "media": 76.25,
       "mediana": 87.5,
-      "desvio": 21.621748310439653,
+      "desvio": 24.281337140555777,
       "min": 40,
       "max": 90,
-      "grau": "B+",
-      "acimaDe68": 4
+      "grau": "B",
+      "acimaDe68": 3
     }
   },
   "tarefas": [
@@ -101,15 +101,15 @@
         ],
         [
           "P10",
-          "marcou como concluída no Forms, mas nenhum orçamento ou reserva foi salvo em panela alguma: preencheu e saiu da tela sem salvar (relato do pesquisador, que acompanhou a chamada)"
+          "marcou como concluída no Forms, mas nenhum orçamento ou reserva foi salvo em panela alguma: preencheu e saiu da tela sem salvar (relato do pesquisador, que acompanhou a chamada). Depois de enviar o Forms (04:04), às 04:08 salvou só o orçamento de R$ 600, sem a reserva de R$ 200 e com a data 02/11 em vez de 14/11"
         ]
       ]
     },
     {
       "tarefa": "T4",
       "nome": "Lançar despesa dividida",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 4,
+      "semAjuda": 4,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -118,28 +118,32 @@
       "tempoMediana": 38,
       "tempoMedia": 38,
       "errosTotal": 1,
-      "errosMedia": 0.2,
+      "errosMedia": 0.25,
       "notas": [
         [
           "P1",
           "dúvida sobre o enunciado da tarefa"
+        ],
+        [
+          "P10",
+          "0"
         ]
       ]
     },
     {
       "tarefa": "T5",
       "nome": "Consultar o saldo",
-      "n": 5,
+      "n": 4,
       "semAjuda": 3,
       "comAjuda": 0,
-      "naoConcluiu": 2,
-      "taxaSemAjuda": 0.6,
+      "naoConcluiu": 1,
+      "taxaSemAjuda": 0.75,
       "atingiuCriterio": false,
       "nTempos": 1,
       "tempoMediana": 35,
       "tempoMedia": 35,
-      "errosTotal": 2,
-      "errosMedia": 0.4,
+      "errosTotal": 1,
+      "errosMedia": 0.25,
       "notas": [
         [
           "P9",
@@ -147,15 +151,15 @@
         ],
         [
           "P10",
-          "respondeu \"150\" (marcou como concluída sozinho); é o valor que a Bruna tem a receber, não o que o Alex deve (R$ 60 para a Bruna, valor do próprio resumo da T6 dele)"
+          "1"
         ]
       ]
     },
     {
       "tarefa": "T6",
       "nome": "Resumo por IA",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 4,
+      "semAjuda": 4,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -169,14 +173,18 @@
         [
           "P9",
           "colou o resumo com o aviso \"Texto gerado por IA\""
+        ],
+        [
+          "P10",
+          "0"
         ]
       ]
     },
     {
       "tarefa": "T7",
       "nome": "Pagar pelo Pix",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 4,
+      "semAjuda": 4,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -185,7 +193,7 @@
       "tempoMediana": 14,
       "tempoMedia": 14,
       "errosTotal": 2,
-      "errosMedia": 0.4,
+      "errosMedia": 0.5,
       "notas": [
         [
           "P1",
@@ -205,15 +213,15 @@
         ],
         [
           "P10",
-          "colou a chave Pix da Bruna (bruna.p10@panela.test)"
+          "0"
         ]
       ]
     },
     {
       "tarefa": "T8",
       "nome": "Cadastrar chave Pix",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 4,
+      "semAjuda": 4,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -223,7 +231,12 @@
       "tempoMedia": 18,
       "errosTotal": 0,
       "errosMedia": 0,
-      "notas": []
+      "notas": [
+        [
+          "P10",
+          "0"
+        ]
+      ]
     }
   ],
   "percepcao": [
@@ -233,13 +246,13 @@
       "n": 5,
       "mediana": 5,
       "freq": [
-        0,
+        1,
         0,
         0,
         1,
-        4
+        3
       ],
-      "concordam": 5
+      "concordam": 4
     },
     {
       "item": "B",
