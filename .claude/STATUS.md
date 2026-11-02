@@ -34,6 +34,10 @@
   de saldo (a pessoa não acha o quanto ela deve) e o rascunho do
   planejamento (se perde ao sair).
 - O conferir.mjs roda pelo Claude com a VPN ligada.
+- Melhoria já no código (commit `09935fa`), **sem deploy e sem APK** até os
+  testes acabarem: rascunho do planejamento guardado no aparelho e aviso
+  "Planejamento não salvo" (achado da P10). A da tela de saldo (T5) ainda não
+  foi feita.
 
 ## Precisa do autor
 1. Próximas sessões do teste (P2 em diante): passar os dados como na P1 e
