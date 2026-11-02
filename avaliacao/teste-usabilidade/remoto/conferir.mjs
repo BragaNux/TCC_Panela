@@ -78,7 +78,11 @@ select json_build_object(
     || to_char(i."CriadoEm" at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI'), '; ' order by i."CriadoEm")
     from "ItensPlanejados" i join nova on i."GroupId" = nova."Id"),
   'despesa', (select "Amount" from despesa), 'despesaNome', (select "Descricao" from despesa),
-  'despesaEm', (select "CreatedAt" from despesa));`;
+  'despesaEm', (select "CreatedAt" from despesa),
+  -- Todas as despesas da pessoa no Aniversário (a de R$ 90 pode ter saído com outro valor).
+  'despesasAniv', (select string_agg(e."Descricao" || ' R$ ' || e."Amount"::text || ' em '
+    || to_char(e."CreatedAt" at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI'), '; ' order by e."CreatedAt")
+    from "Expenses" e join aniv on e."GroupId" = aniv."Id" join u on e."PayerId" = u."Id"));`;
 }
 
 // O Postgres devolve "2026-10-30T00:15:28.85+00:00"; sem fuso, é UTC.
@@ -118,6 +122,7 @@ for (const n of numeros) {
       `| T3 Planejar | orçamento ${r.orcamento ?? "-"}, reserva ${r.reserva ?? "-"}${r.reservaNome ? ` (${r.reservaNome})` : ""}${r.dataEvento ? `, data ${data(r.dataEvento).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""} | ${ok(t3)} | ${fmtHora(ultimoT3)} | ${seg(r.panelaEm, ultimoT3) ?? "-"} |`,
       ...(r.todasReservas && Number(r.reserva) !== 200 ? [`| (reservas na panela) | ${r.todasReservas} | conferir | - | - |`] : []),
       ...(r.outrosPlanos ? [`| (T3 em outra panela) | ${r.outrosPlanos} | conferir | - | - |`] : []),
+      ...(r.despesasAniv && Number(r.despesa) !== 90 ? [`| (despesas no Aniversário) | ${r.despesasAniv} | conferir | - | - |`] : []),
       `| T4 Despesa | ${r.despesa ? `R$ ${r.despesa} (${r.despesaNome})` : "nenhuma de R$ 90"} | ${ok(t4)} | ${fmtHora(r.despesaEm)} | ${seg(ultimoT3, r.despesaEm) ?? "-"} |`,
       "| T5 Saldo | (resposta no Forms) | conferir | - | - |",
       "| T6 Resumo IA | (frase colada no Forms) | conferir | - | - |",

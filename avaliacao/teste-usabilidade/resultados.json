@@ -21,16 +21,20 @@
       {
         "id": "P10",
         "sus": 87.5
+      },
+      {
+        "id": "P5",
+        "sus": 62.5
       }
     ],
     "grupo": {
-      "n": 5,
-      "media": 78.5,
-      "mediana": 87.5,
-      "desvio": 21.621748310439653,
+      "n": 6,
+      "media": 75.83333333333333,
+      "mediana": 86.25,
+      "desvio": 20.412414523193153,
       "min": 40,
       "max": 90,
-      "grau": "B+",
+      "grau": "B",
       "acimaDe68": 4
     }
   },
@@ -38,8 +42,8 @@
     {
       "tarefa": "T1",
       "nome": "Entrar no app",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 6,
+      "semAjuda": 6,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -54,8 +58,8 @@
     {
       "tarefa": "T2",
       "nome": "Criar uma panela",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 6,
+      "semAjuda": 6,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -77,23 +81,27 @@
         [
           "P10",
           "nomeou a panela \"Teste 01\" de propósito, para não digitar o nome todo (disse ao pesquisador); Caio e Duda convidados; não conta como dificuldade"
+        ],
+        [
+          "P5",
+          "nomeou a panela \"Viagem\" (não o nome pedido); Caio e Duda convidados"
         ]
       ]
     },
     {
       "tarefa": "T3",
       "nome": "Planejar antes de gastar",
-      "n": 5,
+      "n": 6,
       "semAjuda": 4,
       "comAjuda": 0,
-      "naoConcluiu": 1,
-      "taxaSemAjuda": 0.8,
-      "atingiuCriterio": true,
+      "naoConcluiu": 2,
+      "taxaSemAjuda": 0.6666666666666666,
+      "atingiuCriterio": false,
       "nTempos": 1,
       "tempoMediana": 35,
       "tempoMedia": 35,
       "errosTotal": 2,
-      "errosMedia": 0.4,
+      "errosMedia": 0.3333333333333333,
       "notas": [
         [
           "P9",
@@ -102,44 +110,52 @@
         [
           "P10",
           "marcou como concluída no Forms, mas nenhum orçamento ou reserva foi salvo em panela alguma: preencheu e saiu da tela sem salvar (relato do pesquisador, que acompanhou a chamada). Depois de enviar o Forms (04:04), às 04:08 salvou só o orçamento de R$ 600, sem a reserva de R$ 200 e com a data 02/11 em vez de 14/11, e o participante disse ter concluído normalmente"
+        ],
+        [
+          "P5",
+          "marcou como concluída; no servidor, orçamento de R$ 800 (a tarefa pede R$ 600), reserva de R$ 200 (\"gasosa\") e data 14/11/2026 certas"
         ]
       ]
     },
     {
       "tarefa": "T4",
       "nome": "Lançar despesa dividida",
-      "n": 5,
+      "n": 6,
       "semAjuda": 5,
       "comAjuda": 0,
-      "naoConcluiu": 0,
-      "taxaSemAjuda": 1,
+      "naoConcluiu": 1,
+      "taxaSemAjuda": 0.8333333333333334,
       "atingiuCriterio": true,
       "nTempos": 1,
       "tempoMediana": 38,
       "tempoMedia": 38,
-      "errosTotal": 1,
-      "errosMedia": 0.2,
+      "errosTotal": 2,
+      "errosMedia": 0.3333333333333333,
       "notas": [
         [
           "P1",
           "dúvida sobre o enunciado da tarefa"
+        ],
+        [
+          "P5",
+          "marcou como concluída, com a dúvida \"meio confusa a interface, demorei para achar\"; no servidor, lançou Decoração de R$ 270 (90 vezes 3 pessoas) em vez de R$ 90 dividido igualmente"
         ]
       ]
     },
     {
       "tarefa": "T5",
       "nome": "Consultar o saldo",
-      "n": 5,
+      "n": 6,
       "semAjuda": 3,
       "comAjuda": 0,
-      "naoConcluiu": 2,
-      "taxaSemAjuda": 0.6,
+      "naoConcluiu": 3,
+      "taxaSemAjuda": 0.5,
       "atingiuCriterio": false,
       "nTempos": 1,
       "tempoMediana": 35,
       "tempoMedia": 35,
       "errosTotal": 2,
-      "errosMedia": 0.4,
+      "errosMedia": 0.3333333333333333,
       "notas": [
         [
           "P9",
@@ -148,14 +164,18 @@
         [
           "P10",
           "respondeu \"150\" (marcou como concluída sozinho); é o valor que a Bruna tem a receber, não o que o Alex deve (R$ 60 para a Bruna, valor do próprio resumo da T6 dele)"
+        ],
+        [
+          "P5",
+          "respondeu \"210\" (marcou como concluída): é a SUA PARTE do cabeçalho depois do R$ 270 (R$ 630 dividido por 3). Pelo saldo dele, o certo era não dever nada e ter R$ 60 a receber do Caio"
         ]
       ]
     },
     {
       "tarefa": "T6",
       "nome": "Resumo por IA",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 6,
+      "semAjuda": 6,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -169,23 +189,27 @@
         [
           "P9",
           "colou o resumo com o aviso \"Texto gerado por IA\""
+        ],
+        [
+          "P5",
+          "colou o resumo da IA (Caio acerta R$ 150: R$ 90 para a Bruna e R$ 60 para o Alex)"
         ]
       ]
     },
     {
       "tarefa": "T7",
       "nome": "Pagar pelo Pix",
-      "n": 5,
+      "n": 6,
       "semAjuda": 5,
       "comAjuda": 0,
-      "naoConcluiu": 0,
-      "taxaSemAjuda": 1,
+      "naoConcluiu": 1,
+      "taxaSemAjuda": 0.8333333333333334,
       "atingiuCriterio": true,
       "nTempos": 1,
       "tempoMediana": 14,
       "tempoMedia": 14,
-      "errosTotal": 2,
-      "errosMedia": 0.4,
+      "errosTotal": 3,
+      "errosMedia": 0.5,
       "notas": [
         [
           "P1",
@@ -206,14 +230,18 @@
         [
           "P10",
           "colou a chave Pix da Bruna (bruna.p10@panela.test)"
+        ],
+        [
+          "P5",
+          "marcou \"não consegui\": \"não encontrei onde faço isso\". Por causa da T4, ele não devia nada à Bruna, então não havia Pix a pagar; nas respostas abertas diz que nas transferências não achou botão de pagar"
         ]
       ]
     },
     {
       "tarefa": "T8",
       "nome": "Cadastrar chave Pix",
-      "n": 5,
-      "semAjuda": 5,
+      "n": 6,
+      "semAjuda": 6,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -223,19 +251,24 @@
       "tempoMedia": 18,
       "errosTotal": 0,
       "errosMedia": 0,
-      "notas": []
+      "notas": [
+        [
+          "P5",
+          "cadastrou uma chave Pix diferente da pedida (alex@email.com); o conferir oculta o valor porque pode ser dado real. Conta como concluída: a chave aparece no perfil, como na P1"
+        ]
+      ]
     }
   ],
   "percepcao": [
     {
       "item": "A",
       "desc": "Transparência (quem pagou o quê e quanto cada um deve)",
-      "n": 5,
+      "n": 6,
       "mediana": 5,
       "freq": [
         0,
         0,
-        0,
+        1,
         1,
         4
       ],
@@ -244,25 +277,25 @@
     {
       "item": "B",
       "desc": "Coordenação sem conversas paralelas",
-      "n": 5,
+      "n": 6,
       "mediana": 5,
       "freq": [
         0,
         0,
         0,
-        1,
+        2,
         4
       ],
-      "concordam": 5
+      "concordam": 6
     },
     {
       "item": "C",
       "desc": "Clareza das responsabilidades",
-      "n": 5,
+      "n": 6,
       "mediana": 5,
       "freq": [
         0,
-        0,
+        1,
         0,
         1,
         4
@@ -272,16 +305,16 @@
     {
       "item": "D",
       "desc": "Menos desconforto para cobrar e ser cobrado",
-      "n": 5,
+      "n": 6,
       "mediana": 4,
       "freq": [
         0,
         0,
         1,
-        2,
+        3,
         2
       ],
-      "concordam": 4
+      "concordam": 5
     }
   ]
 }

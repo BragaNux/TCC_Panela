@@ -6,13 +6,18 @@
 - **Servidor e APK sem mudança desde 31/10.** Não publicar nada até os testes
   de usabilidade acabarem (prazo de respostas: cerca de 05/11), para todos os
   participantes testarem a mesma versão.
+- **02/11 à tarde: P5 lançado, n = 6.** Ele lançou R$ 270 na T4 (90 x 3), e isso derrubou a T5
+  (respondeu 210, a SUA PARTE) e a T7 (não tinha o que pagar). Com isso: SUS 75,8
+  (B), mediana 86,3; 6 de 8 tarefas no critério (T3 com 67%, T5 com 50%). O **TCC
+  ainda está com n = 5**: atualizar as macros, as tabelas e os textos da T3. P11 =
+  [nome omitido] ([relação omitida]). O conferir agora lista as despesas de outro valor.
 - **Teste de usabilidade (n = 5):** P1, P3, P4, P9 e P10 lançados em
   `avaliacao/teste-usabilidade/registro-sessoes.csv`.
   - SUS: média 78,5 (B+), mediana 87,5. O P9 deu 40 com um padrão de escala
     invertida; o valor fica como respondido.
   - Tarefas: 7 de 8 no critério. A T5 ficou em 60% (P9 e P10 erraram o
     "quanto você deve").
-  - Faltam P2, P5, P6, P7 e P8; P11 a P15 são contas livres. O
+  - Faltam P2, P6, P7, P8 e P11 ([nome omitido]); P12 a P15 estão livres. O
     `apurar.mjs` agora recusa linha com colunas a mais ou a menos.
 - **TCC:** resultados com n = 5, Considerações Finais escritas e Tabela 5
   atualizada, tudo em azul. São 42 páginas.
