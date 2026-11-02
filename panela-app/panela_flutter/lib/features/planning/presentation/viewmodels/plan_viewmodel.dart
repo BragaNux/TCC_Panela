@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../groups/data/group_models.dart';
 import '../../../groups/data/group_repository.dart';
+import '../../data/plan_draft_store.dart';
 import '../../data/plan_models.dart';
 import '../../data/plan_repository.dart';
 import '../widgets/plan_format.dart' show planEventDays;
@@ -41,8 +42,10 @@ class PlanViewModel extends ChangeNotifier {
     this.autoSuggest = false,
     PlanRepository? planRepository,
     GroupRepository? groupRepository,
+    PlanDraftStore? draftStore,
   })  : _planRepository = planRepository ?? PlanRepository(),
-        _groupRepository = groupRepository ?? GroupRepository() {
+        _groupRepository = groupRepository ?? GroupRepository(),
+        _draftStore = draftStore ?? const PlanDraftStore() {
     load();
   }
 
@@ -57,6 +60,11 @@ class PlanViewModel extends ChangeNotifier {
 
   final PlanRepository _planRepository;
   final GroupRepository _groupRepository;
+  final PlanDraftStore _draftStore;
+
+  /// Há um rascunho guardado no aparelho que ainda não foi salvo (ver
+  /// [PlanDraftStore]). A `PlanScreen` mostra o aviso "não salvo".
+  bool hasStoredDraft = false;
 
   LoadStatus status = LoadStatus.loading;
   String? errorMessage;
@@ -115,6 +123,7 @@ class PlanViewModel extends ChangeNotifier {
       group = results[0] as Group;
       members = (results[1] as List<GroupMember>).where((m) => m.isActive).toList();
       _saved = results[2] as PlanSnapshot;
+      hasStoredDraft = await _draftStore.exists(currentUserId, groupId);
       status = LoadStatus.loaded;
     } catch (e) {
       errorMessage = e is ApiException ? e.message : 'Não foi possível carregar o planejamento.';
@@ -437,6 +446,12 @@ class PlanViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// O evento e a descrição como estão gravados (fora do rascunho): a tela
+  /// do passo a passo compara com o que está digitado pra saber se há algo a
+  /// perder.
+  PlanInfo? get savedInfo => _saved.plano;
+  String get savedDescricao => (group?.descricao ?? '').trim();
+
   /// Etapa 1 completa: a IA e as reservas dependem da data do evento.
   bool get draftEventReady => _draftDate != null;
 
@@ -490,6 +505,8 @@ class PlanViewModel extends ChangeNotifier {
       _saved = await _planRepository.fetchPlan(groupId);
       editing = false;
       changed = true;
+      await _draftStore.clear(currentUserId, groupId);
+      hasStoredDraft = false;
       return null;
     } on ApiException catch (e) {
       await _reloadSaved();
@@ -501,6 +518,91 @@ class PlanViewModel extends ChangeNotifier {
       saving = false;
       notifyListeners();
     }
+  }
+
+  // ---- Rascunho guardado no aparelho --------------------------------------
+
+  /// Grava o rascunho no aparelho. [form] é o que está digitado na etapa do
+  /// evento e ainda não passou pro viewmodel; [dirty] diz se há algo a
+  /// guardar (sem mudança nenhuma, apaga, pra não avisar "não salvo" à toa).
+  Future<void> persistDraft({required int step, required Map<String, dynamic> form, required bool dirty}) async {
+    if (!editing) return;
+    if (!dirty && !hasDraftChanges) {
+      // Só apaga se havia algo: `forgetStoredDraft` avisa os ouvintes, e a
+      // tela grava de novo quando é avisada.
+      if (hasStoredDraft) await forgetStoredDraft();
+      return;
+    }
+    hasStoredDraft = true;
+    await _draftStore.save(currentUserId, groupId, {
+      'step': step,
+      'form': form,
+      'dataPrevista': _draftDate?.toIso8601String(),
+      'dataFim': _draftDataFim?.toIso8601String(),
+      'local': _draftLocal,
+      'orcamentoTotal': _draftBudget,
+      'descricao': _draftDescricao,
+      'itens': [
+        for (final i in _draftItems)
+          {
+            'id': i.id,
+            'descricao': i.descricao,
+            'categoria': i.categoria,
+            'valorPrevisto': i.valorPrevisto,
+            'responsavelUserId': i.responsavelUserId,
+          },
+      ],
+    });
+  }
+
+  /// Retoma, por cima do rascunho recém-aberto, o que ficou guardado no
+  /// aparelho. Devolve os dados (a tela usa `step` e `form`) ou `null`
+  /// se não havia nada. Reserva que já não existe no servidor volta como nova.
+  Future<Map<String, dynamic>?> resumeStoredDraft() async {
+    if (!editing) return null;
+    final data = await _draftStore.load(currentUserId, groupId);
+    if (data == null) {
+      hasStoredDraft = false;
+      return null;
+    }
+    try {
+      DateTime? date(Object? v) => v is String ? DateTime.tryParse(v) : null;
+      _draftDate = date(data['dataPrevista']);
+      _draftDataFim = date(data['dataFim']);
+      _draftLocal = data['local'] as String?;
+      _draftBudget = (data['orcamentoTotal'] as num?)?.toDouble();
+      _draftDescricao = (data['descricao'] as String?) ?? _draftDescricao;
+      final savedById = {for (final s in _saved.itens) s.id: s};
+      final itens = <PlanItem>[];
+      for (final raw in (data['itens'] as List? ?? const [])) {
+        final m = raw as Map<String, dynamic>;
+        final keep = savedById[m['id']];
+        final input = PlanItemInput(
+          descricao: m['descricao'] as String,
+          categoria: m['categoria'] as String,
+          valorPrevisto: (m['valorPrevisto'] as num).toDouble(),
+          responsavelUserId: m['responsavelUserId'] as String?,
+        );
+        _draftItems = itens;
+        itens.add(_draftItem(input, keep: keep));
+      }
+      _draftItems = itens;
+      hasStoredDraft = true;
+      notifyListeners();
+      return data;
+    } catch (_) {
+      // Formato estranho (versão antiga, arquivo corrompido): começa do zero.
+      await forgetStoredDraft();
+      startEditing();
+      return null;
+    }
+  }
+
+  /// Descarta de vez o rascunho guardado (a pessoa escolheu "Descartar").
+  Future<void> forgetStoredDraft() async {
+    hasStoredDraft = false;
+    await _draftStore.clear(currentUserId, groupId);
+    notifyListeners();
   }
 
   Future<void> _reloadSaved() async {

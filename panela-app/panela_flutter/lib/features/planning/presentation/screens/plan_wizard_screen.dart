@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +19,6 @@ import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/step_progress.dart';
-import '../../../groups/presentation/widgets/discard_draft_dialog.dart';
 import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import '../widgets/place_field.dart';
@@ -34,15 +36,29 @@ import '../widgets/plan_items_card.dart';
 ///
 /// Abre por cima da `PlanScreen` com o mesmo viewmodel e fecha com `pop(true)`
 /// quando salvou.
+///
+/// O rascunho fica guardado no aparelho enquanto não é salvo (teste de
+/// usabilidade, 02/11: um participante preencheu, saiu e achou que tinha
+/// salvo). Reabrir continua de onde parou, inclusive se o Android fechou o
+/// app em segundo plano.
 class PlanWizardScreen extends StatefulWidget {
-  const PlanWizardScreen({super.key});
+  const PlanWizardScreen({super.key, this.resumed});
+
+  /// Rascunho guardado que esta abertura retomou (`step` e `form`), ou
+  /// `null` se começou do que está gravado.
+  final Map<String, dynamic>? resumed;
 
   /// Abre o rascunho e empurra o passo a passo. Devolve `true` se salvou.
   static Future<bool> open(BuildContext context, PlanViewModel viewModel) async {
     viewModel.startEditing();
+    final resumed = await viewModel.resumeStoredDraft();
+    if (!context.mounted) {
+      viewModel.discardDraft();
+      return false;
+    }
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(value: viewModel, child: const PlanWizardScreen()),
+        builder: (_) => ChangeNotifierProvider.value(value: viewModel, child: PlanWizardScreen(resumed: resumed)),
       ),
     );
     if (viewModel.editing) viewModel.discardDraft();
@@ -53,37 +69,154 @@ class PlanWizardScreen extends StatefulWidget {
   State<PlanWizardScreen> createState() => _PlanWizardScreenState();
 }
 
+enum _LeaveChoice { stay, later, discard }
+
 const _stepTitles = ['Evento', 'Reservas', 'Revisar'];
 
-class _PlanWizardScreenState extends State<PlanWizardScreen> {
-  int _step = 0;
+class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBindingObserver {
+  late int _step = ((widget.resumed?['step'] as num?)?.toInt() ?? 0).clamp(0, _stepTitles.length - 1);
 
   late final PlanViewModel _vm = context.read<PlanViewModel>();
-  late final TextEditingController _descricao = TextEditingController(text: _vm.descricao);
-  late final TextEditingController _local = TextEditingController(text: _vm.info?.local ?? '');
+
+  /// O que estava digitado na etapa do evento quando o rascunho foi guardado.
+  late final Map<String, dynamic>? _form = widget.resumed?['form'] is Map<String, dynamic>
+      ? widget.resumed!['form'] as Map<String, dynamic>
+      : null;
+
+  late final TextEditingController _descricao = TextEditingController(text: _formText('descricao') ?? _vm.descricao);
+  late final TextEditingController _local = TextEditingController(text: _formText('local') ?? _vm.info?.local ?? '');
   late final TextEditingController _budget = TextEditingController(
-    text: _vm.info?.orcamentoTotal == null ? '' : formatMoneyInput(_vm.info!.orcamentoTotal!),
+    text: _formText('budget') ?? _money(_vm.info?.orcamentoTotal),
   );
-  late DateParts _date = DateParts.of(_vm.info?.dataPrevista?.toLocal());
-  late TimeParts _time = TimeParts.of(_vm.info?.dataPrevista?.toLocal());
-  late DateParts _endDate = DateParts.of(_vm.info?.dataFim?.toLocal());
-  late TimeParts _endTime = TimeParts.of(_vm.info?.dataFim?.toLocal());
+  late DateParts _date = _formDate('date') ?? DateParts.of(_vm.info?.dataPrevista?.toLocal());
+  late TimeParts _time = _formTime('time') ?? TimeParts.of(_vm.info?.dataPrevista?.toLocal());
+  late DateParts _endDate = _formDate('endDate') ?? DateParts.of(_vm.info?.dataFim?.toLocal());
+  late TimeParts _endTime = _formTime('endTime') ?? TimeParts.of(_vm.info?.dataFim?.toLocal());
   String? _dateError;
   String? _endDateError;
   String? _timeError;
   String? _endTimeError;
 
+  /// Saiu (salvou, descartou ou deixou pra depois): não grava mais nada.
+  bool _closing = false;
+  Timer? _persistTimer;
+
+  /// Etapa do evento como está gravada, pra saber se o digitado mudou algo.
+  late final String _baselineForm = jsonEncode(
+    _formOf(
+      descricao: _vm.savedDescricao,
+      local: _vm.savedInfo?.local ?? '',
+      budget: _money(_vm.savedInfo?.orcamentoTotal),
+      date: DateParts.of(_vm.savedInfo?.dataPrevista?.toLocal()),
+      time: TimeParts.of(_vm.savedInfo?.dataPrevista?.toLocal()),
+      endDate: DateParts.of(_vm.savedInfo?.dataFim?.toLocal()),
+      endTime: TimeParts.of(_vm.savedInfo?.dataFim?.toLocal()),
+    ),
+  );
+
+  static String _money(double? v) => v == null ? '' : formatMoneyInput(v);
+
+  String? _formText(String key) => _form?[key] is String ? _form![key] as String : null;
+
+  DateParts? _formDate(String key) {
+    final v = _form?[key];
+    if (v is! List || v.length != 3) return null;
+    return DateParts('${v[0]}', '${v[1]}', '${v[2]}');
+  }
+
+  TimeParts? _formTime(String key) {
+    final v = _form?[key];
+    if (v is! List || v.length != 2) return null;
+    return TimeParts('${v[0]}', '${v[1]}');
+  }
+
+  static Map<String, dynamic> _formOf({
+    required String descricao,
+    required String local,
+    required String budget,
+    required DateParts date,
+    required TimeParts time,
+    required DateParts endDate,
+    required TimeParts endTime,
+  }) =>
+      {
+        'descricao': descricao.trim(),
+        'local': local.trim(),
+        'budget': isMoneyInputEmpty(budget) ? '' : budget,
+        'date': [date.day, date.month, date.year],
+        'time': [time.hour, time.minute],
+        'endDate': [endDate.day, endDate.month, endDate.year],
+        'endTime': [endTime.hour, endTime.minute],
+      };
+
+  Map<String, dynamic> get _currentForm => _formOf(
+        descricao: _descricao.text,
+        local: _local.text,
+        budget: _budget.text,
+        date: _date,
+        time: _time,
+        endDate: _endDate,
+        endTime: _endTime,
+      );
+
+  bool get _formDirty => jsonEncode(_currentForm) != _baselineForm;
+
+  bool get _hasUnsaved => _vm.hasDraftChanges || _formDirty;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _vm.addListener(_schedulePersist);
+    for (final c in [_descricao, _local, _budget]) {
+      c.addListener(_schedulePersist);
+    }
+    if (widget.resumed != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppSnackBar.show(context, 'Você continuou de onde parou. Falta salvar na última etapa.');
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _persistTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    _vm.removeListener(_schedulePersist);
     _descricao.dispose();
     _local.dispose();
     _budget.dispose();
     super.dispose();
   }
 
+  /// Sair do app (trocar pro WhatsApp, bloquear a tela): grava na hora, o
+  /// Android pode fechar o app depois disso sem avisar.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      _persistNow();
+    }
+  }
+
+  void _schedulePersist() {
+    if (_closing) return;
+    _persistTimer?.cancel();
+    _persistTimer = Timer(const Duration(milliseconds: 400), _persistNow);
+  }
+
+  Future<void> _persistNow() async {
+    _persistTimer?.cancel();
+    if (_closing || !mounted) return;
+    await _vm.persistDraft(step: _step, form: _currentForm, dirty: _formDirty);
+  }
+
   void _goTo(int step) {
     FocusScope.of(context).unfocus();
     setState(() => _step = step);
+    _schedulePersist();
   }
 
   /// Etapa 1 → 2: valida a data (obrigatória: é ela que destrava a IA) e
@@ -149,30 +282,42 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
   }
 
   Future<void> _save() async {
+    _persistTimer?.cancel();
     final error = await _vm.commitDraft();
     if (!mounted) return;
     if (error != null) {
       AppSnackBar.show(context, error, tone: SnackTone.error);
       return;
     }
+    _closing = true;
     Navigator.of(context).pop(true);
   }
 
-  /// Voltar: etapa anterior; na primeira, sai (perguntando se há mudança).
+  /// Voltar: etapa anterior; na primeira, sai. Com algo preenchido (inclusive
+  /// só digitado na etapa do evento, antes de "Continuar"), pergunta: seguir,
+  /// terminar depois (fica guardado) ou descartar.
   Future<void> _back() async {
     if (_step > 0) {
       _goTo(_step - 1);
       return;
     }
-    if (_vm.hasDraftChanges) {
-      final discard = await confirmDiscardDraft(
-        context,
-        title: 'Descartar o planejamento?',
-        message: 'Nada do que você preencheu foi salvo ainda.',
-      );
-      if (!discard || !mounted) return;
+    if (_hasUnsaved) {
+      final choice = await _confirmLeave(context);
+      if (choice == _LeaveChoice.stay || !mounted) return;
+      if (choice == _LeaveChoice.discard) {
+        _closing = true;
+        _persistTimer?.cancel();
+        await _vm.forgetStoredDraft();
+      } else {
+        await _persistNow();
+        _closing = true;
+      }
+    } else {
+      _closing = true;
+      _persistTimer?.cancel();
+      if (_vm.hasStoredDraft) await _vm.forgetStoredDraft();
     }
-    Navigator.of(context).pop(false);
+    if (mounted) Navigator.of(context).pop(false);
   }
 
   @override
@@ -268,10 +413,13 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
                     compact: true,
                     value: _date,
                     errorText: _dateError,
-                    onChanged: (v) => setState(() {
-                      _date = v;
-                      _dateError = null;
-                    }),
+                    onChanged: (v) {
+                      setState(() {
+                        _date = v;
+                        _dateError = null;
+                      });
+                      _schedulePersist();
+                    },
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -281,10 +429,13 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
                     compact: true,
                     value: _endDate,
                     errorText: _endDateError,
-                    onChanged: (v) => setState(() {
-                      _endDate = v;
-                      _endDateError = null;
-                    }),
+                    onChanged: (v) {
+                      setState(() {
+                        _endDate = v;
+                        _endDateError = null;
+                      });
+                      _schedulePersist();
+                    },
                   ),
                 ),
               ],
@@ -299,10 +450,13 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
                     compact: true,
                     value: _time,
                     errorText: _timeError,
-                    onChanged: (v) => setState(() {
-                      _time = v;
-                      _timeError = null;
-                    }),
+                    onChanged: (v) {
+                      setState(() {
+                        _time = v;
+                        _timeError = null;
+                      });
+                      _schedulePersist();
+                    },
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -312,10 +466,13 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
                     compact: true,
                     value: _endTime,
                     errorText: _endTimeError,
-                    onChanged: (v) => setState(() {
-                      _endTime = v;
-                      _endTimeError = null;
-                    }),
+                    onChanged: (v) {
+                      setState(() {
+                        _endTime = v;
+                        _endTimeError = null;
+                      });
+                      _schedulePersist();
+                    },
                   ),
                 ),
               ],
@@ -406,6 +563,80 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> {
 }
 
 // ---- Peças ---------------------------------------------------------------------
+
+/// Sair do passo a passo com algo preenchido. O padrão é seguir planejando;
+/// "Sair e terminar depois" mantém o rascunho no aparelho (a panela avisa que
+/// há planejamento não salvo) e só "Descartar" apaga.
+Future<_LeaveChoice> _confirmLeave(BuildContext context) async {
+  final result = await showDialog<_LeaveChoice>(
+    context: context,
+    builder: (dialogContext) {
+      final colors = dialogContext.colors;
+      void close(_LeaveChoice c) => Navigator.of(dialogContext).pop(c);
+      return Dialog(
+        backgroundColor: colors.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(11)),
+                    child: Icon(LucideIcons.fileClock, size: 17, color: colors.text),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Sair sem salvar?',
+                      style: AppTypography.listRowName.copyWith(fontSize: 16).on(colors.text),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'O planejamento ainda não vale pra panela: ele só é gravado no botão '
+                '"Salvar planejamento", na última etapa. O que você preencheu fica '
+                'guardado neste celular pra continuar depois.',
+                style: AppTypography.body.copyWith(fontSize: 13.5, height: 1.4).on(colors.textBody),
+              ),
+              const SizedBox(height: 18),
+              AppButton(
+                label: 'Continuar planejando',
+                variant: AppButtonVariant.dark,
+                height: 48,
+                onPressed: () => close(_LeaveChoice.stay),
+              ),
+              const SizedBox(height: 10),
+              AppButton(
+                label: 'Sair e terminar depois',
+                variant: AppButtonVariant.outline,
+                height: 48,
+                onPressed: () => close(_LeaveChoice.later),
+              ),
+              const SizedBox(height: 10),
+              AppButton(
+                label: 'Descartar o que preenchi',
+                variant: AppButtonVariant.danger,
+                height: 48,
+                onPressed: () => close(_LeaveChoice.discard),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  return result ?? _LeaveChoice.stay;
+}
 
 class _StepIntro extends StatelessWidget {
   const _StepIntro({required this.icon, required this.title, required this.text});

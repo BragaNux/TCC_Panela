@@ -43,7 +43,7 @@ class GroupSummaryTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: staggered(gap: 12, [
         if (viewModel.isFinalized) GroupClosedCard(viewModel: viewModel),
-        _BudgetCard(plan: viewModel.plan, onTap: onOpenPlan),
+        _BudgetCard(plan: viewModel.plan, hasDraft: viewModel.hasPlanDraft, onTap: onOpenPlan),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,9 +86,12 @@ class GroupSummaryTab extends StatelessWidget {
 /// planejado vira o CTA tracejado "Planejar esta panela". Os dois abrem a
 /// `PlanScreen`.
 class _BudgetCard extends StatelessWidget {
-  const _BudgetCard({required this.plan, required this.onTap});
+  const _BudgetCard({required this.plan, required this.hasDraft, required this.onTap});
 
   final PlanSnapshot? plan;
+
+  /// Planejamento começado e não salvo neste aparelho.
+  final bool hasDraft;
   final VoidCallback onTap;
 
   @override
@@ -115,7 +118,7 @@ class _BudgetCard extends StatelessWidget {
                     height: 34,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(11)),
-                    child: Icon(LucideIcons.clipboardList, size: 17, color: colors.textBody),
+                    child: Icon(hasDraft ? LucideIcons.fileClock : LucideIcons.clipboardList, size: 17, color: colors.textBody),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -123,12 +126,14 @@ class _BudgetCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Planejar esta panela',
+                          hasDraft ? 'Planejamento não salvo' : 'Planejar esta panela',
                           style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Em 3 etapas: o evento, as reservas do orçamento (a IA ajuda) e a revisão.',
+                          hasDraft
+                              ? 'Você começou e ainda não salvou. Toque pra continuar e salvar na última etapa.'
+                              : 'Em 3 etapas: o evento, as reservas do orçamento (a IA ajuda) e a revisão.',
                           style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
                         ),
                       ],
@@ -150,7 +155,9 @@ class _BudgetCard extends StatelessWidget {
     final count = p.itens.length;
     final worst = p.categoriaMaisEstourada;
     final String detail;
-    if (count == 0) {
+    if (hasDraft) {
+      detail = 'Alterações não salvas. Toque pra continuar';
+    } else if (count == 0) {
       detail = 'Sem reservas ainda. Toque pra adicionar';
     } else {
       final envelopes = count == 1 ? '1 reserva' : '$count reservas';

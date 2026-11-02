@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
+import '../../../planning/data/plan_draft_store.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/data/plan_repository.dart';
 import '../../data/expense_aggregates.dart';
@@ -18,8 +19,10 @@ class GroupDetailViewModel extends ChangeNotifier {
     required this.currentUserId,
     GroupRepository? repository,
     PlanRepository? planRepository,
+    PlanDraftStore? planDraftStore,
   }) : _repository = repository ?? GroupRepository(),
-       _planRepository = planRepository ?? PlanRepository() {
+       _planRepository = planRepository ?? PlanRepository(),
+       _planDraftStore = planDraftStore ?? const PlanDraftStore() {
     load();
   }
 
@@ -27,6 +30,11 @@ class GroupDetailViewModel extends ChangeNotifier {
   final String currentUserId;
   final GroupRepository _repository;
   final PlanRepository _planRepository;
+  final PlanDraftStore _planDraftStore;
+
+  /// Há um planejamento começado e não salvo neste aparelho: o cartão do
+  /// orçamento avisa (teste de usabilidade, 02/11).
+  bool hasPlanDraft = false;
 
   LoadStatus status = LoadStatus.loading;
   String? errorMessage;
@@ -83,6 +91,7 @@ class GroupDetailViewModel extends ChangeNotifier {
       balances = results[3] as Map<String, double>;
       transactions = results[4] as List<SimplifiedTransaction>;
       plan = results[5] as PlanSnapshot?;
+      hasPlanDraft = await _planDraftStore.exists(currentUserId, groupId);
       errorMessage = null;
       status = LoadStatus.loaded;
     } catch (e) {
@@ -143,6 +152,14 @@ class GroupDetailViewModel extends ChangeNotifier {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Relê só o aviso de rascunho (volta do Planejamento sem ter salvo).
+  Future<void> refreshPlanDraft() async {
+    final has = await _planDraftStore.exists(currentUserId, groupId);
+    if (has == hasPlanDraft || _disposed) return;
+    hasPlanDraft = has;
+    notifyListeners();
   }
 
   /// Com dado na tela (volta da Nova despesa/Planejamento) recarrega sem

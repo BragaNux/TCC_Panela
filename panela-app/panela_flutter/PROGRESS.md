@@ -2424,3 +2424,23 @@ também foram vistas no emulador.
     que não foram tocados. Formatar só os arquivos editados, com `-l 120`.
   - Collection-if com `else` não leva vírgula antes do `else`.
   - O claim do JWT é `userId`, não `NameIdentifier`.
+
+## Rascunho do planejamento guardado no aparelho (2026-11-02)
+- Origem: teste de usabilidade remoto (P10). O participante preencheu o
+  planejamento, saiu da tela e seguiu achando que tinha salvo. Nada chegou
+  ao servidor.
+- Bug achado no caminho: na 1a etapa, o que só estava digitado (antes de
+  "Continuar") não contava como mudança, então o X fechava sem perguntar.
+- Agora (`planning/data/plan_draft_store.dart`, chave por pessoa e panela):
+  - o rascunho vai pro `SharedPreferences` ao mudar algo (com espera de
+    400 ms), ao trocar de etapa e quando o app sai da frente
+    (`didChangeAppLifecycleState`), porque o Android pode matar o app;
+  - sair com algo preenchido abre "Sair sem salvar?": continuar
+    planejando, sair e terminar depois (guarda) ou descartar (apaga);
+  - reabrir o passo a passo retoma a etapa e os campos, com o aviso
+    "Você continuou de onde parou";
+  - o cartão do Resumo vira "Planejamento não salvo" e a `PlanScreen`
+    mostra o bloco "Continuar de onde parei";
+  - salvar ou descartar apaga o rascunho guardado.
+- Não foi pro servidor nem pro APK durante o teste de usabilidade (todos os
+  participantes usam a mesma versão). Testes em `test/plan_draft_test.dart`.

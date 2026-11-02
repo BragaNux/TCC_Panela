@@ -168,9 +168,11 @@ class _PlanBodyState extends State<_PlanBody> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 32),
                 children: staggered(gap: 12, [
                   if (readOnly) _ReadOnlyBanner(reason: viewModel.readOnlyReason!),
-                  if (empty && !readOnly)
+                  if (viewModel.hasStoredDraft && !readOnly)
+                    _DraftBanner(onContinue: () => _openWizard(context, viewModel)),
+                  if (empty && !readOnly && !viewModel.hasStoredDraft)
                     _StartCard(onStart: () => _openWizard(context, viewModel))
-                  else ...[
+                  else if (!empty || readOnly) ...[
                     PlanEventCard(info: viewModel.info, onEdit: null),
                     PlanItemsCard(viewModel: viewModel, onAddItem: null, onEditItem: null),
                     PlanCategoryCard(categories: viewModel.progress.porCategoria),
@@ -181,7 +183,10 @@ class _PlanBodyState extends State<_PlanBody> {
           ),
         ),
         if (!readOnly && !empty)
-          _EditBar(onEdit: () => _openWizard(context, viewModel)),
+          _EditBar(
+            label: viewModel.hasStoredDraft ? 'Continuar planejamento' : 'Editar planejamento',
+            onEdit: () => _openWizard(context, viewModel),
+          ),
       ],
     );
   }
@@ -256,8 +261,9 @@ class _StartCard extends StatelessWidget {
 }
 
 class _EditBar extends StatelessWidget {
-  const _EditBar({required this.onEdit});
+  const _EditBar({required this.label, required this.onEdit});
 
+  final String label;
   final VoidCallback onEdit;
 
   @override
@@ -270,13 +276,72 @@ class _EditBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 12, AppSpacing.lg, 12),
           child: AppButton(
-            label: 'Editar planejamento',
+            label: label,
             icon: LucideIcons.pencil,
             variant: AppButtonVariant.dark,
             height: 52,
             onPressed: onEdit,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Planejamento começado e não salvo neste aparelho (teste de usabilidade,
+/// 02/11: um participante saiu achando que tinha salvo). Diz o que falta e
+/// leva de volta pro passo a passo, na etapa em que a pessoa parou.
+class _DraftBanner extends StatelessWidget {
+  const _DraftBanner({required this.onContinue});
+
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(11)),
+                child: Icon(LucideIcons.fileClock, size: 17, color: colors.text),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Planejamento não salvo',
+                      style: AppTypography.listRowName.copyWith(fontSize: 15).on(colors.text),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Você começou e ainda não salvou, então ele não vale pra panela. '
+                      'Continue e toque em "Salvar planejamento" na última etapa.',
+                      style: AppTypography.body.copyWith(fontSize: 12.5, height: 1.4, color: colors.textBody),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          AppButton(
+            label: 'Continuar de onde parei',
+            icon: LucideIcons.arrowRight,
+            variant: AppButtonVariant.dark,
+            height: 46,
+            onPressed: onContinue,
+          ),
+        ],
       ),
     );
   }

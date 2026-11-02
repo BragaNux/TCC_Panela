@@ -172,6 +172,8 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
     );
     if (changed == true) {
       viewModel.refresh();
+    } else {
+      viewModel.refreshPlanDraft();
     }
   }
 }
