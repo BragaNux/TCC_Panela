@@ -36,8 +36,10 @@
 - O conferir.mjs roda pelo Claude com a VPN ligada.
 - Melhoria já no código (commit `09935fa`), **sem deploy e sem APK** até os
   testes acabarem: rascunho do planejamento guardado no aparelho e aviso
-  "Planejamento não salvo" (achado da P10). A da tela de saldo (T5) ainda não
-  foi feita.
+  "Planejamento não salvo" (achado da P10). E a da T5: cabeçalho da panela
+  com o saldo final ("VOCÊ DEVE") no lugar de "SUA PARTE" e cartão "Seu
+  acerto" no topo do Resumo. Prints do TCC com "SUA PARTE" ficam
+  desatualizados quando publicar.
 
 ## Precisa do autor
 1. Próximas sessões do teste (P2 em diante): passar os dados como na P1 e

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/member_avatar.dart';
@@ -12,6 +13,7 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/presentation/widgets/plan_format.dart';
+import '../../../people/presentation/person_sheet.dart';
 import '../../../planning/presentation/widgets/plan_progress_bar.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
@@ -43,6 +45,7 @@ class GroupSummaryTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: staggered(gap: 12, [
         if (viewModel.isFinalized) GroupClosedCard(viewModel: viewModel),
+        if (viewModel.expenses.isNotEmpty) _MySettlementCard(viewModel: viewModel),
         _BudgetCard(plan: viewModel.plan, hasDraft: viewModel.hasPlanDraft, onTap: onOpenPlan),
         AppCard(
           child: Column(
@@ -295,6 +298,96 @@ class _PaidByRow extends StatelessWidget {
   }
 }
 
+/// "Seu acerto" (teste de usabilidade, 02/11): responde de cara "quanto eu
+/// devo e pra quem" com o saldo final, já descontado o que a pessoa pagou.
+/// Antes isso ficava no terceiro cartão, misturado às transferências dos
+/// outros, e dois de cinco participantes erraram a tarefa. Quem você paga
+/// tem o atalho pro Pix dela (a ficha da pessoa mostra e copia a chave).
+class _MySettlementCard extends StatelessWidget {
+  const _MySettlementCard({required this.viewModel});
+
+  final GroupDetailViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final debts = viewModel.myDebts;
+    final credits = viewModel.myCredits;
+    final quite = debts.isEmpty && credits.isEmpty;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Seu acerto', style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text)),
+          const SizedBox(height: 4),
+          Text(
+            quite
+                ? 'Você está quite nesta panela: não deve nada e ninguém te deve.'
+                : 'Já contando o que você pagou e a sua parte em cada despesa.',
+            style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+          ),
+          for (final t in debts)
+            _MySettlementRow(
+              text: 'Você deve para ${viewModel.nameFor(t.credorId)}',
+              valor: t.valor,
+              tone: MoneyTone.pagar,
+              action: AppButton(
+                label: 'Ver o Pix de ${_firstName(viewModel.nameFor(t.credorId))}',
+                icon: LucideIcons.qrCode,
+                variant: AppButtonVariant.outline,
+                height: 42,
+                onPressed: () => showPersonSheet(context, userId: t.credorId, name: viewModel.nameFor(t.credorId)),
+              ),
+            ),
+          for (final t in credits)
+            _MySettlementRow(
+              text: '${viewModel.nameFor(t.devedorId)} deve para você',
+              valor: t.valor,
+              tone: MoneyTone.receber,
+            ),
+        ],
+      ),
+    );
+  }
+
+  static String _firstName(String name) => name.trim().split(RegExp(r'\s+')).first;
+}
+
+class _MySettlementRow extends StatelessWidget {
+  const _MySettlementRow({required this.text, required this.valor, required this.tone, this.action});
+
+  final String text;
+  final double valor;
+  final MoneyTone tone;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: colors.divider))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(text, style: AppTypography.listRowName.copyWith(fontSize: 14).on(colors.text)),
+              ),
+              const SizedBox(width: 10),
+              MoneyText(valor, size: 17, tone: tone, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ],
+          ),
+          if (action != null) ...[const SizedBox(height: 10), action!],
+        ],
+      ),
+    );
+  }
+}
+
 class _SuggestedSettlementSection extends StatelessWidget {
   const _SuggestedSettlementSection({required this.viewModel});
 
@@ -312,11 +405,15 @@ class _SuggestedSettlementSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(
-              'Acerto sugerido',
-              style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+            // Expanded (não Spacer): com fonte larga o título empurrava a
+            // contagem pra fora do cartão.
+            Expanded(
+              child: Text(
+                'Acerto sugerido',
+                style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Text(
               transactions.length == 1 ? '1 transferência' : '${transactions.length} transferências',
               style: AppTypography.listRowTrailingLegend.on(colors.textMuted),

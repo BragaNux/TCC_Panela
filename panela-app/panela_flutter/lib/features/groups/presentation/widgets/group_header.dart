@@ -136,11 +136,12 @@ class GroupHeader extends StatelessWidget {
                     const SizedBox(width: 14),
                     Container(width: 1, height: 34, color: const Color(0xFF33362C)),
                     const SizedBox(width: 14),
-                    // Neutro de propósito (M4 do piloto): "sua parte" é quanto
-                    // da despesa total cabe a você, não dinheiro a receber — em
-                    // verde era lido como "tenho R$ X a receber".
+                    // Saldo final, não "sua parte" (teste de usabilidade,
+                    // 02/11: "SUA PARTE R$ 150" foi lido como dívida). Neutro
+                    // de propósito: header nunca leva verde (M4 do piloto); a
+                    // cor e o "pra quem" ficam no cartão "Seu acerto" do Resumo.
                     Flexible(
-                      child: _HeroStat(label: 'SUA PARTE', value: viewModel.suaParte, colors: colors),
+                      child: _HeroStat(label: viewModel.positionLabel, value: viewModel.positionValue, colors: colors),
                     ),
                   ],
                 ),

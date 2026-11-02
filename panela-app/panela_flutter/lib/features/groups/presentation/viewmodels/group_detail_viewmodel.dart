@@ -266,6 +266,25 @@ class GroupDetailViewModel extends ChangeNotifier {
   /// saldos) sem precisar de um endpoint novo.
   double get suaParte => totalPagoPeloUsuario - saldoUsuario;
 
+  /// O número do herói ao lado de "TOTAL NA PANELA": o saldo final do
+  /// usuário na panela, já descontado o que ele pagou. Antes era "SUA PARTE"
+  /// (a fatia dele no total), e no teste de usabilidade (02/11) dois de cinco
+  /// participantes erraram "quanto você deve e pra quem": um leu os R$ 150
+  /// de "sua parte" como dívida e outro somou o efeito de cada despesa.
+  String get positionLabel {
+    if (saldoUsuario < -0.005) return 'VOCÊ DEVE';
+    if (saldoUsuario > 0.005) return 'VOCÊ RECEBE';
+    return 'VOCÊ ESTÁ QUITE';
+  }
+
+  double get positionValue => saldoUsuario.abs() < 0.005 ? 0 : saldoUsuario.abs();
+
+  /// Transferências do acerto sugerido em que o usuário paga.
+  List<SimplifiedTransaction> get myDebts => transactions.where((t) => t.devedorId == currentUserId).toList();
+
+  /// Transferências do acerto sugerido em que o usuário recebe.
+  List<SimplifiedTransaction> get myCredits => transactions.where((t) => t.credorId == currentUserId).toList();
+
   /// Total pago por membro (chave = `userId`), usado no cartão "Quem pagou
   /// o quê" e na pilha de avatares do header.
   Map<String, double> get paidByMember => paidByPayer(expenses);

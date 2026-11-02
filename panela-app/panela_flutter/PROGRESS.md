@@ -2444,3 +2444,26 @@ também foram vistas no emulador.
   - salvar ou descartar apaga o rascunho guardado.
 - Não foi pro servidor nem pro APK durante o teste de usabilidade (todos os
   participantes usam a mesma versão). Testes em `test/plan_draft_test.dart`.
+
+## "Quanto você deve e pra quem" na panela (2026-11-02)
+- Origem: T5 do teste de usabilidade remoto, que ficou em 3 de 5 (60%).
+  - P10 respondeu "150": leu o "SUA PARTE R$ 150" do cabeçalho como dívida.
+  - P9 respondeu "20 pro Caio e 100 pra Bruna": somou o efeito de cada
+    despesa na aba Despesas (-100, -20) e ignorou a que ele pagou (+60).
+  - O acerto certo (Você para Bruna, R$ 60) estava no 3o cartão do Resumo,
+    no meio das transferências dos outros.
+- Agora:
+  - o cabeçalho mostra o saldo final: "VOCÊ DEVE", "VOCÊ RECEBE" ou "VOCÊ
+    ESTÁ QUITE" (`positionLabel`/`positionValue`). Continua neutro, porque
+    header nunca leva verde. "Sua parte" segue no detalhe da despesa e no
+    fechamento;
+  - o Resumo abre com o cartão "Seu acerto": "Você deve para Bruna Lima
+    R$ 60,00" (em `pagar`), com o botão "Ver o Pix de Bruna", que abre a
+    ficha da pessoa com a chave para copiar; quem recebe vê "Caio Rocha
+    deve para você" (em `receber`).
+- De quebra: o título "Acerto sugerido" passou a `Expanded`. Com fonte
+  larga, ele empurrava a contagem de transferências para fora do cartão.
+- Prints do TCC que mostram o cabeçalho da panela com "SUA PARTE" ficam
+  desatualizados quando isso for publicado.
+- Sem deploy e sem APK enquanto o teste de usabilidade roda. Testes em
+  `test/my_settlement_test.dart`.
