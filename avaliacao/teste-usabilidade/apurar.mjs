@@ -60,6 +60,10 @@ function lerCsv(texto) {
   }
   if (campo !== "" || linha.length) { linha.push(campo); if (linha.some((x) => x.trim() !== "")) linhas.push(linha); }
   const [cab, ...resto] = linhas;
+  // Linha com mais ou menos campos que o cabeçalho (um ";" fora de aspas numa
+  // nota, por exemplo) desloca as colunas e embaralha o resultado: para aqui.
+  const torta = resto.filter((l) => l.length !== cab.length);
+  if (torta.length) throw new Error(`Colunas erradas no registro: ${torta.map((l) => `${l[0]} (${l.length} de ${cab.length})`).join(", ")}`);
   return resto.map((l) => Object.fromEntries(cab.map((k, i) => [k.trim(), (l[i] ?? "").trim()])));
 }
 
