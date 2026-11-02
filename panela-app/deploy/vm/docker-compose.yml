@@ -44,8 +44,11 @@ services:
     volumes:
       - ./secrets:/app/secrets:ro
       - avatars:/app/wwwroot/avatars
+    # Só pra dentro da VM (o curl de saúde do README continua funcionando).
+    # Antes ficava aberta na rede da AMF em HTTP puro, pulando o Caddy, e por
+    # ali dava pra forjar o IP de origem do limite de tentativas.
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     depends_on:
       postgres:
         condition: service_healthy

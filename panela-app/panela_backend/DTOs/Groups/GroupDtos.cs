@@ -1,14 +1,18 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Panela.Api.DTOs.Groups;
 
+// Limites (pente fino de segurança, 02/11): tamanhos iguais aos das colunas
+// do banco e teto de valor. Antes o excesso virava erro 500.
 public record CriarGrupoDto(
-    string Nome,
-    string Descricao,
-    List<Guid>? MembrosUserIds
+    [StringLength(200)] string Nome,
+    [StringLength(500)] string Descricao,
+    [MaxLength(100)] List<Guid>? MembrosUserIds
 );
 
 public record AtualizarGrupoDto(
-    string Nome,
-    string Descricao
+    [StringLength(200)] string Nome,
+    [StringLength(500)] string Descricao
 );
 
 public record GrupoDto(

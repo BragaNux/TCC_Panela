@@ -17,14 +17,9 @@ public class UsersController : ControllerBase
 
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
 
-    [HttpGet("search")]
-    public async Task<ActionResult<UserDto>> SearchByEmail([FromQuery] string email)
-    {
-        if (string.IsNullOrWhiteSpace(email)) return BadRequest(new { message = "Email é obrigatório" });
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
-        if (user == null) return NotFound(new { message = "Usuário não encontrado" });
-        return Ok(new UserDto(user.Id, user.Nome, user.Email, user.ChavePix, user.CreatedAt, user.PasswordChangedAt));
-    }
+    // GET /api/users/search saiu (pente fino, 02/11): o app não usava mais e
+    // ele devolvia e-mail e chave Pix de qualquer pessoa a partir do e-mail,
+    // passando por cima da regra do /lookup e do /card.
 
     /// <summary>
     /// "Adicionar amigo" busca a pessoa antes de convidar (autor, 31/10): mostra

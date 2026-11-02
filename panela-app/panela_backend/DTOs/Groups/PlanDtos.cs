@@ -1,26 +1,31 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Panela.Api.DTOs.Groups;
 
 // ----- Entrada -----
 
 /// <summary>Upsert do cabeçalho do planejamento (todos os campos opcionais).</summary>
+// Limites (pente fino de segurança, 02/11): tamanhos iguais aos das colunas
+// do banco e teto de valor. Antes o excesso virava erro 500.
 public record AtualizarPlanoDto(
     DateTime? DataPrevista,
-    string? Local,
-    decimal? OrcamentoTotal,
+    [StringLength(200)] string? Local,
+    [Range(typeof(decimal), "0", "10000000")] decimal? OrcamentoTotal,
     DateTime? DataFim = null
 );
 
 /// <summary>Criação/edição de um item planejado ("envelope").</summary>
 public record ItemPlanejadoInputDto(
-    string Descricao,
-    string Categoria,
-    decimal ValorPrevisto,
+    [StringLength(200)] string Descricao,
+    [StringLength(40)] string Categoria,
+    [Range(typeof(decimal), "0", "10000000")] decimal ValorPrevisto,
     Guid? ResponsavelUserId
 );
 
 /// <summary>Criação em lote (ex.: aceitar as sugestões da IA de uma vez).</summary>
+// A IA sugere de 3 a 12 itens; 50 cobre qualquer uso real (antes aceitava 5000).
 public record BulkItensPlanejadosDto(
-    List<ItemPlanejadoInputDto> Itens
+    [MaxLength(50)] List<ItemPlanejadoInputDto> Itens
 );
 
 // ----- Saída -----
