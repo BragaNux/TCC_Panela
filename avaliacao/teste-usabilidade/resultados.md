@@ -1,72 +1,101 @@
 # Resultados do teste de usabilidade
 
-Apurado de `registro-sessoes.csv` em 31/10/2026, 18:11:01 por `apurar.mjs`. 5 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
+Apurado de `registro-sessoes.csv` em 02/11/2026, 03:24:44 por `apurar.mjs`. 4 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
 
 ## SUS
 
 | Participante | SUS | Nota |
 | :-- | --: | :-: |
 | P1 | 85,0 | A+ |
-| P2 | incompleto | - |
-| P3 | incompleto | - |
-| P4 | incompleto | - |
-| P5 | incompleto | - |
+| P3 | 90,0 | A+ |
+| P4 | 90,0 | A+ |
+| P9 | 40,0 | F |
 
-**Grupo (n = 1):** média 85,0 (nota A+), mediana 85,0, desvio padrão 0,0, mínimo 85,0, máximo 85,0. 1 de 1 acima de 68. Com amostra pequena, a média é sensível a um único participante: leia junto com os valores individuais, de forma descritiva, sem generalização estatística.
-
-SUS incompleto (fora da média): P2, P3, P4, P5.
+**Grupo (n = 4):** média 76,3 (nota B), mediana 87,5, desvio padrão 24,3, mínimo 40,0, máximo 90,0. 3 de 4 acima de 68. Com amostra pequena, a média é sensível a um único participante: leia junto com os valores individuais, de forma descritiva, sem generalização estatística.
 
 ## Tarefas
 
 | Tarefa | Sem ajuda | Com ajuda | Não concluiu | Taxa sem ajuda | Critério (80%) | Tempo mediano (s) | Erros (total) |
 | :-- | --: | --: | --: | --: | :-: | --: | --: |
-| T1 Entrar no app | 1 | 0 | 0 | 100% | atingiu | 25 | 0 |
-| T2 Criar uma panela | 1 | 0 | 0 | 100% | atingiu | 22 | 0 |
-| T3 Planejar antes de gastar | 1 | 0 | 0 | 100% | atingiu | 35 | 0 |
-| T4 Lançar despesa dividida | 1 | 0 | 0 | 100% | atingiu | 38 | 1 |
-| T5 Consultar o saldo | 1 | 0 | 0 | 100% | atingiu | 35 | 0 |
-| T6 Resumo por IA | 1 | 0 | 0 | 100% | atingiu | 27 | 0 |
-| T7 Pagar pelo Pix | 1 | 0 | 0 | 100% | atingiu | 14 | 1 |
-| T8 Cadastrar chave Pix | 1 | 0 | 0 | 100% | atingiu | 18 | 0 |
+| T1 Entrar no app | 4 | 0 | 0 | 100% | atingiu | 25 (n = 1) | 0 |
+| T2 Criar uma panela | 4 | 0 | 0 | 100% | atingiu | 22 (n = 1) | 0 |
+| T3 Planejar antes de gastar | 4 | 0 | 0 | 100% | atingiu | 35 (n = 1) | 1 |
+| T4 Lançar despesa dividida | 4 | 0 | 0 | 100% | atingiu | 38 (n = 1) | 1 |
+| T5 Consultar o saldo | 3 | 0 | 1 | 75% | **não atingiu** | 35 (n = 1) | 1 |
+| T6 Resumo por IA | 4 | 0 | 0 | 100% | atingiu | 27 (n = 1) | 0 |
+| T7 Pagar pelo Pix | 4 | 0 | 0 | 100% | atingiu | 14 (n = 1) | 2 |
+| T8 Cadastrar chave Pix | 4 | 0 | 0 | 100% | atingiu | 18 (n = 1) | 0 |
 
-8 de 8 tarefas atingiram o critério.
+7 de 8 tarefas atingiram o critério. Abaixo do critério: T5.
 
 ## Percepção sobre coordenação financeira (1 a 5)
 
 | Item | Mediana | Concordam (4 ou 5) | Frequência 1 / 2 / 3 / 4 / 5 |
 | :-- | :-: | :-: | :-: |
-| A. Transparência (quem pagou o quê e quanto cada um deve) | 5 | 1 de 1 | 0 / 0 / 0 / 0 / 1 |
-| B. Coordenação sem conversas paralelas | 5 | 1 de 1 | 0 / 0 / 0 / 0 / 1 |
-| C. Clareza das responsabilidades | 5 | 1 de 1 | 0 / 0 / 0 / 0 / 1 |
-| D. Menos desconforto para cobrar e ser cobrado | 3 | 0 de 1 | 0 / 0 / 1 / 0 / 0 |
+| A. Transparência (quem pagou o quê e quanto cada um deve) | 5 | 4 de 4 | 0 / 0 / 0 / 1 / 3 |
+| B. Coordenação sem conversas paralelas | 5 | 4 de 4 | 0 / 0 / 0 / 1 / 3 |
+| C. Clareza das responsabilidades | 5 | 4 de 4 | 0 / 0 / 0 / 1 / 3 |
+| D. Menos desconforto para cobrar e ser cobrado | 4 | 3 de 4 | 0 / 0 / 1 / 2 / 1 |
 
 Itens de elaboração própria, sem validação psicométrica, de caráter exploratório.
 
 ## Dúvidas e erros anotados por tarefa
 
+**T2 Criar uma panela**
+
+- P3: nomeou a panela "Viajem fim de semana com dois" (não o nome pedido); Caio e Duda convidados
+- P9: nomeou a panela "Viagem pra Praia" (não o nome pedido); Caio e Duda convidados
+
+**T3 Planejar antes de gastar**
+
+- P9: orçamento e reserva certos, mas a data ficou 14/11/2011: "como não teve especificação clara a respeito da data, consegui marcar pra 15 anos atrás"; o app aceitou data no passado sem aviso
+
 **T4 Lançar despesa dividida**
 
 - P1: dúvida sobre o enunciado da tarefa
 
+**T5 Consultar o saldo**
+
+- P9: respondeu "20 pro Caio e 100 pra Bruna" (marcou como concluída sozinho); pelo critério, a resposta esperada era R$ 60 para a Bruna, valor que o próprio resumo da T6 dele mostra
+
+**T6 Resumo por IA**
+
+- P9: colou o resumo com o aviso "Texto gerado por IA"
+
 **T7 Pagar pelo Pix**
 
 - P1: ficou meio perdida para achar o Pix da Bruna
+- P3: não colou o código no Forms; escreveu que no "Resolver agora" havia a pendência de R$ 60 para a Bruna (contada pelo autorrelato)
+- P4: copiou a chave Pix da Bruna; achou a tarefa confusa por não dizer que a chave fica na aba de amigos
+- P9: colou o código Pix copia e cola de R$ 60,00 para a Bruna
 
 ## Respostas abertas (para análise temática)
 
 **O que mais ajudou**
 
 - P1: cores específicas, legendas descritivas, cartões chamativos
+- P3: Consegui planejar meus gastos em minha viajem pra praia.
+- P4: As instruções estavam bem definidas e era de encontrar o que era preciso no app
+- P9: O sistema é bem construído e a fonte era boa o suficiente pra mim enxergar
 
 **O que mais confundiu ou incomodou**
 
 - P1: falta do Pix ou do perfil de quem ela devia dentro da própria panela, precisou sair da panela para pegar o Pix
+- P3: Eu acho que o app está bem integrado tem funções interessantes, me senti normal usando o app.
+- P4: Fiquei confuso somente com uma das tarefas que não mencionava aonde eu deveria ir para copiar a chave pix
+- P9: Acho q a parte de acertar os valores, podia dar pra acertar as contas de dentro da panela sem ter q ir pra tela de Saldo
 
 **O que mudaria ou acrescentaria**
 
 - P1: pagar pelo próprio app. Achou o visual parecido com outros apps (botões arredondados, padrões comuns)
+- P3: Acho que o app pode evoluir futuramente pra organização financeira, pra pessoas que tem interesse em fazer uma festa, mas não querem fazer algo super extravagante ou caro. Tipo um modo economia.
+- P4: Acredito que no momento esta excelente, acrescentaria um chat para o grupo da panela poder conversar no app
+- P9: Acho q as contas podiam ser dinâmicas, tipo se estou devendo 100 pra Ana e 20 pro Marcelo e eu paguei uma despesa de 90, podia descontar automaticamente das despesas q os outros pagaram ou me devem. N sei se esta implementado pq se está n vi em prática ou de maneira explícita.
 
 **Observações do moderador**
 
 - P1: Divide despesas em festas e churrascos. Hoje acerta anotando no WhatsApp. Sobre a T7: desde 31/10 a chave Pix aparece no perfil da pessoa dentro da panela. Na T8 o moderador pediu para cadastrar a sua chave Pix (não a do enunciado) e ela cadastrou uma chave pessoal: conta como concluída
+- P3: Sessão remota, sem moderador (Forms + conta de teste no servidor). Tempos por tarefa não medidos; erros = dificuldades relatadas pelo próprio participante; T1 a T4 e T8 conferidos no banco do servidor. Divide despesas mais em viagem; hoje acerta por planilha. Duração informada: 23:30 a 23:37. Servidor: T1 23:29:26, T2 +116 s, T3 +67 s, T4 +54 s.
+- P4: Sessão remota, sem moderador (Forms + conta de teste no servidor). Tempos por tarefa não medidos; erros = dificuldades relatadas pelo próprio participante; T1 a T4 e T8 conferidos no banco do servidor. Divide despesas mais em festa ou churrasco; hoje acerta por Pix na hora. Duração informada: 19:00 a 19:11. Servidor: T1 19:00:19, T2 +64 s, T3 +149 s, T4 +40 s.
+- P9: Sessão remota, sem moderador (Forms + conta de teste no servidor). Tempos por tarefa não medidos; erros = dificuldades relatadas pelo próprio participante; T1 a T4 e T8 conferidos no banco do servidor. No Forms marcou o código P6 porque a opção P9 não existia; identificado como P9 pela conta p9 usada no servidor e pelo aviso ao pesquisador ao terminar (19:42). Divide despesas mais em festa ou churrasco; hoje acerta por Pix na hora. Duração: T1 no servidor às 19:14:34, fim informado 19:34. Servidor: T2 +596 s (inclui a dúvida sobre o código no Forms), T3 +77 s, T4 +164 s. SUS mantido como respondido (40,0), mas destoa do resto: todas as tarefas sem ajuda, itens A a D entre 4 e 5 e o comentário "sistema bem construído"; os itens positivos (1, 3, 5, 7, 9) ficaram em 1 ou 2, padrão compatível com leitura invertida da escala.
 

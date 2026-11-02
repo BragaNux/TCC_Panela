@@ -102,7 +102,8 @@ if (!fs.existsSync(entrada)) {
   console.error(`Não achei ${entrada}`);
   process.exit(1);
 }
-const registros = lerCsv(fs.readFileSync(entrada, "utf8")).filter((r) => r.participante);
+// Linhas só com o código (participante ainda sem sessão) ficam de fora.
+const registros = lerCsv(fs.readFileSync(entrada, "utf8")).filter((r) => r.participante && TAREFAS.some((t) => r[t]));
 if (registros.length === 0) {
   console.error("O registro não tem nenhum participante preenchido.");
   process.exit(1);
@@ -122,7 +123,7 @@ const tarefas = TAREFAS.map((t) => {
   return {
     tarefa: t, nome: NOMES[t], n, semAjuda: s, comAjuda: a, naoConcluiu: nn,
     taxaSemAjuda: n ? s / n : 0, atingiuCriterio: n ? s / n >= CRITERIO : false,
-    tempoMediana: tempos.length ? mediana(tempos) : null, tempoMedia: tempos.length ? media(tempos) : null,
+    nTempos: tempos.length, tempoMediana: tempos.length ? mediana(tempos) : null, tempoMedia: tempos.length ? media(tempos) : null,
     errosTotal: erros.reduce((x, y) => x + y, 0), errosMedia: erros.length ? media(erros) : null,
     notas: registros.map((r) => [r.participante, r[`${t}_notas`]]).filter(([, v]) => v),
   };
@@ -161,7 +162,7 @@ if (incompletos.length) md += `\nSUS incompleto (fora da média): ${incompletos.
 
 md += `\n## Tarefas\n\n| Tarefa | Sem ajuda | Com ajuda | Não concluiu | Taxa sem ajuda | Critério (80%) | Tempo mediano (s) | Erros (total) |\n| :-- | --: | --: | --: | --: | :-: | --: | --: |\n`;
 for (const t of tarefas) {
-  md += `| ${t.tarefa} ${t.nome} | ${t.semAjuda} | ${t.comAjuda} | ${t.naoConcluiu} | ${pct(t.taxaSemAjuda)} | ${t.atingiuCriterio ? "atingiu" : "**não atingiu**"} | ${t.tempoMediana === null ? "-" : Math.round(t.tempoMediana)} | ${t.errosTotal} |\n`;
+  md += `| ${t.tarefa} ${t.nome} | ${t.semAjuda} | ${t.comAjuda} | ${t.naoConcluiu} | ${pct(t.taxaSemAjuda)} | ${t.atingiuCriterio ? "atingiu" : "**não atingiu**"} | ${t.tempoMediana === null ? "-" : `${Math.round(t.tempoMediana)} (n = ${t.nTempos})`} | ${t.errosTotal} |\n`;
 }
 const naoAtingiram = tarefas.filter((t) => !t.atingiuCriterio).map((t) => t.tarefa);
 md += `\n${tarefas.length - naoAtingiram.length} de ${tarefas.length} tarefas atingiram o critério.${naoAtingiram.length ? ` Abaixo do critério: ${naoAtingiram.join(", ")}.` : ""}\n`;
