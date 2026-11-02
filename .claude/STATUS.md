@@ -26,6 +26,10 @@
   (nomes ficam só lá; no repo e no TCC só códigos).
 - Contas p1 a p15 no servidor (p1 já usada); o Forms lista P2 a P15
   (autor acrescentou em 02/11). P10 = [nome omitido]; P11 a P15 livres.
+- P10 (02/11, madrugada): fez acompanhado pelo autor em chamada, sem ajuda.
+  Na T2 nomeou a panela "Teste 01" de propósito, para não digitar o nome
+  todo (não foi por não entender). Anotar assim ao lançar, sem contar
+  como dificuldade.
 - Quando chegarem respostas:
   1. baixar o CSV do Forms;
   2. com a VPN ligada, rodar `node avaliacao/teste-usabilidade/remoto/conferir.mjs 2 3 4 5 6 7 8 9`;
