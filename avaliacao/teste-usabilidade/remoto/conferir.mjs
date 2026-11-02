@@ -61,7 +61,8 @@ despesa as (select e."Amount", e."Descricao", e."CreatedAt" from "Expenses" e jo
 outros as (select string_agg(g."Nome" || ': orçamento ' || coalesce(p."OrcamentoTotal"::text, '-') || ', reservas '
     || coalesce((select string_agg(i."ValorPrevisto"::text, '+') from "ItensPlanejados" i where i."GroupId" = g."Id"), '-'), '; ')
   as txt from "Groups" g join "Members" m on m."GroupId" = g."Id" join u on m."UserId" = u."Id"
-  join "PlanosEvento" p on p."GroupId" = g."Id" where g."Id" not in (select "Id" from nova))
+  left join "PlanosEvento" p on p."GroupId" = g."Id" where g."Id" not in (select "Id" from nova)
+  and (p."GroupId" is not null or exists (select 1 from "ItensPlanejados" i where i."GroupId" = g."Id")))
 select json_build_object(
   'outrosPlanos', (select txt from outros),
   'existe', (select count(*) from u) > 0,
