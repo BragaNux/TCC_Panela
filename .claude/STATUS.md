@@ -24,8 +24,8 @@
   resposta em `MENSAGEM.md`). Convites enviados por WhatsApp para P2 a P9.
 - Planilha de controle no Drive do autor: "Panela - teste de usabilidade (logins)"
   (nomes ficam só lá; no repo e no TCC só códigos).
-- Contas p1 a p9 no servidor (p1 já usada). O Forms lista P2 a P8; o autor
-  precisa acrescentar P9 na pergunta "Seu código".
+- Contas p1 a p15 no servidor (p1 já usada); o Forms lista P2 a P15
+  (autor acrescentou em 02/11). P10 = [nome omitido]; P11 a P15 livres.
 - Quando chegarem respostas:
   1. baixar o CSV do Forms;
   2. com a VPN ligada, rodar `node avaliacao/teste-usabilidade/remoto/conferir.mjs 2 3 4 5 6 7 8 9`;
@@ -60,7 +60,7 @@ em `panela-app/`. Servidor só pela VPN da AMF.
 - Endereço: `https://api.panela.host:9443`, com tudo até 31/10.
 - Backups do banco em `~/backups/` na VM (um antes de cada deploy de 31/10).
 - Deploy: guia em `panela-app/deploy/vm/README.md`.
-- Contas do teste: `p1..p6@panela.test` / `teste123`.
+- Contas do teste: `p1..p15@panela.test` / `teste123` (p10 a p15 criadas em 02/11).
 - Certificado vence em 27/01/2027. Trocar a senha da VM (passou pelo chat).
 
 ## Próximo passo sugerido
