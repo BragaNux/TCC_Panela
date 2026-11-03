@@ -26,7 +26,7 @@
 % marcado com \novo{...} ou com o ambiente novobloco volta ao preto, assim
 % como as referências com keywords = {novo} no referencias.bib.
 \newif\ifrevisao
-\revisaotrue
+\revisaofalse
 \newcommand{\novo}[1]{\ifrevisao\textcolor{blue}{#1}\else #1\fi}
 \newenvironment{novobloco}{\ifrevisao\color{blue}\fi}{}
 \usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
