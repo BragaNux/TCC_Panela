@@ -410,6 +410,7 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBinding
               label: 'Do que se trata',
               controller: _descricao,
               hint: 'Ex.: viagem de 3 amigos, 2 diárias',
+              maxLines: 4,
               helperText: 'Quanto mais claro, melhores as sugestões',
               textCapitalization: TextCapitalization.sentences,
             ),

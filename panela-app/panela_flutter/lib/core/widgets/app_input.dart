@@ -38,9 +38,16 @@ class AppInput extends StatefulWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.autocorrect = true,
+    this.maxLines = 1,
   });
 
   final String label;
+
+  /// Acima de 1, o campo começa com uma linha e cresce pra baixo conforme o
+  /// texto aumenta (até esse número de linhas), em vez de rolar pro lado
+  /// (autor, 02/11: "Do que se trata" ficava escondido). O texto quebra
+  /// sozinho; Enter continua sendo a ação do teclado, sem linha nova.
+  final int maxLines;
   final TextEditingController? controller;
   final String? hint;
   final bool obscureText;
@@ -150,7 +157,9 @@ class _AppInputState extends State<AppInput> {
           child: AnimatedContainer(
             duration: fast,
             curve: AppMotion.standard,
-            height: AppSpacing.minTouchTarget + 8,
+            height: widget.maxLines == 1 ? AppSpacing.minTouchTarget + 8 : null,
+            constraints: widget.maxLines == 1 ? null : const BoxConstraints(minHeight: AppSpacing.minTouchTarget + 8),
+            padding: widget.maxLines == 1 ? null : const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
               color: widget.enabled ? colors.surface : colors.surfaceAlt,
               borderRadius: BorderRadius.circular(AppRadius.input),
@@ -190,6 +199,8 @@ class _AppInputState extends State<AppInput> {
                     enabled: widget.enabled,
                     obscureText: widget.obscureText && _obscured,
                     keyboardType: widget.keyboardType,
+                    minLines: 1,
+                    maxLines: widget.obscureText ? 1 : widget.maxLines,
                     inputFormatters: widget.inputFormatters,
                     textInputAction: widget.textInputAction,
                     onSubmitted: widget.onSubmitted,

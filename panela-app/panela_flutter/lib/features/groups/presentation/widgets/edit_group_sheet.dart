@@ -238,6 +238,7 @@ class _EditGroupSheetState extends State<_EditGroupSheet> {
                 controller: _descricao,
                 hint: 'Ex.: viagem de 3 amigos, 2 diárias',
                 helperText: 'A IA usa isso pra sugerir reservas e resumir a panela',
+                maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
               ),
               const SizedBox(height: 20),
