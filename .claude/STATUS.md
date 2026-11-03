@@ -1,5 +1,26 @@
 # Status: 2026-11-02 (manhã: teste com n = 5, TCC escrito, pente fino de segurança)
 
+## 02/11 à noite (mais recente; vence o que estiver abaixo)
+- **Push feito até `4b1d9c5`** (o autor aprovou). O servidor continua sem atualização até 05/11.
+- **Monografia aprovada pelo autor.**
+  - Agora com n = 7: SUS 79,3 (A−), mediana 87,5; 6 de 8 tarefas no critério (T3 e T5 abaixo).
+  - 4 figuras com telas do app (`TCC_Final/Imagens/app/`, versão nova) e teste de carga. São 46 páginas.
+  - A tabela de carga é a 7, então as de usabilidade viraram as Tabelas 8 e 9.
+- **Apresentação pronta** em `apresentacao/`: `slides.html`, `ROTEIRO.md` (cerca de 12:30, regra de 10 a 15 min),
+  `DEMO.md` e `PERGUNTAS.md`. Ainda não foi aberta num navegador; o autor precisa ensaiar e
+  preencher os marcadores [AJUSTAR NO DIA] e [CONFERIR NO DIA].
+- **App (no main, sem APK nem deploy):**
+  - nenhum botão contornado: token `tonal` (areia), `receberTonal` em "Lembrar" e "Cobrar",
+    `iaTonal` em "Gerar resumo" e "Sugerir", e os blocos tracejados viraram cards;
+  - campos de descrição que crescem;
+  - data da despesa no fuso do aparelho (antes caía no dia seguinte depois das 21h).
+  - Visual aprovado pelo autor? Ele pediu "mais bonito"; mostrar os prints em
+    `Desktop/panela-telas-novas/monografia/`.
+- **Participantes:** P5 ([nome omitido]) e P13 ([relação omitida]; a conta era da mãe) lançados. P11 = [nome omitido],
+  P12 = [nome omitido], P14 = [nome omitido] (provavelmente não vai fazer); P15 livre.
+- Se mais gente responder: rodar o apurar e pedir ao `tcc-latex` para atualizar as macros, as Tabelas 8 e 9 e
+  os textos. Se a média mudar, os slides e o ROTEIRO também mudam.
+
 ## Onde parei
 - **Sem push desde 31/10.** O autor quer revisar as mudanças antes. Tudo está
   em commits locais no `main` e no branch `seguranca-pente-fino`.
