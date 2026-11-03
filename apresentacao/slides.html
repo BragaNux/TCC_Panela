@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panela · Defesa do TCC</title>
+<!--
+  Slides da defesa do TCC (Panela). Arquivo autocontido: não usa internet nem biblioteca.
+  Abra no navegador (Chrome ou Edge). Roteiro e tempos: ROTEIRO.md nesta pasta.
+
+  Teclas
+    seta direita, espaço, PageDown  avança
+    seta esquerda, PageUp           volta
+    Home / End                      primeiro / último slide principal
+    N                               mostra ou esconde as notas (só no ensaio: aparecem no projetor)
+    T                               liga ou desliga o cronômetro de ensaio
+    B                               vai para o plano B da demo (apêndice)
+    V                               volta para o slide 9 (depois da demo)
+    P / R                           abre o apêndice da percepção / volta ao slide 10
+    F                               tela cheia
+  Clique no terço esquerdo volta; no resto, avança.
+
+  Imagens: ../TCC_Final/Imagens/app/ (caminho relativo, sem cópia). Se mover este arquivo,
+  ajuste os caminhos. Fontes: Archivo e Space Grotesk, se estiverem instaladas no computador;
+  sem elas, cai na fonte do sistema.
+  Para gerar PDF: Ctrl+P, destino "Salvar como PDF", margens "Nenhuma", com "Gráficos de fundo".
+
+  Para editar: cada slide é um <section class="slide">. data-tempo é o tempo do slide e
+  data-acum o acumulado ao fim dele (o cronômetro usa os dois). As notas ficam no <aside class="notes">.
+-->
+<style>
+:root{
+  --paper:#f4f1ea; --surface:#fffefb; --surfaceAlt:#f0ede3; --ink:#1b1d18;
+  --line:#e2ded3; --lineStrong:#d8d4c8; --divider:#f0ede3;
+  --text:#1b1d18; --body:#4b4e46; --muted:#85887d;
+  --onInk:#f4f1ea; --mutedOnInk:#8e9186; --inkLine:#33362c;
+  --receber:#0e6b4d; --receberBg:#dfeee4;
+  --pagar:#b0472a; --pagarBg:#f7e4dc;
+  --ia:#5c4bb5; --iaBg:#e9e5f8;
+  --f-ui:"Archivo","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-num:"Space Grotesk","Archivo","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f100c;overflow:hidden}
+body{font-family:var(--f-ui);color:var(--text);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:var(--paper)}
+
+/* Slide base */
+.slide{position:absolute;inset:0;padding:60px 96px 84px;display:none;flex-direction:column;background:var(--paper)}
+.slide.active{display:flex}
+.slide.dark{background:var(--ink);color:var(--onInk)}
+h1{font-size:54px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+h2{font-size:48px;line-height:1.1;font-weight:700;letter-spacing:-.02em;max-width:1340px}
+.sub{font-size:24px;line-height:1.4;color:var(--body);margin-top:12px;max-width:1200px}
+.dark .sub{color:var(--mutedOnInk)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.body{color:var(--body)}
+.fonte{font-size:15px;color:var(--muted);margin-top:auto;padding-top:14px}
+.dark .fonte{color:var(--mutedOnInk)}
+.foot{position:absolute;left:96px;right:96px;bottom:28px;display:flex;justify-content:space-between;font-size:14px;color:var(--muted);letter-spacing:.01em}
+.dark .foot{color:var(--mutedOnInk)}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dark .eyebrow{color:var(--mutedOnInk)}
+.row{display:flex;gap:48px}
+.grow{flex:1;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--surfaceAlt);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:18px;color:var(--body)}
+
+/* Celular */
+.phone{width:280px;aspect-ratio:600/1226;border:9px solid var(--ink);border-radius:36px;overflow:hidden;background:var(--ink);box-shadow:0 2px 6px rgba(27,29,24,.05);flex:none}
+.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.dark .phone{border-color:#3d4036}
+.phone.sm{width:240px;border-width:8px;border-radius:32px}
+.phone.lg{width:330px}
+figure{display:flex;flex-direction:column;align-items:center}
+figcaption{font-size:15px;color:var(--muted);margin-top:10px;text-align:center;max-width:300px;line-height:1.35}
+.dark figcaption{color:var(--mutedOnInk)}
+
+/* Slide 1 */
+.who{display:flex;gap:56px;margin-top:44px}
+.who div{font-size:22px;line-height:1.35}
+.who span{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mutedOnInk);margin-bottom:4px}
+
+/* Slide 2 */
+.mesa{position:relative;width:440px;height:440px;flex:none}
+.mesa .tampo{position:absolute;left:90px;top:90px;width:260px;height:260px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mesa .tampo .num{font-size:44px}
+.mesa .tampo small{font-size:16px;color:var(--muted);margin-top:4px}
+.mesa .p{position:absolute;width:84px;height:84px;border-radius:26px;background:var(--surfaceAlt);border:1px solid var(--lineStrong);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:22px;color:var(--body)}
+.quarto{font-size:200px;line-height:.9}
+
+/* Slide 3: matriz */
+table.matriz{border-collapse:separate;border-spacing:0;font-size:24px;width:100%}
+.matriz th{font-weight:600;font-size:20px;color:var(--muted);text-align:center;padding:0 0 14px}
+.matriz th:first-child{text-align:left}
+.matriz td{padding:18px 16px;border-top:1px solid var(--line);text-align:center;color:var(--body)}
+.matriz td:first-child{text-align:left;color:var(--text);font-weight:500}
+.matriz .ok{font-size:28px;color:var(--ink);font-weight:700}
+.matriz .nao{color:var(--lineStrong);font-size:28px}
+.matriz tr.foco td{background:var(--surface);border-top:1px solid var(--lineStrong);border-bottom:1px solid var(--lineStrong)}
+.matriz tr.foco td:first-child{border-left:1px solid var(--lineStrong);border-radius:14px 0 0 14px}
+.matriz tr.foco td:last-child{border-right:1px solid var(--lineStrong);border-radius:0 14px 14px 0}
+.matriz .col-panela{font-weight:700;color:var(--text)}
+
+/* Slide 4: antes/durante/depois */
+.fases{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.fase{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px 28px 30px}
+.fase .eyebrow{margin-bottom:10px}
+.fase h3{font-size:34px;font-weight:700;letter-spacing:-.01em;margin-bottom:16px}
+.fase li{list-style:none;font-size:21px;color:var(--body);padding:8px 0;border-top:1px solid var(--divider)}
+.fase.foco{border:2px solid var(--ink)}
+.pergunta{margin-top:34px;font-size:22px;color:var(--body);max-width:1250px;line-height:1.45}
+.pergunta b{color:var(--text);font-weight:600}
+
+/* Slide 5: etapas */
+.etapas{display:flex;align-items:flex-start;margin-top:56px}
+.etapa{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.etapa .dot{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--onInk);display:flex;align-items:center;justify-content:center;font-family:var(--f-num);font-weight:700;font-size:20px;position:relative;z-index:1}
+.etapa:not(:last-child)::after{content:"";position:absolute;top:22px;left:50%;width:100%;height:2px;background:var(--ink)}
+.etapa p{font-size:19px;line-height:1.3;color:var(--body);margin-top:14px;max-width:170px}
+.fatos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:64px}
+.fatos .card p{font-size:21px;line-height:1.4;color:var(--body)}
+.fatos .card b{display:block;font-size:24px;color:var(--text);margin-bottom:8px}
+
+/* Slide 6: arquitetura */
+.arq{position:relative;margin-top:36px;flex:1}
+.vm{position:absolute;left:420px;top:0;width:988px;height:300px;border:2px dashed var(--lineStrong);border-radius:22px}
+.vm .eyebrow{position:absolute;top:-11px;left:24px;background:var(--paper);padding:0 10px}
+.caixa{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.caixa h4{font-size:26px;font-weight:700;margin-bottom:6px}
+.caixa p{font-size:18px;color:var(--body);line-height:1.4}
+.conta{margin-top:14px;background:var(--ink);color:var(--onInk);border-radius:12px;padding:12px 16px;font-size:18px;font-weight:600}
+.liga{position:absolute;font-size:16px;color:var(--muted);text-align:center;line-height:1.3}
+.liga .seta{display:block;font-size:30px;color:var(--ink);line-height:1}
+.ext{position:absolute;top:420px;width:400px;border:1px dashed var(--lineStrong);border-radius:16px;padding:18px 22px;background:transparent}
+.ext h4{font-size:22px;font-weight:700}
+.ext p{font-size:17px;color:var(--body);margin-top:4px}
+.ext.ia{border:1.5px solid var(--ia);background:var(--iaBg)}
+.ext.ia h4{color:var(--ia)}
+
+/* Slide 7: ChatGPT */
+.quatro{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.quatro .card{padding:22px 24px}
+.quatro h3{font-size:26px;font-weight:700;margin-bottom:8px}
+.quatro p{font-size:19px;color:var(--body);line-height:1.4}
+.quatro .k{font-family:var(--f-num);font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-bottom:6px;display:block}
+.iaTag{display:inline-block;font-size:14px;font-weight:600;color:var(--ia);background:var(--iaBg);border-radius:8px;padding:3px 9px;margin-left:6px;vertical-align:middle}
+
+/* Slide 8: demo */
+.passos{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:56px}
+.passo{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 18px;min-height:200px}
+.passo .num{font-size:34px;display:block;margin-bottom:10px}
+.passo .eyebrow{display:block;margin-bottom:8px}
+.passo p{font-size:20px;line-height:1.35;color:var(--text)}
+
+/* Slide 9: números */
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px}
+.big{font-size:118px;line-height:1}
+.tres .card{padding:30px 30px 28px}
+.tres h3{font-size:24px;font-weight:600;margin-top:14px}
+.tres p{font-size:19px;color:var(--body);margin-top:8px;line-height:1.4}
+.achou{margin-top:30px;display:flex;gap:16px;flex-wrap:wrap}
+
+/* Barras */
+.barras{display:flex;flex-direction:column;gap:14px}
+.barra{display:grid;grid-template-columns:var(--rot,90px) 1fr 110px;align-items:center;gap:16px}
+.barra .r{font-size:20px;color:var(--text);font-weight:500}
+.barra .r small{display:block;font-size:15px;color:var(--muted);font-weight:400}
+.trilho{position:relative;height:30px;background:var(--surfaceAlt);border-radius:8px}
+.trilho .v{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:8px}
+.trilho .v.baixo{background:var(--pagar)}
+.trilho .v.fraco{background:var(--lineStrong)}
+.barra .n{font-family:var(--f-num);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums}
+.barra .n.baixo{color:var(--pagar)}
+.ref{position:absolute;top:-10px;bottom:-10px;width:0;border-left:2px dashed var(--body)}
+.refRot{position:absolute;top:-34px;transform:translateX(-50%);font-size:15px;color:var(--body);white-space:nowrap;font-weight:600}
+
+/* Slide 12 */
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:26px}
+.achado{display:flex;gap:26px;align-items:flex-start}
+.achado .txt{flex:1}
+.achado .tag{font-family:var(--f-num);font-weight:700;font-size:18px;color:var(--pagar);letter-spacing:.02em}
+.achado h3{font-size:28px;font-weight:700;margin:6px 0 16px;line-height:1.2}
+.antes,.agora{font-size:19px;line-height:1.42;padding:14px 16px;border-radius:14px;margin-bottom:12px}
+.antes{background:var(--pagarBg);color:#5a2516}
+.agora{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.antes b,.agora b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.aviso{display:inline-block;margin-top:6px;font-size:16px;font-weight:600;color:var(--body);border:1px solid var(--lineStrong);border-radius:10px;padding:6px 12px;background:var(--surfaceAlt)}
+.ciclo{display:flex;gap:10px;align-items:center;font-size:18px;color:var(--body);margin-top:10px}
+.ciclo span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.ciclo span.fut{border-style:dashed;color:var(--muted)}
+
+/* Slide 13 */
+.fluxo{display:flex;align-items:center;gap:22px;margin-top:40px}
+.no{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px;font-size:22px}
+.no h4{font-size:24px;margin-bottom:6px}
+.no p{font-size:18px;color:var(--body);line-height:1.4}
+.no.ia{background:var(--iaBg);border:1.5px solid var(--ia)}
+.no.ia h4{color:var(--ia)}
+.flecha{font-size:40px;color:var(--ink)}
+.bloq{margin-top:22px;font-size:22px;color:var(--body)}
+.bloq s{color:var(--pagar);text-decoration-thickness:2px}
+.selos{display:flex;flex-direction:column;gap:12px;margin-top:30px}
+
+/* Slide 14 */
+.fecho p.l{font-size:32px;line-height:1.35;margin-top:22px;max-width:1150px}
+.fecho p.l b{color:var(--onInk)}
+.fecho p.l span{color:var(--mutedOnInk)}
+.lim{margin-top:40px;font-size:20px;color:var(--mutedOnInk);border-top:1px solid var(--inkLine);padding-top:18px;max-width:1150px;line-height:1.5}
+
+/* Apêndice */
+.slide.apendice .foot .pg{font-weight:600}
+.trio{display:flex;gap:44px;justify-content:center;margin-top:24px}
+table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px}
+.simples th{text-align:left;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--lineStrong)}
+.simples td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--body)}
+.simples td.num{color:var(--text);text-align:right}
+.simples th.d{text-align:right}
+
+/* Notas e cronômetro (ensaio) */
+.notes{display:none}
+#stage.com-notas .slide.active .notes{display:block;position:absolute;left:0;right:0;bottom:0;max-height:46%;overflow:auto;background:rgba(27,29,24,.96);color:var(--onInk);padding:22px 96px 26px;font-size:21px;line-height:1.45;z-index:5}
+.notes h5{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mutedOnInk);margin-bottom:8px;font-weight:600}
+.notes li{margin-left:22px}
+#hud{position:absolute;top:16px;right:20px;z-index:6;font-family:var(--f-num);font-size:18px;background:rgba(27,29,24,.88);color:var(--onInk);padding:8px 14px;border-radius:10px;display:none}
+#hud.on{display:block}
+#hud.atrasado{background:var(--pagar)}
+
+@page{size:1600px 900px;margin:0}
+@media print{
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important;width:1600px;height:auto;background:none}
+  .slide{position:relative;display:flex!important;width:1600px;height:900px;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .notes,#hud{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="hud"></div>
+
+<!-- 1 ===================================================== -->
+<section class="slide dark" data-tempo="0:25" data-acum="0:25" data-semrodape>
+  <div class="row" style="height:100%;align-items:center;gap:90px">
+    <div class="grow">
+      <p class="eyebrow">Trabalho de Conclusão de Curso · Sistemas de Informação · Faculdade Antonio Meneghetti</p>
+      <h1 style="margin-top:22px;max-width:900px">Desenvolvimento de um Aplicativo Móvel para Gestão e Divisão de Despesas Compartilhadas</h1>
+      <p class="sub" style="font-size:26px;margin-top:22px">O Panela: planejar, registrar e acertar as despesas do grupo.</p>
+      <div class="who">
+        <div><span>Autor</span>Brayan Martins de Oliveira</div>
+        <div><span>Orientador</span>Fernando Emilio Puntel</div>
+      </div>
+    </div>
+    <figure>
+      <div class="phone lg"><img src="../TCC_Final/Imagens/app/boas-vindas.jpg" alt="Tela de boas-vindas do Panela: Divida a conta, não a amizade"></div>
+      <figcaption>Telas reais do app · dados fictícios de demonstração</figcaption>
+    </figure>
+  </div>
+  <aside class="notes"><h5>1 · 0:25 (acumulado 0:25)</h5><ul>
+    <li>Nome, curso, orientador.</li>
+    <li>O Panela é um app para planejar, registrar e acertar despesas de grupo.</li>
+    <li>A frase da tela de entrada resume o trabalho: divida a conta, não a amizade.</li>
+  </ul></aside>
+</section>
+
+<!-- 2 ===================================================== -->
+<section class="slide" data-tempo="0:50" data-acum="1:15">
+  <h2>Dividir por igual muda o quanto o grupo gasta</h2>
+  <div class="row" style="flex:1;align-items:center;gap:90px;margin-top:10px">
+    <div class="mesa" aria-hidden="true">
+      <div class="tampo"><span class="num">conta ÷ 4</span><small>divisão igualitária</small></div>
+      <div class="p" style="left:178px;top:0">A</div>
+      <div class="p" style="left:356px;top:178px">B</div>
+      <div class="p" style="left:178px;top:356px">C</div>
+      <div class="p" style="left:0;top:178px">D</div>
+    </div>
+    <div class="grow">
+      <div class="num quarto">¼</div>
+      <p style="font-size:34px;line-height:1.3;margin-top:18px;max-width:640px">do seu pedido extra é o que você paga, se a conta é dividida por quatro.</p>
+      <p class="muted" style="font-size:18px;margin-top:14px">Exemplo aritmético do mecanismo, não dado do estudo.</p>
+    </div>
+  </div>
+  <p class="fonte">Gneezy, Haruvy e Yafe (2004): em experimento num restaurante, a divisão igualitária elevou o gasto de forma significativa.</p>
+  <aside class="notes"><h5>2 · 0:50 (acumulado 1:15)</h5><ul>
+    <li>Viagem, churrasco, república: anotar quem pagou, cobrar sem constrangimento, fechar a conta.</li>
+    <li>Ponto menos óbvio: Gneezy, Haruvy e Yafe, experimento em restaurante. Com divisão igual, o gasto foi significativamente maior do que pagando cada um o seu.</li>
+    <li>Mecanismo: se divide por quatro, o pedido extra custa um quarto para quem pede.</li>
+    <li>Perguntados antes, a maioria preferia pagar individualmente. O jeito de dividir muda o comportamento.</li>
+    <li>Não citar percentual: o texto não traz valores do experimento.</li>
+  </ul></aside>
+</section>
+
+<!-- 3 ===================================================== -->
+<section class="slide" data-tempo="0:45" data-acum="2:00">
+  <h2>Os apps mais usados resolvem o depois, não o antes</h2>
+  <div class="row" style="margin-top:40px;gap:70px;align-items:flex-start">
+    <div class="grow" style="max-width:860px">
+      <table class="matriz">
+        <thead><tr><th></th><th>Splitwise</th><th>Tricount</th><th class="col-panela">Panela</th></tr></thead>
+        <tbody>
+          <tr><td>Registrar despesas</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr><td>Calcular saldos e acerto</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+          <tr class="foco"><td>Planejar antes: orçamento e responsáveis</td><td class="nao">·</td><td class="nao">·</td><td class="ok">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="width:420px;padding:30px 30px">
+      <div class="num" style="font-size:110px;line-height:1">45</div>
+      <p style="font-size:22px;line-height:1.4;margin-top:10px">apps de orçamento pessoal avaliados: pouco apoio a planejar, comparado a registrar.</p>
+      <p class="muted" style="font-size:16px;margin-top:12px">Alenazi e Sas (2023). Evidência adjacente, de finanças individuais.</p>
+    </div>
+  </div>
+  <p class="fonte">Comparação preliminar, por uso direto, das soluções de maior adoção (TCC, Tabela 1). Apps de nicho cobrem partes isoladas.</p>
+  <aside class="notes"><h5>3 · 0:45 (acumulado 2:00)</h5><ul>
+    <li>Usei os dois de maior adoção, Splitwise e Tricount. Os dois resolvem bem o depois: registrar e calcular quem deve a quem.</li>
+    <li>Os dois levam direto ao registro: sem orçamento combinado antes, sem responsável por gasto.</li>
+    <li>Domínio vizinho: Alenazi e Sas, 45 apps de orçamento pessoal, pouco apoio a planejar. Evidência adjacente, mas converge.</li>
+    <li>Não digo que o Panela é o único: há apps de nicho com partes isoladas. A proposta é juntar numa jornada só.</li>
+  </ul></aside>
+</section>
+
+<!-- 4 ===================================================== -->
+<section class="slide" data-tempo="0:40" data-acum="2:40">
+  <h2>A proposta: cobrir o antes, o durante e o depois da conta</h2>
+  <div class="fases">
+    <div class="fase foco">
+      <p class="eyebrow">Antes</p><h3>Planejar</h3>
+      <ul><li>Orçamento do evento</li><li>Reservas por tipo de gasto</li><li>Responsável por cada reserva</li></ul>
+    </div>
+    <div class="fase">
+      <p class="eyebrow">Durante</p><h3>Registrar</h3>
+      <ul><li>Despesa e divisão flexível</li><li>Categoria e reserva automáticas</li><li>Alerta em 80% e 100%</li></ul>
+    </div>
+    <div class="fase">
+      <p class="eyebrow">Depois</p><h3>Acertar</h3>
+      <ul><li>Poucas transferências para zerar</li><li>Código Pix com o valor</li><li>Resumo por IA e relatório</li></ul>
+    </div>
+  </div>
+  <p class="pergunta"><b>Pergunta de pesquisa:</b> como o suporte integrado ao planejamento prévio e ao registro de despesas pode reduzir conflitos, aumentar a transparência e melhorar a coordenação financeira em grupos?</p>
+  <aside class="notes"><h5>4 · 0:40 (acumulado 2:40)</h5><ul>
+    <li>Daí a pergunta (ler devagar, ela está na tela).</li>
+    <li>Objetivo geral: um app que torne o processo mais organizado, transparente e menos conflituoso.</li>
+    <li>Cinco objetivos específicos, um por coluna e mais dois: planejamento (I), registro e saldos (II), comunicação e transparência (III), resumo por IA (IV), validar com usuários (V).</li>
+    <li>O antes é a aposta do trabalho; é ali que entra o achado de Gneezy.</li>
+  </ul></aside>
+</section>
+
+<!-- 5 ===================================================== -->
+<section class="slide" data-tempo="0:35" data-acum="3:15">
+  <h2>Pesquisa aplicada, em ciclos curtos, com critério fixado antes</h2>
+  <div class="etapas">
+    <div class="etapa"><span class="dot">1</span><p>Revisão e correlatos</p></div>
+    <div class="etapa"><span class="dot">2</span><p>Requisitos (MoSCoW)</p></div>
+    <div class="etapa"><span class="dot">3</span><p>Modelagem</p></div>
+    <div class="etapa"><span class="dot">4</span><p>App em Flutter</p></div>
+    <div class="etapa"><span class="dot">5</span><p>Testes funcionais</p></div>
+    <div class="etapa"><span class="dot">6</span><p>Usabilidade (tarefas e SUS)</p></div>
+    <div class="etapa"><span class="dot">7</span><p>Análise</p></div>
+  </div>
+  <div class="fatos">
+    <div class="card"><b>Aplicada, exploratória e descritiva</b><p>Qualitativa, com números descritivos (Gil, 2019).</p></div>
+    <div class="card"><b>Escopo pelo MoSCoW</b><p>Planejamento e IA como <i>Must Have</i> do MVP.</p></div>
+    <div class="card"><b>Critério antes do teste</b><p>Tarefa passa com 80% sem ajuda. SUS lido contra 68.</p></div>
+  </div>
+  <p class="fonte">TCC, Seção 3 e Figura 2 (percurso metodológico).</p>
+  <aside class="notes"><h5>5 · 0:35 (acumulado 3:15)</h5><ul>
+    <li>Pesquisa aplicada, exploratória e descritiva (Gil). Desenvolvimento incremental, em ciclos curtos.</li>
+    <li>MoSCoW (Clegg e Barker): planejamento (RF03) e resumo por IA (RF07) são obrigatórios no MVP.</li>
+    <li>Avaliação: tarefas orientadas e SUS na versão validada em português (Lourenço, Carmona e Lopes). Mínimo de cinco pessoas (Nielsen e Landauer; Sauro e Lewis).</li>
+    <li>CORTE: dá para dizer só a primeira e a última frase (economiza 0:20).</li>
+  </ul></aside>
+</section>
+
+<!-- 6 ===================================================== -->
+<section class="slide" data-tempo="0:45" data-acum="4:00">
+  <h2>A conta fica no servidor; a IA só explica</h2>
+  <div class="arq">
+    <div class="caixa" style="left:0;top:40px;width:330px;height:220px">
+      <h4>App móvel</h4><p>Flutter e Dart<br>MVVM, tema claro e escuro</p>
+    </div>
+    <div class="liga" style="left:332px;top:110px;width:90px"><span class="seta">⟷</span>REST/JSON<br>com JWT</div>
+    <div class="vm"><span class="eyebrow">VM da AMF · Docker Compose · HTTPS</span></div>
+    <div class="caixa" style="left:450px;top:30px;width:560px;height:240px">
+      <h4>API REST</h4><p>ASP.NET Core 8 (C#), Entity Framework Core, QuestPDF</p>
+      <div class="conta">Saldos e acerto: conta determinística e auditável</div>
+    </div>
+    <div class="liga" style="left:1012px;top:110px;width:90px"><span class="seta">⟷</span>EF Core</div>
+    <div class="caixa" style="left:1104px;top:40px;width:280px;height:220px">
+      <h4>PostgreSQL 16</h4><p>Banco relacional:<br>integridade e histórico</p>
+    </div>
+    <div class="liga" style="left:600px;top:315px;width:260px"><span class="seta">↓</span>só a API chama os serviços externos</div>
+    <div class="ext" style="left:0">
+      <h4>Firebase Cloud Messaging</h4><p>Notificações push</p>
+    </div>
+    <div class="ext ia" style="left:500px">
+      <h4>Anthropic Claude</h4><p>Resumo, sugestões, cupom e categoria</p>
+    </div>
+    <div class="ext" style="left:1000px">
+      <h4>Photon / OpenStreetMap</h4><p>Busca de local do evento</p>
+    </div>
+  </div>
+  <p class="fonte">TCC, Figura 3 (diagrama de arquitetura). No ar na VM cedida pela AMF desde 29/10/2026.</p>
+  <aside class="notes"><h5>6 · 0:45 (acumulado 4:00)</h5><ul>
+    <li>Cliente-servidor em três camadas: app Flutter, API ASP.NET Core, PostgreSQL.</li>
+    <li>Toda regra de negócio fica na API: saldos e acerto calculados no servidor, de forma determinística (heurística gulosa, no máximo n menos 1 transferências).</li>
+    <li>Três serviços externos, só a API chama: Claude para IA, Firebase para push, Photon para buscar o local.</li>
+    <li>Desde 29/10 roda na VM cedida pela AMF, por HTTPS; foi o servidor do teste com usuários.</li>
+  </ul></aside>
+</section>
+
+<!-- 7 ===================================================== -->
+<section class="slide" data-tempo="0:55" data-acum="4:55">
+  <h2>Por que não perguntar direto ao ChatGPT?</h2>
+  <div class="row" style="flex:1;gap:44px;align-items:center">
+    <div class="grow">
+      <div class="quatro">
+        <div class="card"><span class="k">1 · CONTEXTO</span><h3>Já tem os dados do grupo</h3><p>Quem pagou o quê, saldos, orçamento e reservas, sem ninguém digitar.</p></div>
+        <div class="card"><span class="k">2 · CONTA EXATA</span><h3>O servidor calcula</h3><p>A IA explica e sugere. Até nas sugestões, o total é conta do sistema.</p></div>
+        <div class="card"><span class="k">3 · AÇÃO</span><h3>Vira ação, não só texto</h3><p>Sugestão vira reserva com um toque; o acerto vira Pix com o valor.</p></div>
+        <div class="card"><span class="k">4 · GRUPO</span><h3>Todos veem o mesmo</h3><p>Um chat é individual e se perde. Aqui o estado é do grupo.</p></div>
+      </div>
+    </div>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/resumo-ia.jpg" alt="Resumo da panela gerado por IA, com o aviso de que os valores exatos estão no Acerto sugerido"></div><figcaption>Resumo por IA, com o aviso na tela</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/sugestoes-ia.jpg" alt="Sugestões de reservas pela IA, com a conta quantidade vezes preço feita pelo servidor"></div><figcaption>Sugestões: a conta é do servidor</figcaption></figure>
+  </div>
+  <aside class="notes"><h5>7 · 0:55 (acumulado 4:55). Crítica mais forte da banca: falar com calma.</h5><ul>
+    <li>Contexto: a IA do Panela recebe os dados reais do grupo, sem ninguém copiar e colar.</li>
+    <li>Conta exata: saldos e acerto saem do servidor. Antes, nas sugestões, o modelo escrevia uma conta que não batia com o valor; agora ele devolve quantidade e preço, e o servidor multiplica (o print mostra 4,8 kg x R$ 42,00).</li>
+    <li>Ação: as sugestões viram reservas com um toque; o acerto vira código Pix com valor e chave.</li>
+    <li>Grupo: todo mundo vê o mesmo estado e recebe os avisos; a conversa num chat é de uma pessoa.</li>
+    <li>Fecho: o Panela usa a IA em vez de competir com ela. Na demo eu mostro isso.</li>
+  </ul></aside>
+</section>
+
+<!-- 8 ===================================================== -->
+<section class="slide" data-tempo="2:45" data-acum="7:40" id="demo">
+  <h2>Ao vivo: do orçamento ao Pix</h2>
+  <p class="sub">Cenário fictício: o Alex, a Bruna e o Caio no “Aniversário da Bruna”.</p>
+  <div class="passos">
+    <div class="passo"><span class="num">1</span><span class="eyebrow">Início</span><p>Quanto devo e para quem</p></div>
+    <div class="passo"><span class="num">2</span><span class="eyebrow">Antes</span><p>Orçamento e reservas com responsável</p></div>
+    <div class="passo"><span class="num">3</span><span class="eyebrow">Durante</span><p>“Gelo”, R$ 45: categoria e reserva sozinhas</p></div>
+    <div class="passo"><span class="num">4</span><span class="eyebrow">Durante</span><p>Divisão igual e alerta de 80% do orçamento</p></div>
+    <div class="passo"><span class="num">5</span><span class="eyebrow">Depois</span><p>Seu acerto e o resumo por IA</p></div>
+    <div class="passo"><span class="num">6</span><span class="eyebrow">Depois</span><p>Código Pix pronto, com o valor</p></div>
+  </div>
+  <aside class="notes"><h5>8 · 2:45 (acumulado 7:40). Passo a passo em DEMO.md</h5><ul>
+    <li>Trocar para o espelho do celular. Se algo falhar: "vou mostrar no print", tecla B (plano B), depois tecla V volta ao slide 9.</li>
+    <li>Ao abrir a demo o cronômetro deve marcar perto de 4:55. Se passar de 8:10 ao fim, cortar o passo 4 (alerta) na próxima vez.</li>
+    <li>Ligar ao slide 7: no passo 5, "a IA já sabe do gelo que acabei de lançar, sem eu digitar nada".</li>
+  </ul></aside>
+</section>
+
+<!-- 9 ===================================================== -->
+<section class="slide" data-tempo="0:50" data-acum="8:30" id="verificacao">
+  <h2>Antes das pessoas, os testes automáticos acharam defeitos reais</h2>
+  <div class="tres">
+    <div class="card">
+      <div class="num big">20/20</div>
+      <h3>casos de teste funcional da API</h3>
+      <p>90 de 90 verificações, incluindo 5 casos de controle de acesso.</p>
+    </div>
+    <div class="card">
+      <div class="num big">72</div>
+      <h3>testes unitários do backend</h3>
+      <p>Saldos, acerto, divisão, alertas, filtro da IA. Todos aprovados.</p>
+    </div>
+    <div class="card">
+      <div class="num big">0</div>
+      <h3>erros em 83.951 requisições</h3>
+      <p>Carga de 5 a 200 usuários simultâneos na VM; p95 de 400 ms com 200.</p>
+    </div>
+  </div>
+  <div class="achou">
+    <span class="chip">Achado: R$ 0,01 sumia ao dividir R$ 100 por 3 (corrigido)</span>
+    <span class="chip">Achado: quem não era membro lia e alterava a panela (corrigido)</span>
+  </div>
+  <p class="fonte">TCC, Tabela 6 e Seção 4. Teste de carga de 02/11/2026, só leitura: avaliacao/teste-carga/RESULTADO.md.</p>
+  <aside class="notes"><h5>9 · 0:50 (acumulado 8:30)</h5><ul>
+    <li>20 casos funcionais por script, valor esperado calculado à mão: 20 de 20, 90 de 90 verificações.</li>
+    <li>Os testes acharam defeito de verdade: o centavo que sumia (FT-07) e, na primeira rodada, 7 de 21 verificações de permissão passando. Corrigido antes do teste com pessoas.</li>
+    <li>72 testes unitários no backend; o app tem cerca de 288 testes próprios (conferir o número no dia).</li>
+    <li>Carga na VM, só leitura: 83.951 requisições, zero erros; a vazão estabiliza perto de 1.000 por segundo.</li>
+    <li>CORTE: pular o cartão de carga (economiza 0:15). EXTENSÃO: contar a história das permissões (mais 0:20).</li>
+  </ul></aside>
+</section>
+
+<!-- 10 ==================================================== -->
+<section class="slide" data-tempo="0:55" data-acum="9:25" id="resultadosSus">
+  <h2>Usabilidade acima da referência: SUS médio 79,3</h2>
+  <div class="row" style="flex:1;gap:80px;align-items:center;margin-top:10px">
+    <div style="width:430px">
+      <div class="num" style="font-size:170px;line-height:.95">79,3</div>
+      <p style="font-size:22px;margin-top:10px">média do SUS, nota A− na escala de Sauro e Lewis (2016)</p>
+      <div style="display:flex;gap:40px;margin-top:34px">
+        <div><div class="num" style="font-size:54px">87,5</div><p class="body" style="font-size:18px">mediana</p></div>
+        <div><div class="num" style="font-size:54px">5 de 7</div><p class="body" style="font-size:18px">acima de 68</p></div>
+      </div>
+    </div>
+    <div class="grow">
+      <div class="barras" style="--rot:70px;position:relative;margin-top:36px">
+        <div class="barra"><span class="r">P13</span><div class="trilho"><div class="v" style="width:100%"></div><span class="ref" style="left:68%"></span><span class="refRot" style="left:68%">referência 68</span></div><span class="n">100,0</span></div>
+        <div class="barra"><span class="r">P3</span><div class="trilho"><div class="v" style="width:90%"></div><span class="ref" style="left:68%"></span></div><span class="n">90,0</span></div>
+        <div class="barra"><span class="r">P4</span><div class="trilho"><div class="v" style="width:90%"></div><span class="ref" style="left:68%"></span></div><span class="n">90,0</span></div>
+        <div class="barra"><span class="r">P10</span><div class="trilho"><div class="v" style="width:87.5%"></div><span class="ref" style="left:68%"></span></div><span class="n">87,5</span></div>
+        <div class="barra"><span class="r">P1</span><div class="trilho"><div class="v" style="width:85%"></div><span class="ref" style="left:68%"></span></div><span class="n">85,0</span></div>
+        <div class="barra"><span class="r">P5</span><div class="trilho"><div class="v" style="width:62.5%"></div><span class="ref" style="left:68%"></span></div><span class="n">62,5</span></div>
+        <div class="barra"><span class="r">P9</span><div class="trilho"><div class="v fraco" style="width:40%"></div><span class="ref" style="left:68%"></span></div><span class="n">40,0</span></div>
+      </div>
+      <p class="muted" style="font-size:17px;margin-top:16px">P9: padrão compatível com escala lida invertida. Resposta mantida; sem ela, a média seria 85,8 (só como análise complementar).</p>
+    </div>
+  </div>
+  <p class="fonte">n = 7 (P1, P3, P4, P5, P9, P10, P13), de 29/10 a 02/11/2026. Leitura descritiva, sem generalização estatística.</p>
+  <aside class="notes"><h5>10 · 0:55 (acumulado 9:25)</h5><ul>
+    <li>Sete participantes, 21 a 25 anos, nenhum tinha usado app de divisão. Uma sessão presencial, uma acompanhada por chamada, cinco remotas, todas no servidor da AMF.</li>
+    <li>Média 79,3: nota A menos na escala de Sauro e Lewis. Mediana 87,5. Cinco de sete acima de 68. (Não dizer "A" nem "acima de 80".)</li>
+    <li>P9 deu 40: não pediu ajuda, marcou 4 e 5 na percepção, escreveu "sistema bem construído", mas discordou de tudo no SUS. Padrão compatível com inversão; não dá para confirmar, então fica.</li>
+    <li>P5 deu 62,5 e disse que a interface era confusa: isso é sinal real, não ruído.</li>
+    <li>EXTENSÃO: percepção A a D (apêndice): transparência 6 de 7, coordenação 7 de 7 (mais 0:25).</li>
+  </ul></aside>
+</section>
+
+<!-- 11 ==================================================== -->
+<section class="slide" data-tempo="0:45" data-acum="10:10">
+  <h2>6 de 8 tarefas no critério; planejar e ler o saldo ficaram abaixo</h2>
+  <div class="barras" style="--rot:330px;position:relative;margin-top:62px;max-width:1300px">
+    <div class="barra"><span class="r">T1 Entrar no app</span><div class="trilho"><div class="v" style="width:100%"></div><span class="ref" style="left:80%"></span><span class="refRot" style="left:80%">critério 80%</span></div><span class="n">7/7</span></div>
+    <div class="barra"><span class="r">T2 Criar uma panela</span><div class="trilho"><div class="v" style="width:100%"></div><span class="ref" style="left:80%"></span></div><span class="n">7/7</span></div>
+    <div class="barra"><span class="r"><b>T3 Planejar antes de gastar</b></span><div class="trilho"><div class="v baixo" style="width:71.4%"></div><span class="ref" style="left:80%"></span></div><span class="n baixo">71%</span></div>
+    <div class="barra"><span class="r">T4 Lançar despesa dividida</span><div class="trilho"><div class="v" style="width:85.7%"></div><span class="ref" style="left:80%"></span></div><span class="n">6/7</span></div>
+    <div class="barra"><span class="r"><b>T5 Quanto devo e para quem</b></span><div class="trilho"><div class="v baixo" style="width:57.1%"></div><span class="ref" style="left:80%"></span></div><span class="n baixo">57%</span></div>
+    <div class="barra"><span class="r">T6 Ler o resumo por IA</span><div class="trilho"><div class="v" style="width:100%"></div><span class="ref" style="left:80%"></span></div><span class="n">7/7</span></div>
+    <div class="barra"><span class="r">T7 Pagar pelo Pix</span><div class="trilho"><div class="v" style="width:85.7%"></div><span class="ref" style="left:80%"></span></div><span class="n">6/7</span></div>
+    <div class="barra"><span class="r">T8 Cadastrar a chave Pix</span><div class="trilho"><div class="v" style="width:100%"></div><span class="ref" style="left:80%"></span></div><span class="n">7/7</span></div>
+  </div>
+  <p class="fonte">Conclusão sem ajuda (n = 7). Nenhum participante pediu ajuda. Quando a evidência no servidor contradisse a autoavaliação, valeu o critério fixado antes.</p>
+  <aside class="notes"><h5>11 · 0:45 (acumulado 10:10)</h5><ul>
+    <li>Critério fixado antes: 80% sem ajuda. Seis de oito passaram.</li>
+    <li>T3, planejar: 5 de 7 (71%). T5, quanto devo e para quem: 4 de 7 (57%).</li>
+    <li>Sessões remotas conferidas no banco do servidor e nas respostas: quem marcou "concluí" mas não tinha evidência não contou.</li>
+    <li>T6 (resumo por IA) com 7 de 7.</li>
+    <li>CORTE: ler só as duas barras abaixo (economiza 0:15).</li>
+  </ul></aside>
+</section>
+
+<!-- 12 ==================================================== -->
+<section class="slide" data-tempo="0:55" data-acum="11:05">
+  <h2>O teste mostrou onde a tela enganava; o app já mudou</h2>
+  <div class="ciclo"><span>testar</span>→<span>achar a causa</span>→<span>corrigir</span>→<span class="fut">testar de novo (trabalho futuro)</span></div>
+  <div class="dois">
+    <div class="achado">
+      <div class="txt">
+        <span class="tag">T5 · 57%</span>
+        <h3>A parte de cada um foi lida como dívida</h3>
+        <div class="antes"><b>No teste</b>“SUA PARTE” no topo da panela. P10 respondeu 150; P5, 210. P9 somou despesa por despesa.</div>
+        <div class="agora"><b>Agora</b>“VOCÊ DEVE R$ X” e o cartão “Seu acerto”, com atalho para o Pix.</div>
+      </div>
+      <figure><div class="phone sm" style="width:230px"><img src="../TCC_Final/Imagens/app/panela-resumo.jpg" alt="Panela com VOCÊ DEVE R$ 60,00 no cabeçalho e o cartão Seu acerto"></div></figure>
+    </div>
+    <div class="achado">
+      <div class="txt">
+        <span class="tag">T3 · 71%</span>
+        <h3>O planejamento se perdia sem aviso</h3>
+        <div class="antes"><b>No teste</b>P10 preencheu e saiu sem salvar; o app não avisou. P5 digitou outro orçamento.</div>
+        <div class="agora"><b>Agora</b>Rascunho guardado no celular e o aviso “Sair sem salvar?”.</div>
+      </div>
+      <figure><div class="phone sm" style="width:230px"><img src="../TCC_Final/Imagens/app/sair-sem-salvar.jpg" alt="Diálogo Sair sem salvar? no planejamento"></div></figure>
+    </div>
+  </div>
+  <p class="fonte">Também: aviso quando a data do evento já passou (P9 marcou 2011). Melhorias feitas depois da coleta; ainda não avaliadas com usuários.</p>
+  <aside class="notes"><h5>12 · 0:55 (acumulado 11:05). O achado mais importante do trabalho</h5><ul>
+    <li>T5: o saldo estava certo; o problema era a tela. "SUA PARTE" é a parte no total, e foi lida como dívida.</li>
+    <li>Dado forte: dois dos três que erraram a T5 marcaram concordância total em "ficou claro quanto cada um deve". Perceber clareza não é ler certo.</li>
+    <li>Correção: cabeçalho mostra o saldo final (VOCÊ DEVE, VOCÊ RECEBE, VOCÊ ESTÁ QUITE) e o resumo abre com "Seu acerto", com atalho para o Pix (também resolve a queixa da T7, Pix longe da panela).</li>
+    <li>T3: a primeira etapa não contava o que só foi digitado como alteração; fechar não pedia confirmação. Agora guarda o rascunho e avisa.</li>
+    <li>Honestidade: feito depois do teste; verificar exige um novo ciclo. [AJUSTAR NO DIA: já publicado no servidor e no APK?]</li>
+  </ul></aside>
+</section>
+
+<!-- 13 ==================================================== -->
+<section class="slide" data-tempo="0:35" data-acum="11:40">
+  <h2>Para a IA vai só o necessário</h2>
+  <div class="row" style="flex:1;gap:60px;align-items:center">
+    <div class="grow">
+      <div class="fluxo">
+        <div class="no" style="width:270px"><h4>API do Panela</h4><p>Monta o contexto e chama o modelo</p></div>
+        <span class="flecha">→</span>
+        <div class="no ia" style="width:520px"><h4>Claude, da Anthropic (EUA)</h4><p>Nomes, descrições e valores das despesas. Foto do cupom, sem guardar.</p></div>
+      </div>
+      <p class="bloq">Não vão: <s>e-mail</s> · <s>senha</s> · <s>chave Pix</s></p>
+      <div class="selos">
+        <span class="chip">Termos de Uso e Política de Privacidade com aceite obrigatório</span>
+        <span class="chip">Aviso na tela: “Texto gerado por IA”</span>
+        <span class="chip">No teste: TCLE e códigos P1, P2, sem nomes</span>
+      </div>
+    </div>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/perfil.jpg" alt="Perfil com a chave Pix visível só para membros e o item Termos e privacidade"></div><figcaption>Chave Pix só para quem divide panela</figcaption></figure>
+  </div>
+  <p class="fonte">LGPD (Brasil, 2018), arts. 6º, 20 e 33; Lima e Sá (2020). TCC, subseção 2.8.</p>
+  <aside class="notes"><h5>13 · 0:35 (acumulado 11:40). Cobrança da banca do pré-projeto</h5><ul>
+    <li>Mandar dados do grupo a uma IA externa é tratamento de dados pessoais (Lima e Sá). Então: só o necessário, quando a pessoa aciona.</li>
+    <li>E-mail, senha e chave Pix não vão. A foto do cupom não é guardada.</li>
+    <li>Anthropic, Firebase e Photon ficam fora do Brasil (art. 33): desde 29/10 há Termos e Política com aceite obrigatório, com data e versão gravadas.</li>
+    <li>A conta continua determinística: o usuário pode conferir e contestar (art. 20).</li>
+    <li>CORTE: se o tempo apertar, pular este slide e responder nas perguntas (economiza 0:35).</li>
+  </ul></aside>
+</section>
+
+<!-- 14 ==================================================== -->
+<section class="slide dark fecho" data-tempo="0:50" data-acum="12:30">
+  <h2>O Panela cobre o antes, o durante e o depois da conta</h2>
+  <p class="l"><b>Entregue:</b> <span>planejar, registrar e acertar num app só, no ar na VM da AMF.</span></p>
+  <p class="l"><b>Avaliado:</b> <span>20/20 testes funcionais · SUS 79,3 · 6 de 8 tarefas.</span></p>
+  <p class="l"><b>Aprendido:</b> <span>a transparência depende de como o número aparece, não só da conta certa.</span></p>
+  <p class="l"><b>Próximo:</b> <span>testar as melhorias com mais gente · editar despesas · pagar pelo app, pedido 3 vezes.</span></p>
+  <p class="lim">Limites: n = 7, perfil homogêneo, sessão única com cenário fictício. Mede percepção, não redução de conflito ao longo do tempo.</p>
+  <p style="margin-top:auto;font-size:30px;font-weight:700">Obrigado.</p>
+  <aside class="notes"><h5>14 · 0:50 (acumulado 12:30)</h5><ul>
+    <li>Voltar à pergunta: integrar planejamento e registro é viável e foi percebido como transparente e útil para coordenar.</li>
+    <li>O que mais aprendi: a transparência depende da forma de apresentar. Os que erraram a T5 achavam que estava claro.</li>
+    <li>Reduzir conflito continua hipótese: o teste mede percepção numa sessão, não conflito real.</li>
+    <li>Próximos: novo ciclo de teste com as melhorias, amostra maior e mais diversa; editar despesas; pagar pelo app (P1, P10, P13), fora do escopo por ser intermediação financeira; chat do grupo (P4); despesas por voz e via MCP em assistentes.</li>
+    <li>Agradecer. Parar de falar e esperar as perguntas.</li>
+  </ul></aside>
+</section>
+
+<!-- ======================= APÊNDICE ======================= -->
+<!-- Não conta no tempo. Plano B da demo e apoio para as perguntas. -->
+
+<section class="slide apendice" id="planoB" data-apendice>
+  <p class="eyebrow">Plano B da demo · Antes</p>
+  <h2 style="margin-top:8px">Planejar: evento, sugestões da IA e reservas</h2>
+  <div class="trio">
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/planejar-evento.jpg" alt="Primeira etapa do planejamento: evento, datas, local e orçamento"></div><figcaption>Evento, data, local e orçamento</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/sugestoes-ia.jpg" alt="Sugestões de reservas pela IA"></div><figcaption>Sugestões da IA, total pelo servidor</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/planejamento.jpg" alt="Planejamento com planejado, realizado e reservas"></div><figcaption>Planejado x realizado por reserva</figcaption></figure>
+  </div>
+  <aside class="notes"><h5>Plano B · Antes</h5><ul><li>"Num exemplo parecido": os prints são de outro momento do mesmo cenário (orçamento R$ 600, churrasco da turma).</li></ul></aside>
+</section>
+
+<section class="slide apendice" data-apendice>
+  <p class="eyebrow">Plano B da demo · Durante</p>
+  <h2 style="margin-top:8px">Lançar: categoria e reserva pela descrição</h2>
+  <div class="trio">
+    <figure><div class="phone"><img src="../TCC_Final/Imagens/app/nova-despesa.jpg" alt="Nova despesa de R$ 45 com a reserva Bebidas escolhida pela descrição"></div><figcaption>“Escolhida pela descrição. Toque na reserva pra desfazer.”</figcaption></figure>
+    <figure><div class="phone"><img src="../TCC_Final/Imagens/app/panela-despesas.jpg" alt="Lista de despesas com o efeito de cada uma para o usuário"></div><figcaption>Cada despesa mostra o efeito para você</figcaption></figure>
+  </div>
+  <aside class="notes"><h5>Plano B · Durante</h5><ul><li>O alerta de 80% e o push não têm print: dizer que todo mundo recebe o aviso quando o limite é cruzado.</li><li>A lista de despesas é a que o P9 somou na T5 (20 para o Caio, 100 para a Bruna).</li></ul></aside>
+</section>
+
+<section class="slide apendice" data-apendice>
+  <p class="eyebrow">Plano B da demo · Depois</p>
+  <h2 style="margin-top:8px">Acertar: quanto devo, a explicação e o Pix</h2>
+  <div class="trio">
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/panela-resumo.jpg" alt="Resumo da panela com Seu acerto"></div><figcaption>“Seu acerto” no topo</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/resumo-ia.jpg" alt="Resumo por IA"></div><figcaption>Acerto sugerido e resumo por IA</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/inicio.jpg" alt="Início com saldo e o botão Copiar código Pix"></div><figcaption>“Copiar código Pix” com o valor</figcaption></figure>
+  </div>
+  <aside class="notes"><h5>Plano B · Depois</h5><ul><li>Depois deste slide, tecla V volta para o slide 9.</li></ul></aside>
+</section>
+
+<section class="slide apendice" data-apendice>
+  <p class="eyebrow">Apoio às perguntas · T3</p>
+  <h2 style="margin-top:8px">O planejamento agora não se perde</h2>
+  <div class="trio">
+    <figure><div class="phone"><img src="../TCC_Final/Imagens/app/sair-sem-salvar.jpg" alt="Diálogo Sair sem salvar?"></div><figcaption>Ao sair: continuar, terminar depois ou descartar</figcaption></figure>
+    <figure><div class="phone"><img src="../TCC_Final/Imagens/app/planejamento-nao-salvo.jpg" alt="Aviso Planejamento não salvo com Continuar de onde parei"></div><figcaption>Ao voltar: “Planejamento não salvo”</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide apendice" data-apendice>
+  <p class="eyebrow">Apoio às perguntas · Pix</p>
+  <h2 style="margin-top:8px">A chave Pix fica perto de quem precisa pagar</h2>
+  <div class="trio">
+    <figure><div class="phone"><img src="../TCC_Final/Imagens/app/pix-pessoa.jpg" alt="Perfil da Bruna com a chave Pix e o botão Copiar"></div><figcaption>Perfil da pessoa, aberto da panela</figcaption></figure>
+    <figure><div class="phone"><img src="../TCC_Final/Imagens/app/perfil.jpg" alt="Perfil do usuário com a chave Pix"></div><figcaption>A própria chave, visível só a membros</figcaption></figure>
+  </div>
+</section>
+
+<section class="slide apendice" id="percepcao" data-apendice>
+  <p class="eyebrow">Apoio às perguntas · Percepção</p>
+  <h2 style="margin-top:8px">Percepção sobre coordenação financeira (1 a 5)</h2>
+  <table class="simples">
+    <thead><tr><th>Item</th><th>Afirmação (resumida)</th><th class="d">Mediana</th><th class="d">Concordam (4 ou 5)</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Ficou claro quem pagou o quê e quanto cada um deve</td><td class="num">5</td><td class="num">6 de 7</td></tr>
+      <tr><td>B</td><td>Facilitaria organizar sem conversas paralelas</td><td class="num">5</td><td class="num">7 de 7</td></tr>
+      <tr><td>C</td><td>Ficou claro o que era responsabilidade de cada um</td><td class="num">5</td><td class="num">6 de 7</td></tr>
+      <tr><td>D</td><td>Cobrar pelo app pareceria menos desconfortável</td><td class="num">4</td><td class="num">6 de 7</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Itens de elaboração própria, sem validação psicométrica, de caráter exploratório. Fonte: avaliacao/teste-usabilidade/resultados.md.</p>
+</section>
+
+<section class="slide apendice" data-apendice>
+  <p class="eyebrow">Apoio às perguntas · Respostas abertas</p>
+  <h2 style="margin-top:8px">O que os participantes pediram</h2>
+  <table class="simples">
+    <thead><tr><th>Tema</th><th>Quem</th><th>Situação</th></tr></thead>
+    <tbody>
+      <tr><td>Pagar pelo próprio app</td><td>P1, P10, P13</td><td>Fora do escopo: intermediação financeira</td></tr>
+      <tr><td>Acertar de dentro da panela</td><td>P1, P9</td><td>Cartão “Seu acerto” com atalho para o Pix</td></tr>
+      <tr><td>Compensar o que devo com o que me devem</td><td>P9</td><td>Já existe; não estava evidente (achado da T5)</td></tr>
+      <tr><td>Chat do grupo</td><td>P4</td><td>Trabalho futuro</td></tr>
+      <tr><td>Modo economia para eventos</td><td>P3</td><td>Trabalho futuro</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide apendice" data-apendice>
+  <p class="eyebrow">Apoio às perguntas · Escalabilidade</p>
+  <h2 style="margin-top:8px">Teste de carga na VM da AMF (02/11/2026, só leitura)</h2>
+  <table class="simples">
+    <thead><tr><th>Usuários simultâneos</th><th class="d">Requisições</th><th class="d">Req./s</th><th class="d">p95</th><th class="d">Erros</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td class="num">3.128</td><td class="num">156</td><td class="num">44 ms</td><td class="num">0</td></tr>
+      <tr><td>25</td><td class="num">17.811</td><td class="num">889</td><td class="num">39 ms</td><td class="num">0</td></tr>
+      <tr><td>50</td><td class="num">20.494</td><td class="num">1.022</td><td class="num">85 ms</td><td class="num">0</td></tr>
+      <tr><td>100</td><td class="num">19.981</td><td class="num">996</td><td class="num">202 ms</td><td class="num">0</td></tr>
+      <tr><td>200</td><td class="num">15.349</td><td class="num">1.012</td><td class="num">400 ms</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte">Total de 83.951 requisições (inclui o degrau de 10 usuários). Fora do teste: rotas de escrita, IA e PDF. O teto pode ser da VM, da rede ou do PC que gerou a carga. Fonte: avaliacao/teste-carga/RESULTADO.md.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var hud=document.getElementById('hud');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var principais=slides.filter(function(s){return !s.hasAttribute('data-apendice')});
+  var atual=0, inicio=null, timer=null;
+
+  // Rodapé automático
+  slides.forEach(function(s){
+    if(s.hasAttribute('data-semrodape'))return;
+    var f=document.createElement('div');f.className='foot';
+    var pos=principais.indexOf(s);
+    f.innerHTML='<span>Panela · Brayan Martins de Oliveira · Sistemas de Informação, AMF</span><span class="pg">'+
+      (pos>=0?(pos+1)+' / '+principais.length:'Apêndice')+'</span>';
+    s.appendChild(f);
+  });
+
+  function encaixar(){
+    var e=Math.min(innerWidth/1600,innerHeight/900);
+    stage.style.transform='translate('+((innerWidth-1600*e)/2)+'px,'+((innerHeight-900*e)/2)+'px) scale('+e+')';
+  }
+  function seg(t){if(!t)return null;var p=t.split(':');return (+p[0])*60+(+p[1]);}
+  function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+  function atualizarHud(){
+    if(!inicio)return;
+    var dec=(Date.now()-inicio)/1000, s=slides[atual], alvo=seg(s.getAttribute('data-acum'));
+    hud.textContent=fmt(dec)+(alvo!==null?'  ·  fim deste slide: '+fmt(alvo):'');
+    hud.classList.toggle('atrasado',alvo!==null&&dec>alvo+30);
+  }
+  function mostrar(n){
+    atual=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===atual)});
+    try{history.replaceState(null,'','#'+(atual+1));}catch(err){}
+    atualizarHud();
+  }
+  function cronometro(){
+    if(inicio){inicio=null;clearInterval(timer);hud.classList.remove('on');return;}
+    inicio=Date.now();hud.classList.add('on');atualizarHud();timer=setInterval(atualizarHud,500);
+  }
+  function porId(id){var k=slides.findIndex(function(s){return s.id===id});if(k>=0)mostrar(k);}
+
+  addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();mostrar(atual+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();mostrar(atual-1);}
+    else if(k==='Home'){mostrar(0);}
+    else if(k==='End'){mostrar(principais.length-1);}
+    else if(k==='n'||k==='N'){stage.classList.toggle('com-notas');}
+    else if(k==='t'||k==='T'){cronometro();}
+    else if(k==='b'||k==='B'){porId('planoB');}
+    else if(k==='v'||k==='V'){porId('verificacao');}
+    else if(k==='p'||k==='P'){porId('percepcao');}
+    else if(k==='r'||k==='R'){porId('resultadosSus');}
+    else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
+  });
+  stage.addEventListener('click',function(e){
+    if(e.target.closest('.notes'))return;
+    var r=stage.getBoundingClientRect();
+    if(e.clientX-r.left<r.width/3)mostrar(atual-1);else mostrar(atual+1);
+  });
+  addEventListener('resize',encaixar);
+  encaixar();
+  var h=parseInt(location.hash.slice(1),10);
+  mostrar(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>

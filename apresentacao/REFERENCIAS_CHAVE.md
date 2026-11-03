@@ -1,21 +1,21 @@
 # Referências-chave do TCC (apoio à defesa)
 
 Levantamento feito sobre `TCC_Final/main.tex` e `TCC_Final/referencias.bib`,
-conferido de novo em 2026-10-15. Só entra aqui o que o texto do TCC
-efetivamente diz sobre cada fonte. Se o `main.tex` mudar, refazer a
-conferência antes da defesa.
+conferido em 2026-10-15 e com o estado atualizado em 2026-11-02. Só entra
+aqui o que o texto do TCC efetivamente diz sobre cada fonte. Se o `main.tex`
+mudar, refazer a conferência antes da defesa.
 
-Estado do trabalho nesta data (segundo o texto): app em Flutter (migração
-concluída; o protótipo Expo/React Native fica só como referência) com
-backend ASP.NET Core e PostgreSQL. Implementados e verificados em emulador
-Android: grupos; despesas com divisão igual, por porcentagem, por valor
-fixo ou só de quem pagou; saldos com acerto sugerido via Pix; planejamento
-com orçamento e reservas; busca de local (Photon/OpenStreetMap); IA
-(resumo do grupo, sugestão de itens, leitura de cupom, categoria
-automática); push com alertas de orçamento (80% e 100%) e resumo de
-fechamento. Ainda não existem: edição de despesas e relatório em PDF no
-app (o PDF existe só no backend). **O teste de usabilidade (n ≥ 5, SUS)
-ainda não foi feito**; nenhum resultado com usuários está registrado.
+Estado do trabalho em 2026-11-02: app em Flutter com backend ASP.NET Core e
+PostgreSQL, no ar na VM da AMF desde 29/10. Implementados: grupos; despesas
+com divisão igual, por porcentagem, por valor fixo ou só de quem pagou;
+saldos com acerto sugerido via Pix; planejamento com orçamento e reservas;
+busca de local; IA (resumo, sugestão de reservas, cupom, categoria); push
+com alertas de orçamento; encerramento e relatório PDF no app; Termos de Uso
+e Política de Privacidade com aceite obrigatório. Falta a edição de
+despesas. **Teste de usabilidade feito com n = 7** (SUS médio 79,3, nota A−;
+mediana 87,5; 6 de 8 tarefas no critério): números e respostas em
+`PERGUNTAS.md` e `ROTEIRO.md`. Os trechos abaixo que falam do teste ou do
+termo "a fazer" foram corrigidos nesta data.
 
 Numeração das seções (como sai no PDF): 1 Introdução (1.1 Problema, 1.2
 Objetivos, 1.3 Justificativa); 2 Fundamentação (2.1 Aplicações móveis,
@@ -89,8 +89,8 @@ projeto ou de método, ou responde a uma cobrança da banca.
     exportáveis (RF08), notificações com chave Pix (RF09) e histórico para
     rastreabilidade (RNF03). Como *Could Have*: amizades (RF10). Mesmo
     fora do núcleo, as notificações já foram entregues (push, alertas de
-    orçamento, resumo de fechamento); o PDF existe no backend, mas ainda
-    não no app (seção 4).
+    orçamento, resumo de fechamento) e o relatório PDF pode ser visto e
+    compartilhado no app (seção 4).
 
 ### 4. Lima e Sá (2020), "Inteligência artificial e Lei Geral de Proteção de Dados Pessoais: o direito à explicação nas decisões automatizadas"
 - **Onde:** 2.8 (Proteção de dados e LGPD).
@@ -121,10 +121,11 @@ projeto ou de método, ou responde a uma cobrança da banca.
     OpenStreetMap: só o texto da busca de local, intermediado pela API do
     Panela, sem identificar o usuário, com cache de 12 h e uso opcional).
     A minimização atende ao princípio da necessidade, mas não dispensa uma
-    das hipóteses do art. 33: o termo de uso e consentimento explícito
-    ficou registrado como ponto a formalizar na versão de produção. O app
-    ainda não tem esse termo; não afirmar o contrário, nem afirmar decisão
-    de adequação da ANPD para a Alemanha ou a União Europeia.
+    das hipóteses do art. 33. Desde 29/10/2026 o app tem a tela "Termos e
+    privacidade" e o cadastro exige o aceite dos Termos de Uso e da
+    Política de Privacidade (a API recusa sem aceite e grava data e
+    versão), ligado no texto à responsabilização do art. 6º. Não afirmar
+    decisão de adequação da ANPD para a Alemanha ou a União Europeia.
 
 ### 5. Brooke (1996), "SUS: A 'Quick and Dirty' Usability Scale"
 - **Onde:** 2.6 (Usabilidade), 3.1 (Classificação) e 3.8 (Validação).
@@ -132,8 +133,8 @@ projeto ou de método, ou responde a uma cobrança da banca.
   de cinco pontos e gera uma pontuação de 0 a 100; é um dos instrumentos
   mais usados; o cálculo da pontuação segue o procedimento do autor.
 - **Por que importa para o Panela:** é o instrumento padronizado de
-  percepção de usabilidade do teste (objetivo específico V). O teste
-  ainda não foi aplicado.
+  percepção de usabilidade do teste (objetivo específico V). Aplicado com
+  n = 7: média 79,3 (nota A− de Sauro e Lewis), mediana 87,5.
 - **Perguntas prováveis:**
   - *"SUS com cinco pessoas faz sentido?"* O mínimo de cinco
     participantes é justificado no texto (3.8) por Nielsen e Landauer
@@ -232,17 +233,15 @@ Resolvidos no texto desde a conferência anterior: Codd (1970) agora é
 citado em 2.3; o mínimo de cinco participantes agora tem fonte (Nielsen e
 Landauer, 1993; Sauro e Lewis, 2016); o art. 33 da LGPD agora está na 2.8.
 
-Ainda abertos (são do TCC; não corrigir pela apresentação, só não
-contradizer):
-- O diagrama ER e o fluxo de navegação ainda não mostram o planejamento
-  prévio; o próprio texto (3.6, 3.7 e lista final da seção 4) diz que
-  serão atualizados.
-- A figura de arquitetura (3.5) mostra só "LLM API" como serviço externo;
-  Firebase e Photon aparecem apenas no texto (2.8 e seção 4).
-- A tabela "Situação atual dos principais módulos do MVP" (seção 4) ainda
-  traz, como próxima etapa, "Integrar e validar telas em Flutter"
-  (Autenticação) e "Concluir o tema escuro e o polimento visual" (Frontend
-  móvel), o que parece anterior à migração concluída descrita no mesmo
-  capítulo. Vale o autor conferir antes da entrega.
-- O servidor MCP como trabalho futuro está só no roteiro das
-  Considerações Finais (página auxiliar), não no texto do artigo.
+Resolvidos depois (conferido em 2026-11-02): o ER (Figura 4) e o fluxo
+(Figura 5) já mostram o planejamento; a arquitetura (Figura 3) mostra
+Firebase, Claude e Photon; a Tabela 5 foi refeita com os resultados; o MCP
+está nos trabalhos futuros das Considerações Finais.
+
+Ainda abertos em 2026-11-02 (são do TCC; não corrigir pela apresentação, só
+não contradizer):
+- O texto diz que o aviso de data no passado é trabalho futuro, mas ele já
+  está no código (commit `1262ced`), ainda não publicado.
+- A tela "Acerto sugerido" diz "O mínimo de transferências", enquanto a 2.4
+  descreve uma heurística que não garante o mínimo (ver `PERGUNTAS.md`, 8).
+- O teste de carga e a contagem de testes do app não estão no texto.

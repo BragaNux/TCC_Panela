@@ -1,233 +1,231 @@
-# Roteiro da demo ao vivo (slide 9, 2:30)
+# Roteiro da demo ao vivo (slide 8, 2:45)
 
-Demo do slide 9 do `ROTEIRO.md`. A história segue a conta: **antes**
-(planejar), **durante** (lançar e dividir) e **depois** (entender,
-acertar e fechar). Dados todos fictícios, do cenário do teste de
-usabilidade (`panela-app/scripts/teste-usabilidade.mjs`). Nomes de
-botões e telas conferidos no código do app (`panela-app/panela_flutter/lib`)
-em 2026-10-17.
+Revisado em 2026-11-02. A demo é o slide 8 do `ROTEIRO.md` e segue a conta:
+**antes** (planejar), **durante** (lançar e dividir) e **depois** (entender
+e acertar). O objetivo é mostrar, na prática, a resposta do slide 7: a IA já
+sabe o que o grupo gastou, a conta é do sistema e o acerto vira Pix.
 
-## O cenário (o que o reset cria)
-- Você é o **Alex Souza** (`participante@panela.test` / `teste123`).
-- Panela **"Aniversário da Bruna"**, criada pela Bruna, com Alex, Bruna e
-  Caio. Despesas: "Bolo e salgados" R$ 300,00 (Bruna) e "Refrigerantes"
-  R$ 60,00 (Caio). Cada um tem R$ 120,00 de parte.
-- Resultado: **Alex deve R$ 120,00 à Bruna** (saldo do Início −R$ 120,00).
-  A Bruna tem chave Pix cadastrada; o Alex não.
-- O reset **não cria planejamento**: ele é montado à mão na preparação
-  (abaixo).
-- Só quem criou a panela pode encerrá-la. No cenário, quem criou é a
-  **Bruna**, não o Alex. Por isso o passo 7 tem duas versões.
+Tudo com dados fictícios: o Alex, a Bruna e o Caio no "Aniversário da Bruna",
+o mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mjs`).
 
-## Preparação (até 30 minutos antes)
+## Onde rodar: escolher uma opção na semana da defesa
 
-### Ambiente
-- [ ] Docker Desktop aberto.
-- [ ] Em `panela-app/`: `node scripts/teste-usabilidade.mjs reset`. No fim
-  ele imprime "Saldo do participante: R$ -120 (esperado: -120)".
-- [ ] Chave de IA ativa (`panela-app/.env`, fora do git), testada com um
-  resumo (ver "Dados da demo", último item).
-- [ ] Wi-Fi do local funcionando no notebook (a IA e o push precisam de
-  internet).
-- [ ] **Celular real:** precisa enxergar a API do notebook. O app tem que
-  ter sido gerado com `--dart-define=PANELA_API_URL=http://<IP do
-  notebook>:8080`, os dois na mesma rede e a porta 8080 liberada. Se o
-  Wi-Fi do local isolar os aparelhos, ligar o notebook no roteador do
-  celular. Opção mais segura: rodar o app no **emulador** do próprio
-  notebook (usa `10.0.2.2`, sem depender da rede entre aparelhos).
-- [ ] Notificações do app ligadas e **modo não perturbe desligado**. Se o
-  push não chegar no emulador, reiniciar o Google Play Services
-  (`adb shell am force-stop com.google.android.gms`), armadilha anotada em
-  `panela_flutter/PROGRESS.md`.
-- [ ] Brilho no máximo; espelhamento da tela testado no projetor.
+### Opção A (recomendada): celular real, servidor da AMF
+- App: o APK publicado, apontando para `https://api.panela.host:9443`.
+- Vantagem: é o sistema real, o mesmo do teste com usuários; o push chega no
+  celular.
+- Depende de: internet no celular (usar **dados móveis**, não o Wi-Fi da sala)
+  e a VM no ar.
+- **Só mostra as melhorias** (VOCÊ DEVE, "Seu acerto", "Sair sem salvar?") se
+  elas tiverem sido publicadas depois do fim da coleta. `[AJUSTAR NO DIA]`
+  Em 02/11 estavam só no código. Se não estiverem publicadas, ver "Se a versão
+  publicada ainda for a antiga", abaixo.
 
-### Login (depois de cada reset)
-O reset recria o banco: os usuários ganham IDs novos e a sessão antiga não
-vale mais. Sempre **sair e entrar de novo** depois do reset.
-- [ ] Aparelho principal: `participante@panela.test` / `teste123`.
-- [ ] Opcional, recomendado para o passo 7: segundo aparelho (o emulador
-  do notebook, por exemplo) com `bruna@panela.test` / `teste123`, já
-  aberto na panela "Aniversário da Bruna", aba Resumo, rolado até
-  "Fechar a panela". Tem que aparecer no projetor junto com o principal.
+### Opção B: emulador no notebook, backend local
+- `panela-app/docker-compose.dev.yml` + `node scripts/teste-usabilidade.mjs
+  reset` (zera o banco `panela_teste` e recria o cenário com
+  `participante@panela.test` / `teste123`).
+- Vantagem: roda o código mais novo, mesmo sem deploy.
+- Depende de: Docker Desktop aberto; internet no notebook para a IA e o push.
+- Armadilha conhecida (`.claude/STATUS.md`): o Steam ocupa `127.0.0.1:8080`,
+  então o `10.0.2.2` do emulador cai nele. Gerar o APK de dev com
+  `--dart-define=PANELA_API_URL=http://<IP do PC>:8080` ou fechar o Steam.
 
-### Dados da demo (montar no app, como Alex, depois do login)
-Valores fictícios escolhidos para a demo. Se mudar algum, refazer a conta
-do alerta do passo 4.
-- [ ] Panela "Aniversário da Bruna" → aba Resumo → "Planejar esta panela".
-- [ ] Evento: "Data prevista" (qualquer data próxima), "Local" (escolher
-  uma sugestão do OpenStreetMap ou escrever livre) e **"Orçamento total"
-  R$ 500,00**.
-- [ ] "Reservar valor" → "Decoração", categoria Outros, R$ 90,00,
-  responsável Bruna.
-- [ ] "Reservar valor" → "Gelo", categoria Bebida, R$ 50,00, responsável
-  Alex (Você).
-- [ ] Não tocar em "Sugerir itens com IA" (deixa sugestões pendentes na
-  tela).
-- [ ] Teste da IA: aba Resumo → "Entender as contas com IA" → "Gerar
-  resumo". Conferir que o texto sai e fechar a folha. Não lançar nenhuma
-  despesa (o alerta do passo 4 depende de o gasto estar em R$ 360,00).
+## O cenário (o que a preparação cria)
+- Você é o **Alex Souza**. Panela "Aniversário da Bruna", criada pela Bruna,
+  com Alex, Bruna e Caio.
+- Despesas: "Bolo e salgados" R$ 300,00 (Bruna) e "Refrigerantes" R$ 60,00
+  (Caio). Parte de cada um: R$ 120,00.
+- Resultado: **Alex deve R$ 120,00 à Bruna**. A Bruna tem chave Pix; o Alex
+  não.
+- O script **não cria planejamento**: ele é montado à mão (abaixo).
+
+## Preparação
+
+### Na semana (com calma)
+- [ ] Decidir A ou B. Para A, confirmar com você mesmo que o deploy das
+      melhorias foi feito (decisão sua; mexer no servidor exige o seu OK).
+- [ ] **Conta da demo na opção A.** Uma conta nova por ensaio, porque no
+      servidor não há reset. Em `panela-app/`, no PowerShell:
+      `$env:PANELA_API="https://api.panela.host:9443"; node scripts/teste-usabilidade.mjs servidor 16`
+      Cria `p16@panela.test` / `teste123` (Alex) e `bruna.p16@panela.test`,
+      `caio.p16@panela.test`, `duda.p16@panela.test`. As contas p1 a p15 que
+      já existem são mantidas como estão (o script só avisa). Para o segundo
+      ensaio, `servidor 17`; para o dia, `servidor 18`. Isso grava no banco de
+      produção: rodar só com a sua decisão e depois do fim da coleta.
+      `[CONFERIR]` Se alguma conta de p1 a p15 ainda não existir, o script
+      também a cria; não atrapalha, mas fica no banco.
+- [ ] **Chaves rotacionadas antes de 13/11:** depois de trocar a chave da
+      Anthropic e a do Firebase, conferir que a VM recebeu as novas (gerar um
+      resumo por IA e receber um push num ensaio).
+- [ ] **Espelhamento:** testar no projetor da sala, se possível. Com cabo USB,
+      o `scrcpy` (gratuito) espelha o Android no notebook sem depender de rede.
+      Sem ele, usar o espelhamento do próprio notebook ou do projetor.
+- [ ] **Vídeo do plano B:** gravar a tela do celular num ensaio completo que
+      deu certo (gravador de tela do Android) e deixar o arquivo no notebook:
+      `[VÍDEO A GRAVAR: demo_completa.mp4]`. Não precisa ir para o git.
+- [ ] Fontes Archivo e Space Grotesk instaladas no notebook (para os slides).
+- [ ] Imagens de `TCC_Final/Imagens/app/` versionadas no git (em 02/11 a pasta
+      estava fora do controle de versão); sem elas, o plano B dos slides fica
+      vazio em outra máquina.
+
+### No dia (até 30 minutos antes)
+- [ ] Celular carregado, brilho no máximo, **não perturbe desligado**,
+      notificações do Panela ligadas, outras notificações silenciadas.
+- [ ] Dados móveis ligados (opção A) ou Docker no ar e `reset` rodado (opção B).
+- [ ] Entrar com a conta do Alex (`p18@panela.test` na opção A;
+      `participante@panela.test` na B). Depois de um `reset`, sempre sair e
+      entrar de novo: os usuários ganham IDs novos.
+- [ ] Montar o planejamento (como Alex): panela "Aniversário da Bruna", aba
+      Resumo, "Planejar esta panela".
+  - Evento: "Do que se trata" (uma frase curta), data **futura**, local
+    (sugestão do OpenStreetMap ou texto livre) e **"Orçamento total"
+    R$ 500,00**.
+  - Reserva "Decoração", R$ 90,00, responsável Bruna.
+  - Reserva "Gelo", categoria Bebida, R$ 50,00, responsável Alex (Você).
+  - "Salvar planejamento". Não tocar em "Sugerir itens com IA" agora.
+- [ ] Teste da IA: aba Resumo, "Entender as contas com IA", gerar e fechar.
+      **Não lançar despesa nenhuma**: o alerta do passo 4 depende de o gasto
+      estar em R$ 360,00.
 - [ ] Voltar para o **Início** e deixar o app parado ali.
+- [ ] Slides abertos no slide 8; o espelho do celular pronto em outra janela.
 
-Conta do alerta (feita a partir da regra do backend, `ExpenseService`): o
-gasto da panela está em R$ 360,00 de R$ 500,00 (72%). O gelo de R$ 45,00
-leva a R$ 405,00 (81%): cruza 80% e dispara "Orçamento quase no limite"
-para os três. Depois do gelo, a parte de cada um vira R$ 135,00 e o acerto
-sugerido fica: Alex paga R$ 90,00 à Bruna e Caio paga R$ 75,00 à Bruna.
+Conta do alerta (regra do backend): a panela está em R$ 360,00 de R$ 500,00
+(72%). O gelo de R$ 45,00 leva a R$ 405,00 (81%), cruza 80% e dispara o alerta
+para os três. Depois do gelo, a parte de cada um vira R$ 135,00: o Alex fica
+devendo R$ 90,00 à Bruna e o Caio, R$ 75,00 à Bruna.
 
-## Os 7 passos
+## Os 6 passos (2:45 com a troca de tela)
 
-| # | Momento | Passo | Tempo | Acumulado |
-| :-- | :-- | :-- | :-- | :-- |
-| 1 | Abertura | Início com o saldo | 0:15 | 0:15 |
-| 2 | Antes | Planejamento com reservas | 0:25 | 0:40 |
-| 3 | Durante | Nova despesa: categoria e reserva pela descrição | 0:25 | 1:05 |
-| 4 | Durante | Divisão e alerta de orçamento | 0:20 | 1:25 |
-| 5 | Depois | Acerto sugerido e resumo por IA | 0:25 | 1:50 |
-| 6 | Depois | Acerto com o código Pix | 0:15 | 2:05 |
-| 7 | Fim | Encerrar a panela e compartilhar o relatório PDF | 0:25 | 2:30 |
+| # | Momento | Passo | Tempo | Acumulado na demo | Cronômetro geral |
+| :-- | :-- | :-- | --: | --: | --: |
+| | | Troca para o espelho do celular | 0:15 | 0:15 | 5:10 |
+| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:30 | 5:25 |
+| 2 | Antes | Panela e planejamento | 0:35 | 1:05 | 6:00 |
+| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:25 | 1:30 | 6:25 |
+| 4 | Durante | Divisão igual e alerta de 80% | 0:20 | 1:50 | 6:45 |
+| 5 | Depois | Seu acerto, acerto sugerido e IA | 0:40 | 2:30 | 7:25 |
+| 6 | Depois | Código Pix com o valor | 0:15 | 2:45 | 7:40 |
 
-Total: **2:30**. Se atrasar, cortar primeiro a fala do passo 2 sobre a IA
-e depois a parte de "Ver relatório" do passo 7.
+**Se atrasar:** cortar o passo 4 (falar do alerta em uma frase) e, no passo 2,
+mostrar só o orçamento, sem as reservas. **Se estiver adiantado:** usar uma
+das extensões do fim.
 
-### 1. Início com o saldo (0:15)
+### 1. Início: quanto devo e para quem (0:15)
 - **Tocar:** nada. Apontar o saldo e o cartão "Pagar Bruna Lima".
-- **Falar:** "Este é o Alex: o app abre dizendo que ele deve R$ 120 e para
-  quem."
-- **Deve aparecer:** saldo −R$ 120,00; o cartão "Pagar Bruna Lima" com
-  "Copiar código Pix"; a panela "Aniversário da Bruna" entre as abertas.
-- **Depende de:** API no ar.
+- **Falar:** "Este é o Alex. O app abre dizendo que ele deve R$ 120 e para quem."
+- **Deve aparecer:** saldo −R$ 120,00; "Você deve R$ 120,00"; em "Resolver
+  agora", "Pagar Bruna Lima" com "Copiar código Pix" e "Já paguei".
 
-### 2. Antes: planejamento com reservas (0:25)
-- **Tocar:** panela "Aniversário da Bruna" → aba Resumo → cartão
-  "Orçamento" → tela "Planejamento".
-- **Falar:** "Antes de gastar, o grupo combina: orçamento de R$ 500 e
-  reservas por tipo de gasto, cada uma com responsável. É o achado de
-  Gneezy virando tela. A IA também sugere reservas, e o local vem do
-  OpenStreetMap."
-- **Deve aparecer:** PLANEJADO e REALIZADO no topo; cartão "Evento" com
-  data, local e "Orçamento total" R$ 500,00; "Reservas" com "Decoração"
-  (R$ 90,00) e "Gelo" (R$ 50,00); o bloco "Sugerir itens com IA" (só
-  mostrar, não tocar).
-- **Depende de:** API no ar.
+### 2. Antes: panela e planejamento (0:35)
+- **Tocar:** panela "Aniversário da Bruna" (aba Resumo) → cartão "Orçamento"
+  → tela "Planejamento".
+- **Falar:** "No topo da panela, o que ele deve, já descontado o que ele pagou.
+  Antes de gastar, o grupo combina: orçamento de R$ 500 e reservas por tipo
+  de gasto, cada uma com um responsável. É o achado de Gneezy virando tela."
+- **Deve aparecer:** na panela, "VOCÊ DEVE R$ 120,00" e o cartão "Seu acerto";
+  no planejamento, PLANEJADO R$ 500,00 e REALIZADO R$ 360,00, o cartão
+  "Evento" e as reservas "Decoração" e "Gelo" com o responsável.
 
-### 3. Durante: nova despesa, categoria e reserva pela descrição (0:25)
-- **Tocar:** voltar para a panela → "Nova despesa" → valor **45** →
-  descrição **Gelo**.
+### 3. Durante: nova despesa "Gelo" (0:25)
+- **Tocar:** voltar à panela → "Nova despesa" → valor **45** → descrição
+  **Gelo**.
 - **Falar:** "O Alex comprou o gelo. Só pela descrição, o app escolhe a
-  categoria e a reserva; se errar, um toque desfaz. Quando a palavra é
+  categoria e a reserva; se errar, um toque desfaz. Se a palavra for
   desconhecida, quem sugere é a IA."
-- **Deve aparecer:** categoria Bebida marcada; no cartão "Descontar de uma
-  reserva", a reserva "Gelo" marcada e a frase "Escolhida pela descrição.
-  Toque na reserva pra desfazer."
-- **Depende de:** nada externo ("gelo" está nas palavras-chave do app; a
-  IA não é chamada aqui).
+- **Deve aparecer:** categoria Bebida marcada; em "Descontar de uma reserva",
+  a reserva "Gelo" marcada e a frase "Escolhida pela descrição. Toque na
+  reserva pra desfazer." `[CONFERIR NO ENSAIO]` que "gelo" casa com a reserva
+  "Gelo" e a categoria Bebida.
+- **Depende de:** nada externo (palavras-chave do próprio app).
 
-### 4. Durante: divisão e alerta de orçamento (0:20)
-- **Tocar:** no cartão "Como dividir", mostrar "Igual", "Porcentagem",
-  "Valor fixo" e o interruptor "Dividir com a panela"; deixar "Igual" →
+### 4. Durante: divisão e alerta (0:20)
+- **Tocar:** em "Como dividir", mostrar as opções e deixar a divisão igual →
   "Salvar despesa".
 - **Falar:** "Divido igual, R$ 15 para cada um; podia ser por porcentagem,
   valor fixo ou só de quem pagou. Ao salvar, a panela passou de 80% do
   orçamento, e todo mundo recebe o aviso."
-- **Deve aparecer:** R$ 15,00 por pessoa; aviso de despesa salva;
-  notificação "Orçamento quase no limite" com 81% (R$ 405,00 de R$ 500,00).
-  O push pode levar alguns segundos: não esperar parado, seguir para o
-  passo 5 e apontar quando chegar.
-- **Depende de:** API no ar; push (Firebase e internet).
+- **Deve aparecer:** R$ 15,00 por pessoa; aviso de despesa salva; push
+  "Orçamento quase no limite" (81%, R$ 405,00 de R$ 500,00). O push pode levar
+  alguns segundos: não esperar parado, seguir e apontar quando chegar.
 
-### 5. Depois: acerto sugerido e resumo por IA (0:25)
-- **Tocar:** aba Resumo → mostrar "Acerto sugerido" → "Entender as contas
-  com IA" → "Gerar resumo" (ou "Gerar de novo", se o teste da preparação
-  deixou um resumo aberto).
-- **Falar:** "O acerto é conta do sistema: o mínimo de transferências. A
-  IA só explica, e já com o gelo que acabei de lançar, sem ninguém digitar
-  nada. O próprio app avisa que os valores exatos estão no acerto."
-  (É a resposta do slide 6 na prática.)
-- **Deve aparecer:** no acerto, R$ 90,00 do Alex para a Bruna e R$ 75,00
-  do Caio para a Bruna; a folha "Resumo da panela" com as frases de espera
-  e depois o texto; o aviso "Texto gerado por IA. Os valores exatos estão
-  no "Acerto sugerido"."
-- **Depende de:** IA (internet e chave). Se passar de uns 10 s, fechar a
-  folha e ir para o print.
+### 5. Depois: seu acerto, acerto sugerido e IA (0:40)
+- **Tocar:** aba Resumo → mostrar "Seu acerto" e "Acerto sugerido" →
+  "Entender as contas com IA" → gerar (ou "Gerar de novo").
+- **Falar:** "O topo já mudou: agora o Alex deve R$ 90. Quem fez a conta foi o
+  sistema, com poucas transferências para zerar a panela. A IA só explica, e
+  já com o gelo que acabei de lançar, sem eu digitar nada. E o próprio app
+  avisa que os valores exatos estão no acerto."
+- **Deve aparecer:** "VOCÊ DEVE R$ 90,00"; no acerto, Alex → Bruna R$ 90,00 e
+  Caio → Bruna R$ 75,00; a folha "Resumo da panela" e o aviso "Texto gerado
+  por IA. Os valores exatos estão no "Acerto sugerido"."
+- **Depende de:** IA (internet e chave). Se passar de uns 10 s, fechar a folha
+  e mostrar o print (plano B, slide "Depois").
 
-### 6. Depois: acerto com o código Pix (0:15)
-- **Tocar:** aba Início → "Copiar código Pix" no cartão "Pagar Bruna Lima".
-  **Não** tocar "Já paguei" (registra o acerto e muda o cenário).
-- **Falar:** "O saldo do Alex caiu para R$ 90. Um toque e o código Pix
-  copia e cola sai com o valor e a chave da Bruna; é só colar no banco."
-- **Deve aparecer:** saldo −R$ 90,00; aviso "Código Pix de R$ 90,00 para
-  Bruna Lima copiado (chave ...). Cole no app do seu banco."; a faixa
-  "Código copiado. Toque em "Já paguei" quando enviar".
-- **Depende de:** API no ar (o código Pix é montado no próprio app).
+### 6. Depois: código Pix (0:15)
+- **Tocar:** aba Saldo (Início) → "Copiar código Pix" em "Pagar Bruna Lima".
+  **Não** tocar "Já paguei": registra o acerto e muda o cenário.
+- **Falar:** "Um toque e o código Pix copia e cola sai com o valor e a chave da
+  Bruna. É só colar no banco. O Panela não movimenta dinheiro."
+- **Deve aparecer:** saldo −R$ 90,00 e o aviso de código Pix de R$ 90,00 para
+  Bruna Lima copiado.
 
-### 7. Fim: encerrar a panela e compartilhar o relatório PDF (0:25)
-**Com dois aparelhos (recomendado):**
-- **Tocar:** no aparelho da Bruna, "Encerrar panela" → no diálogo
-  "Encerrar a panela?", "Encerrar panela". No aparelho do Alex, abrir a
-  panela: cartão "Panela encerrada" → "Compartilhar relatório" → mostrar a
-  folha de compartilhar do Android e fechar.
-- **Deve aparecer:** no Alex, a notificação de fechamento (gasto total,
-  a parte dele e quanto ainda deve); o cartão "Panela encerrada" com
-  "Gasto total" R$ 405,00, "Sua parte" R$ 135,00 e "Você paga" R$ 90,00;
-  o arquivo `relatorio-aniversario-da-bruna.pdf` na folha de compartilhar.
+Voltar aos slides (seta para o slide 9).
 
-**Com um aparelho só (Alex):**
-- **Tocar:** aba Resumo → rolar até "Fechar a panela" (o texto diz que
-  quem criou, a Bruna, encerra) → "Compartilhar" (relatório parcial) →
-  mostrar a folha e fechar. O encerramento fica no print.
-- **Deve aparecer:** o arquivo `relatorio-parcial-aniversario-da-bruna.pdf`
-  na folha de compartilhar.
+### Extensões, se estiver adiantado
+- **"Sair sem salvar?" ao vivo (+0:20).** Panela → cartão "Orçamento" →
+  "Editar planejamento" → mudar um campo do evento → tocar no X. Deve aparecer
+  "Sair sem salvar?" com "Continuar planejando", "Sair e terminar depois" e
+  "Descartar o que preenchi". Tocar **"Descartar o que preenchi"**, para não
+  deixar rascunho na tela. `[ENSAIAR ANTES]` Conferir que o fluxo de edição
+  mostra o diálogo e que descartar mantém o planejamento salvo; se houver
+  dúvida, não fazer ao vivo e mostrar o apêndice "Apoio, T3".
+- **Relatório em PDF (+0:25).** Aba Resumo → rolar até "Fechar a panela" →
+  "Compartilhar" (relatório parcial) → mostrar a folha de compartilhar do
+  Android e fechar. Leva alguns segundos (o backend monta o PDF na hora).
 
-**Falar (as duas versões):** "Quando a festa acaba, quem criou a panela
-encerra: ninguém lança mais nada, cada um recebe o resumo final e o
-relatório em PDF sai pronto para mandar no grupo. Encerrar não apaga
-dívida: o Pix continua valendo."
+## Se a versão publicada ainda for a antiga
+O APK do teste mostra "SUA PARTE" no topo e não tem "Seu acerto" nem o aviso
+de sair sem salvar. Nesse caso:
+- passo 2: não comentar o topo da panela;
+- passo 5: mostrar "Acerto sugerido" e dizer "nesta versão o seu acerto está
+  aqui; a versão nova traz ele para o topo", e mostrar no slide 12 (que já tem
+  o print novo);
+- não fazer a extensão "Sair sem salvar?".
+Ou usar a opção B, que roda o código novo.
 
-**Depende de:** API no ar; o PDF leva alguns segundos (o backend monta na
-hora e inclui o resumo da IA); push para a notificação de fechamento.
+## Plano B
+Regra: se um passo falhar, não insistir mais de 10 segundos. Dizer "vou mostrar
+no print" e seguir.
 
-## Plano B por passo
-Se um passo falhar, não insistir: dizer "vou mostrar no print" e seguir. Os
-prints são do tema claro, em `imagens/telas/claro/` (descrição de cada um
-em `imagens/telas/LEIA-ME.md`), com dados de outro momento do mesmo
-cenário fictício: o Início mostra −R$ 60,00, e os prints `10`, `17`, `18`,
-`20`, `23` e `24` são da panela "Viagem de fim de semana", não do
-"Aniversário da Bruna". Dizer "num exemplo parecido".
+**Nos slides:** tecla **B** abre o apêndice do `slides.html`; tecla **V**
+volta ao slide 9 quando terminar.
 
-| # | Falha provável | Mostrar |
+| Passo | Falha provável | Mostrar (apêndice do `slides.html`) |
 | :-- | :-- | :-- |
-| 1 | API fora, app sem carregar | `03_inicio.png` |
-| 2 | API fora | `10_planejamento.png` (orçamento e reservas); para a busca de local e a data, `17_evento_data_local.png`; para a IA, `10b_sugestoes_ia.png` |
-| 3 | API fora | `18_nova_despesa_reserva_auto.png` ("Gasolina" marcou sozinha a reserva Combustível e a categoria Transporte) |
-| 4 | Push atrasado ou API fora | `11_nova_despesa.png` (divisão igual, R$ 40,00 para cada um); `19_despesa_so_sua.png` (divisão desligada); para o alerta, `20_alertas_orcamento.png` (o alerta nas Novidades; não há print do push do alerta, então o push só aparece ao vivo) |
-| 5 | IA fora ou lenta | `06_panela_resumo.png` (acerto sugerido) e `06b_panela_resumo_ia.png` (resumo da IA) |
-| 6 | API fora | `03_inicio.png` (botão "Copiar código Pix") ou `12_amigos.png` |
-| 7 | PDF lento, encerrar falhou ou push atrasado | Versão com dois aparelhos: `21_fechar_panela.png` (quem criou), `22_encerrar_confirmacao.png`, `23_panela_encerrada.png` e `20_alertas_orcamento.png` (resumo de encerramento). Versão com um aparelho: `21_fechar_panela_membro.png`. Relatório: `24b_relatorio_parcial.png` (o melhor para mostrar: Pix de quem recebe e texto da IA) ou `24_relatorio_pdf.png` (final). A folha de compartilhar do Android não tem print: só aparece ao vivo |
+| 1 | App não carrega (API ou rede) | "Plano B, Depois": `inicio` |
+| 2 | API fora | "Plano B, Antes": `planejar-evento`, `sugestoes-ia`, `planejamento` |
+| 3 | API fora | "Plano B, Durante": `nova-despesa` (reserva escolhida pela descrição) |
+| 4 | Push atrasado | Não há print do push: dizer que o alerta chega a todos quando o gasto cruza 80% e 100% |
+| 5 | IA lenta ou fora | "Plano B, Depois": `panela-resumo` e `resumo-ia` |
+| 6 | API fora | "Plano B, Depois": `inicio` ("Copiar código Pix") |
 
-Plano B geral (sem projetor do celular, API ou rede): um vídeo de um
-ensaio completo que deu certo, gravado da tela do aparelho:
-`[VÍDEO A GRAVAR: demo_completa.mp4]`. Deixar o arquivo aberto no
-notebook antes de começar.
+Os prints são de outro momento do mesmo cenário (orçamento R$ 600, Alex devendo
+R$ 60): dizer "num exemplo parecido".
+
+**Plano B geral** (sem rede, sem servidor ou sem espelho): passar o vídeo do
+ensaio (`[VÍDEO A GRAVAR: demo_completa.mp4]`) narrando por cima, no mesmo
+tempo. Sem vídeo, os três slides do plano B, 0:50 cada.
 
 ## O que nunca fazer ao vivo
-- **Ler cupom com a câmera:** depende de luz, foco e rede. Se a banca
-  pedir, mostrar depois, nas perguntas.
-- **Cadastro novo:** gasta tempo e cria dado fora do cenário.
-- **Digitação longa:** só "Gelo" e "45". Nada de descrever panela ou
-  reserva na frente da banca.
-- **"Sugerir itens com IA"** dentro dos 2:30: leva segundos e não é
-  essencial; fica para as perguntas.
-- **"Já paguei"** no passo 6: registra o acerto e muda os números dos
-  passos seguintes.
-- Mostrar dados que não sejam do cenário fictício (outra conta, outro
-  banco).
+- Ler cupom com a câmera (depende de luz, foco e rede). Fica para as perguntas.
+- Cadastro novo, digitação longa (só "Gelo" e "45").
+- "Sugerir itens com IA" dentro dos 2:45 (leva segundos; fica para as perguntas).
+- "Já paguei" no passo 6.
+- Mostrar qualquer conta que não seja do cenário fictício.
 
-## Resetar entre ensaios
-1. Em `panela-app/`: `node scripts/teste-usabilidade.mjs reset`.
-2. Sair e entrar de novo no app (Alex e, se usar, Bruna).
-3. Remontar os "Dados da demo" (evento, orçamento R$ 500,00, reservas
-   "Decoração" e "Gelo") e voltar para o Início.
-
-O reset também desfaz o encerramento da panela e as despesas lançadas no
-ensaio. Depois da apresentação, `node scripts/teste-usabilidade.mjs voltar`
-religa a API no banco de desenvolvimento.
+## Depois da apresentação
+- Opção B: `node scripts/teste-usabilidade.mjs voltar` religa a API no banco de
+  desenvolvimento.
+- Opção A: as contas p16 a p18 ficam no servidor como contas de teste; apagar
+  ou não é decisão sua.
