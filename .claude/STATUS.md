@@ -1,6 +1,14 @@
 # Status: 2026-11-02 (manhã: teste com n = 5, TCC escrito, pente fino de segurança)
 
 ## 03/11 (mais recente)
+- **Coleta estendida até dom 08/11** (decisão do autor em 03/11, antes de ver mais resultados: muitos convidados só podem no fim de semana). Fechar nessa data independente da nota.
+- **Plano até a entrega:**
+  - seg 09/11: deploy das melhorias + APK novo, TCC com números finais (trocar "até cerca de 05/11" por 08/11) e slides;
+  - 10 e 11/11: folga para o orientador;
+  - 12/11: rotacionar chaves, remover a página auxiliar, PDF final;
+  - 13/11: entrega;
+  - depois disso, ensaios.
+- **Não fazer deploy do app nem gerar APK antes de 08/11** (versões misturadas no teste). Exceção proposta: o backend do branch `seguranca-pente-fino`, que é invisível ao usuário. Aguarda o OK do autor (mexe em autenticação) e a VPN.
 - **P15 ([nome omitido], [relação omitida]) lançada, n = 8:** mais de 30 anos, trabalha, moradia. A filha (P1)
   ajudou: T2 e T8 = A; T7 = S (o autor confirmou, mas ela não colou o código).
   SUS 87,5. **Com n = 8: SUS médio 80,3 (A−), mediana 87,5;** 6 de 8 tarefas no critério (T3 com 75%,
