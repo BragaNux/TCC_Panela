@@ -16,6 +16,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.inkAlt,
     required this.line,
     required this.lineStrong,
+    required this.tonal,
     required this.divider,
     required this.text,
     required this.textBody,
@@ -53,6 +54,11 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Borda de input e de botão secundário.
   final Color lineStrong;
+
+  /// Fundo do botão secundário (preenchido, sem contorno): areia quente que
+  /// se destaca do cartão e do fundo sem parecer desabilitado (autor, 02/11;
+  /// o `lineStrong` cheio ficava cinza e "sujo").
+  final Color tonal;
 
   /// Separador interno de cartão.
   final Color divider;
@@ -120,6 +126,7 @@ class AppColors extends ThemeExtension<AppColors> {
     inkAlt: Color(0xFF26281F),
     line: Color(0xFFE2DED3),
     lineStrong: Color(0xFFD8D4C8),
+    tonal: Color(0xFFECE5D4),
     divider: Color(0xFFF0EDE3),
     text: Color(0xFF1B1D18),
     textBody: Color(0xFF4B4E46),
@@ -152,6 +159,7 @@ class AppColors extends ThemeExtension<AppColors> {
     inkAlt: Color(0xFF26281F),
     line: Color(0xFF33362C),
     lineStrong: Color(0xFF3D4036),
+    tonal: Color(0xFF36382F),
     divider: Color(0xFF2B2D24),
     text: Color(0xFFF0EEE6),
     textBody: Color(0xFFC7C9BF),
@@ -190,6 +198,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? inkAlt,
     Color? line,
     Color? lineStrong,
+    Color? tonal,
     Color? divider,
     Color? text,
     Color? textBody,
@@ -214,6 +223,7 @@ class AppColors extends ThemeExtension<AppColors> {
       inkAlt: inkAlt ?? this.inkAlt,
       line: line ?? this.line,
       lineStrong: lineStrong ?? this.lineStrong,
+      tonal: tonal ?? this.tonal,
       divider: divider ?? this.divider,
       text: text ?? this.text,
       textBody: textBody ?? this.textBody,
@@ -244,6 +254,7 @@ class AppColors extends ThemeExtension<AppColors> {
       inkAlt: c(inkAlt, other.inkAlt),
       line: c(line, other.line),
       lineStrong: c(lineStrong, other.lineStrong),
+      tonal: c(tonal, other.tonal),
       divider: c(divider, other.divider),
       text: c(text, other.text),
       textBody: c(textBody, other.textBody),

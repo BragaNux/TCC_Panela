@@ -33,7 +33,7 @@ class GroupAiSummaryCard extends StatelessWidget {
     final hasSummary = viewModel.aiSummary != null;
 
     return DashedBorder(
-      color: colors.lineStrong,
+      color: colors.surface,
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
@@ -72,7 +72,7 @@ class GroupAiSummaryCard extends StatelessWidget {
             AppButton(
               label: hasSummary ? 'Ver resumo' : 'Gerar resumo',
               icon: LucideIcons.sparkles,
-              variant: AppButtonVariant.outline,
+              variant: AppButtonVariant.iaTonal,
               height: 44,
               onPressed: () => showAiSummarySheet(context, viewModel),
             ),

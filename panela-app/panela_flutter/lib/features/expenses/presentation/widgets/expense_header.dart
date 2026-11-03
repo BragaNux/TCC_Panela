@@ -214,11 +214,10 @@ class _ScanReceiptButton extends StatelessWidget {
         opacity: enabled ? 1 : 0.5,
         duration: AppMotion.durationOf(context, AppMotion.fast),
         child: Material(
-          color: colors.inkAlt,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(color: colors.mutedOnInk.withValues(alpha: 0.35)),
-          ),
+          // Preenchido, sem contorno (autor, 02/11): um tom mais claro que o
+          // `inkAlt` pra se destacar da faixa escura.
+          color: colors.textOnInk.withValues(alpha: 0.14),
+          shape: RoundedRectangleBorder(borderRadius: radius),
           child: InkWell(
             borderRadius: radius,
             onTap: onTap,

@@ -144,7 +144,7 @@ class PendingSettlementCard extends StatelessWidget {
             AppButton(
               label: 'Lembrar',
               icon: LucideIcons.bellRing,
-              variant: AppButtonVariant.outline,
+              variant: AppButtonVariant.receberTonal,
               height: 44,
               onPressed: onRemind,
             ),
@@ -226,7 +226,7 @@ class NothingToSettleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return DashedBorder(
-      color: colors.lineStrong,
+      color: colors.surface,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         child: Row(

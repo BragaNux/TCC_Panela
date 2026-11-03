@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Borda tracejada radius 16 usada pelos blocos de IA e pelas linhas de
-/// convite ("Convidar para a panela", "Convidar por e-mail") do handoff.
-/// O Flutter não tem borda tracejada nativa — isto é um `CustomPainter`
-/// simples, reaproveitável por qualquer tela que precise do mesmo traço.
+/// Bloco de ação ou de estado vazio ("Planejar esta panela", "Entender as
+/// contas com IA", "Nova reserva", "nada pendente"...).
+///
+/// Era uma borda tracejada (handoff). O autor pediu, em 02/11, que nada no app
+/// fosse contornado, porque o padrão ficava feio. Agora o bloco é **preenchido**
+/// com [color] e não tem traço: `surface` (cartão branco) em cima do fundo da
+/// tela, `surfaceAlt` dentro de um cartão. O nome e os parâmetros ficaram
+/// iguais para não mexer na estrutura das telas; os de traço ([strokeWidth],
+/// [dashWidth], [gapWidth]) não têm mais efeito.
 class DashedBorder extends StatelessWidget {
   const DashedBorder({
     super.key,
@@ -24,62 +29,12 @@ class DashedBorder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _DashedBorderPainter(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         color: color,
-        radius: radius,
-        strokeWidth: strokeWidth,
-        dashWidth: dashWidth,
-        gapWidth: gapWidth,
+        borderRadius: BorderRadius.circular(radius),
       ),
       child: child,
     );
-  }
-}
-
-class _DashedBorderPainter extends CustomPainter {
-  _DashedBorderPainter({
-    required this.color,
-    required this.radius,
-    required this.strokeWidth,
-    required this.dashWidth,
-    required this.gapWidth,
-  });
-
-  final Color color;
-  final double radius;
-  final double strokeWidth;
-  final double dashWidth;
-  final double gapWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rrect = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
-    final path = Path()..addRRect(rrect);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = distance + dashWidth;
-        canvas.drawPath(
-          metric.extractPath(distance, next.clamp(0, metric.length)),
-          paint,
-        );
-        distance = next + gapWidth;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) {
-    return color != oldDelegate.color ||
-        radius != oldDelegate.radius ||
-        strokeWidth != oldDelegate.strokeWidth ||
-        dashWidth != oldDelegate.dashWidth ||
-        gapWidth != oldDelegate.gapWidth;
   }
 }

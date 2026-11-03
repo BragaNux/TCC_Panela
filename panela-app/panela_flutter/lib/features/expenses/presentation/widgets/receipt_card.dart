@@ -106,10 +106,9 @@ class _Frame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    // Sem preenchimento: o traço do `DashedBorder` é pintado por baixo do
-    // filho (mesmo desenho de "Entender as contas com IA").
+    // Bloco preenchido, sem traço (autor, 02/11), igual ao "Entender as contas com IA".
     return DashedBorder(
-      color: colors.lineStrong,
+      color: colors.surface,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(15),

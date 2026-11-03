@@ -140,7 +140,7 @@ class _NewEnvelopeTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: DashedBorder(
-          color: colors.lineStrong,
+          color: colors.surfaceAlt,
           radius: 12,
           child: SizedBox(
             height: 66,

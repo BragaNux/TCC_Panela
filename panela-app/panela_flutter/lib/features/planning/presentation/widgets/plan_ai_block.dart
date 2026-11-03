@@ -45,7 +45,7 @@ class PlanAiBlock extends StatelessWidget {
     final pending = viewModel.suggestions?.length ?? 0;
 
     return DashedBorder(
-      color: colors.lineStrong,
+      color: colors.surface,
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
@@ -135,7 +135,7 @@ class PlanAiBlock extends StatelessWidget {
               // Fechou a folha sem decidir: as sugestões continuam guardadas.
               label: pending > 0 ? 'Ver sugestões ($pending)' : 'Sugerir itens com IA',
               icon: LucideIcons.sparkles,
-              variant: AppButtonVariant.outline,
+              variant: AppButtonVariant.iaTonal,
               height: 44,
               onPressed: onSuggest,
             ),

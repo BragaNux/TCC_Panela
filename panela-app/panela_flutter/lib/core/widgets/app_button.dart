@@ -13,7 +13,7 @@ enum AppButtonVariant {
   /// Botão escuro — `ink` sólido. Ex: "Nova despesa", "Abrir panela".
   dark,
 
-  /// Destrutivo — fundo `surface`, borda e rótulo `pagar`. Ex: "Excluir
+  /// Destrutivo, preenchido em `pagarBg` com rótulo `pagar`. Ex: "Excluir
   /// despesa". Nunca verde: apagar não é ação primária.
   danger,
 
@@ -26,6 +26,14 @@ enum AppButtonVariant {
   /// Secundário — fundo `surface`, borda `lineStrong`. Ex: ações "Recusar",
   /// "Ver contas".
   outline,
+
+  /// Secundário de "a receber" (ex.: "Lembrar" quem te deve): `receberBg`
+  /// com rótulo `receber`. Verde permitido porque é dinheiro a receber.
+  receberTonal,
+
+  /// Secundário de IA ("Gerar resumo", "Sugerir itens com IA"): `iaBg` com
+  /// rótulo `ia`, a cor que o app já usa pra identificar a IA.
+  iaTonal,
 
   /// Secundário sobre a faixa `ink` (escura nos dois temas): fundo
   /// transparente, borda e rótulo claros. Ex: "Já tenho conta" na
@@ -92,26 +100,33 @@ class AppButton extends StatelessWidget {
           fg = colors.ink;
         }
       case AppButtonVariant.danger:
-        bg = colors.surface;
+        // Preenchido em `pagarBg`, sem contorno (autor, 02/11: os botões
+        // contornados ficavam feios). O `pagar` sólido segue no [dangerSolid],
+        // a confirmação final.
+        bg = colors.pagarBg;
         fg = colors.pagar;
-        border = Border.all(color: colors.pagar.withValues(alpha: 0.6));
       case AppButtonVariant.dangerSolid:
         // No escuro o `pagar` é claro (#E98B64): rótulo `ink` em vez de
         // branco, senão o contraste cai abaixo de 3:1.
         bg = colors.pagar;
         fg = isDark ? colors.ink : colors.textOnInk;
       case AppButtonVariant.outline:
-        // Secundário preenchido, sem contorno (autor, 02/11: o contornado
-        // ficava feio e o `surfaceAlt` quase some no `paper` do fundo; antes
-        // disso, o `surface` branco sumia no cartão branco, 31/10). O
-        // `lineStrong` se destaca do fundo e do cartão nos dois temas, e
-        // continua neutro: verde fica só pra ação primária e "a receber".
-        bg = colors.lineStrong;
+        // Secundário preenchido, sem contorno, no areia `tonal` (autor,
+        // 02/11). O contornado ficava feio; o `surfaceAlt` sumia no fundo; o
+        // `lineStrong` cheio era um cinza que parecia desabilitado.
+        bg = colors.tonal;
         fg = colors.text;
+      case AppButtonVariant.receberTonal:
+        bg = colors.receberBg;
+        fg = colors.receber;
+      case AppButtonVariant.iaTonal:
+        bg = colors.iaBg;
+        fg = colors.ia;
       case AppButtonVariant.ghostOnInk:
-        bg = colors.textOnInk.withValues(alpha: 0);
+        // Preenchido em branco translúcido sobre a faixa escura, sem contorno
+        // (autor, 02/11: nada contornado no app).
+        bg = colors.textOnInk.withValues(alpha: 0.14);
         fg = colors.textOnInk;
-        border = Border.all(color: colors.textOnInk.withValues(alpha: 0.28));
     }
 
     if (disabled && variant == AppButtonVariant.dark && isDark) {

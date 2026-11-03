@@ -136,7 +136,7 @@ class FriendRow extends StatelessWidget {
               : AppButton(
                   label: 'Cobrar',
                   icon: LucideIcons.bellRing,
-                  variant: AppButtonVariant.outline,
+                  variant: AppButtonVariant.receberTonal,
                   height: 40,
                   onPressed: onCobrar,
                 ),

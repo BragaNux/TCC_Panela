@@ -328,7 +328,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return DashedBorder(
-      color: colors.lineStrong,
+      color: colors.surface,
       child: const Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Center(

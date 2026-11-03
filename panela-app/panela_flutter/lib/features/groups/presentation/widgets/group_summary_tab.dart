@@ -104,7 +104,7 @@ class _BudgetCard extends StatelessWidget {
 
     if (p == null || !p.hasContent) {
       return DashedBorder(
-        color: colors.lineStrong,
+        color: colors.surface,
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.card),

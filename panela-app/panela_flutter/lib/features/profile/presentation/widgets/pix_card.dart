@@ -78,17 +78,15 @@ class PixCard extends StatelessWidget {
                   child: SizedBox(
                     width: 44,
                     height: 44,
+                    // Preenchido, sem contorno (autor, 02/11).
                     child: Material(
-                      color: colors.surface,
+                      color: colors.lineStrong,
                       borderRadius: BorderRadius.circular(13),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(13),
                         onTap: onEdit,
                         child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: colors.lineStrong),
-                            borderRadius: BorderRadius.circular(13),
-                          ),
+                          alignment: Alignment.center,
                           child: Icon(LucideIcons.pencil, size: 16, color: colors.textBody),
                         ),
                       ),

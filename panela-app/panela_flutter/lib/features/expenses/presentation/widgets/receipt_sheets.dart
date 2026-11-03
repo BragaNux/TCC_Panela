@@ -100,8 +100,9 @@ class _SourceOption extends StatelessWidget {
     final colors = context.colors;
     final radius = BorderRadius.circular(AppRadius.input);
     return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: colors.line)),
+      // Preenchido, sem contorno (autor, 02/11).
+      color: colors.surfaceAlt,
+      shape: RoundedRectangleBorder(borderRadius: radius),
       child: InkWell(
         borderRadius: radius,
         onTap: onTap,
