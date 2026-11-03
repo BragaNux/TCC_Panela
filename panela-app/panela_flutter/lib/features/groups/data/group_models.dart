@@ -117,7 +117,10 @@ class GroupExpense {
     id: json['id'] as String,
     descricao: json['descricao'] as String,
     amount: (json['amount'] as num).toDouble(),
-    date: DateTime.parse(json['date'] as String),
+    // A API manda em UTC ("...Z"). Sem o toLocal, a aba Despesas agrupava
+    // pelo dia em UTC: gasto lançado depois das 21h em Brasília aparecia no
+    // dia seguinte (visto nos prints de 02/11).
+    date: DateTime.parse(json['date'] as String).toLocal(),
     payerId: json['payerId'] as String,
     pagadorNome: json['pagadorNome'] as String,
     participantesCount: json['participantesCount'] as int? ?? 0,
