@@ -1,4 +1,7 @@
 using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Npgsql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -105,7 +108,75 @@ builder.Services.AddHttpClient(PlaceService.HttpClientName, c =>
 builder.Services.AddScoped<PlaceService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<EmailService>();
-builder.Services.AddControllers();
+// Erro de validação no mesmo formato dos outros ({ "message": ... }), que é o
+// que o app mostra; o padrão do ASP.NET (ProblemDetails) aparecia como
+// "Erro inesperado (400)".
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(o =>
+    o.InvalidModelStateResponseFactory = ctx =>
+    {
+        var erros = ctx.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)
+            .Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
+        // Mensagem nossa (em português) primeiro; as do framework (JSON
+        // malformado etc.) viram uma genérica.
+        var nossa = erros.FirstOrDefault(m => m.Contains("máximo") || m.Contains("R$") || m.Contains("Dá pra"));
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+        {
+            message = nossa ?? "Algum dado veio inválido. Confira e tente de novo.",
+        });
+    });
+
+// IP real de quem chama: na VM a API fica atrás do Caddy, que repassa o IP no
+// X-Forwarded-For. ForwardLimit 1 usa só a entrada que o próprio Caddy põe
+// (a última), então o cliente não consegue forjar outro IP por ali.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+    o.ForwardLimit = 1;
+});
+
+// Limite de requisições (pente fino de segurança, 02/11). Antes não havia
+// nenhum: dava pra testar senhas sem parar, chutar os 900 mil códigos de
+// redefinição de senha e gastar a IA (que custa por chamada) à vontade.
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = async (ctx, ct) =>
+    {
+        if (ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var espera))
+            ctx.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(espera.TotalSeconds)).ToString();
+        await ctx.HttpContext.Response.WriteAsJsonAsync(
+            new { message = "Muitas tentativas seguidas. Espere um minuto e tente de novo." }, ct);
+    };
+    string Ip(HttpContext c) => c.Connection.RemoteIpAddress?.ToString() ?? "sem-ip";
+    string Usuario(HttpContext c) => c.User.FindFirst("userId")?.Value ?? Ip(c);
+
+    // Login, cadastro e Google: por IP. A fila segura rajadas legítimas (o
+    // script que prepara as contas do teste de usabilidade cadastra dezenas
+    // de uma vez) em vez de recusar.
+    o.AddPolicy("auth", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = 20,
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 50,
+        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+    }));
+    // Esqueci a senha e o código: bem mais apertado e sem fila.
+    o.AddPolicy("reset", c => RateLimitPartition.GetFixedWindowLimiter(Ip(c), _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = 5,
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 0,
+    }));
+    // IA: por pessoa. Uso normal é uma ou outra chamada por tela.
+    o.AddPolicy("ai", c => RateLimitPartition.GetFixedWindowLimiter(Usuario(c), _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = 15,
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 0,
+    }));
+});
 builder.Services.AddEndpointsApiExplorer();
 var corsOrigin = Environment.GetEnvironmentVariable("CORS_ORIGIN");
 builder.Services.AddCors(options =>
@@ -295,6 +366,17 @@ if (app.Environment.IsDevelopment())
         c.RoutePrefix = "swagger";
     });
 }
+// Em produção, erro não tratado vira uma mensagem genérica: a mensagem da
+// exceção (nomes de tabela, detalhes do EF) não sai pra quem chamou.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(e => e.Run(async ctx =>
+    {
+        ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await ctx.Response.WriteAsJsonAsync(new { message = "Erro interno do servidor. Tente de novo." });
+    }));
+}
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 if (app.Environment.IsProduction()) app.UseHsts();
 try
@@ -307,6 +389,7 @@ app.UseCors("DefaultCors");
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.MapGet("/api/health/db", async (AppDbContext db) =>
 {

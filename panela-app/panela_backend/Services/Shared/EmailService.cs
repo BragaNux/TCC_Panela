@@ -62,10 +62,10 @@ public class EmailService
                 }
                 catch (Exception ex2)
                 {
-                    _logger.LogError(ex2, "Falha SMTP (fallback 587) para {email}");
+                    _logger.LogError(ex2, "Falha SMTP (fallback 587)");
                 }
             }
-            _logger.LogError(ex, "Falha SMTP para {email}");
+            _logger.LogError(ex, "Falha SMTP");
             throw new InvalidOperationException("Falha ao enviar email. Verifique configuração SMTP.");
         }
     }
