@@ -1,6 +1,8 @@
 # Status: 2026-11-02 (manhã: teste com n = 5, TCC escrito, pente fino de segurança)
 
 ## 03/11 (mais recente)
+- **Defesa: qui 19/11 às 21:00**, Banca 2, sala Mini 2 AMF 3. Banca: Daniel Visentini, Fernando Puntel e Rhauani Weber. Atualizar na apresentação (ROTEIRO, PERGUNTAS) e na página auxiliar do TCC.
+- **Backend de segurança no ar desde 03/11, 18:44** (merge `f8a449b`, aprovado pelo autor). Backup antes: `~/backups/panela_db_20261103_1843_antes_seguranca.sql.gz`. Funcionais 20/20 contra a VM, porta 8080 só local, `users/search` com 404, forgot-password com resposta igual. App e APK continuam iguais aos de 31/10.
 - **Coleta estendida até dom 08/11** (decisão do autor em 03/11, antes de ver mais resultados: muitos convidados só podem no fim de semana). Fechar nessa data independente da nota.
 - **Plano até a entrega:**
   - seg 09/11: deploy das melhorias + APK novo, TCC com números finais (trocar "até cerca de 05/11" por 08/11) e slides;
@@ -8,7 +10,7 @@
   - 12/11: rotacionar chaves, remover a página auxiliar, PDF final;
   - 13/11: entrega;
   - depois disso, ensaios.
-- **Não fazer deploy do app nem gerar APK antes de 08/11** (versões misturadas no teste). Exceção proposta: o backend do branch `seguranca-pente-fino`, que é invisível ao usuário. Aguarda o OK do autor (mexe em autenticação) e a VPN.
+- **Não fazer deploy do app nem gerar APK antes de 08/11** (versões misturadas no teste). O backend de segurança já subiu (03/11).
 - **P15 ([nome omitido], [relação omitida]) lançada, n = 8:** mais de 30 anos, trabalha, moradia. A filha (P1)
   ajudou: T2 e T8 = A; T7 = S (o autor confirmou, mas ela não colou o código).
   SUS 87,5. **Com n = 8: SUS médio 80,3 (A−), mediana 87,5;** 6 de 8 tarefas no critério (T3 com 75%,

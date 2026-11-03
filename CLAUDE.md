@@ -17,11 +17,11 @@ Despesas Compartilhadas" — TCC de Brayan Martins de Oliveira, orientador
 Fernando Emilio Puntel, Faculdade Antonio Meneghetti (AMF), Curso de
 Sistemas de Informação. O produto é o **Panela**, app mobile de rateio
 de despesas entre grupos de amigos com resumo por IA. **Entrega do TCC:
-2026-11-13** (antecipada em 1 semana; era 20/11). Apresentações na semana de
-2026-11-20 (também antecipadas; eram a partir de 25/11), com o dia de cada
-aluno definido por sorteio — a data exata da defesa e a banca ainda não
-estão definidas, nunca invente (ver a página auxiliar dentro de
-`TCC_Final/main.tex`, seção "Onde encontrar o quê").
+2026-11-13** (antecipada em 1 semana; era 20/11). **Defesa: quinta-feira,
+2026-11-19, às 21:00**, Banca 2, sala Mini 2 AMF 3 (a banca começa às 19:00;
+o Brayan é o último). Banca: Prof. Daniel Visentini, Prof. Fernando Emilio
+Puntel (orientador) e Prof. Rhauani Weber. Fonte: calendário que o autor
+mandou em 2026-11-03.
 
 - Backend: ASP.NET Core 8 / C#, EF Core, PostgreSQL 16, JWT —
   `panela-app/panela_backend/`
