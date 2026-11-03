@@ -6,6 +6,10 @@
   SUS 87,5. **Com n = 8: SUS médio 80,3 (A−), mediana 87,5;** 6 de 8 tarefas no critério (T3 com 75%,
   T5 com 63%). Média sem o P9: 86,1. O **TCC enviado ao orientador está com n = 7**: atualizar
   (macros, Tabelas 8 e 9, perfil, agora não mais homogêneo) quando a coleta fechar, por volta de 05/11.
+- **Limitação do método remoto, para o TCC:** parte dos participantes respondeu o Forms no
+  computador e usou o app no celular. O código Pix copiado na T7 ficava no celular e não
+  tinha como ser colado no Forms. Por isso, na T7, a ausência do código não indica falha
+  (P3, P4 e P15 contam pelo autorrelato). Citar no Método e nas limitações.
 - A planilha do Drive não foi atualizada para a P15 (o conector do Google caiu): o autor marca à mão.
 
 ## 02/11 à noite

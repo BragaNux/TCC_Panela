@@ -1,6 +1,6 @@
 # Resultados do teste de usabilidade
 
-Apurado de `registro-sessoes.csv` em 03/11/2026, 15:23:02 por `apurar.mjs`. 8 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
+Apurado de `registro-sessoes.csv` em 03/11/2026, 15:23:49 por `apurar.mjs`. 8 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
 
 ## SUS
 
@@ -88,7 +88,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P10: colou a chave Pix da Bruna (bruna.p10@panela.test)
 - P5: marcou "não consegui": "não encontrei onde faço isso". Por causa da T4, ele não devia nada à Bruna, então não havia Pix a pagar; nas respostas abertas diz que nas transferências não achou botão de pagar
 - P13: colou o código Pix copia e cola de R$ 60,00 para a Bruna
-- P15: marcou como concluída sozinha e o pesquisador confirmou; no campo do código escreveu "ah nao mas nois fizemo" em vez de colar. Nas respostas abertas diz que no Pix "não precisava fazer tanta volta"
+- P15: marcou como concluída sozinha e o pesquisador confirmou; no campo do código escreveu "ah nao mas nois fizemo" em vez de colar. Ela respondeu o Forms no computador e usou o app no celular, então o código copiado ficava no celular e não tinha como colar (relato do pesquisador). Nas respostas abertas diz que no Pix "não precisava fazer tanta volta"
 
 **T8 Cadastrar chave Pix**
 
