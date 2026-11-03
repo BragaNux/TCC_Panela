@@ -1,6 +1,14 @@
 # Status: 2026-11-02 (manhã: teste com n = 5, TCC escrito, pente fino de segurança)
 
-## 02/11 à noite (mais recente; vence o que estiver abaixo)
+## 03/11 (mais recente)
+- **P15 ([nome omitido], [relação omitida]) lançada, n = 8:** mais de 30 anos, trabalha, moradia. A filha (P1)
+  ajudou: T2 e T8 = A; T7 = S (o autor confirmou, mas ela não colou o código).
+  SUS 87,5. **Com n = 8: SUS médio 80,3 (A−), mediana 87,5;** 6 de 8 tarefas no critério (T3 com 75%,
+  T5 com 63%). Média sem o P9: 86,1. O **TCC enviado ao orientador está com n = 7**: atualizar
+  (macros, Tabelas 8 e 9, perfil, agora não mais homogêneo) quando a coleta fechar, por volta de 05/11.
+- A planilha do Drive não foi atualizada para a P15 (o conector do Google caiu): o autor marca à mão.
+
+## 02/11 à noite
 - **Push feito até `4b1d9c5`** (o autor aprovou). O servidor continua sem atualização até 05/11.
 - **Monografia aprovada pelo autor.**
   - Agora com n = 7: SUS 79,3 (A−), mediana 87,5; 6 de 8 tarefas no critério (T3 e T5 abaixo).
