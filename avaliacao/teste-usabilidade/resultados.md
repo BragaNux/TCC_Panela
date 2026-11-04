@@ -1,6 +1,6 @@
 # Resultados do teste de usabilidade
 
-Apurado de `registro-sessoes.csv` em 03/11/2026, 20:05:02 por `apurar.mjs`. 9 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
+Apurado de `registro-sessoes.csv` em 03/11/2026, 21:36:32 por `apurar.mjs`. 10 participante(s). Critérios definidos antes da aplicação (Método): tarefa bem-sucedida com ao menos 80% de conclusão sem ajuda; SUS lido contra a média de referência de 68 pontos e a escala de notas de Sauro e Lewis (2016).
 
 ## SUS
 
@@ -15,21 +15,22 @@ Apurado de `registro-sessoes.csv` em 03/11/2026, 20:05:02 por `apurar.mjs`. 9 pa
 | P13 | 100,0 | A+ |
 | P15 | 87,5 | A+ |
 | P6 | 82,5 | A |
+| P2 | 97,5 | A+ |
 
-**Grupo (n = 9):** média 80,6 (nota A-), mediana 87,5, desvio padrão 18,2, mínimo 40,0, máximo 100,0. 7 de 9 acima de 68. Com amostra pequena, a média é sensível a um único participante: leia junto com os valores individuais, de forma descritiva, sem generalização estatística.
+**Grupo (n = 10):** média 82,3 (nota A), mediana 87,5, desvio padrão 18,0, mínimo 40,0, máximo 100,0. 8 de 10 acima de 68. Com amostra pequena, a média é sensível a um único participante: leia junto com os valores individuais, de forma descritiva, sem generalização estatística.
 
 ## Tarefas
 
 | Tarefa | Sem ajuda | Com ajuda | Não concluiu | Taxa sem ajuda | Critério (80%) | Tempo mediano (s) | Erros (total) |
 | :-- | --: | --: | --: | --: | :-: | --: | --: |
-| T1 Entrar no app | 9 | 0 | 0 | 100% | atingiu | 25 (n = 1) | 0 |
-| T2 Criar uma panela | 8 | 1 | 0 | 89% | atingiu | 22 (n = 1) | 1 |
-| T3 Planejar antes de gastar | 7 | 0 | 2 | 78% | **não atingiu** | 35 (n = 1) | 2 |
-| T4 Lançar despesa dividida | 8 | 0 | 1 | 89% | atingiu | 38 (n = 1) | 2 |
-| T5 Consultar o saldo | 6 | 0 | 3 | 67% | **não atingiu** | 35 (n = 1) | 2 |
-| T6 Resumo por IA | 9 | 0 | 0 | 100% | atingiu | 27 (n = 1) | 0 |
-| T7 Pagar pelo Pix | 8 | 0 | 1 | 89% | atingiu | 14 (n = 1) | 3 |
-| T8 Cadastrar chave Pix | 8 | 1 | 0 | 89% | atingiu | 18 (n = 1) | 1 |
+| T1 Entrar no app | 10 | 0 | 0 | 100% | atingiu | 25 (n = 1) | 0 |
+| T2 Criar uma panela | 9 | 1 | 0 | 90% | atingiu | 22 (n = 1) | 1 |
+| T3 Planejar antes de gastar | 7 | 0 | 3 | 70% | **não atingiu** | 35 (n = 1) | 3 |
+| T4 Lançar despesa dividida | 9 | 0 | 1 | 90% | atingiu | 38 (n = 1) | 2 |
+| T5 Consultar o saldo | 7 | 0 | 3 | 70% | **não atingiu** | 35 (n = 1) | 2 |
+| T6 Resumo por IA | 10 | 0 | 0 | 100% | atingiu | 27 (n = 1) | 0 |
+| T7 Pagar pelo Pix | 9 | 0 | 1 | 90% | atingiu | 14 (n = 1) | 3 |
+| T8 Cadastrar chave Pix | 8 | 1 | 1 | 80% | atingiu | 18 (n = 1) | 1 |
 
 6 de 8 tarefas atingiram o critério. Abaixo do critério: T3, T5.
 
@@ -37,10 +38,10 @@ Apurado de `registro-sessoes.csv` em 03/11/2026, 20:05:02 por `apurar.mjs`. 9 pa
 
 | Item | Mediana | Concordam (4 ou 5) | Frequência 1 / 2 / 3 / 4 / 5 |
 | :-- | :-: | :-: | :-: |
-| A. Transparência (quem pagou o quê e quanto cada um deve) | 5 | 8 de 9 | 0 / 0 / 1 / 1 / 7 |
-| B. Coordenação sem conversas paralelas | 5 | 9 de 9 | 0 / 0 / 0 / 2 / 7 |
-| C. Clareza das responsabilidades | 5 | 8 de 9 | 0 / 1 / 0 / 1 / 7 |
-| D. Menos desconforto para cobrar e ser cobrado | 4 | 7 de 9 | 0 / 1 / 1 / 4 / 3 |
+| A. Transparência (quem pagou o quê e quanto cada um deve) | 5 | 9 de 10 | 0 / 0 / 1 / 1 / 8 |
+| B. Coordenação sem conversas paralelas | 5 | 10 de 10 | 0 / 0 / 0 / 2 / 8 |
+| C. Clareza das responsabilidades | 5 | 9 de 10 | 0 / 1 / 0 / 1 / 8 |
+| D. Menos desconforto para cobrar e ser cobrado | 4 | 8 de 10 | 0 / 1 / 1 / 4 / 4 |
 
 Itens de elaboração própria, sem validação psicométrica, de caráter exploratório.
 
@@ -55,6 +56,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: usou o nome pedido ("Viagem de fim de semana"), com Caio e Duda
 - P15: com ajuda: "não soube onde clicar pra iniciar a panela"; usou o nome pedido, com Caio e Duda
 - P6: nomeou a panela "Viajem de fim de semana" (quase o nome pedido); Caio e Duda convidados
+- P2: usou o nome pedido ("Viagem de fim de semana"), com Caio e Duda
 
 **T3 Planejar antes de gastar**
 
@@ -62,6 +64,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P10: marcou como concluída no Forms, mas nenhum orçamento ou reserva foi salvo em panela alguma: preencheu e saiu da tela sem salvar (relato do pesquisador, que acompanhou a chamada). Depois de enviar o Forms (04:04), às 04:08 salvou só o orçamento de R$ 600, sem a reserva de R$ 200 e com a data 02/11 em vez de 14/11, e o participante disse ter concluído normalmente
 - P5: marcou como concluída; no servidor, orçamento de R$ 800 (a tarefa pede R$ 600), reserva de R$ 200 ("gasosa") e data 14/11/2026 certas
 - P6: orçamento de R$ 600 e reserva de R$ 200 ("gasolina pro corsa") certos, mas a data ficou 10/11/1920 (a tarefa pede 14/11); segundo participante com data no passado (P9 pôs 2011), e o app aceitou sem aviso
+- P2: marcou como concluída sozinho; no servidor há só a reserva de R$ 200 ("reserva de combustível") e nenhum orçamento nem data de evento, o que indica que criou a reserva pela nova despesa e não pelo planejamento. Nas respostas abertas: "tive dificuldade em criar uma reserva para uma despesa"
 
 **T4 Lançar despesa dividida**
 
@@ -76,6 +79,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: respondeu "Eu devo 60 reais pra Bruna e Caio deve 90 reais pra Bruna"
 - P15: respondeu "60 pra bruna"
 - P6: respondeu "devo 60 para a bruna lima"
+- P2: respondeu "de 60 reais a bruna"
 
 **T6 Resumo por IA**
 
@@ -83,6 +87,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P5: colou o resumo da IA (Caio acerta R$ 150: R$ 90 para a Bruna e R$ 60 para o Alex)
 - P15: colou o começo do resumo ("No aniversário da bruna, o caio e o alex precisam...")
 - P6: colou um trecho do resumo ("e o alex paga 60,00, pra fechar a conta direitinho")
+- P2: colou um trecho do resumo ("A Bruna vai receber 150,00 e o Caio e o Alex precisam pagar")
 
 **T7 Pagar pelo Pix**
 
@@ -95,11 +100,13 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: colou o código Pix copia e cola de R$ 60,00 para a Bruna
 - P15: marcou como concluída sozinha e o pesquisador confirmou; no campo do código escreveu "ah nao mas nois fizemo" em vez de colar. Ela respondeu o Forms no computador e usou o app no celular, então o código copiado ficava no celular e não tinha como colar (relato do pesquisador). Nas respostas abertas diz que no Pix "não precisava fazer tanta volta"
 - P6: colou o código Pix copia e cola de R$ 60,00 para a Bruna
+- P2: colou o código Pix copia e cola de R$ 60,00 para a Bruna
 
 **T8 Cadastrar chave Pix**
 
 - P5: cadastrou uma chave Pix diferente da pedida (alex@email.com); o conferir oculta o valor porque pode ser dado real. Conta como concluída: a chave aparece no perfil, como na P1
 - P15: com ajuda; sugeriu poder cadastrar a chave Pix direto na panela. No servidor, alex@email.com
+- P2: marcou como concluída sozinho, sem dificuldade; no servidor o perfil ficou sem chave Pix (provavelmente preencheu e não salvou)
 
 ## Respostas abertas (para análise temática)
 
@@ -114,6 +121,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: Consegui entender tudo certinho e consegui fazer tudo certinho.
 - P15: a mell.
 - P6: a simplicidade do aplicativo, bem fácil de usar e compreender o que precisa ser feito
+- P2: A forma intuitiva do app mostrar as informações
 
 **O que mais confundiu ou incomodou**
 
@@ -126,6 +134,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: Não tive problemas acredito eu.
 - P15: na hora do pix. faça a mudança. não precisava fazer tanta volta.
 - P6: não me confundiu e nem me incomodou, pelo contrario achei bem bom pois como organizo as despesas via WhatsApp o sistema me ajudaria muito
+- P2: Tive dificuldade em criar uma reserva para uma despesa
 
 **O que mudaria ou acrescentaria**
 
@@ -138,6 +147,7 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: Talvez uma forma de realizar o pagamento dentro do aplicativo.
 - P15: o momento de cadastrara própria chave pix.
 - P6: acrescentaria uma opção no inicio do aplicativo como se fosse um tutorial de o que cada modulo faz, por exemplo ao acessar pela primeira vez o usuário que entrasse no panela poderia escolher ver o tutorial ou seja um passo a passo ou simplesmente não ver o tutorial de inicio e já sair usando o app.
+- P2: Um relatorio visual no proprio aplicativo sem precisar baixar
 
 **Observações do moderador**
 
@@ -150,4 +160,5 @@ Itens de elaboração própria, sem validação psicométrica, de caráter explo
 - P13: Sessão remota, sem moderador (Forms + conta de teste no servidor). Tempos por tarefa não medidos; erros = dificuldades relatadas pelo próprio participante; T2 a T4 e T8 conferidos no banco do servidor. Divide despesas mais em festa ou churrasco; hoje acerta por Pix na hora. Duração informada: 15:41 a 15:48 (Forms enviado 15:52). Servidor: T2 15:44:02, T3 +60 s, T4 +32 s. T1 sem aparelho registrado (provavelmente recusou as notificações); o login é evidente pelas tarefas seguintes. A conta p13 tinha sido separada para outra pessoa, mas quem fez foi outro participante, da mesma faixa etária do pesquisador (informado pelo pesquisador).
 - P15: Sessão remota (Forms + conta de teste no servidor), sem o pesquisador, acompanhada por uma familiar que já tinha participado do teste (P1) e que ajudou em algumas tarefas, como a própria participante relatou. Tempos por tarefa não medidos; erros = dificuldades relatadas pela participante; T1 a T4 e T8 conferidos no banco do servidor. Primeira participante com mais de 30 anos e que só trabalha; divide despesas mais em moradia; hoje acerta por Pix na hora. Duração informada: 02:35 a 02:50 (Forms enviado 02:54). Servidor: T1 02:37:27, T2 +143 s, T3 +172 s, T4 +78 s.
 - P6: Sessão remota, sem moderador (Forms + conta de teste no servidor). Tempos por tarefa não medidos; erros = dificuldades relatadas pelo próprio participante; T1 a T4 e T8 conferidos no banco do servidor. Divide despesas mais em viagem; hoje acerta anotando no WhatsApp. Duração informada: 19:20 a 19:39 (Forms enviado 19:47). Servidor: T1 19:22:53, T2 +178 s, T3 +235 s, T4 +96 s. Esta é a resposta da conta p6 (o código Pix colado é o da Bruna da conta p6); a resposta de 31/10 com o código P6 é da P9.
+- P2: Sessão remota, sem moderador (Forms + conta de teste no servidor). Tempos por tarefa não medidos; erros = dificuldades relatadas pelo próprio participante; T1 a T4 e T8 conferidos no banco do servidor. Divide despesas mais em festa ou churrasco; hoje acerta por Pix na hora. Duração informada: 20:38 a 20:52 (Forms enviado 20:56). Servidor: T1 20:36:34, T2 +224 s, reserva da T3 às 20:42:40, T4 20:46:29. Marcou todas as tarefas como concluídas sozinho; o servidor contradiz duas (T3 e T8).
 

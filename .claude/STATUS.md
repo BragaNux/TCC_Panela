@@ -1,6 +1,7 @@
 # Status: 2026-11-02 (manhã: teste com n = 5, TCC escrito, pente fino de segurança)
 
 ## 03/11 (mais recente)
+- **P2 ([nome omitido]) lançado, n = 10:** T3 = N (só a reserva de 200, sem orçamento; criou pela nova despesa) e T8 = N (sem chave no perfil), embora tenha marcado tudo como feito sozinho. SUS 97,5. **Com n = 10: SUS 82,3 (A pela escala, que começa em 80,8), mediana 87,5; 6 de 8 no critério (T3 70%, T5 70%, T8 no limite com 80%).** Os números ainda podem mudar até 08/11.
 - **P6 lançado, n = 9:** fez tudo sozinho; T3 com a data 10/11/1920 (segunda data no passado, depois do P9). SUS 82,5, D = 2. Pediu um tutorial na primeira entrada. **Com n = 9: SUS 80,6 (A−), mediana 87,5; 6 de 8 no critério (T3 78%, T5 67%).**
 - **Defesa: qui 19/11 às 21:00**, Banca 2, sala Mini 2 AMF 3. Banca: Daniel Visentini, Fernando Puntel e Rhauani Weber. Atualizar na apresentação (ROTEIRO, PERGUNTAS) e na página auxiliar do TCC.
 - **Backend de segurança no ar desde 03/11, 18:44** (merge `f8a449b`, aprovado pelo autor). Backup antes: `~/backups/panela_db_20261103_1843_antes_seguranca.sql.gz`. Funcionais 20/20 contra a VM, porta 8080 só local, `users/search` com 404, forgot-password com resposta igual. App e APK continuam iguais aos de 31/10.

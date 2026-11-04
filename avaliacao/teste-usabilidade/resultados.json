@@ -37,25 +37,29 @@
       {
         "id": "P6",
         "sus": 82.5
+      },
+      {
+        "id": "P2",
+        "sus": 97.5
       }
     ],
     "grupo": {
-      "n": 9,
-      "media": 80.55555555555556,
+      "n": 10,
+      "media": 82.25,
       "mediana": 87.5,
-      "desvio": 18.190733294119227,
+      "desvio": 17.967949861412187,
       "min": 40,
       "max": 100,
-      "grau": "A-",
-      "acimaDe68": 7
+      "grau": "A",
+      "acimaDe68": 8
     }
   },
   "tarefas": [
     {
       "tarefa": "T1",
       "nome": "Entrar no app",
-      "n": 9,
-      "semAjuda": 9,
+      "n": 10,
+      "semAjuda": 10,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -70,17 +74,17 @@
     {
       "tarefa": "T2",
       "nome": "Criar uma panela",
-      "n": 9,
-      "semAjuda": 8,
+      "n": 10,
+      "semAjuda": 9,
       "comAjuda": 1,
       "naoConcluiu": 0,
-      "taxaSemAjuda": 0.8888888888888888,
+      "taxaSemAjuda": 0.9,
       "atingiuCriterio": true,
       "nTempos": 1,
       "tempoMediana": 22,
       "tempoMedia": 22,
       "errosTotal": 1,
-      "errosMedia": 0.1111111111111111,
+      "errosMedia": 0.1,
       "notas": [
         [
           "P3",
@@ -109,23 +113,27 @@
         [
           "P6",
           "nomeou a panela \"Viajem de fim de semana\" (quase o nome pedido); Caio e Duda convidados"
+        ],
+        [
+          "P2",
+          "usou o nome pedido (\"Viagem de fim de semana\"), com Caio e Duda"
         ]
       ]
     },
     {
       "tarefa": "T3",
       "nome": "Planejar antes de gastar",
-      "n": 9,
+      "n": 10,
       "semAjuda": 7,
       "comAjuda": 0,
-      "naoConcluiu": 2,
-      "taxaSemAjuda": 0.7777777777777778,
+      "naoConcluiu": 3,
+      "taxaSemAjuda": 0.7,
       "atingiuCriterio": false,
       "nTempos": 1,
       "tempoMediana": 35,
       "tempoMedia": 35,
-      "errosTotal": 2,
-      "errosMedia": 0.2222222222222222,
+      "errosTotal": 3,
+      "errosMedia": 0.3,
       "notas": [
         [
           "P9",
@@ -142,23 +150,27 @@
         [
           "P6",
           "orçamento de R$ 600 e reserva de R$ 200 (\"gasolina pro corsa\") certos, mas a data ficou 10/11/1920 (a tarefa pede 14/11); segundo participante com data no passado (P9 pôs 2011), e o app aceitou sem aviso"
+        ],
+        [
+          "P2",
+          "marcou como concluída sozinho; no servidor há só a reserva de R$ 200 (\"reserva de combustível\") e nenhum orçamento nem data de evento, o que indica que criou a reserva pela nova despesa e não pelo planejamento. Nas respostas abertas: \"tive dificuldade em criar uma reserva para uma despesa\""
         ]
       ]
     },
     {
       "tarefa": "T4",
       "nome": "Lançar despesa dividida",
-      "n": 9,
-      "semAjuda": 8,
+      "n": 10,
+      "semAjuda": 9,
       "comAjuda": 0,
       "naoConcluiu": 1,
-      "taxaSemAjuda": 0.8888888888888888,
+      "taxaSemAjuda": 0.9,
       "atingiuCriterio": true,
       "nTempos": 1,
       "tempoMediana": 38,
       "tempoMedia": 38,
       "errosTotal": 2,
-      "errosMedia": 0.2222222222222222,
+      "errosMedia": 0.2,
       "notas": [
         [
           "P1",
@@ -173,17 +185,17 @@
     {
       "tarefa": "T5",
       "nome": "Consultar o saldo",
-      "n": 9,
-      "semAjuda": 6,
+      "n": 10,
+      "semAjuda": 7,
       "comAjuda": 0,
       "naoConcluiu": 3,
-      "taxaSemAjuda": 0.6666666666666666,
+      "taxaSemAjuda": 0.7,
       "atingiuCriterio": false,
       "nTempos": 1,
       "tempoMediana": 35,
       "tempoMedia": 35,
       "errosTotal": 2,
-      "errosMedia": 0.2222222222222222,
+      "errosMedia": 0.2,
       "notas": [
         [
           "P9",
@@ -208,14 +220,18 @@
         [
           "P6",
           "respondeu \"devo 60 para a bruna lima\""
+        ],
+        [
+          "P2",
+          "respondeu \"de 60 reais a bruna\""
         ]
       ]
     },
     {
       "tarefa": "T6",
       "nome": "Resumo por IA",
-      "n": 9,
-      "semAjuda": 9,
+      "n": 10,
+      "semAjuda": 10,
       "comAjuda": 0,
       "naoConcluiu": 0,
       "taxaSemAjuda": 1,
@@ -241,23 +257,27 @@
         [
           "P6",
           "colou um trecho do resumo (\"e o alex paga 60,00, pra fechar a conta direitinho\")"
+        ],
+        [
+          "P2",
+          "colou um trecho do resumo (\"A Bruna vai receber 150,00 e o Caio e o Alex precisam pagar\")"
         ]
       ]
     },
     {
       "tarefa": "T7",
       "nome": "Pagar pelo Pix",
-      "n": 9,
-      "semAjuda": 8,
+      "n": 10,
+      "semAjuda": 9,
       "comAjuda": 0,
       "naoConcluiu": 1,
-      "taxaSemAjuda": 0.8888888888888888,
+      "taxaSemAjuda": 0.9,
       "atingiuCriterio": true,
       "nTempos": 1,
       "tempoMediana": 14,
       "tempoMedia": 14,
       "errosTotal": 3,
-      "errosMedia": 0.3333333333333333,
+      "errosMedia": 0.3,
       "notas": [
         [
           "P1",
@@ -294,23 +314,27 @@
         [
           "P6",
           "colou o código Pix copia e cola de R$ 60,00 para a Bruna"
+        ],
+        [
+          "P2",
+          "colou o código Pix copia e cola de R$ 60,00 para a Bruna"
         ]
       ]
     },
     {
       "tarefa": "T8",
       "nome": "Cadastrar chave Pix",
-      "n": 9,
+      "n": 10,
       "semAjuda": 8,
       "comAjuda": 1,
-      "naoConcluiu": 0,
-      "taxaSemAjuda": 0.8888888888888888,
+      "naoConcluiu": 1,
+      "taxaSemAjuda": 0.8,
       "atingiuCriterio": true,
       "nTempos": 1,
       "tempoMediana": 18,
       "tempoMedia": 18,
       "errosTotal": 1,
-      "errosMedia": 0.1111111111111111,
+      "errosMedia": 0.1,
       "notas": [
         [
           "P5",
@@ -319,6 +343,10 @@
         [
           "P15",
           "com ajuda; sugeriu poder cadastrar a chave Pix direto na panela. No servidor, alex@email.com"
+        ],
+        [
+          "P2",
+          "marcou como concluída sozinho, sem dificuldade; no servidor o perfil ficou sem chave Pix (provavelmente preencheu e não salvou)"
         ]
       ]
     }
@@ -327,58 +355,58 @@
     {
       "item": "A",
       "desc": "Transparência (quem pagou o quê e quanto cada um deve)",
-      "n": 9,
+      "n": 10,
       "mediana": 5,
       "freq": [
         0,
         0,
         1,
         1,
-        7
+        8
       ],
-      "concordam": 8
+      "concordam": 9
     },
     {
       "item": "B",
       "desc": "Coordenação sem conversas paralelas",
-      "n": 9,
+      "n": 10,
       "mediana": 5,
       "freq": [
         0,
         0,
         0,
         2,
-        7
+        8
       ],
-      "concordam": 9
+      "concordam": 10
     },
     {
       "item": "C",
       "desc": "Clareza das responsabilidades",
-      "n": 9,
+      "n": 10,
       "mediana": 5,
       "freq": [
         0,
         1,
         0,
         1,
-        7
+        8
       ],
-      "concordam": 8
+      "concordam": 9
     },
     {
       "item": "D",
       "desc": "Menos desconforto para cobrar e ser cobrado",
-      "n": 9,
+      "n": 10,
       "mediana": 4,
       "freq": [
         0,
         1,
         1,
         4,
-        3
+        4
       ],
-      "concordam": 7
+      "concordam": 8
     }
   ]
 }
