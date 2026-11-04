@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../../onboarding/presentation/tutorial_screen.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/dev/style_guide_preview.dart';
 import '../../../../core/network/load_status.dart';
@@ -223,6 +224,7 @@ class _ProfileBody extends StatelessWidget {
             darkThemeOn: darkThemeOn,
             onToggleTheme: themeController.setDark,
             onOpenTerms: () => TermsScreen.open(context),
+            onOpenTutorial: () => TutorialScreen.open(context),
           ),
           AccountCard(createdAt: user.createdAt),
           // Sair no fim da página (antes ficava no topo, fora do padrão das

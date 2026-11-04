@@ -2477,3 +2477,26 @@ também foram vistas no emulador.
 - O TCC diz que isso ficou como trabalho futuro. Se for publicado antes da
   entrega, é preciso ajustar esse trecho (Resultados e Considerações
   Finais).
+
+## Tutorial e "Primeiros passos" (2026-11-03)
+- Origem: no teste de usabilidade, os erros foram de ordem e de etapa esquecida
+  (reserva criada sem orçamento, planejamento sem salvar, chave Pix sem salvar,
+  R$ 90 lançado como R$ 270), e o P6 pediu um tutorial. Pedido do autor: o app
+  precisa guiar o usuário.
+- **Tutorial** (`features/onboarding/presentation/tutorial_screen.dart`):
+  - na primeira entrada de cada conta neste aparelho, uma folha oferece
+    "Ver o tutorial" ou "Agora não";
+  - são 4 passos, na ordem de uma panela (criar, planejar, lançar, acertar
+    pelo Pix), cada um com uma dica do erro que o teste mostrou;
+  - dá para rever em Perfil > "Como usar o Panela";
+  - só o `AuthGate` liga a oferta (`RootShell.offerTutorial`), então os testes
+    do shell não veem a folha.
+- **"Primeiros passos"** no Resumo da panela (`group_summary_tab.dart`):
+  - checklist com convidar, planejar o orçamento, lançar a primeira despesa e
+    cadastrar a chave Pix, cada etapa marcada pelo que já existe;
+  - uma reserva sem orçamento não conta como planejado (o caso do P2);
+  - a próxima etapa pendente ganha a dica e o botão da ação (o Pix abre o
+    diálogo do Perfil sem sair da panela);
+  - o cartão some quando tudo está feito, e "Ocultar" fica guardado no
+    aparelho (`OnboardingStore`).
+- Sem deploy e sem APK antes de 08/11. Testes em `test/onboarding_test.dart`.

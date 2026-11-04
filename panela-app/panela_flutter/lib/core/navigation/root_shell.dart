@@ -9,6 +9,8 @@ import '../../features/friends/presentation/viewmodels/friends_viewmodel.dart';
 import '../../features/groups/presentation/screens/create_group_screen.dart';
 import '../../features/groups/presentation/screens/groups_list_screen.dart';
 import '../../features/groups/presentation/viewmodels/groups_list_viewmodel.dart';
+import '../../features/onboarding/data/onboarding_store.dart';
+import '../../features/onboarding/presentation/tutorial_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import '../push/live_refresh.dart';
@@ -37,7 +39,12 @@ class RootShell extends StatefulWidget {
     this.groupsListViewModel,
     this.friendsViewModel,
     this.profileViewModel,
+    this.offerTutorial = false,
   });
+
+  /// Na primeira entrada de cada conta neste aparelho, pergunta se a pessoa
+  /// quer ver o tutorial. Só o `AuthGate` liga; os testes do shell não.
+  final bool offerTutorial;
 
   /// Injeção pra testes: quando passados, o shell usa estes viewmodels em
   /// vez de criar os seus (e não os descarta — quem criou, descarta).
@@ -86,6 +93,18 @@ class _RootShellState extends State<RootShell> with LiveRefresh {
     _friendsViewModel = widget.friendsViewModel ?? FriendsViewModel();
     _profileViewModel = widget.profileViewModel ?? ProfileViewModel(authViewModel: auth);
     RootShell.tabRequest.addListener(_onTabRequest);
+    if (widget.offerTutorial) WidgetsBinding.instance.addPostFrameCallback((_) => _maybeOfferTutorial());
+  }
+
+  Future<void> _maybeOfferTutorial() async {
+    final userId = context.read<AuthViewModel>().user?.id ?? '';
+    if (userId.isEmpty) return;
+    const store = OnboardingStore();
+    if (await store.tutorialOffered(userId)) return;
+    await store.markTutorialOffered(userId);
+    if (!mounted) return;
+    final ver = await showTutorialOffer(context);
+    if (ver && mounted) await TutorialScreen.open(context);
   }
 
   /// Push com o app aberto pode ter mudado qualquer aba (amizade aceita,

@@ -23,11 +23,15 @@ class SettingsList extends StatelessWidget {
     required this.onEditPassword,
     required this.darkThemeOn,
     required this.onToggleTheme,
+    this.onOpenTutorial,
     this.onOpenTerms,
   });
 
   /// "Termos e privacidade" (LGPD): o documento aceito no cadastro.
   final VoidCallback? onOpenTerms;
+
+  /// "Como usar o Panela": reabre o tutorial da primeira entrada.
+  final VoidCallback? onOpenTutorial;
 
   final String passwordSubtitle;
   final VoidCallback onEditName;
@@ -80,6 +84,15 @@ class SettingsList extends StatelessWidget {
             showDivider: true,
             trailing: ThemeSwitch(value: darkThemeOn, colors: colors),
           ),
+          if (onOpenTutorial != null)
+            _SettingsRow(
+              icon: LucideIcons.lifeBuoy,
+              title: 'Como usar o Panela',
+              subtitle: 'Rever o tutorial de 4 passos',
+              onTap: onOpenTutorial!,
+              colors: colors,
+              showDivider: true,
+            ),
           if (onOpenTerms != null)
             _SettingsRow(
               icon: LucideIcons.shieldCheck,

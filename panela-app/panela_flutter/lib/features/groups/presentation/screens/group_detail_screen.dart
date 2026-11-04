@@ -15,6 +15,8 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../expenses/presentation/screens/add_expense_screen.dart';
+import '../../../profile/presentation/viewmodels/profile_viewmodel.dart';
+import '../../../profile/presentation/widgets/profile_dialogs.dart';
 import '../../../planning/presentation/screens/plan_screen.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 import '../widgets/group_expenses_tab.dart';
@@ -22,6 +24,7 @@ import '../widgets/edit_group_sheet.dart';
 import '../widgets/group_header.dart';
 import '../widgets/group_people_tab.dart';
 import '../widgets/group_summary_tab.dart';
+import '../widgets/invite_to_group_sheet.dart';
 
 /// "Panela aberta" (1b) — de 6 abas (app RN antigo) para 3: Resumo,
 /// Despesas, Pessoas. Config/Resumo-PDF/Convidar saíram da barra e viraram
@@ -116,7 +119,13 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
           child: FadeIndexedStack(
             index: _tabIndex,
             children: [
-              GroupSummaryTab(viewModel: viewModel, onOpenPlan: () => _openPlan(context, viewModel)),
+              GroupSummaryTab(
+                viewModel: viewModel,
+                onOpenPlan: () => _openPlan(context, viewModel),
+                onInvite: () => _invite(viewModel),
+                onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome),
+                onSetPix: () => _setPix(viewModel),
+              ),
               GroupExpensesTab(viewModel: viewModel),
               GroupPeopleTab(viewModel: viewModel),
             ],
@@ -128,6 +137,35 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
           ? null
           : _BottomActionBar(onNewExpense: () => _openAddExpense(context, viewModel, group.id, group.nome)),
     );
+  }
+
+  /// "Primeiros passos" > convidar: a mesma folha da aba Pessoas.
+  Future<void> _invite(GroupDetailViewModel viewModel) async {
+    final n = await showInviteToGroupSheet(
+      context,
+      alreadyIn: viewModel.memberAndInvitedIds,
+      onInvite: viewModel.inviteMembers,
+    );
+    if (n == null || n == 0 || !mounted) return;
+    AppSnackBar.show(
+      context,
+      n == 1 ? 'Convite enviado. A pessoa entra quando aceitar.' : '$n convites enviados. Cada um entra quando aceitar.',
+      tone: SnackTone.success,
+    );
+  }
+
+  /// "Primeiros passos" > Pix: o mesmo diálogo do Perfil, sem sair da panela.
+  Future<void> _setPix(GroupDetailViewModel viewModel) async {
+    final auth = context.read<AuthViewModel>();
+    final user = auth.user;
+    if (user == null) return;
+    final profile = ProfileViewModel(authViewModel: auth);
+    final ok = await showEditPixDialog(context, profile, currentNome: user.nome, currentChavePix: user.chavePix);
+    profile.dispose();
+    if (ok == true && mounted) {
+      AppSnackBar.show(context, 'Chave Pix cadastrada.', tone: SnackTone.success);
+      viewModel.refresh();
+    }
   }
 
   Future<void> _editGroup(GroupDetailViewModel viewModel) async {

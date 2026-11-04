@@ -25,7 +25,7 @@ class AuthGate extends StatelessWidget {
     final child = switch (status) {
       AuthStatus.bootstrapping => const PanelaSplashScreen(key: ValueKey('bootstrap')),
       AuthStatus.unauthenticated => const LoginScreen(key: ValueKey('login')),
-      AuthStatus.authenticated => const RootShell(key: ValueKey('shell')),
+      AuthStatus.authenticated => const RootShell(key: ValueKey('shell'), offerTutorial: true),
     };
 
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;

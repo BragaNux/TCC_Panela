@@ -13,6 +13,7 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/presentation/widgets/plan_format.dart';
+import '../../../onboarding/data/onboarding_store.dart';
 import '../../../people/presentation/person_sheet.dart';
 import '../../../planning/presentation/widgets/plan_progress_bar.dart';
 import '../../data/group_models.dart';
@@ -26,9 +27,21 @@ import 'group_closing.dart';
 /// encerrada, o cartão "Panela encerrada" abre a aba (com o relatório final);
 /// aberta, "Fechar a panela" fica no fim (relatório parcial e encerrar).
 class GroupSummaryTab extends StatelessWidget {
-  const GroupSummaryTab({super.key, required this.viewModel, required this.onOpenPlan});
+  const GroupSummaryTab({
+    super.key,
+    required this.viewModel,
+    required this.onOpenPlan,
+    this.onInvite,
+    this.onNewExpense,
+    this.onSetPix,
+  });
 
   final GroupDetailViewModel viewModel;
+
+  /// Ações dos "Primeiros passos". Sem elas (testes antigos), o cartão some.
+  final VoidCallback? onInvite;
+  final VoidCallback? onNewExpense;
+  final VoidCallback? onSetPix;
 
   /// Abre a `PlanScreen` (card "Orçamento" / CTA "Planejar esta panela").
   final VoidCallback onOpenPlan;
@@ -45,6 +58,14 @@ class GroupSummaryTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: staggered(gap: 12, [
         if (viewModel.isFinalized) GroupClosedCard(viewModel: viewModel),
+        if (!viewModel.isFinalized && onInvite != null && onNewExpense != null && onSetPix != null)
+          _FirstStepsCard(
+            viewModel: viewModel,
+            onInvite: onInvite!,
+            onOpenPlan: onOpenPlan,
+            onNewExpense: onNewExpense!,
+            onSetPix: onSetPix!,
+          ),
         if (viewModel.expenses.isNotEmpty) _MySettlementCard(viewModel: viewModel),
         _BudgetCard(plan: viewModel.plan, hasDraft: viewModel.hasPlanDraft, onTap: onOpenPlan),
         AppCard(
@@ -294,6 +315,229 @@ class _PaidByRow extends StatelessWidget {
         const SizedBox(width: 10),
         MoneyText(amount, size: 14.5, tone: MoneyTone.neutral),
       ],
+    );
+  }
+}
+
+/// "Primeiros passos" (teste de usabilidade, 03/11): o app guia a ordem
+/// certa numa panela nova. Os erros do teste foram de ordem e de etapa
+/// esquecida: reserva criada sem orçamento (P2), planejamento preenchido e não
+/// salvo (P10), chave Pix não salva (P2), e o P6 pediu um passo a passo. Cada
+/// etapa se marca sozinha pelo que já existe na panela; a próxima pendente
+/// ganha o botão que leva direto à ação. Some quando tudo está feito ou
+/// quando a pessoa oculta.
+class _FirstStepsCard extends StatefulWidget {
+  const _FirstStepsCard({
+    required this.viewModel,
+    required this.onInvite,
+    required this.onOpenPlan,
+    required this.onNewExpense,
+    required this.onSetPix,
+  });
+
+  final GroupDetailViewModel viewModel;
+  final VoidCallback onInvite;
+  final VoidCallback onOpenPlan;
+  final VoidCallback onNewExpense;
+  final VoidCallback onSetPix;
+
+  @override
+  State<_FirstStepsCard> createState() => _FirstStepsCardState();
+}
+
+class _Step {
+  const _Step(this.title, this.hint, this.action, this.icon, this.done, this.onTap);
+
+  final String title;
+  final String hint;
+  final String action;
+  final IconData icon;
+  final bool done;
+  final VoidCallback onTap;
+}
+
+class _FirstStepsCardState extends State<_FirstStepsCard> {
+  static const _store = OnboardingStore();
+  bool _hidden = true; // até ler o aparelho, não pisca o cartão
+
+  @override
+  void initState() {
+    super.initState();
+    _store.firstStepsHidden(widget.viewModel.currentUserId, widget.viewModel.groupId).then((h) {
+      if (mounted) setState(() => _hidden = h);
+    });
+  }
+
+  List<_Step> _steps() {
+    final vm = widget.viewModel;
+    final others = vm.members.where((m) => m.userId != vm.currentUserId).length + vm.pendingMembers.length;
+    final me = vm.members.where((m) => m.userId == vm.currentUserId);
+    final temPix = me.isNotEmpty && me.first.temChavePix;
+    return [
+      _Step(
+        'Convide quem vai dividir',
+        'Só entra na divisão quem aceitar o convite.',
+        'Convidar pessoas',
+        LucideIcons.userPlus,
+        others > 0,
+        widget.onInvite,
+      ),
+      _Step(
+        'Planeje o orçamento',
+        'Defina o teto e as reservas. Só vale depois de "Salvar planejamento", na última etapa.',
+        'Planejar agora',
+        LucideIcons.clipboardList,
+        vm.plan?.plano?.orcamentoTotal != null,
+        widget.onOpenPlan,
+      ),
+      _Step(
+        'Lance a primeira despesa',
+        'Informe o valor total e quem pagou: o app divide e calcula quem deve a quem.',
+        'Lançar despesa',
+        LucideIcons.plus,
+        vm.expenses.isNotEmpty,
+        widget.onNewExpense,
+      ),
+      _Step(
+        'Cadastre sua chave Pix',
+        'Sem ela, ninguém consegue te pagar pelo app.',
+        'Cadastrar Pix',
+        LucideIcons.qrCode,
+        temPix,
+        widget.onSetPix,
+      ),
+    ];
+  }
+
+  Future<void> _hide() async {
+    setState(() => _hidden = true);
+    await _store.hideFirstSteps(widget.viewModel.currentUserId, widget.viewModel.groupId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final steps = _steps();
+    final done = steps.where((s) => s.done).length;
+    if (_hidden || done == steps.length) return const SizedBox.shrink();
+    final colors = context.colors;
+    final nextIndex = steps.indexWhere((s) => !s.done);
+    final next = steps[nextIndex];
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Primeiros passos',
+                  style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
+                ),
+              ),
+              Text('$done de ${steps.length}', style: AppTypography.listRowTrailingLegend.on(colors.textMuted)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Siga a ordem e a panela fica pronta pra dividir as contas.',
+            style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (var i = 0; i < steps.length; i++) ...[
+                Expanded(
+                  child: Container(
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: steps[i].done ? colors.ink : colors.lineStrong,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+                if (i != steps.length - 1) const SizedBox(width: 5),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (var i = 0; i < steps.length; i++) _StepRow(index: i + 1, step: steps[i], isNext: i == nextIndex),
+          const SizedBox(height: 12),
+          AppButton(label: next.action, icon: next.icon, height: 46, onPressed: next.onTap),
+          const SizedBox(height: 2),
+          Center(
+            child: TextButton(
+              onPressed: _hide,
+              child: Text('Ocultar os primeiros passos', style: AppTypography.listRowSub.on(colors.textMuted)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepRow extends StatelessWidget {
+  const _StepRow({required this.index, required this.step, required this.isNext});
+
+  final int index;
+  final _Step step;
+  final bool isNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final Widget badge = step.done
+        ? Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: colors.ink, shape: BoxShape.circle),
+            child: Icon(LucideIcons.check, size: 15, color: colors.textOnInk),
+          )
+        : Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: isNext ? colors.tonal : colors.surfaceAlt, shape: BoxShape.circle),
+            child: Text(
+              '$index',
+              style: AppTypography.meta.copyWith(fontWeight: FontWeight.w700).on(isNext ? colors.text : colors.textMuted),
+            ),
+          );
+    return InkWell(
+      onTap: step.done ? null : step.onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            badge,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text(
+                      step.title,
+                      style: AppTypography.listRowName
+                          .copyWith(fontSize: 14, decoration: step.done ? TextDecoration.lineThrough : null)
+                          .on(step.done ? colors.textMuted : colors.text),
+                    ),
+                  ),
+                  if (isNext) ...[
+                    const SizedBox(height: 2),
+                    Text(step.hint, style: AppTypography.body.copyWith(fontSize: 12.5, height: 1.4, color: colors.textBody)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
