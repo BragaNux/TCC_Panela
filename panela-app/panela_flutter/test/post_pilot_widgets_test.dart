@@ -20,6 +20,7 @@ import 'package:panela_flutter/features/planning/data/plan_repository.dart';
 import 'package:panela_flutter/features/planning/presentation/viewmodels/plan_viewmodel.dart';
 import 'package:panela_flutter/features/planning/presentation/widgets/plan_ai_block.dart';
 import 'package:panela_flutter/features/planning/presentation/widgets/plan_items_card.dart';
+import 'package:panela_flutter/features/legal/ai_consent.dart';
 
 class _FakeGroupRepository extends GroupRepository {
   @override
@@ -88,6 +89,9 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 }
 
 void main() {
+  // A IA exige consentimento próprio desde 05/11 (LGPD, art. 33).
+  setUp(() => AiConsent.debugSetGranted(true));
+  tearDown(() => AiConsent.debugSetGranted(null));
   testWidgets('header + Pessoas com convites pendentes', (tester) async {
     final vm = GroupDetailViewModel(
       groupId: 'g1',

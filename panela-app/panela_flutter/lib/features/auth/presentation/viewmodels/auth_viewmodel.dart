@@ -7,6 +7,7 @@ import '../../data/auth_models.dart';
 import '../../data/auth_repository.dart';
 import '../../data/google_auth_client.dart';
 import '../../data/token_storage.dart';
+import '../../../legal/ai_consent.dart';
 
 /// Como terminou o "Continuar com Google".
 enum GoogleLoginOutcome {
@@ -183,6 +184,7 @@ class AuthViewModel extends ChangeNotifier {
     await PushService.instance.unregisterDevice();
     await _google.signOut();
     await _storage.clear();
+    AiConsent.reset();
     _user = null;
     _status = AuthStatus.unauthenticated;
     notifyListeners();

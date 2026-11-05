@@ -25,7 +25,12 @@ class SettingsList extends StatelessWidget {
     required this.onToggleTheme,
     this.onOpenTutorial,
     this.onOpenTerms,
+    this.onOpenAiConsent,
   });
+
+  /// "Uso de IA": permitir ou retirar o envio de dados ao serviço de IA
+  /// (consentimento próprio da LGPD, art. 33, VIII).
+  final VoidCallback? onOpenAiConsent;
 
   /// "Termos e privacidade" (LGPD): o documento aceito no cadastro.
   final VoidCallback? onOpenTerms;
@@ -90,6 +95,15 @@ class SettingsList extends StatelessWidget {
               title: 'Como usar o Panela',
               subtitle: 'Rever o tutorial de 4 passos',
               onTap: onOpenTutorial!,
+              colors: colors,
+              showDivider: true,
+            ),
+          if (onOpenAiConsent != null)
+            _SettingsRow(
+              icon: LucideIcons.sparkles,
+              title: 'Uso de IA',
+              subtitle: 'Permitir ou retirar o envio ao serviço de IA',
+              onTap: onOpenAiConsent!,
               colors: colors,
               showDivider: true,
             ),

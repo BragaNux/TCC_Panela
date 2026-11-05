@@ -28,6 +28,7 @@ import '../widgets/pix_card.dart';
 import '../widgets/profile_dialogs.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/settings_list.dart';
+import '../../../legal/ai_consent.dart';
 
 /// Aba "Perfil" (1f) — a chave Pix é o que faz o app funcionar, então vira
 /// o primeiro cartão. Header `ink` com foto/stats + botão "Sair", cartão
@@ -224,6 +225,7 @@ class _ProfileBody extends StatelessWidget {
             darkThemeOn: darkThemeOn,
             onToggleTheme: themeController.setDark,
             onOpenTerms: () => TermsScreen.open(context),
+            onOpenAiConsent: () => showAiConsentManager(context),
             onOpenTutorial: () => TutorialScreen.open(context),
           ),
           AccountCard(createdAt: user.createdAt),

@@ -1,15 +1,15 @@
 // Termos de Uso e Política de Privacidade do Panela (LGPD, Lei 13.709/2018).
 //
 // O texto descreve o que o app faz de verdade (conferido no código em
-// 29/10/2026): o que é guardado, quem vê, pra quem vai (Anthropic, Firebase,
-// OpenStreetMap) e onde fica. Mudou o tratamento de dados, mude o texto e
+// 29/10/2026; em 05/11 entraram Google, Hostinger e o consentimento próprio
+// da IA): o que é guardado, quem vê, pra quem vai e onde fica. Mudou o tratamento de dados, mude o texto e
 // suba [termosVersao]: o servidor grava a versão aceita no cadastro.
 
 /// Versão do texto aceita no cadastro (gravada em `Users.TermosVersao`).
-const termosVersao = '2026-10-29';
+const termosVersao = '2026-11-05';
 
 /// Data por extenso mostrada no topo do documento.
-const termosDataLabel = '29 de outubro de 2026';
+const termosDataLabel = '5 de novembro de 2026';
 
 /// Canal pra exercer os direitos da LGPD. Preencher com o e-mail que o autor
 /// definir; enquanto vazio, o texto aponta pro autor pelo nome.
@@ -70,13 +70,20 @@ List<LegalSection> get politicaDePrivacidade => [
       const LegalSection('Serviços que ajudam o app', [
         'Anthropic (Claude), nos recursos de inteligência artificial: resumo das contas, sugestões de '
             'orçamento, categoria da despesa e leitura de cupom. Vão para lá os dados necessários para cada '
-            'pedido, como descrições, valores, nomes da panela e a foto do cupom.',
+            'pedido, como descrições, valores, nomes da panela e a foto do cupom. Esses recursos só funcionam '
+            'depois que você permite, numa pergunta à parte no primeiro uso, e você pode retirar a permissão '
+            'em Perfil > Uso de IA.',
+        'Google, se você entrar com a conta Google: o Google confirma quem você é e nos passa o seu nome e '
+            'e-mail.',
+        'Hostinger, que entrega os e-mails do app, como o código de "Esqueci a senha": recebe o seu e-mail '
+            'e o texto da mensagem.',
         'Google Firebase, para entregar as notificações push: o identificador do aparelho e o título e o '
             'texto da notificação.',
         'OpenStreetMap (serviço Photon), na busca de local do planejamento: só o texto digitado no campo '
             'Local, enviado pelo servidor do Panela, sem identificar você.',
         'Esses serviços ficam fora do Brasil, o que caracteriza transferência internacional de dados '
-            '(LGPD, art. 33). Eles recebem só o necessário para cada função.',
+            '(LGPD, art. 33). Eles recebem só o necessário para cada função. Login, e-mail, notificações e '
+            'busca de local são parte do serviço que você pediu; a IA é opcional e depende da sua permissão.',
       ]),
       const LegalSection('Onde e por quanto tempo', [
         'Os dados ficam num servidor na infraestrutura da Faculdade Antonio Meneghetti, no Brasil, e '

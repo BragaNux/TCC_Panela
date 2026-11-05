@@ -15,6 +15,7 @@ import '../../data/expense_repository.dart';
 import '../../data/receipt_models.dart';
 import '../../data/receipt_repository.dart';
 import 'plan_item_match.dart';
+import '../../../legal/ai_consent.dart';
 
 /// As 3 opções do segmented "Como dividir" (1c).
 enum SplitMode { igual, porcentagem, valorFixo }
@@ -227,6 +228,9 @@ class AddExpenseViewModel extends ChangeNotifier {
   }
 
   Future<void> _askAi(String key) async {
+    // Roda sozinha enquanto a pessoa digita: sem permissão para a IA, não
+    // chama nem pergunta (as palavras-chave do app continuam valendo).
+    if (!await AiConsent.isGranted()) return;
     try {
       final guess = await _expenseRepository.guessCategory(groupId: groupId, descricao: descricao.trim());
       if (_disposed || _aiKey(descricao) != key) return;

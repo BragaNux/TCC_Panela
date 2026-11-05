@@ -13,6 +13,7 @@ import '../../../../core/widgets/ai_sheet.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/dashed_border.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
+import '../../../legal/ai_consent.dart';
 
 /// Bloco "Entender as contas com IA" da aba Resumo (RF07 — A1 do piloto: o
 /// resumo por IA existia no backend, `GET /api/ai/group/{id}/summary`, mas
@@ -84,7 +85,9 @@ class GroupAiSummaryCard extends StatelessWidget {
 }
 
 /// Abre a folha do resumo e, se ainda não há resumo, já pede um à IA.
-Future<void> showAiSummarySheet(BuildContext context, GroupDetailViewModel viewModel) {
+Future<void> showAiSummarySheet(BuildContext context, GroupDetailViewModel viewModel) async {
+  // Consentimento próprio para a IA antes do primeiro envio (LGPD, art. 33).
+  if (!await AiConsent.ensure(context) || !context.mounted) return;
   if (viewModel.aiSummary == null && !viewModel.aiSummaryLoading) viewModel.generateAiSummary();
   return showAiSheet<void>(
     context: context,

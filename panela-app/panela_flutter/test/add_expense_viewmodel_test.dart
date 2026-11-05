@@ -18,6 +18,7 @@ import 'package:panela_flutter/features/groups/data/group_models.dart';
 import 'package:panela_flutter/features/groups/data/group_repository.dart';
 import 'package:panela_flutter/features/planning/data/plan_models.dart';
 import 'package:panela_flutter/features/planning/data/plan_repository.dart';
+import 'package:panela_flutter/features/legal/ai_consent.dart';
 
 class _FakeGroupRepository extends GroupRepository {
   _FakeGroupRepository(this._members);
@@ -141,6 +142,9 @@ Future<AddExpenseViewModel> _buildViewModel({
 }
 
 void main() {
+  // A IA exige consentimento próprio desde 05/11 (LGPD, art. 33).
+  setUp(() => AiConsent.debugSetGranted(true));
+  tearDown(() => AiConsent.debugSetGranted(null));
   group('modo Igual', () {
     test('divide o total em centavos exatos entre 3 membros (R\$100 / 3)', () async {
       final vm = await _buildViewModel();

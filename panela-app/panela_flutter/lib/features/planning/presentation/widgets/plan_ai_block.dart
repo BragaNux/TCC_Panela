@@ -13,6 +13,7 @@ import '../../../../core/theme/app_motion.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import 'plan_format.dart';
 import '../../../../core/widgets/tap_to_edit.dart';
+import '../../../legal/ai_consent.dart';
 
 /// Bloco de IA da `PlanScreen` (borda tracejada + ícone em `iaBg`, como o
 /// "Planejar com IA" da 1b). É só a porta de entrada: "Sugerir itens com IA"
@@ -154,6 +155,8 @@ Future<void> showPlanSuggestionsSheet(
   PlanViewModel viewModel, {
   required VoidCallback onAccept,
 }) async {
+  // Consentimento próprio para a IA antes do primeiro envio (LGPD, art. 33).
+  if (!await AiConsent.ensure(context) || !context.mounted) return;
   if (viewModel.suggestions == null && !viewModel.suggesting) viewModel.suggest();
   final accepted = await showAiSheet<bool>(
     context: context,

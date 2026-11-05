@@ -57,7 +57,7 @@ class _Summary extends StatelessWidget {
     const points = [
       (LucideIcons.wallet, 'O app não movimenta dinheiro: o Pix acontece no seu banco.'),
       (LucideIcons.users, 'Quem está na mesma panela vê seu nome, e-mail, chave Pix e as despesas dela.'),
-      (LucideIcons.sparkles, 'Os recursos de IA enviam só o necessário de cada pedido para a Anthropic.'),
+      (LucideIcons.sparkles, 'A IA só funciona se você permitir, e envia só o necessário de cada pedido para a Anthropic.'),
     ];
     return Container(
       padding: const EdgeInsets.all(16),

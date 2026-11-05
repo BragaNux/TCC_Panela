@@ -26,6 +26,7 @@ import '../widgets/expense_description_card.dart';
 import '../widgets/expense_envelope_card.dart';
 import '../widgets/expense_header.dart';
 import '../widgets/expense_split_card.dart';
+import '../../../legal/ai_consent.dart';
 
 /// "Nova despesa" (1c) — aberta a partir do botão de mesmo nome em
 /// `GroupDetailScreen`. Fecha (`Navigator.pop(true)`) quando salva com
@@ -75,6 +76,8 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
   /// digitado algo). Nada é salvo aqui.
   Future<void> _scanReceipt(AddExpenseViewModel viewModel) async {
     FocusScope.of(context).unfocus();
+    // A foto vai para a IA: consentimento próprio antes (LGPD, art. 33).
+    if (!await AiConsent.ensure(context) || !mounted) return;
     final source = await showReceiptSourceSheet(context);
     if (source == null || !mounted) return;
 
