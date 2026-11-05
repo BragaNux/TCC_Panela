@@ -4,7 +4,7 @@
 - **P2 ([nome omitido]) lançado, n = 10:** T3 = N (só a reserva de 200, sem orçamento; criou pela nova despesa) e T8 = N (sem chave no perfil), embora tenha marcado tudo como feito sozinho. SUS 97,5. **Com n = 10: SUS 82,3 (A pela escala, que começa em 80,8), mediana 87,5; 6 de 8 no critério (T3 70%, T5 70%, T8 no limite com 80%).** Os números ainda podem mudar até 08/11.
 - **P6 lançado, n = 9:** fez tudo sozinho; T3 com a data 10/11/1920 (segunda data no passado, depois do P9). SUS 82,5, D = 2. Pediu um tutorial na primeira entrada. **Com n = 9: SUS 80,6 (A−), mediana 87,5; 6 de 8 no critério (T3 78%, T5 67%).**
 - **Defesa: qui 19/11 às 21:00**, Banca 2, sala Mini 2 AMF 3. Banca: Daniel Visentini, Fernando Puntel e Rhauani Weber. Atualizar na apresentação (ROTEIRO, PERGUNTAS) e na página auxiliar do TCC.
-- **Backend de segurança no ar desde 03/11, 18:44** (merge `f8a449b`, aprovado pelo autor). Backup antes: `~/backups/panela_db_20261103_1843_antes_seguranca.sql.gz`. Funcionais 20/20 contra a VM, porta 8080 só local, `users/search` com 404, forgot-password com resposta igual. App e APK continuam iguais aos de 31/10.
+- **Backend de segurança no ar desde 03/11, 18:44** (merge `7e7327b`, aprovado pelo autor). Backup antes: `~/backups/panela_db_20261103_1843_antes_seguranca.sql.gz`. Funcionais 20/20 contra a VM, porta 8080 só local, `users/search` com 404, forgot-password com resposta igual. App e APK continuam iguais aos de 31/10.
 - **Coleta estendida até dom 08/11** (decisão do autor em 03/11, antes de ver mais resultados: muitos convidados só podem no fim de semana). Fechar nessa data independente da nota.
 - **Plano até a entrega:**
   - seg 09/11: deploy das melhorias + APK novo, TCC com números finais (trocar "até cerca de 05/11" por 08/11) e slides;
@@ -25,7 +25,7 @@
 - A planilha do Drive não foi atualizada para a P15 (o conector do Google caiu): o autor marca à mão.
 
 ## 02/11 à noite
-- **Push feito até `4b1d9c5`** (o autor aprovou). O servidor continua sem atualização até 05/11.
+- **Push feito até `09348df`** (o autor aprovou). O servidor continua sem atualização até 05/11.
 - **Monografia aprovada pelo autor.**
   - Agora com n = 7: SUS 79,3 (A−), mediana 87,5; 6 de 8 tarefas no critério (T3 e T5 abaixo).
   - 4 figuras com telas do app (`TCC_Final/Imagens/app/`, versão nova) e teste de carga. São 46 páginas.
@@ -75,11 +75,11 @@
 
 ## Melhorias no app (no `main`, sem deploy nem APK)
 - Rascunho do planejamento guardado no aparelho, com o aviso "Sair sem
-  salvar?" e o card "Planejamento não salvo" (`09935fa`). Corrige o bug do X
+  salvar?" e o card "Planejamento não salvo" (`a30f8a9`). Corrige o bug do X
   na 1a etapa, que perdia o que estava só digitado.
 - Cabeçalho da panela com "VOCÊ DEVE R$ X" no lugar de "SUA PARTE", e cartão
-  "Seu acerto" com o atalho para o Pix (`7f9e3b5`).
-- Aviso "Essa data já passou" no planejamento (`1262ced`). O TCC ainda diz
+  "Seu acerto" com o atalho para o Pix (`3869454`).
+- Aviso "Essa data já passou" no planejamento (`dad8435`). O TCC ainda diz
   que isso é trabalho futuro: ajustar o texto se for publicado antes da
   entrega.
 - Prints dessas telas no emulador em `Desktop/panela-telas-novas/`.
@@ -146,4 +146,4 @@ Nenhum. Depois de reiniciar o PC:
 
 ## Lembretes fixos
 - TCC de uma colega em `tcc_amigos/`: fora do git, nunca commitar.
-- Azul de revisão no TCC: tudo que mudou desde `f02a98c` sai em azul.
+- Azul de revisão no TCC: tudo que mudou desde `0f19ec9` sai em azul.

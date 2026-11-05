@@ -241,7 +241,7 @@ está nos trabalhos futuros das Considerações Finais.
 Ainda abertos em 2026-11-02 (são do TCC; não corrigir pela apresentação, só
 não contradizer):
 - O texto diz que o aviso de data no passado é trabalho futuro, mas ele já
-  está no código (commit `1262ced`), ainda não publicado.
+  está no código (commit `dad8435`), ainda não publicado.
 - A tela "Acerto sugerido" diz "O mínimo de transferências", enquanto a 2.4
   descreve uma heurística que não garante o mínimo (ver `PERGUNTAS.md`, 8).
 - O teste de carga e a contagem de testes do app não estão no texto.

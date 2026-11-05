@@ -1,6 +1,6 @@
 # Testes funcionais da API do Panela
 
-Execução de 29/10/2026, 13:07:43 (rodada `20261029160743`), API em `http://localhost:8080`, código no commit `7569080`. Gerado por `panela-app/scripts/testes-funcionais.mjs`; cada verificação compara a resposta da API com um valor esperado calculado à mão no script.
+Execução de 29/10/2026, 13:07:43 (rodada `20261029160743`), API em `http://localhost:8080`, código no commit `c4cb7e6`. Gerado por `panela-app/scripts/testes-funcionais.mjs`; cada verificação compara a resposta da API com um valor esperado calculado à mão no script.
 
 **Resultado:** 20 de 20 casos passaram; 91 de 91 verificações.
 

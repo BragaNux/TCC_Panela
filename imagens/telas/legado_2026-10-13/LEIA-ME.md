@@ -1,7 +1,7 @@
 # Capturas de tela do Panela (versão final para o TCC)
 
 - **Dispositivo:** Google Pixel 10 Pro **emulado** (Android 17 / API 37), tela 1280 × 2856 px.
-- **Data das capturas:** 13/10/2026, com o app recompilado depois dos commits `3f5c9db` (cabeçalhos e contraste do tema escuro) e `a8fde1d` (sugestões de IA respeitando o orçamento).
+- **Data das capturas:** 13/10/2026, com o app recompilado depois dos commits `4d235b6` (cabeçalhos e contraste do tema escuro) e `063eaa3` (sugestões de IA respeitando o orçamento).
 - **Arquivos:** PNG gerados direto pelo `adb exec-out screencap`, no tamanho exato da tela, sem recorte nem edição.
 - **Barra de status:** feita no "modo demo" do Android (relógio fixo 9:41, bateria cheia, sem notificações).
 - **Dados:** são **fictícios, só para demonstração**. Foram gerados pelo `panela-app/scripts/teste-usabilidade.mjs reset` e completados depois (despesa "Decoração" de R$ 90, panela "Viagem de fim de semana" com planejamento e chave Pix do Alex). Nenhuma pessoa real aparece. Os textos de IA foram gerados na hora pela API da Anthropic, então mudam a cada geração e diferem entre o claro e o escuro.

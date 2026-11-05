@@ -214,7 +214,7 @@ Agora o topo mostra "VOCÊ DEVE R$ X" e o resumo abre com "Seu acerto", com atal
 para o Pix. T3, 71%: um participante saiu do planejamento sem salvar e o app não
 avisava; outro digitou o orçamento errado. Agora o rascunho fica guardado, há o
 aviso "Sair sem salvar?" e o de data no passado. *Evidência:* 4 (parágrafos da T5,
-da T3 e do ciclo iterativo); commits `7f9e3b5`, `09935fa`, `1262ced`; telas
+da T3 e do ciclo iterativo); commits `3869454`, `a30f8a9`, `dad8435`; telas
 `panela-resumo`, `sair-sem-salvar`, `planejamento-nao-salvo`.
 
 ### 24. As melhorias resolveram?

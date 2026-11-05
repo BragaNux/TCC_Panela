@@ -1491,7 +1491,7 @@ limpo, `flutter test` com 101 testes (11 novos).
 listadas, não tela nova: (a) endpoint de acerto que não vire despesa
 (+ tipo de notificação de pagamento) — ver "Armadilhas"; (b) a ordem
 `UseCors()`/`UseStaticFiles()` no backend **já foi corrigida** (commit
-`a92908d`; o avatar renderiza no Flutter Web); (c) os
+`0ae7f3f`; o avatar renderiza no Flutter Web); (c) os
 placeholders pontuais autorizados (Config/PDF/Convidar do "⋯", "Cobrar"/
 "Ver contas"/"Lembrar"/"Pedir a chave" como `SnackBar`, "Esqueci a
 senha"); (d) fora do Flutter: Figuras 3/4 do TCC e o teste de usabilidade
@@ -1653,7 +1653,7 @@ incluindo os do lote A); **sem emulador** — falta a passada visual.
   esse cache velho (o backend conta certo: membros ativos).
 - **Status bar** — **SUPERADO pelos "Ajustes visuais finais" (fim do
   arquivo): os headers agora vão até o topo e as telas internas usam ícones
-  claros.** Texto original do lote B: a premissa do commit `f5ea75c`
+  claros.** Texto original do lote B: a premissa do commit `cccb139`
   ("toda tela abre numa faixa `ink`") estava errada — todas as telas com
   header `ink` ficam dentro de `SafeArea(bottom: false)`, então **atrás da
   status bar fica o `paper`** (creme no claro), e os ícones claros sumiam em
@@ -2266,7 +2266,7 @@ surpreender. Plano e pesquisa no histórico do git (`.claude/PLANO_LOGIN.md`, re
 ## Ideias do Pierre: alerta de reserva, categoria automática, fechamento (2026-10-14)
 
 O autor gostou do Pierre (CloudWalk, finanças pessoais com IA) e escolheu 3
-ideias. Backend `810c629`, app `6198b8e`.
+ideias. Backend `c6cf919`, app `7d10e0d`.
 - **Alerta de orçamento** (`budget_alert`): despesa nova que faz a reserva
   vinculada ou o orçamento da panela cruzar 80% ou passar de 100% avisa a
   panela toda (Novidades + push). Só no cruzamento, no máximo um aviso por
@@ -2293,7 +2293,7 @@ ideias. Backend `810c629`, app `6198b8e`.
 
 ## Revisão do autor: data por partes, R$, reservas, despesa só sua (2026-10-14)
 
-Backend `514a9d8`, app `4e79fae`.
+Backend `cb852b2`, app `697bbdd`.
 - **Data e hora do evento por partes** (`core/widgets/date_parts_field.dart`:
   `DatePartsField`/`TimePartsField`, `DateParts`/`TimeParts`): um campo por
   parte, pula sozinho, apagar em parte vazia volta, toque seleciona a parte;
@@ -2312,7 +2312,7 @@ Backend `514a9d8`, app `4e79fae`.
 
 ## Encerrar a panela e relatório em PDF (2026-10-16)
 
-Backend `d512d5e`, app `a26839f`. No Expo havia "Finalizar" + tela "Rateio
+Backend `18e602e`, app `8ecaa5a`. No Expo havia "Finalizar" + tela "Rateio
 Finalizado"; a migração tinha deixado de fora.
 - **Encerrar** (`PUT /api/groups/{id}/finalize`): só o criador (403), com ao
   menos uma despesa real (400). App: "Fechar a panela" no fim do Resumo
@@ -2385,7 +2385,7 @@ Pedidos do autor (WhatsApp, 29/10), todos commitados e testados no emulador.
 
 ## Revisão do autor de 31/10: 18 pedidos do WhatsApp
 
-Sete lotes (`16fc337` a `3ddde14`) e um ajuste (`d3705e0`). App com 277
+Sete lotes (`b30a5a9` a `449bf39`) e um ajuste (`eb6779f`). App com 277
 testes e backend com 72. Tudo foi conferido na API local; as telas novas
 também foram vistas no emulador.
 - **Lotes 1 e 2**: celebração ao lançar uma despesa (o aviso "Ver" saiu;

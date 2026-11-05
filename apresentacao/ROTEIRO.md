@@ -322,7 +322,7 @@ coleta, ainda não avaliadas.
 `[AJUSTAR NO DIA]` Dizer se as melhorias já estão publicadas no servidor e no
 APK (em 02/11 estavam só no código, à espera do fim da coleta). Conferir
 também se o `main.tex` passou a citar o aviso de data no passado como feito
-(em 02/11 ainda dizia trabalho futuro; a evidência é o commit `1262ced`).
+(em 02/11 ainda dizia trabalho futuro; a evidência é o commit `dad8435`).
 
 **[EXTENSÃO +0:15]:** o P9 também pediu que o app compensasse o que ele deve
 com o que devem a ele. O app já faz isso; ele não percebeu. Mesmo achado da
