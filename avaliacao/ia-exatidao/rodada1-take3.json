@@ -1,0 +1,646 @@
+{
+  "data": "2026-11-05T04:29:05.261Z",
+  "modelo": "claude-haiku-5-5",
+  "N": 30,
+  "exatos": 30,
+  "citados": 108,
+  "certos": 108,
+  "completos": 28,
+  "reservas": 0,
+  "linhas": [
+    {
+      "cenario": 1,
+      "pessoas": 4,
+      "despesas": 5,
+      "comSaldo": 4,
+      "citados": 4,
+      "corretos": 4,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        66.44,
+        13.45,
+        27.52,
+        25.47,
+        27.52,
+        25.47,
+        13.45
+      ],
+      "resumo": "A Ana tem a receber R$ 66,44, enquanto a Carla deve R$ 27,52, o Diego R$ 25,47 e o Bruno R$ 13,45, então é só eles acertarem com a Ana para o rateio fechar."
+    },
+    {
+      "cenario": 2,
+      "pessoas": 3,
+      "despesas": 4,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        89.11,
+        82.34,
+        171.45,
+        89.11,
+        82.34
+      ],
+      "resumo": "Carla Dias tem R$ 171,45 para receber do grupo, e Ana Lima e Bruno Costa precisam pagar R$ 89,11 e R$ 82,34 respectivamente para fechar as contas."
+    },
+    {
+      "cenario": 3,
+      "pessoas": 5,
+      "despesas": 5,
+      "comSaldo": 5,
+      "citados": 4,
+      "corretos": 4,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        102.56,
+        292.75,
+        187.75,
+        187.75,
+        185.31,
+        187.75,
+        185.31,
+        102.56,
+        2.44
+      ],
+      "resumo": "No grupo Cenário 3, Bruno Costa recebe R$ 292,75 e Elisa Prado recebe R$ 185,31, enquanto Carla Dias e Diego Rocha pagam R$ 187,75 cada e Ana Lima paga R$ 102,56."
+    },
+    {
+      "cenario": 4,
+      "pessoas": 5,
+      "despesas": 3,
+      "comSaldo": 5,
+      "citados": 5,
+      "corretos": 5,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        105.41,
+        140.96,
+        105.4,
+        175.25,
+        105.4,
+        105.41,
+        105.4,
+        69.84,
+        35.56
+      ],
+      "resumo": "No grupo Cenário 4, Diego Rocha tem a receber R$ 175,25 e Bruno Costa tem a receber R$ 140,96, enquanto Ana Lima paga R$ 105,41, Carla Dias paga R$ 105,40 e Elisa Prado paga R$ 105,40."
+    },
+    {
+      "cenario": 5,
+      "pessoas": 3,
+      "despesas": 2,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        110.88,
+        124.14,
+        235.02,
+        124.14,
+        110.88
+      ],
+      "resumo": "Carla Dias precisa pagar R$ 235,02 no total, sendo que R$ 124,14 vai para o Bruno Costa e R$ 110,88 para a Ana Lima, acertando tudo certinho entre o grupo."
+    },
+    {
+      "cenario": 6,
+      "pessoas": 4,
+      "despesas": 2,
+      "comSaldo": 4,
+      "citados": 4,
+      "corretos": 4,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        143.56,
+        68.2,
+        218.91,
+        143.55,
+        143.56,
+        75.35,
+        68.2
+      ],
+      "resumo": "Carla Dias tem R$ 218,91 para receber e Bruno Costa tem R$ 68,20 para receber, enquanto Ana Lima deve pagar R$ 143,56 e Diego Rocha deve pagar R$ 143,55 para fechar a conta."
+    },
+    {
+      "cenario": 7,
+      "pessoas": 5,
+      "despesas": 2,
+      "comSaldo": 5,
+      "citados": 5,
+      "corretos": 5,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        80.48,
+        53.96,
+        187.44,
+        80.46,
+        80.46,
+        80.48,
+        80.46,
+        53.96,
+        26.5
+      ],
+      "resumo": "No grupo Cenário 7, a Carla tem R$ 187,44 para receber e o Bruno tem R$ 53,96 para receber, enquanto Ana Lima paga R$ 80,48, Diego Rocha paga R$ 80,46 e Elisa Prado paga R$ 80,46."
+    },
+    {
+      "cenario": 8,
+      "pessoas": 5,
+      "despesas": 3,
+      "comSaldo": 5,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [
+        "Elisa Prado"
+      ],
+      "esperados": [
+        281.67,
+        41.53,
+        99.83,
+        99.83,
+        40.48,
+        99.83,
+        99.83,
+        41.53,
+        40.48
+      ],
+      "resumo": "Ana Lima tem a receber R$ 281,67, enquanto Carla Dias e Diego Rocha precisam pagar R$ 99,83 cada e Bruno Costa precisa pagar R$ 41,53 para fechar as contas do grupo."
+    },
+    {
+      "cenario": 9,
+      "pessoas": 3,
+      "despesas": 4,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        140.46,
+        455.52,
+        315.06,
+        315.06,
+        140.46
+      ],
+      "resumo": "O Bruno Costa tem R$ 455,52 para receber, enquanto a Carla Dias deve pagar R$ 315,06 e a Ana Lima deve pagar R$ 140,46, então no acerto final essas duas quantias quitam o que o Bruno vai receber."
+    },
+    {
+      "cenario": 10,
+      "pessoas": 3,
+      "despesas": 4,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        210.48,
+        235.38,
+        24.9,
+        210.48,
+        24.9
+      ],
+      "resumo": "Bruno Costa deve pagar R$ 235,38 ao grupo, enquanto Ana Lima tem R$ 210,48 para receber e Carla Dias tem R$ 24,90 para receber, então é só ele acertar com as duas para fechar a conta."
+    },
+    {
+      "cenario": 11,
+      "pessoas": 5,
+      "despesas": 2,
+      "comSaldo": 5,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [
+        "Elisa Prado"
+      ],
+      "esperados": [
+        51.67,
+        51.67,
+        51.66,
+        206.66,
+        51.66,
+        51.67,
+        51.67,
+        51.66,
+        51.66
+      ],
+      "resumo": "Pelas contas do Cenário 11, o Diego Rocha tem a receber R$ 206,66, enquanto Ana Lima, Bruno Costa e Carla Dias precisam pagar cada um a parte deles: Ana e Bruno R$ 51,67 e Carla R$ 51,66."
+    },
+    {
+      "cenario": 12,
+      "pessoas": 3,
+      "despesas": 2,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        83.07,
+        166.13,
+        83.06,
+        83.07,
+        83.06
+      ],
+      "resumo": "No grupo Cenário 12, o Bruno Costa tem R$ 166,13 para receber, enquanto Ana Lima paga R$ 83,07 e Carla Dias paga R$ 83,06 para fechar as contas."
+    },
+    {
+      "cenario": 13,
+      "pessoas": 4,
+      "despesas": 3,
+      "comSaldo": 4,
+      "citados": 4,
+      "corretos": 4,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        117.51,
+        29.12,
+        73.32,
+        73.31,
+        73.32,
+        44.19,
+        29.12
+      ],
+      "resumo": "Ana Lima tem a receber R$ 117,51 e Bruno Costa tem a receber R$ 29,12, enquanto Carla Dias deve pagar R$ 73,32 e Diego Rocha deve pagar R$ 73,31 para fechar as contas do grupo."
+    },
+    {
+      "cenario": 14,
+      "pessoas": 5,
+      "despesas": 2,
+      "comSaldo": 5,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        35.81,
+        4.24,
+        103.19,
+        35.81,
+        35.81,
+        35.81,
+        35.81,
+        31.57,
+        4.24
+      ],
+      "resumo": "A Carla tem R$ 103,19 a receber e o Bruno R$ 4,24, enquanto a Ana, o Diego e a Elisa devem R$ 35,81 cada, então é só eles pagarem para acertar tudo."
+    },
+    {
+      "cenario": 15,
+      "pessoas": 5,
+      "despesas": 5,
+      "comSaldo": 5,
+      "citados": 5,
+      "corretos": 5,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        208.4,
+        99.86,
+        188.99,
+        69.69,
+        188.96,
+        188.99,
+        99.86,
+        69.69,
+        19.41
+      ],
+      "resumo": "A Ana Lima recebe R$ 208,40, o Bruno Costa recebe R$ 99,86 e o Diego Rocha recebe R$ 69,69, enquanto a Carla Dias paga R$ 188,99 e a Elisa Prado paga R$ 188,96 para fechar a conta."
+    },
+    {
+      "cenario": 16,
+      "pessoas": 3,
+      "despesas": 2,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        135.03,
+        212.43,
+        77.4,
+        135.03,
+        77.4
+      ],
+      "resumo": "Ana Lima tem a receber R$ 135,03 e Carla Dias tem a receber R$ 77,40, enquanto Bruno Costa precisa pagar R$ 212,43 para acertar as contas do grupo."
+    },
+    {
+      "cenario": 17,
+      "pessoas": 3,
+      "despesas": 3,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        269.13,
+        16.23,
+        285.36,
+        269.13,
+        16.23
+      ],
+      "resumo": "Carla Dias precisa pagar R$ 285,36 para o grupo, e esse valor vai para Ana Lima, que tem a receber R$ 269,13, e Bruno Costa, que tem a receber R$ 16,23."
+    },
+    {
+      "cenario": 18,
+      "pessoas": 4,
+      "despesas": 2,
+      "comSaldo": 4,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        131.39,
+        183.81,
+        131.39,
+        78.97,
+        131.39,
+        78.97,
+        52.42
+      ],
+      "resumo": "Bruno Costa tem R$ 183,81 a receber e Diego Rocha tem R$ 78,97 a receber, enquanto Ana Lima e Carla Dias devem R$ 131,39 cada uma para acertar as contas."
+    },
+    {
+      "cenario": 19,
+      "pessoas": 4,
+      "despesas": 2,
+      "comSaldo": 4,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        215.6,
+        71.87,
+        71.87,
+        71.86,
+        71.87,
+        71.87,
+        71.86
+      ],
+      "resumo": "A Ana Lima tem a receber R$ 215,60, enquanto o Bruno Costa e a Carla Dias devem pagar R$ 71,87 cada um, e o Diego Rocha deve pagar R$ 71,86 para fechar as contas do grupo."
+    },
+    {
+      "cenario": 20,
+      "pessoas": 5,
+      "despesas": 5,
+      "comSaldo": 5,
+      "citados": 5,
+      "corretos": 5,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        215.2,
+        67.11,
+        92.26,
+        458.44,
+        268.39,
+        268.39,
+        190.05,
+        67.11,
+        25.15
+      ],
+      "resumo": "Diego Rocha tem R$ 458,44 para receber e Carla Dias, R$ 92,26, enquanto Elisa Prado (R$ 268,39), Ana Lima (R$ 215,20) e Bruno Costa (R$ 67,11) são quem precisa acertar as contas: juntos eles pagam o que os dois recebem."
+    },
+    {
+      "cenario": 21,
+      "pessoas": 4,
+      "despesas": 4,
+      "comSaldo": 4,
+      "citados": 4,
+      "corretos": 4,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        285.5,
+        623.76,
+        52.78,
+        285.48,
+        285.5,
+        285.48,
+        52.78
+      ],
+      "resumo": "O Bruno Costa tem a receber R$ 623,76, enquanto Ana Lima paga R$ 285,50, Diego Rocha paga R$ 285,48 e Carla Dias paga R$ 52,78 para acertar as contas do grupo."
+    },
+    {
+      "cenario": 22,
+      "pessoas": 4,
+      "despesas": 3,
+      "comSaldo": 4,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        147.45,
+        35.41,
+        56.02,
+        56.02,
+        56.02,
+        56.02,
+        35.41
+      ],
+      "resumo": "Ana Lima tem a receber R$ 147,45, enquanto Carla Dias e Diego Rocha devem pagar R$ 56,02 cada e Bruno Costa deve pagar R$ 35,41 para fechar as contas do grupo."
+    },
+    {
+      "cenario": 23,
+      "pessoas": 5,
+      "despesas": 5,
+      "comSaldo": 5,
+      "citados": 5,
+      "corretos": 5,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        218.03,
+        120.59,
+        119.08,
+        344.38,
+        127.86,
+        218.03,
+        126.35,
+        119.08,
+        1.51
+      ],
+      "resumo": "O Diego deve receber R$ 344,38 e o Bruno R$ 120,59, enquanto a Ana paga R$ 218,03, a Elisa R$ 127,86 e a Carla R$ 119,08."
+    },
+    {
+      "cenario": 24,
+      "pessoas": 5,
+      "despesas": 2,
+      "comSaldo": 5,
+      "citados": 5,
+      "corretos": 5,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        94.23,
+        204.5,
+        78.17,
+        94.22,
+        94.22,
+        94.23,
+        94.22,
+        78.17,
+        16.05
+      ],
+      "resumo": "Bruno Costa recebe R$ 204,50 e Carla Dias recebe R$ 78,17, enquanto Ana Lima, Diego Rocha e Elisa Prado pagam, respectivamente, R$ 94,23, R$ 94,22 e R$ 94,22 para fechar as contas do grupo."
+    },
+    {
+      "cenario": 25,
+      "pessoas": 4,
+      "despesas": 2,
+      "comSaldo": 4,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        30.75,
+        30.75,
+        7.31,
+        68.81,
+        30.75,
+        30.75,
+        7.31
+      ],
+      "resumo": "Diego tem R$ 68,81 a receber, e Ana e Bruno devem R$ 30,75 cada, enquanto Carla deve R$ 7,31, então é só acertar esses valores com ele."
+    },
+    {
+      "cenario": 26,
+      "pessoas": 4,
+      "despesas": 2,
+      "comSaldo": 4,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        47.06,
+        47.58,
+        47.58,
+        48.1,
+        47.58,
+        47.06,
+        0.52
+      ],
+      "resumo": "Diego deve receber R$ 48,10 e Ana, R$ 47,06, enquanto Bruno e Carla precisam pagar R$ 47,58 cada um para fechar a conta do grupo Cenário 26."
+    },
+    {
+      "cenario": 27,
+      "pessoas": 3,
+      "despesas": 2,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        46.42,
+        142.93,
+        96.51,
+        96.51,
+        46.42
+      ],
+      "resumo": "Pelo rateio do grupo Cenário 27, o Bruno Costa tem R$ 142,93 para receber, enquanto a Carla Dias deve pagar R$ 96,51 e a Ana Lima deve pagar R$ 46,42. Assim, as duas somam o que o Bruno vai receber, fechando as contas do grupo."
+    },
+    {
+      "cenario": 28,
+      "pessoas": 3,
+      "despesas": 2,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        144.56,
+        144.55,
+        289.11,
+        144.56,
+        144.55
+      ],
+      "resumo": "A Carla vai receber R$ 289,11 e a Ana e o Bruno devem pagar R$ 144,56 e R$ 144,55, respectivamente, para fechar a conta do grupo."
+    },
+    {
+      "cenario": 29,
+      "pessoas": 3,
+      "despesas": 3,
+      "comSaldo": 3,
+      "citados": 3,
+      "corretos": 3,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        283.58,
+        32.48,
+        251.1,
+        251.1,
+        32.48
+      ],
+      "resumo": "Ana Lima precisa pagar R$ 283,58, e esse valor vai para a Carla Dias, que recebe R$ 251,10, e para o Bruno Costa, que recebe R$ 32,48."
+    },
+    {
+      "cenario": 30,
+      "pessoas": 4,
+      "despesas": 5,
+      "comSaldo": 4,
+      "citados": 4,
+      "corretos": 4,
+      "exato": true,
+      "semIa": false,
+      "faltando": [],
+      "esperados": [
+        275.85,
+        190.52,
+        229.07,
+        314.4,
+        275.85,
+        190.52,
+        38.55
+      ],
+      "resumo": "A Ana Lima recebe R$ 275,85 e a Carla Dias recebe R$ 229,07, enquanto o Diego Rocha paga R$ 314,40 e o Bruno Costa paga R$ 190,52."
+    }
+  ]
+}

@@ -35,8 +35,11 @@ public class AiService
     {
         var grupo = await _db.Groups.FirstOrDefaultAsync(g => g.Id == groupId);
         var resumo = await _calc.ObterResumoFinanceiroAsync(groupId);
-        var positivos = resumo.Saldos.Values.Where(s => s.Saldo > 0).OrderByDescending(s => s.Saldo).Take(3).ToList();
-        var negativos = resumo.Saldos.Values.Where(s => s.Saldo < 0).OrderBy(s => s.Saldo).Take(3).ToList();
+        // Até 6 de cada lado (antes 3): com 3 só, numa panela de 5 com 4
+        // devedores um deles nem chegava ao prompt e sumia do resumo (teste de
+        // exatidão, 05/11: 2 de 30 cenários).
+        var positivos = resumo.Saldos.Values.Where(s => s.Saldo > 0).OrderByDescending(s => s.Saldo).Take(6).ToList();
+        var negativos = resumo.Saldos.Values.Where(s => s.Saldo < 0).OrderBy(s => s.Saldo).Take(6).ToList();
 
         // Sem saldo nenhum o prompt iria vazio e a IA responde que "não recebeu
         // valores"; a frase fixa é a resposta certa e não gasta chamada.
