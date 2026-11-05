@@ -13,7 +13,10 @@ nunca no repositório.
   panela_backend/      código da API (git archive do commit implantado)
   secrets/             firebase-service-account.json (600)
   .env                 POSTGRES_PASSWORD e JWT_SECRET gerados na VM
-                       (openssl rand), ANTHROPIC_API_KEY copiada do .env local
+                       (openssl rand), ANTHROPIC_API_KEY copiada do .env local,
+                       SMTP_USER=smtp@panela.host e SMTP_PASS (caixa da
+                       Hostinger; host, porta 587 e STARTTLS já têm padrão
+                       no compose). Sem SMTP_* o "Esqueci a senha" não envia.
 ```
 
 Docker 29 e Compose v2 vêm do repositório do Ubuntu (`docker.io`,

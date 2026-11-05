@@ -41,6 +41,16 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
       FIREBASE_CREDENTIALS_PATH: /app/secrets/firebase-service-account.json
+      # E-mail do "Esqueci a senha" (código de 6 dígitos). Sem isto a API
+      # responde normalmente mas nenhum e-mail sai (faltou desde a subida da
+      # VM, achado em 05/11). O SmtpClient do .NET só faz STARTTLS: porta 587
+      # com SMTP_SECURE=true (a 465, SSL implícito, não funciona com ele).
+      # Usuário e senha da caixa ficam só no .env da VM.
+      SMTP_HOST: ${SMTP_HOST:-smtp.hostinger.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
     volumes:
       - ./secrets:/app/secrets:ro
       - avatars:/app/wwwroot/avatars
