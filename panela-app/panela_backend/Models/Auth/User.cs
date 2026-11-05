@@ -36,6 +36,12 @@ public class User
     [MaxLength(20)]
     public string? TermosVersao { get; set; }
 
+    /// <summary>Quando a pessoa permitiu os recursos de IA, que mandam dados
+    /// da panela para a Anthropic, nos EUA (LGPD, art. 33, VIII: consentimento
+    /// específico e em destaque, separado do aceite geral). Nulo = não
+    /// permitiu ou revogou; a API recusa as rotas de IA com 428.</summary>
+    public DateTime? ConsentimentoIaEm { get; set; }
+
     // Relacionamentos
     public ICollection<Group> GroupsCreated { get; set; } = new List<Group>();
     public ICollection<Member> Memberships { get; set; } = new List<Member>();

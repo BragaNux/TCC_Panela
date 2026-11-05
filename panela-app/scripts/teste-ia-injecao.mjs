@@ -18,6 +18,7 @@ async function reg(nome, pix = null) {
   const email = `u${Math.random().toString(36).slice(2, 8)}.${run}@ai.invalid`;
   const r = await call("POST", "/api/auth/register", null, { nome, email, password: "Senha123!", chavePix: pix, aceitouTermos: true, versaoTermos: "2026-10-29" });
   if (r.status !== 200) throw new Error("register " + r.status + r.text);
+  await call("POST", "/api/ai/consent", r.json.token); // IA exige consentimento desde 05/11
   return { id: r.json.user.id, email, nome, token: r.json.token };
 }
 async function friends(a, b) {

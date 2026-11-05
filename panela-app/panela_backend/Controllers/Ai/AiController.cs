@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using Panela.Api.Data;
 using Panela.Api.DTOs.Ai;
 using Panela.Api.Services.Ai;
 using Panela.Api.Services.Groups;
@@ -17,14 +19,64 @@ public class AiController : ControllerBase
 {
     private readonly AiService _ai;
     private readonly PlanService _plan;
-    public AiController(AiService ai, PlanService plan){ _ai = ai; _plan = plan; }
+    private readonly AppDbContext _db;
+    public AiController(AiService ai, PlanService plan, AppDbContext db){ _ai = ai; _plan = plan; _db = db; }
     private Guid UserId => Guid.Parse(User.Claims.First(c => c.Type == "userId").Value);
+
+    // ---- Consentimento para a IA (LGPD, art. 33, VIII) ----------------------
+    // Os recursos de IA mandam dados da panela para a Anthropic, nos EUA. O
+    // aceite geral dos Termos não basta para essa transferência: a lei pede
+    // consentimento específico e em destaque. O app pergunta no primeiro uso,
+    // grava aqui e a pessoa pode revogar no Perfil (revisão do TCC, 05/11).
+
+    public record ConsentimentoIaDto(DateTime? AceitoEm);
+
+    [HttpGet("consent")]
+    public async Task<ActionResult<ConsentimentoIaDto>> GetConsent()
+    {
+        var em = await _db.Users.Where(u => u.Id == UserId).Select(u => u.ConsentimentoIaEm).FirstOrDefaultAsync();
+        return Ok(new ConsentimentoIaDto(em));
+    }
+
+    [HttpPost("consent")]
+    public async Task<ActionResult<ConsentimentoIaDto>> GiveConsent()
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == UserId);
+        if (user == null) return Unauthorized();
+        user.ConsentimentoIaEm ??= DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return Ok(new ConsentimentoIaDto(user.ConsentimentoIaEm));
+    }
+
+    [HttpDelete("consent")]
+    public async Task<ActionResult<ConsentimentoIaDto>> RevokeConsent()
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == UserId);
+        if (user == null) return Unauthorized();
+        user.ConsentimentoIaEm = null;
+        await _db.SaveChangesAsync();
+        return Ok(new ConsentimentoIaDto(null));
+    }
+
+    /// <summary>428 com <c>code = consentimento_ia</c> quando a pessoa não
+    /// permitiu a IA (ou revogou); nada sai para a Anthropic.</summary>
+    private async Task<ActionResult?> ExigeConsentimentoAsync()
+    {
+        var em = await _db.Users.Where(u => u.Id == UserId).Select(u => u.ConsentimentoIaEm).FirstOrDefaultAsync();
+        if (em != null) return null;
+        return StatusCode(StatusCodes.Status428PreconditionRequired, new
+        {
+            code = "consentimento_ia",
+            message = "Para usar a IA, permita o envio dos dados da panela ao serviço de IA (Perfil > Termos e privacidade).",
+        });
+    }
 
     // Sem o antigo ?model=: o app escolhia o modelo e qualquer membro podia
     // pedir um bem mais caro que o padrão (pente fino, 02/11).
     [HttpGet("group/{groupId}/summary")]
     public async Task<ActionResult> Summarize([FromRoute] Guid groupId)
     {
+        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
         // O resumo descreve quem deve a quem: só membros (teste PB-01).
         if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
@@ -37,6 +89,7 @@ public class AiController : ControllerBase
     [HttpPost("group/{groupId}/plan")]
     public async Task<ActionResult> PlanEvent([FromRoute] Guid groupId, [FromBody] PlanEventDto dto)
     {
+        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
         if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
             return StatusCode(StatusCodes.Status403Forbidden, new { message = "Você não é membro desta panela" });
         if (string.IsNullOrWhiteSpace(dto.DescricaoEvento))
@@ -53,6 +106,7 @@ public class AiController : ControllerBase
     [HttpPost("group/{groupId}/plan/items")]
     public async Task<ActionResult<SugestaoItensDto>> SuggestPlanItems([FromRoute] Guid groupId, [FromBody] PlanEventDto dto)
     {
+        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
         if (string.IsNullOrWhiteSpace(dto.DescricaoEvento))
             return BadRequest(new { message = "Descrição do evento é obrigatória" });
 
@@ -80,6 +134,7 @@ public class AiController : ControllerBase
     [HttpPost("group/{groupId}/categorize")]
     public async Task<ActionResult<CategoriaDespesaDto>> CategorizeExpense([FromRoute] Guid groupId, [FromBody] CategorizarDespesaDto dto)
     {
+        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
         if (string.IsNullOrWhiteSpace(dto.Descricao))
             return BadRequest(new { message = "Descrição é obrigatória" });
         var g = await _plan.ObterGrupoAsync(groupId);
@@ -108,6 +163,7 @@ public class AiController : ControllerBase
     [Consumes("multipart/form-data")]
     public async Task<ActionResult<LeituraCupomDto>> ReadReceipt([FromRoute] Guid groupId, IFormFile? file)
     {
+        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
         var g = await _plan.ObterGrupoAsync(groupId);
         if (g == null) return NotFound(new { message = "Grupo não encontrado" });
         if (!await _plan.EhMembroAtivoAsync(groupId, UserId))
@@ -151,6 +207,7 @@ public class AiController : ControllerBase
     [HttpPost("plan")]
     public async Task<ActionResult> PlanEventGeneral([FromBody] PlanEventDto dto)
     {
+        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
         if (string.IsNullOrWhiteSpace(dto.DescricaoEvento))
             return BadRequest(new { message = "Descrição do evento é obrigatória" });
 

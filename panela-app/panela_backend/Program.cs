@@ -169,6 +169,15 @@ builder.Services.AddRateLimiter(o =>
         Window = TimeSpan.FromMinutes(1),
         QueueLimit = 0,
     }));
+    // Busca de pessoa por e-mail: diz se o endereço tem conta (com nome e
+    // foto). Sem limite dava pra varrer uma lista de e-mails (revisão do
+    // TCC, 05/11). Adicionar amigos é coisa de poucas buscas por minuto.
+    o.AddPolicy("lookup", c => RateLimitPartition.GetFixedWindowLimiter(Usuario(c), _ => new FixedWindowRateLimiterOptions
+    {
+        PermitLimit = 20,
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 0,
+    }));
     // IA: por pessoa. Uso normal é uma ou outra chamada por tela.
     o.AddPolicy("ai", c => RateLimitPartition.GetFixedWindowLimiter(Usuario(c), _ => new FixedWindowRateLimiterOptions
     {

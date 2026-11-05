@@ -35,6 +35,7 @@ async function reg(nome, i, k) {
   const r = await call("POST", "/api/auth/register", null, {
     nome, email: `ia${k}.${i}.${run}@exatidao.invalid`, password: "Senha123!", aceitouTermos: true, versaoTermos: "2026-10-29",
   });
+  await call("POST", "/api/ai/consent", r.token); // IA exige consentimento desde 05/11
   return { id: r.user.id, nome, token: r.token };
 }
 

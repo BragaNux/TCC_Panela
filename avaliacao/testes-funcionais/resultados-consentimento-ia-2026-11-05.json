@@ -1,0 +1,668 @@
+{
+  "rodada": "20261105161819",
+  "api": "http://192.168.100.10:8080",
+  "commit": "44eda8b",
+  "quando": "2026-11-05T16:18:19.658Z",
+  "casos": [
+    {
+      "id": "FT-01",
+      "parte": "A",
+      "fluxo": "Autenticação",
+      "titulo": "Cadastro, login e acesso a área protegida",
+      "checks": [
+        {
+          "desc": "cadastro devolve token",
+          "ok": true,
+          "evid": "token com 575 caracteres"
+        },
+        {
+          "desc": "login correto devolve token",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "senha errada é recusada (401)",
+          "ok": true,
+          "evid": "HTTP 401"
+        },
+        {
+          "desc": "e-mail repetido é recusado",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "sem aceitar os Termos (LGPD) a conta não é criada",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "rota protegida sem token = 401",
+          "ok": true,
+          "evid": "HTTP 401"
+        },
+        {
+          "desc": "rota protegida com token = 200",
+          "ok": true,
+          "evid": "HTTP 200"
+        }
+      ],
+      "passou": true,
+      "ms": 1121
+    },
+    {
+      "id": "FT-02",
+      "parte": "A",
+      "fluxo": "Criação de grupo",
+      "titulo": "Criar panela, convidar e aceitar",
+      "checks": [
+        {
+          "desc": "panela criada com id",
+          "ok": true,
+          "evid": "2af0ff08-ff28-4652-aba5-db2d2d8c7504"
+        },
+        {
+          "desc": "aparece na lista de quem criou",
+          "ok": true,
+          "evid": "1 panelas na lista"
+        },
+        {
+          "desc": "convidado recebe a notificação de convite",
+          "ok": true,
+          "evid": "Ana Prado convidou você para o grupo 'Churrasco FT 20261105161819'. Aceite ou recuse o convite."
+        },
+        {
+          "desc": "convidado fica pendente (status 0) até aceitar",
+          "ok": true,
+          "evid": "status 0"
+        },
+        {
+          "desc": "após aceitar, os 3 são membros ativos",
+          "ok": true,
+          "evid": "3 ativos"
+        }
+      ],
+      "passou": true,
+      "ms": 212
+    },
+    {
+      "id": "FT-03",
+      "parte": "A",
+      "fluxo": "Inclusão de participantes",
+      "titulo": "Convidado pendente não entra no rateio",
+      "checks": [
+        {
+          "desc": "membro adiciona convidado",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "convidado aparece como pendente",
+          "ok": true,
+          "evid": "status 0"
+        },
+        {
+          "desc": "despesa com divisão automática criada",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "rateio só entre os 3 ativos (pendente fora)",
+          "ok": true,
+          "evid": "3 participantes"
+        },
+        {
+          "desc": "convite recusado sai da lista",
+          "ok": true,
+          "evid": "3 membros"
+        }
+      ],
+      "passou": true,
+      "ms": 289
+    },
+    {
+      "id": "FT-04",
+      "parte": "A",
+      "fluxo": "Planejamento prévio",
+      "titulo": "Evento, orçamento e reservas com progresso",
+      "checks": [
+        {
+          "desc": "evento salvo (local e orçamento)",
+          "ok": true,
+          "evid": "Sítio do Léo, Santa Maria, R$ 600,00"
+        },
+        {
+          "desc": "membro vê as 4 reservas",
+          "ok": true,
+          "evid": "4 reservas"
+        },
+        {
+          "desc": "soma das reservas = R$ 510,00",
+          "ok": true,
+          "evid": "R$ 510,00"
+        },
+        {
+          "desc": "responsável registrado na reserva",
+          "ok": true,
+          "evid": "Bebidas: Beto"
+        },
+        {
+          "desc": "categoria fora da lista é recusada",
+          "ok": true,
+          "evid": "HTTP 400"
+        }
+      ],
+      "passou": true,
+      "ms": 2059
+    },
+    {
+      "id": "FT-05",
+      "parte": "A",
+      "fluxo": "Cadastro de despesa",
+      "titulo": "Divisões igual, valor fixo e só de quem pagou; validações",
+      "checks": [
+        {
+          "desc": "divisão automática igual (Ana paga R$ 300)",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "valor fixo 30 + 30 + 30 (Beto paga R$ 90)",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "só de quem pagou (Caio 100%, Ana 0%)",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "cota de 0% não conta como participação",
+          "ok": true,
+          "evid": "1 participante(s)"
+        },
+        {
+          "desc": "categoria e reserva gravadas na despesa",
+          "ok": true,
+          "evid": "comida, reserva vinculada"
+        },
+        {
+          "desc": "valor zero é recusado",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "cota para quem não é membro é recusada",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "divisão só com cotas zeradas é recusada",
+          "ok": true,
+          "evid": "HTTP 400"
+        }
+      ],
+      "passou": true,
+      "ms": 150
+    },
+    {
+      "id": "FT-06",
+      "parte": "A",
+      "fluxo": "Cálculo de saldos",
+      "titulo": "Saldos e acerto mínimo conferidos à mão",
+      "checks": [
+        {
+          "desc": "Ana: +R$ 170,00",
+          "ok": true,
+          "evid": "R$ 170,00"
+        },
+        {
+          "desc": "Beto: -R$ 40,00",
+          "ok": true,
+          "evid": "R$ -40,00"
+        },
+        {
+          "desc": "Caio: -R$ 130,00",
+          "ok": true,
+          "evid": "R$ -130,00"
+        },
+        {
+          "desc": "soma dos saldos = 0",
+          "ok": true,
+          "evid": "R$ 0,00"
+        },
+        {
+          "desc": "acerto em 2 transferências (o mínimo)",
+          "ok": true,
+          "evid": "Caio->Ana R$ 130,00; Beto->Ana R$ 40,00"
+        },
+        {
+          "desc": "Caio paga R$ 130,00 e Beto R$ 40,00 para Ana",
+          "ok": true,
+          "evid": "Caio->Ana R$ 130,00; Beto->Ana R$ 40,00"
+        }
+      ],
+      "passou": true,
+      "ms": 55
+    },
+    {
+      "id": "FT-07",
+      "parte": "A",
+      "fluxo": "Cálculo de saldos",
+      "titulo": "Divisão automática fecha no centavo (R$ 100 entre 3)",
+      "checks": [
+        {
+          "desc": "despesa criada",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "soma dos saldos = 0 (nenhum centavo some)",
+          "ok": true,
+          "evid": "R$ 66,66 / R$ -33,33 / R$ -33,33 (soma R$ 0,00)"
+        },
+        {
+          "desc": "quem pagou recebe R$ 66,66 ou R$ 66,67",
+          "ok": true,
+          "evid": "R$ 66,66"
+        }
+      ],
+      "passou": true,
+      "ms": 69
+    },
+    {
+      "id": "FT-08",
+      "parte": "A",
+      "fluxo": "Visualização de saldo",
+      "titulo": "Saldo consolidado do Início soma todas as panelas",
+      "checks": [
+        {
+          "desc": "Caio deve R$ 163,33 no total (±1 centavo)",
+          "ok": true,
+          "evid": "R$ -163,33"
+        },
+        {
+          "desc": "uma pendência por panela, com o id da panela",
+          "ok": true,
+          "evid": "2 pendências"
+        },
+        {
+          "desc": "Ana recebe o que Beto e Caio devem somados",
+          "ok": true,
+          "evid": "R$ 236,66 = R$ 163,33 + R$ 73,33"
+        }
+      ],
+      "passou": true,
+      "ms": 50
+    },
+    {
+      "id": "FT-09",
+      "parte": "A",
+      "fluxo": "Geração de relatório",
+      "titulo": "Relatório em PDF e resumo financeiro",
+      "checks": [
+        {
+          "desc": "PDF gerado para membro (200)",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "arquivo é PDF de verdade (%PDF)",
+          "ok": true,
+          "evid": "application/pdf, 107935 bytes"
+        },
+        {
+          "desc": "resumo traz as transferências com nomes",
+          "ok": true,
+          "evid": "2 transferências"
+        }
+      ],
+      "passou": true,
+      "ms": 1636
+    },
+    {
+      "id": "FT-10",
+      "parte": "A",
+      "fluxo": "Resumo por IA",
+      "titulo": "Resumo em linguagem natural do grupo",
+      "checks": [
+        {
+          "desc": "sem consentimento para a IA = 428",
+          "ok": true,
+          "evid": "HTTP 428"
+        },
+        {
+          "desc": "resposta 200 com texto",
+          "ok": true,
+          "evid": "139 caracteres"
+        },
+        {
+          "desc": "não é mensagem de erro da IA",
+          "ok": true,
+          "evid": "No churrasco de sábado, a Ana tem R$ 170,00 para receber, enquanto o Caio precis"
+        },
+        {
+          "desc": "cita pessoas do grupo",
+          "ok": true,
+          "evid": "No churrasco de sábado, a Ana tem R$ 170,00 para receber, enquanto o Caio precisa pagar R$ 130,00 e o Beto R$ 40,00 para acertar as contas."
+        }
+      ],
+      "passou": true,
+      "ms": 1061
+    },
+    {
+      "id": "FT-11",
+      "parte": "A",
+      "fluxo": "Planejamento prévio",
+      "titulo": "Alerta de orçamento em 80% e ao passar de 100%",
+      "checks": [
+        {
+          "desc": "85% da reserva: 1 alerta",
+          "ok": true,
+          "evid": "A reserva 'Bebidas' da panela 'Alertas FT 20261105161819' chegou a 85%: R$ 85,00 de R$ 100,00."
+        },
+        {
+          "desc": "passou de 100%: novo alerta de estouro",
+          "ok": true,
+          "evid": "2 alertas"
+        },
+        {
+          "desc": "acima do limite não repete o aviso",
+          "ok": true,
+          "evid": "2 alertas"
+        },
+        {
+          "desc": "acerto via Pix não conta como gasto (sem alerta novo)",
+          "ok": true,
+          "evid": "2 alertas"
+        }
+      ],
+      "passou": true,
+      "ms": 263
+    },
+    {
+      "id": "FT-12",
+      "parte": "A",
+      "fluxo": "Cadastro de despesa",
+      "titulo": "Categoria: reserva, valor inválido e IA",
+      "checks": [
+        {
+          "desc": "categoria inválida sem reserva fica vazia",
+          "ok": true,
+          "evid": "categoria null"
+        },
+        {
+          "desc": "categoria inválida com reserva herda a da reserva",
+          "ok": true,
+          "evid": "categoria bebida"
+        },
+        {
+          "desc": "IA classifica \"Posto Shell\" como transporte",
+          "ok": true,
+          "evid": "HTTP 200, transporte"
+        }
+      ],
+      "passou": true,
+      "ms": 790
+    },
+    {
+      "id": "FT-13",
+      "parte": "A",
+      "fluxo": "Cadastro de despesa",
+      "titulo": "Notificação só para quem entrou na divisão",
+      "checks": [
+        {
+          "desc": "Beto é avisado da picanha com a cota dele (R$ 100,00)",
+          "ok": true,
+          "evid": "Nova despesa em 'Churrasco FT 20261105161819': Picanha e linguiça por Ana Prado | R$ 100,00"
+        },
+        {
+          "desc": "Beto não é avisado do gelo (despesa só do Caio)",
+          "ok": true,
+          "evid": "nenhuma"
+        },
+        {
+          "desc": "quem pagou não recebe aviso da própria despesa",
+          "ok": true,
+          "evid": "ok"
+        }
+      ],
+      "passou": true,
+      "ms": 34
+    },
+    {
+      "id": "FT-14",
+      "parte": "A",
+      "fluxo": "Encerramento",
+      "titulo": "Encerrar: regras, resumo de fechamento e acerto depois",
+      "checks": [
+        {
+          "desc": "quem não criou não encerra (403)",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "panela sem despesa não encerra (400)",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "criador encerra (200)",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "Beto recebe o resumo com total, parte e saldo",
+          "ok": true,
+          "evid": "A panela 'Churrasco FT 20261105161819' foi encerrada. Gasto total de R$ 440,00. Sua parte foi R$ 130,00 e você ainda deve R$ 40,00. | R$ -40,00"
+        },
+        {
+          "desc": "panela encerrada não aceita gasto novo (400)",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "panela encerrada não deixa apagar gasto (400)",
+          "ok": true,
+          "evid": "HTTP 400"
+        },
+        {
+          "desc": "dívida da panela encerrada continua no saldo do Início",
+          "ok": true,
+          "evid": "2 pendências"
+        },
+        {
+          "desc": "acerto via Pix é aceito na panela encerrada",
+          "ok": true,
+          "evid": "HTTP 200"
+        },
+        {
+          "desc": "depois do acerto, a pendência some",
+          "ok": true,
+          "evid": "1 pendência(s)"
+        }
+      ],
+      "passou": true,
+      "ms": 166
+    },
+    {
+      "id": "FT-15",
+      "parte": "A",
+      "fluxo": "Planejamento prévio",
+      "titulo": "Busca de local (OpenStreetMap)",
+      "checks": [
+        {
+          "desc": "responde 200 com sugestões",
+          "ok": true,
+          "evid": "5 sugestões"
+        },
+        {
+          "desc": "primeira sugestão traz nome e texto pra preencher",
+          "ok": true,
+          "evid": "Parque Farroupilha, Porto Alegre"
+        },
+        {
+          "desc": "menos de 3 letras não consulta (lista vazia)",
+          "ok": true,
+          "evid": "0"
+        }
+      ],
+      "passou": true,
+      "ms": 3946
+    },
+    {
+      "id": "PB-01",
+      "parte": "B",
+      "fluxo": "Permissões",
+      "titulo": "Quem não é membro não lê dados da panela",
+      "checks": [
+        {
+          "desc": "bloqueado: detalhes da panela",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: membros (e-mail e chave Pix)",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: lista de despesas",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: saldos",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: transferências sugeridas",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: relatório em PDF",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: rateio (rota antiga)",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: planejamento",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: resumo por IA",
+          "ok": true,
+          "evid": "HTTP 403"
+        }
+      ],
+      "passou": true,
+      "ms": 186
+    },
+    {
+      "id": "PB-02",
+      "parte": "B",
+      "fluxo": "Permissões",
+      "titulo": "Quem não é membro não altera a panela",
+      "checks": [
+        {
+          "desc": "bloqueado: renomear a panela",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: lançar despesa",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: apagar despesa de outra panela",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: alterar o planejamento",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: encerrar a panela",
+          "ok": true,
+          "evid": "HTTP 403"
+        }
+      ],
+      "passou": true,
+      "ms": 134
+    },
+    {
+      "id": "PB-03",
+      "parte": "B",
+      "fluxo": "Permissões",
+      "titulo": "Ninguém entra numa panela sem convite",
+      "checks": [
+        {
+          "desc": "bloqueado: entrar direto como membro",
+          "ok": true,
+          "evid": "HTTP 403, 2 ativos"
+        },
+        {
+          "desc": "bloqueado: se convidar para a panela",
+          "ok": true,
+          "evid": "HTTP 403, 2 membros"
+        }
+      ],
+      "passou": true,
+      "ms": 159
+    },
+    {
+      "id": "PB-04",
+      "parte": "B",
+      "fluxo": "Permissões",
+      "titulo": "Só quem criou exclui a panela",
+      "checks": [
+        {
+          "desc": "bloqueado: quem não é membro excluir",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "bloqueado: membro que não criou excluir",
+          "ok": true,
+          "evid": "HTTP 403"
+        },
+        {
+          "desc": "quem criou consegue excluir",
+          "ok": true,
+          "evid": "HTTP 204"
+        }
+      ],
+      "passou": true,
+      "ms": 180
+    },
+    {
+      "id": "PB-05",
+      "parte": "B",
+      "fluxo": "Permissões",
+      "titulo": "Rotas de diagnóstico não ficam abertas",
+      "checks": [
+        {
+          "desc": "bloqueado sem login: teste de envio de e-mail",
+          "ok": true,
+          "evid": "HTTP 401"
+        },
+        {
+          "desc": "bloqueado sem login: checagem do banco",
+          "ok": true,
+          "evid": "HTTP 403"
+        }
+      ],
+      "passou": true,
+      "ms": 32
+    }
+  ]
+}

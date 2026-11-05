@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Panela.Api.Data;
 using Panela.Api.DTOs.Auth;
@@ -27,6 +28,7 @@ public class UsersController : ControllerBase
     /// ainda não é amigo nem divide panela.
     /// </summary>
     [HttpGet("lookup")]
+    [EnableRateLimiting("lookup")]
     public async Task<ActionResult<PessoaDto>> Lookup([FromQuery] string email)
     {
         var e = (email ?? "").Trim().ToLower();

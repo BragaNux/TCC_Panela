@@ -90,6 +90,9 @@ const pessoas = {};
 async function registrar(nome, chavePix = null) {
   const r = await ok("POST", "/api/auth/register", null, { nome, email: email(nome.split(" ")[0].toLowerCase()), password: SENHA, chavePix, aceitouTermos: true, versaoTermos: "2026-10-29" });
   pessoas[nome.split(" ")[0].toLowerCase()] = { id: r.user.id, nome, token: r.token, email: email(nome.split(" ")[0].toLowerCase()) };
+  // Desde 05/11 a IA exige consentimento próprio (LGPD, art. 33, VIII); o
+  // FT-10 confere a recusa sem ele.
+  await ok("POST", "/api/ai/consent", r.token);
   return pessoas[nome.split(" ")[0].toLowerCase()];
 }
 
@@ -266,6 +269,10 @@ async function parteA() {
   });
 
   await caso("FT-10", "A", "Resumo por IA", "Resumo em linguagem natural do grupo", async (check) => {
+    await ok("DELETE", "/api/ai/consent", beto.token);
+    const sem = await req("GET", `/api/ai/group/${G.id}/summary`, beto.token);
+    check("sem consentimento para a IA = 428", sem.status === 428 && sem.data?.code === "consentimento_ia", `HTTP ${sem.status}`);
+    await ok("POST", "/api/ai/consent", beto.token);
     const r = await req("GET", `/api/ai/group/${G.id}/summary`, beto.token);
     const texto = r.data?.summary ?? "";
     check("resposta 200 com texto", r.status === 200 && texto.length > 30, `${texto.length} caracteres`);
