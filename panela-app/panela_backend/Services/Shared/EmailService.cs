@@ -28,8 +28,14 @@ public class EmailService
         {
             Subject = subject,
             Body = body,
-            IsBodyHtml = false
+            IsBodyHtml = false,
+            // Sem idioma e codificação declarados, o Gmail marcou o código de
+            // recuperação como "mensagem em inglês" (teste de 05/11).
+            SubjectEncoding = System.Text.Encoding.UTF8,
+            BodyEncoding = System.Text.Encoding.UTF8,
+            HeadersEncoding = System.Text.Encoding.UTF8,
         };
+        msg.Headers.Add("Content-Language", "pt-BR");
 
         async Task TrySendAsync(string h, int prt, bool ssl)
         {
