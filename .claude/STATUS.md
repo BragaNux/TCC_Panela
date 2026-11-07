@@ -1,65 +1,48 @@
-# Status: 2026-11-05 (revisão do orientador aplicada, n = 10)
+# Status: 2026-11-07 (coleta fechada com n = 10, revisão geral feita)
 
 ## Onde estamos
-- **Monografia, 65 páginas** (`TCC_Final/main.tex`, commit `c30e655`). A revisão do orientador de 05/11 (93 comentários na versão de 46 p.) foi aplicada, e o teste de usabilidade está com n = 10. A cópia para enviar está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. Está sem azul (`\revisaofalse`), e as edições estão em `\novo`. A página auxiliar (dentro de `\iffalse`, não sai no PDF) tem a entrada "Atualização de 05 nov. 2026" com tudo o que mudou e as pendências.
+- **Coleta do teste de usabilidade fechada em 07/11**, um dia antes do previsto, porque o autor confirmou com os convidados que mais ninguém vai fazer. **n = 10 é final.**
+  - P7, P8, P11, P12 e P14 não usaram as contas: só têm o grupo "Aniversário da Bruna" criado na preparação.
+  - As senhas dessas 5 contas foram trocadas em 07/11; as dos 10 que terminaram, em 05/11. Todas estão em `panela-app/secrets/senhas-contas-teste.txt`, fora do git.
+  - As contas são apagadas depois da defesa e da entrega da versão final, conforme diz o Método.
+- **Monografia, 65 páginas** (`TCC_Final/main.tex`), compila sem aviso. A cópia para enviar está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. A versão com o CEP já foi para o orientador.
+  - Sem azul (`\revisaofalse`), edições em `\novo`.
+  - A página auxiliar (dentro de `\iffalse`) tem a "Atualização de 05 nov. 2026" com tudo o que mudou e as pendências.
+- **Revisão geral de 07/11:**
+  - forma ABNT/AMF: legendas em 10 pt, logo da AMF na capa, palavras-chave com ";", siglas, itálicos;
+  - referências: dados de evento, DOIs (11 novos, conferidos na Crossref), arXiv com acesso;
+  - apresentação: slide 7 (a IA recebe só saldos), nota do "sem internet" (são os 5), títulos e frases iguais em slides, roteiro e caderno, CEP nas limitações.
 - **Números (n = 10):**
   - SUS: média 82,3 (A), mediana 87,5, DP 18,0, IC 95% de 69,4 a 95,1;
-  - tarefas: 6 de 8 pelo critério pré-registrado e 3 de 8 pelo estrito (análise de sensibilidade);
+  - tarefas: 6 de 8 pelo critério pré-registrado, 3 de 8 pelo estrito;
   - autorrelatos contraditos pelo servidor: 8.
+- **CEP:** a avaliação não foi submetida. O texto diz isso, explica por que a Res. 510/2016 não dispensa (art. 1º, § 1º; inciso I não cabe) e registra como limitação. Nunca afirmar dispensa.
+- **Banca:** Prof. Me. Daniel Visentini de Barcelos e Prof. Me. Rhauani Weber Aita Fazul na folha de aprovação; a data (`\datadefesa`) está vazia.
 
-  Se entrar alguém até 08/11, refazer as macros, tabelas, perfil, resumo e abstract (roteiro na página auxiliar).
-- **Art. 33 da LGPD (decisão do autor, 05/11):**
-  - login, e-mail, push e busca de local pelo inciso IX com o art. 7º, V;
-  - IA pelo consentimento destacado do inciso VIII, implementado no app;
-  - redação conferida no Planalto.
-- **Mensagem para o orientador** com as perguntas pendentes já redigida. O autor ia mandar com o PDF.
-
-## Feito em 05/11
-- **Histórico do git reescrito** com o OK do autor (push forçado):
-  - saíram os 213 "Co-Authored-By: Claude" e os nomes de participantes do STATUS antigo;
-  - datas e autoria foram mantidas;
-  - backup e mapa de hashes em `Desktop/backup-git-TCC/`. O backup ainda tem nomes: não compartilhar.
-  - **Commits sem coautoria daqui em diante.**
-- **Exatidão do resumo por IA** (`scripts/teste-exatidao-ia.mjs`, `avaliacao/ia-exatidao/`):
-  - 30 cenários deram 108/108 valores certos, mas 2 resumos omitiam uma pessoa (o prompt só levava as 3 maiores de cada lado);
-  - subiu para 6 por lado: 30/30 e 111/111.
-- **E-mail em produção:**
-  - a VM nunca repassou `SMTP_*`, então o "Esqueci a senha" não mandava nada;
-  - corrigido no servidor em 05/11 com a caixa `smtp@panela.host` (Hostinger, porta 587). Backup `*.bak_20261105_0533` em `~/panela`;
-  - teste real chegou na caixa de entrada do Gmail;
-  - senha em `panela-app/secrets/smtp.env` e no `.env` da VM.
-- **Senhas das contas de teste trocadas** (via API) para os 10 que terminaram. Estão em `panela-app/secrets/senhas-contas-teste.txt`. P7, P8, P11, P12 e P14 seguem com teste123 até 08/11.
-- **Fotos do TCC:**
-  - planejamento com as despesas ligadas às reservas;
-  - resumo e despesas refeitas;
-  - `panela-resumo-versao-teste.jpg` (build de 31/10 com "SUA PARTE");
-  - `consentimento-ia.jpg`.
-- **Código pronto e no GitHub, mas NÃO no servidor:**
-  - resumo da IA com 6 por lado (`5abf1c2`);
-  - e-mail em pt-BR/UTF-8 (`896ef03`);
-  - consentimento da IA no backend (`d1cd39a`): `ConsentimentoIaEm`, migration `AddConsentimentoIa`, 428 sem aceite;
-  - busca por e-mail com 20/min (`d1cd39a`);
-  - folha "Antes de usar a IA", Perfil > Uso de IA e Termos versão 2026-11-05 (`fda9c0d`);
-  - mais o que já esperava o deploy: saldo no cabeçalho, "Seu acerto", rascunho do planejamento, aviso de data, tutorial e "Primeiros passos".
-  - Testes: 74 do backend, 300 do app e funcionais 20/20 (92/92) no local.
+## Código pronto e no GitHub, mas NÃO no servidor
+- resumo da IA com 6 por lado (`5abf1c2`);
+- e-mail em pt-BR/UTF-8 (`896ef03`);
+- consentimento da IA no backend (`d1cd39a`): `ConsentimentoIaEm`, migration `AddConsentimentoIa`, 428 sem aceite; busca por e-mail com 20/min;
+- folha "Antes de usar a IA", Perfil > Uso de IA e Termos versão 2026-11-05 (`fda9c0d`);
+- saldo no cabeçalho, "Seu acerto", rascunho do planejamento, aviso de data, tutorial e "Primeiros passos".
+- Testes: 74 do backend, 300 do app, funcionais 20/20 (92/92) no local.
+- O SMTP do servidor já foi corrigido em 05/11 (Hostinger, porta 587).
 
 ## Próximos passos
-- **Até 08/11:** se mais alguém testar, lançar no registro. Ao fechar a coleta, trocar as senhas de P7, P8, P11, P12 e P14 (`scratchpad/trocar-senhas.mjs` ou refazer: login com teste123 e `PUT /api/auth/password`).
-- **09/11** (precisa do OK e da VPN do autor):
-  - deploy do backend; a migration nova roda sozinha;
+- **Deploy** (precisa do OK e da VPN do autor). Com a coleta fechada, pode ser antes de 09/11.
+  - backup do banco antes; a migration nova roda sozinha;
   - **APK novo no mesmo dia**, porque o APK de 31/10 não tem a folha de consentimento e vai receber 428 na IA;
-  - números finais no TCC; slides (`apresentacao/`) com a nova numeração e os números;
-  - confirmar no TCC a data de publicação (página auxiliar).
+  - depois, confirmar a data de publicação no TCC (página auxiliar) e ensaiar a demo.
 - **10 e 11/11:** ajustes do orientador.
 - **12/11:**
   - rotacionar chaves: Anthropic, Firebase, JWT, senha da VM e senha do SMTP;
-  - remover a página auxiliar e gerar o PDF final.
+  - remover a página auxiliar e gerar o PDF final, com o commit final do repositório.
 - **13/11:** entrega. **19/11, 21h:** defesa (Banca 2, Mini 2 AMF 3).
 
 ## Pendências com o autor ou o orientador
-- **CEP:** a frase com a CNS 510/2016 está comentada no .tex, aguardando o orientador.
-- **Repositório:** adicionar o orientador como colaborador (usuário dele no GitHub). Commit final na entrega.
-- **Folha de aprovação:** títulos (Me./Dr.) de Visentini e Weber, e se vai preenchida ou em branco.
-- **Splitwise e Tricount** no quadro comparativo: o autor chegou a usar? Hoje está "não identificado".
-- **Contas de teste:** quando apagar (proposta: depois da defesa). O TCC precisa dizer.
-- **Opcional:** restringir no Google Cloud a chave do Firebase (`google-services.json`) ao app Android.
+- **Notas de rodapé da abertura** (o modelo da AMF exige): currículo curto e e-mail do autor e do orientador (`\curriculoautor`, `\curriculoorientador` vazios).
+- **Data de acesso do Splitwise e do Tricount** (hoje 15 mar. 2026): confirmar com o autor.
+- **Folha de aprovação:** preenchida com 19/11/2026 ou em branco? Pergunta feita ao orientador.
+- **Repositório:** usuário do orientador no GitHub para dar acesso.
+- **Opcional:** restringir no Google Cloud a chave do Firebase ao app Android; tirar `bangorKortumMiller2008` do .bib (sem uso).
+- O backup em `Desktop/backup-git-TCC/` tem nomes: não compartilhar, apagar depois da defesa.

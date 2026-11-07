@@ -54,8 +54,8 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
       Cria `p16@panela.test` / `teste123` (Alex) e `bruna.p16@panela.test`,
       `caio.p16@panela.test`, `duda.p16@panela.test`. Para o segundo ensaio,
       `servidor 17`; para o dia, `servidor 18`. Isso grava no banco de produção:
-      rodar só com a sua decisão, **depois do fim da coleta (08/11) e do deploy
-      de 09/11**.
+      rodar só com a sua decisão, **depois do deploy** (a coleta já fechou
+      em 07/11).
 - [ ] **Chaves rotacionadas em 12/11:** depois de trocar a chave da Anthropic e
       a do Firebase, conferir num ensaio que a VM recebeu as novas (gerar um
       resumo por IA e receber um push).

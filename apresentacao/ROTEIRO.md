@@ -397,9 +397,7 @@ primeiro.
 8. Apoio, teste de carga (Tabela 2).
 
 ## O que conferir antes do dia
-- `[CONFERIR NO DIA]` Se alguém entrar na coleta até 08/11, **todos os números
-  mudam** (SUS, tarefas, percepção, perfil). Refazer os slides 10, 11, 12 e 15,
-  o apêndice da percepção e este roteiro com o `main.tex` final.
+- Coleta fechada em 07/11 com n = 10: os números dos slides são os finais.
 - `[CONFERIR NO DIA]` Deploy de 09/11 (backend com a permissão da IA e APK novo):
   sem ele, o APK antigo recebe 428 na IA e a demo não mostra a folha. Ver
   `DEMO.md`.
