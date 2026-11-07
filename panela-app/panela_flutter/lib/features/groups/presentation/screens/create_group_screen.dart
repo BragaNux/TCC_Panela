@@ -13,7 +13,7 @@ import '../../../../core/widgets/ink_header_layout.dart';
 import '../../../../core/widgets/step_progress.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../friends/presentation/widgets/send_invite_dialog.dart';
-import '../../../planning/presentation/screens/plan_screen.dart';
+import '../../../onboarding/guide/guide.dart';
 import '../viewmodels/create_group_viewmodel.dart';
 import '../widgets/create_group_description_card.dart';
 import '../widgets/create_group_header.dart';
@@ -85,14 +85,13 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
       AppSnackBar.show(context, 'Panela aberta. $label. Cada pessoa entra quando aceitar.', tone: SnackTone.success);
     }
 
-    final navigator = Navigator.of(context);
-    navigator.pushReplacement<void, bool>(
-      MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: group.id)),
+    // "Abrir e planejar agora": quem abre o planejamento é a própria panela,
+    // pelo mesmo caminho do cartão do Resumo, que recarrega ao voltar (antes
+    // a panela seguia mostrando "Planejar esta panela" depois de salvar).
+    Navigator.of(context).pushReplacement<void, bool>(
+      MaterialPageRoute(builder: (_) => GroupDetailScreen(groupId: group.id, planOnOpen: planNow)),
       result: true,
     );
-    if (planNow) {
-      navigator.push<bool>(MaterialPageRoute(builder: (_) => PlanScreen(groupId: group.id, startWizard: true)));
-    }
   }
 
   Future<void> _inviteByEmail(CreateGroupViewModel viewModel) async {
@@ -162,14 +161,23 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
                       text: 'O nome vai no campo escuro lá em cima.',
                     ),
                     const SizedBox(height: 14),
-                    CreateGroupDescriptionCard(controller: _descricaoController, onChanged: viewModel.setDescricao),
+                    GuideTarget(
+                      id: 'create.description',
+                      child: CreateGroupDescriptionCard(
+                        controller: _descricaoController,
+                        onChanged: viewModel.setDescricao,
+                      ),
+                    ),
                   ],
                 1 => [
-                    CreateGroupPeopleCard(
-                      viewModel: viewModel,
-                      currentUserName: user?.nome ?? 'Você',
-                      currentUserId: user?.id,
-                      onInviteByEmail: () => _inviteByEmail(viewModel),
+                    GuideTarget(
+                      id: 'create.people',
+                      child: CreateGroupPeopleCard(
+                        viewModel: viewModel,
+                        currentUserName: user?.nome ?? 'Você',
+                        currentUserId: user?.id,
+                        onInviteByEmail: () => _inviteByEmail(viewModel),
+                      ),
                     ),
                   ],
                 _ => [
@@ -179,7 +187,14 @@ class _CreateGroupBodyState extends State<_CreateGroupBody> {
                           'orçamento agora; senão, faz depois pelo Resumo.',
                     ),
                     const SizedBox(height: 14),
-                    _ReviewCard(viewModel: viewModel, onEditAbout: () => _goTo(0), onEditPeople: () => _goTo(1)),
+                    GuideTarget(
+                      id: 'create.review',
+                      child: _ReviewCard(
+                        viewModel: viewModel,
+                        onEditAbout: () => _goTo(0),
+                        onEditPeople: () => _goTo(1),
+                      ),
+                    ),
                   ],
               },
               if (viewModel.submitError != null) ...[
@@ -372,51 +387,68 @@ class _Footer extends StatelessWidget {
                 const SizedBox(height: 11),
               ],
               if (step == 0) DisabledReason(reason: disabledReason),
-              Row(
-                children: [
-                  if (step > 0) ...[
-                    AppButton(
-                      label: 'Voltar',
-                      icon: LucideIcons.arrowLeft,
-                      variant: AppButtonVariant.outline,
-                      expand: false,
-                      height: 52,
-                      onPressed: loading ? null : onBack,
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: last
-                        ? AppButton(
-                            label: 'Abrir e planejar agora',
-                            icon: LucideIcons.calendarDays,
-                            height: 52,
-                            loading: loading,
-                            onPressed: loading ? null : onOpenAndPlan,
-                          )
-                        : AppButton(
-                            label: 'Continuar',
-                            icon: LucideIcons.arrowRight,
-                            height: 52,
-                            onPressed: canContinue ? onNext : null,
-                          ),
-                  ),
-                ],
-              ),
-              if (last) ...[
-                const SizedBox(height: 10),
-                AppButton(
-                  label: 'Só abrir a panela',
-                  icon: LucideIcons.cookingPot,
-                  variant: AppButtonVariant.outline,
-                  height: 48,
-                  onPressed: loading ? null : onOpen,
-                ),
-              ],
+              // Na última etapa o guia destaca os dois caminhos juntos
+              // ("Abrir e planejar agora" e "Só abrir a panela").
+              if (last) GuideTarget(id: 'create.openAndPlan', child: _buttons()) else _buttons(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buttons() {
+    final last = step == lastStep;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (step > 0) ...[
+              AppButton(
+                label: 'Voltar',
+                icon: LucideIcons.arrowLeft,
+                variant: AppButtonVariant.outline,
+                expand: false,
+                height: 52,
+                onPressed: loading ? null : onBack,
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: last
+                  ? AppButton(
+                      label: 'Abrir e planejar agora',
+                      icon: LucideIcons.calendarDays,
+                      height: 52,
+                      loading: loading,
+                      onPressed: loading ? null : onOpenAndPlan,
+                    )
+                  : GuideTarget(
+                      // Um id por etapa: o guia sabe em qual "Continuar" está.
+                      id: 'create.continue.$step',
+                      child: AppButton(
+                        label: 'Continuar',
+                        icon: LucideIcons.arrowRight,
+                        height: 52,
+                        onPressed: canContinue ? onNext : null,
+                      ),
+                    ),
+            ),
+          ],
+        ),
+        if (last) ...[
+          const SizedBox(height: 10),
+          AppButton(
+            label: 'Só abrir a panela',
+            icon: LucideIcons.cookingPot,
+            variant: AppButtonVariant.outline,
+            height: 48,
+            onPressed: loading ? null : onOpen,
+          ),
+        ],
+      ],
     );
   }
 }

@@ -19,6 +19,7 @@ import '../../../../core/widgets/money_input_formatter.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/step_progress.dart';
+import '../../../onboarding/guide/guide.dart';
 import '../../data/plan_models.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import '../widgets/place_field.dart';
@@ -406,52 +407,58 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBinding
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AppInput(
-              label: 'Do que se trata',
-              controller: _descricao,
-              hint: 'Ex.: viagem de 3 amigos, 2 diárias',
-              maxLines: 4,
-              helperText: 'Quanto mais claro, melhores as sugestões',
-              textCapitalization: TextCapitalization.sentences,
+            GuideTarget(
+              id: 'plan.description',
+              child: AppInput(
+                label: 'Do que se trata',
+                controller: _descricao,
+                hint: 'Ex.: viagem de 3 amigos, 2 diárias',
+                maxLines: 4,
+                helperText: 'Quanto mais claro, melhores as sugestões',
+                textCapitalization: TextCapitalization.sentences,
+              ),
             ),
             const SizedBox(height: 14),
             // Início e término lado a lado: datas numa linha, horas na outra
             // (autor, 31/10: a hora no meio das duas datas ficava estranha).
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: DatePartsField(
-                    label: 'Começa',
-                    compact: true,
-                    value: _date,
-                    errorText: _dateError,
-                    onChanged: (v) {
-                      setState(() {
-                        _date = v;
-                        _dateError = null;
-                      });
-                      _schedulePersist();
-                    },
+            GuideTarget(
+              id: 'plan.dates',
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: DatePartsField(
+                      label: 'Começa',
+                      compact: true,
+                      value: _date,
+                      errorText: _dateError,
+                      onChanged: (v) {
+                        setState(() {
+                          _date = v;
+                          _dateError = null;
+                        });
+                        _schedulePersist();
+                      },
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: DatePartsField(
-                    label: 'Termina (opcional)',
-                    compact: true,
-                    value: _endDate,
-                    errorText: _endDateError,
-                    onChanged: (v) {
-                      setState(() {
-                        _endDate = v;
-                        _endDateError = null;
-                      });
-                      _schedulePersist();
-                    },
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: DatePartsField(
+                      label: 'Termina (opcional)',
+                      compact: true,
+                      value: _endDate,
+                      errorText: _endDateError,
+                      onChanged: (v) {
+                        setState(() {
+                          _endDate = v;
+                          _endDateError = null;
+                        });
+                        _schedulePersist();
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (_startsInPast) const _PastDateNote(),
             const SizedBox(height: 12),
@@ -502,14 +509,17 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBinding
             const SizedBox(height: 14),
             PlaceField(controller: _local),
             const SizedBox(height: 14),
-            AppInput(
-              label: 'Orçamento total (opcional)',
-              controller: _budget,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [MoneyInputFormatter()],
-              prefixText: 'R\$',
-              hint: '0,00',
-              helperText: 'Teto da panela. Vazio usa a soma das reservas',
+            GuideTarget(
+              id: 'plan.budget',
+              child: AppInput(
+                label: 'Orçamento total (opcional)',
+                controller: _budget,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [MoneyInputFormatter()],
+                prefixText: 'R\$',
+                hint: '0,00',
+                helperText: 'Teto da panela. Vazio usa a soma das reservas',
+              ),
             ),
           ],
         ),
@@ -528,18 +538,24 @@ class _PlanWizardScreenState extends State<PlanWizardScreen> with WidgetsBinding
             'Nada é gravado até você salvar na última etapa.',
       ),
       const SizedBox(height: 14),
-      PlanItemsCard(
-        viewModel: vm,
-        onAddItem: () => showPlanItemDialog(context, vm),
-        onEditItem: (item) => showPlanItemDialog(context, vm, item: item),
-        showProgress: false,
+      GuideTarget(
+        id: 'plan.items',
+        child: PlanItemsCard(
+          viewModel: vm,
+          onAddItem: () => showPlanItemDialog(context, vm),
+          onEditItem: (item) => showPlanItemDialog(context, vm, item: item),
+          showProgress: false,
+        ),
       ),
       const SizedBox(height: 12),
-      PlanAiBlock(
-        viewModel: vm,
-        onSuggest: () => showPlanSuggestionsSheet(context, vm, onAccept: () => _acceptSuggestions(context, vm)),
-        onAccept: () => _acceptSuggestions(context, vm),
-        onEditDescription: () => _goTo(0),
+      GuideTarget(
+        id: 'plan.ai',
+        child: PlanAiBlock(
+          viewModel: vm,
+          onSuggest: () => showPlanSuggestionsSheet(context, vm, onAccept: () => _acceptSuggestions(context, vm)),
+          onAccept: () => _acceptSuggestions(context, vm),
+          onEditDescription: () => _goTo(0),
+        ),
       ),
     ];
   }
@@ -748,12 +764,15 @@ class _BottomBar extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(
-                child: AppButton(
-                  label: last ? 'Salvar planejamento' : 'Continuar',
-                  icon: last ? LucideIcons.check : LucideIcons.arrowRight,
-                  height: 52,
-                  loading: saving,
-                  onPressed: saving ? null : onNext,
+                child: GuideTarget(
+                  id: 'plan.next.$step',
+                  child: AppButton(
+                    label: last ? 'Salvar planejamento' : 'Continuar',
+                    icon: last ? LucideIcons.check : LucideIcons.arrowRight,
+                    height: 52,
+                    loading: saving,
+                    onPressed: saving ? null : onNext,
+                  ),
                 ),
               ),
             ],

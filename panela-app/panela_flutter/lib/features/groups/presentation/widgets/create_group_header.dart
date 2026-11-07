@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/tap_to_edit.dart';
+import '../../../onboarding/guide/guide.dart';
 
 /// Verde fixo (`#4ec294`, o mesmo tom do tema escuro) do sublinhado e do
 /// cursor do nome editável — a faixa `ink` é sempre escura nos dois temas,
@@ -56,29 +57,32 @@ class CreateGroupHeader extends StatelessWidget {
           const SizedBox(height: 20),
           Text('NOME', style: AppTypography.heroLabel.on(colors.mutedOnInk)),
           const SizedBox(height: 8),
-          TapToEdit(
-            child: Container(
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: _kAccentOnInk, width: 2)),
-              ),
-              padding: const EdgeInsets.only(bottom: 10),
-              child: TextField(
-                controller: nameController,
-                autofocus: true,
-                minLines: 1,
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                onChanged: onNameChanged,
-                style: titleStyle.on(colors.textOnInk),
-                cursorColor: _kAccentOnInk,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  isCollapsed: true,
-                  // Pós-piloto (baixa): o exemplo em `mutedOnInk` cheio, grande,
-                  // parecia texto já preenchido — "Ex.:" + opacidade menor.
-                  hintText: 'Ex.: Churrasco do fim de semana',
-                  hintStyle: titleStyle.on(colors.mutedOnInk.withValues(alpha: 0.55)),
+          GuideTarget(
+            id: 'create.name',
+            child: TapToEdit(
+              child: Container(
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: _kAccentOnInk, width: 2)),
+                ),
+                padding: const EdgeInsets.only(bottom: 10),
+                child: TextField(
+                  controller: nameController,
+                  autofocus: true,
+                  minLines: 1,
+                  maxLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  onChanged: onNameChanged,
+                  style: titleStyle.on(colors.textOnInk),
+                  cursorColor: _kAccentOnInk,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isCollapsed: true,
+                    // Pós-piloto (baixa): o exemplo em `mutedOnInk` cheio, grande,
+                    // parecia texto já preenchido — "Ex.:" + opacidade menor.
+                    hintText: 'Ex.: Churrasco do fim de semana',
+                    hintStyle: titleStyle.on(colors.mutedOnInk.withValues(alpha: 0.55)),
+                  ),
                 ),
               ),
             ),

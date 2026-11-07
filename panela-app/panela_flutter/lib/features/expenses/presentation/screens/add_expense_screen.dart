@@ -27,6 +27,7 @@ import '../widgets/expense_envelope_card.dart';
 import '../widgets/expense_header.dart';
 import '../widgets/expense_split_card.dart';
 import '../../../legal/ai_consent.dart';
+import '../../../onboarding/guide/guide.dart';
 
 /// "Nova despesa" (1c) — aberta a partir do botão de mesmo nome em
 /// `GroupDetailScreen`. Fecha (`Navigator.pop(true)`) quando salva com
@@ -248,22 +249,25 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
             if (photo != null) showReceiptPhoto(context, photo);
           },
         ),
-        ExpenseDescriptionCard(
-          controller: _descricaoController,
-          activeCategory: viewModel.activeCategory,
-          categoryFromAi: viewModel.categoryFromAi,
-          onChanged: viewModel.setDescricao,
-          onCategoryTap: (category) {
-            viewModel.chooseCategory(category.key);
-            // Só preenche a descrição se ela estiver vazia — não apaga o que
-            // a pessoa já escreveu.
-            if (_descricaoController.text.trim().isEmpty) {
-              final fillText = category.label;
-              _descricaoController.text = fillText;
-              _descricaoController.selection = TextSelection.collapsed(offset: fillText.length);
-              viewModel.setDescricao(fillText);
-            }
-          },
+        GuideTarget(
+          id: 'expense.description',
+          child: ExpenseDescriptionCard(
+            controller: _descricaoController,
+            activeCategory: viewModel.activeCategory,
+            categoryFromAi: viewModel.categoryFromAi,
+            onChanged: viewModel.setDescricao,
+            onCategoryTap: (category) {
+              viewModel.chooseCategory(category.key);
+              // Só preenche a descrição se ela estiver vazia — não apaga o que
+              // a pessoa já escreveu.
+              if (_descricaoController.text.trim().isEmpty) {
+                final fillText = category.label;
+                _descricaoController.text = fillText;
+                _descricaoController.selection = TextSelection.collapsed(offset: fillText.length);
+                viewModel.setDescricao(fillText);
+              }
+            },
+          ),
         ),
         // Sempre visível: sem reservas, vira o convite de criar a primeira.
         ...[
@@ -289,7 +293,7 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
           ),
         ],
         const SizedBox(height: 14),
-        ExpenseSplitCard(viewModel: viewModel),
+        GuideTarget(id: 'expense.split', child: ExpenseSplitCard(viewModel: viewModel)),
         if (viewModel.submitError != null) ...[
           const SizedBox(height: 14),
           Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
@@ -325,7 +329,15 @@ class _Footer extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               DisabledReason(reason: disabledReason),
-              AppButton(label: 'Salvar despesa', height: 52, loading: loading, onPressed: enabled ? onPressed : null),
+              GuideTarget(
+                id: 'expense.save',
+                child: AppButton(
+                  label: 'Salvar despesa',
+                  height: 52,
+                  loading: loading,
+                  onPressed: enabled ? onPressed : null,
+                ),
+              ),
             ],
           ),
         ),

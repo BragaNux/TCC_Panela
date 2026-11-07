@@ -9,6 +9,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/system_ui.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/presentation/viewmodels/auth_viewmodel.dart';
+import 'features/onboarding/guide/guide.dart';
 
 class PanelaApp extends StatelessWidget {
   /// [themeController] normalmente vem de `main()` já carregado
@@ -17,6 +18,8 @@ class PanelaApp extends StatelessWidget {
   const PanelaApp({super.key, this.themeController});
 
   final ThemeController? themeController;
+
+  static final _guideObserver = GuideRouteObserver();
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +49,11 @@ class PanelaApp extends StatelessWidget {
           // vale pro que não tem `ink` atrás dela (splash, carregando/erro sem
           // header). Telas com header `ink` até o topo (`InkHeaderLayout`,
           // Login) sobrescrevem com `statusBarOverInk` (ícones claros).
+          // O guia do primeiro evento desenha por cima de todas as telas.
+          navigatorObservers: [_guideObserver],
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: statusBarStyleFor(Theme.of(context).brightness),
-            child: child!,
+            child: GuideHost(child: child!),
           ),
           home: const AuthGate(),
         ),

@@ -15,6 +15,7 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../expenses/presentation/screens/add_expense_screen.dart';
+import '../../../onboarding/guide/guide.dart';
 import '../../../profile/presentation/viewmodels/profile_viewmodel.dart';
 import '../../../profile/presentation/widgets/profile_dialogs.dart';
 import '../../../planning/presentation/screens/plan_screen.dart';
@@ -31,9 +32,13 @@ import '../widgets/invite_to_group_sheet.dart';
 /// menu (⋯) no header, seguindo o handoff — e depois do piloto de
 /// usabilidade o menu foi escondido até esses destinos existirem (M5).
 class GroupDetailScreen extends StatelessWidget {
-  const GroupDetailScreen({super.key, required this.groupId, this.initialTab = summaryTab});
+  const GroupDetailScreen({super.key, required this.groupId, this.initialTab = summaryTab, this.planOnOpen = false});
 
   final String groupId;
+
+  /// Abre o passo a passo do planejamento logo que a panela abre ("Abrir e
+  /// planejar agora" da Nova panela).
+  final bool planOnOpen;
 
   /// Aba em que a panela abre — a notificação de despesa nova abre em
   /// Despesas, a de "alguém entrou" em Pessoas (ver `NotificationRouter`).
@@ -49,15 +54,16 @@ class GroupDetailScreen extends StatelessWidget {
 
     return ChangeNotifierProvider(
       create: (_) => GroupDetailViewModel(groupId: groupId, currentUserId: currentUserId),
-      child: _GroupDetailBody(initialTab: initialTab),
+      child: _GroupDetailBody(initialTab: initialTab, planOnOpen: planOnOpen),
     );
   }
 }
 
 class _GroupDetailBody extends StatefulWidget {
-  const _GroupDetailBody({required this.initialTab});
+  const _GroupDetailBody({required this.initialTab, this.planOnOpen = false});
 
   final int initialTab;
+  final bool planOnOpen;
 
   @override
   State<_GroupDetailBody> createState() => _GroupDetailBodyState();
@@ -65,6 +71,16 @@ class _GroupDetailBody extends StatefulWidget {
 
 class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
   late int _tabIndex = widget.initialTab;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.planOnOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openPlan(context, context.read<GroupDetailViewModel>());
+      });
+    }
+  }
 
   /// Alguém lançou, acertou ou aceitou o convite: a panela aberta acompanha.
   @override
@@ -237,12 +253,15 @@ class _BottomActionBar extends StatelessWidget {
         minimum: const EdgeInsets.only(bottom: 30),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
-          child: AppButton(
-            label: 'Nova despesa',
-            icon: LucideIcons.plus,
-            variant: AppButtonVariant.dark,
-            height: 50,
-            onPressed: onNewExpense,
+          child: GuideTarget(
+            id: 'group.newExpense',
+            child: AppButton(
+              label: 'Nova despesa',
+              icon: LucideIcons.plus,
+              variant: AppButtonVariant.dark,
+              height: 50,
+              onPressed: onNewExpense,
+            ),
           ),
         ),
       ),

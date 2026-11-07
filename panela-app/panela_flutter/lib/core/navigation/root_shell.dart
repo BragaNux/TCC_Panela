@@ -103,8 +103,7 @@ class _RootShellState extends State<RootShell> with LiveRefresh {
     if (await store.tutorialOffered(userId)) return;
     await store.markTutorialOffered(userId);
     if (!mounted) return;
-    final ver = await showTutorialOffer(context);
-    if (ver && mounted) await TutorialScreen.open(context);
+    await openHelp(context, firstTime: true);
   }
 
   /// Push com o app aberto pode ter mudado qualquer aba (amizade aceita,

@@ -168,7 +168,7 @@ void main() {
     expect(hidden, isTrue);
   });
 
-  testWidgets('tutorial passa pelas 4 etapas e termina em Começar', (tester) async {
+  testWidgets('visão geral passa pelas 8 etapas e termina em Começar ou no guia', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -179,7 +179,13 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('Pague e receba sem planilha'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Próximo'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Encerre a panela'), findsOneWidget);
     expect(find.text('Começar'), findsOneWidget);
+    expect(find.text('Criar meu primeiro evento com o guia'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

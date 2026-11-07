@@ -14,6 +14,7 @@ import '../../../../core/widgets/motion.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
+import '../../../onboarding/guide/guide.dart';
 import '../viewmodels/plan_viewmodel.dart';
 import '../widgets/plan_category_card.dart';
 import '../widgets/plan_event_card.dart';
@@ -162,7 +163,12 @@ class _PlanBodyState extends State<_PlanBody> {
       children: [
         Expanded(
           child: InkHeaderLayout(
-            header: PlanHeader(viewModel: viewModel, onBack: onBack),
+            // Alvo do guia só com planejamento salvo: vazia, esta tela passa
+            // um instante à vista antes de abrir o passo a passo, e o guia
+            // pularia direto para "Planejamento salvo".
+            header: empty
+                ? PlanHeader(viewModel: viewModel, onBack: onBack)
+                : GuideTarget(id: 'plan.summary', child: PlanHeader(viewModel: viewModel, onBack: onBack)),
             body: EntranceGroup(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 32),

@@ -226,7 +226,7 @@ class _ProfileBody extends StatelessWidget {
             onToggleTheme: themeController.setDark,
             onOpenTerms: () => TermsScreen.open(context),
             onOpenAiConsent: () => showAiConsentManager(context),
-            onOpenTutorial: () => TutorialScreen.open(context),
+            onOpenTutorial: () => openHelp(context),
           ),
           AccountCard(createdAt: user.createdAt),
           // Sair no fim da página (antes ficava no topo, fora do padrão das

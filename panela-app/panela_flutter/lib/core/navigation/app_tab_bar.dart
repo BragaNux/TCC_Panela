@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../features/onboarding/guide/guide.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_motion.dart';
@@ -158,30 +159,33 @@ class AppTabBar extends StatelessWidget {
     return Expanded(
       child: Center(
         // Botão só-ícone: o tooltip é também o rótulo do leitor de tela.
-        child: Tooltip(
-          message: 'Nova panela',
-          child: PressScale(
-            scale: 0.92,
-            child: Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(17),
-                boxShadow: [
-                  BoxShadow(color: colors.ink.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
-                ],
-              ),
-              child: Material(
-                // No escuro `ink` some sobre a barra; inverte como o AppButton.dark.
-                color: isDark ? colors.text : colors.ink,
-                borderRadius: BorderRadius.circular(17),
-                child: InkWell(
+        child: GuideTarget(
+          id: 'shell.create',
+          child: Tooltip(
+            message: 'Nova panela',
+            child: PressScale(
+              scale: 0.92,
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17),
-                  onTap: () {
-                    AppHaptics.selection();
-                    onCreatePressed();
-                  },
-                  child: Icon(LucideIcons.plus, size: 24, color: isDark ? colors.ink : colors.textOnInk),
+                  boxShadow: [
+                    BoxShadow(color: colors.ink.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4)),
+                  ],
+                ),
+                child: Material(
+                  // No escuro `ink` some sobre a barra; inverte como o AppButton.dark.
+                  color: isDark ? colors.text : colors.ink,
+                  borderRadius: BorderRadius.circular(17),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(17),
+                    onTap: () {
+                      AppHaptics.selection();
+                      onCreatePressed();
+                    },
+                    child: Icon(LucideIcons.plus, size: 24, color: isDark ? colors.ink : colors.textOnInk),
+                  ),
                 ),
               ),
             ),

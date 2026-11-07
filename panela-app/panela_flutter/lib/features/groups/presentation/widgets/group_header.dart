@@ -12,6 +12,7 @@ import '../../../../core/widgets/group_avatar.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/status_badge.dart';
+import '../../../onboarding/guide/guide.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 
@@ -121,41 +122,51 @@ class GroupHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Os dois números dividem o espaço que sobra da pilha de
-              // avatares e encolhem (`FittedBox` no `_HeroStat`) se não
-              // couberem, em vez de estourar a linha num celular estreito.
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: _HeroStat(label: 'TOTAL NA PANELA', value: viewModel.totalNaPanela, colors: colors),
-                    ),
-                    const SizedBox(width: 14),
-                    Container(width: 1, height: 34, color: const Color(0xFF33362C)),
-                    const SizedBox(width: 14),
-                    // Saldo final, não "sua parte" (teste de usabilidade,
-                    // 02/11: "SUA PARTE R$ 150" foi lido como dívida). Neutro
-                    // de propósito: header nunca leva verde (M4 do piloto); a
-                    // cor e o "pra quem" ficam no cartão "Seu acerto" do Resumo.
-                    Flexible(
-                      child: _HeroStat(label: viewModel.positionLabel, value: viewModel.positionValue, colors: colors),
-                    ),
-                  ],
+          GuideTarget(
+            id: 'group.hero',
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Os dois números dividem o espaço que sobra da pilha de
+                // avatares e encolhem (`FittedBox` no `_HeroStat`) se não
+                // couberem, em vez de estourar a linha num celular estreito.
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: _HeroStat(label: 'TOTAL NA PANELA', value: viewModel.totalNaPanela, colors: colors),
+                      ),
+                      const SizedBox(width: 14),
+                      Container(width: 1, height: 34, color: const Color(0xFF33362C)),
+                      const SizedBox(width: 14),
+                      // Saldo final, não "sua parte" (teste de usabilidade,
+                      // 02/11: "SUA PARTE R$ 150" foi lido como dívida). Neutro
+                      // de propósito: header nunca leva verde (M4 do piloto); a
+                      // cor e o "pra quem" ficam no cartão "Seu acerto" do Resumo.
+                      Flexible(
+                        child: _HeroStat(
+                          label: viewModel.positionLabel,
+                          value: viewModel.positionValue,
+                          colors: colors,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              _AvatarStack(visibleMembers: visibleMembers, remaining: remaining, colors: colors),
-            ],
+                const SizedBox(width: 12),
+                _AvatarStack(visibleMembers: visibleMembers, remaining: remaining, colors: colors),
+              ],
+            ),
           ),
           const SizedBox(height: 20),
-          _TabsBar(
-            labels: const ['Resumo', 'Despesas', 'Pessoas'],
-            index: tabIndex,
-            onTap: onTabChanged,
-            colors: colors,
+          GuideTarget(
+            id: 'group.tabs',
+            child: _TabsBar(
+              labels: const ['Resumo', 'Despesas', 'Pessoas'],
+              index: tabIndex,
+              onTap: onTabChanged,
+              colors: colors,
+            ),
           ),
         ],
       ),

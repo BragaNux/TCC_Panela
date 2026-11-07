@@ -35,7 +35,8 @@ class SettingsList extends StatelessWidget {
   /// "Termos e privacidade" (LGPD): o documento aceito no cadastro.
   final VoidCallback? onOpenTerms;
 
-  /// "Como usar o Panela": reabre o tutorial da primeira entrada.
+  /// "Como usar o Panela": a mesma escolha da primeira entrada (guia nas
+  /// telas ou visão geral).
   final VoidCallback? onOpenTutorial;
 
   final String passwordSubtitle;
@@ -93,7 +94,7 @@ class SettingsList extends StatelessWidget {
             _SettingsRow(
               icon: LucideIcons.lifeBuoy,
               title: 'Como usar o Panela',
-              subtitle: 'Rever o tutorial de 4 passos',
+              subtitle: 'Guia nas telas ou visão geral do app',
               onTap: onOpenTutorial!,
               colors: colors,
               showDivider: true,

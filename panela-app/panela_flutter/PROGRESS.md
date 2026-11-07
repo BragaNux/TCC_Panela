@@ -2500,3 +2500,48 @@ também foram vistas no emulador.
   - o cartão some quando tudo está feito, e "Ocultar" fica guardado no
     aparelho (`OnboardingStore`).
 - Sem deploy e sem APK antes de 08/11. Testes em `test/onboarding_test.dart`.
+
+## Guia do primeiro evento (2026-11-07)
+- Pedido do autor: em vez de só ler o tutorial, a pessoa faz o próprio evento
+  com um "helper" por cima das telas de verdade, que foca onde tocar ou
+  escrever. A boas-vindas (e Perfil > "Como usar o Panela") oferece "Criar com
+  o guia", "Só ver como funciona" (visão geral, agora com 8 passos: os 4 da
+  panela mais Saldo, Amigos, IA e Fechar) e "Agora não".
+- **Motor** (`features/onboarding/guide/guide.dart`), sem pacote novo:
+  - `GuideTarget(id:)` marca o lugar (não muda o desenho); `GuideHost` fica no
+    `builder` do `MaterialApp`, acima do `Navigator`, e desenha o escurecido
+    com recorte e o balão; `GuideRouteObserver` em `navigatorObservers`;
+  - toque dentro do recorte passa para a tela (o `hitTest` do escurecido
+    devolve `false` ali); fora, para. O voltar do Android continua valendo;
+  - passo `next` avança no "Próximo"; passo `tap` avança sozinho quando o alvo
+    do passo seguinte aparece (botão desabilitado: nada muda, o guia espera);
+  - alvo só conta na rota do topo e com a animação de entrada terminada, por
+    isso diálogos e folhas pausam o guia; depois de 900 ms pausado numa tela
+    cheia, aparece "Guia pausado" com "Sair";
+  - voltou uma tela: volta ao último passo visível do capítulo; pulou etapa
+    ("Só abrir a panela"): avança até o primeiro visível adiante. Os dois
+    saltos só valem com o alvo à vista por 250 ms;
+  - confere a posição num callback depois de cada quadro (persistent frame
+    callback), então parado não roda nada; alvo cortado rola com
+    `Scrollable.ensureVisible`; o balão fica abaixo do alvo, acima se não
+    couber, e respeita o teclado.
+- **Roteiro** (`first_event_tour.dart`): 27 passos em 4 capítulos (criar,
+  planejar, primeira despesa, acertar), com os textos dos erros do teste
+  (valor total e não a parte, reserva com valor, salvar o planejamento, Pix).
+- **Armadilhas achadas no emulador:**
+  - a `PlanScreen` vazia aparece por um instante antes de empilhar o passo a
+    passo; com o cabeçalho marcado como alvo, o guia saltava para
+    "Planejamento salvo" e, na volta, caía no "Continuar" pulando os campos.
+    Hoje o cabeçalho só é alvo com planejamento salvo, e há a confirmação de
+    250 ms em todo salto;
+  - o último passo da Nova panela cita "Só abrir a panela", então o destaque
+    cobre os dois botões (senão o guia bloquearia o que o texto oferece);
+  - `TweenAnimationBuilder` não aceita `end` nulo (balão central sem
+    recorte): o escurecido sem recorte é desenhado direto.
+- **Correção junto:** "Abrir e planejar agora" empilhava a `PlanScreen` por
+  fora da panela, que não recarregava ao voltar (seguia "Planejar esta
+  panela"). Agora `GroupDetailScreen(planOnOpen: true)` abre o planejamento
+  pelo mesmo `_openPlan` do cartão, que recarrega.
+- Testes em `test/guide_test.dart` (recorte, bloqueio fora dele, avanço,
+  volta, pausa, ids do roteiro existindo nas telas, sem travessão, folha de
+  ajuda). Percorrido inteiro no emulador contra o backend local em 07/11.
