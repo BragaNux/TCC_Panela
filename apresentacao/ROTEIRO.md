@@ -388,7 +388,7 @@ primeiro.
 - `[CONFERIR NO DIA]` A numeração de figuras, quadros e tabelas citada aqui e em
   `PERGUNTAS.md` é a do `main.aux` de 05/11. Se o texto mudar até a entrega,
   conferir de novo.
-- `[CONFERIR NO DIA]` CEP: a resposta depende do que o orientador decidir (ver
-  `PERGUNTAS.md`).
-- Banca e títulos: não colocar títulos (Me. ou Dr.) do Daniel e do Rhauani em
-  nenhum slide até serem conhecidos.
+- CEP: não foi submetido, e o texto registra como limitação (resposta pronta na
+  pergunta 4 do `PERGUNTAS.md`). Se o orientador pedir outro tratamento, ajustar.
+- Banca: os três são Prof. Me. (Daniel Visentini de Barcelos, Fernando Emílio
+  Puntel e Rhauani Weber Aita Fazul).

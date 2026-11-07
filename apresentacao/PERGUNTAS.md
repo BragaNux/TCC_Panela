@@ -57,12 +57,16 @@ Apresentei as duas leituras para não esconder nada.
 Todos os participantes concordaram com o TCLE antes de começar: a P1 assinou o
 termo impresso, e os outros aceitaram no formulário, como condição para seguir.
 O formulário não coletou nome, e-mail nem dado sensível; a identificação é só
-por código. Sobre o registro no sistema CEP/Conep, o enquadramento está em
-consulta com o meu orientador, e por isso eu não afirmo dispensa no texto.
-*Evidência:* 3.8 (cuidados éticos); Apêndice A (TCLE).
-`[CONFERIR NO DIA]` Se o orientador tiver decidido e a frase da Resolução CNS
-510/2016 tiver entrado no texto, responder com o que estiver escrito. Não
-afirmar dispensa sem isso.
+por código. Mas não submeti ao CEP, e eu deixo isso claro no texto: pela
+Resolução 510 de 2016, TCC com participantes deveria apresentar o protocolo,
+e o meu caso não cabe na dispensa de pesquisa de opinião anônima, porque os
+participantes eram conhecidos meus. Registrei como limitação. O que eu fiz foi
+seguir os princípios da resolução: consentimento, confidencialidade e risco
+mínimo, num teste de usabilidade com cenário fictício.
+*Evidência:* 3.8 (cuidados éticos); 4.7 e Considerações Finais (limitações);
+Apêndice A (TCLE).
+*Postura:* não se defender nem minimizar. Reconhecer, dizer que está no texto
+e que, num próximo ciclo de teste, o protocolo iria ao CEP antes da coleta.
 
 ### 5. "As pessoas já pagam Pix na hora. Por que um app?"
 O meu próprio dado levanta essa dúvida: sete dos dez acertam por Pix na hora. Para
