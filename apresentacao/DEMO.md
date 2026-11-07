@@ -1,7 +1,8 @@
 # Roteiro da demo ao vivo (slide 8, 2:40)
 
-Revisado em 2026-11-05 para o app novo (o APK e o backend que vão ao ar em
-09/11, com a permissão da IA). A demo é o slide 8 do `ROTEIRO.md` e segue a
+Revisado em 2026-11-07 para o app novo (o APK e o backend que vão ao ar em
+09/11, com a permissão da IA, o tutorial e os "Primeiros passos"). Até o deploy,
+o servidor da AMF roda a versão do teste. A demo é o slide 8 do `ROTEIRO.md` e segue a
 conta: **antes** (planejar), **durante** (lançar e dividir) e **depois**
 (entender e acertar). O objetivo é mostrar, na prática, a resposta do slide 7:
 a IA já sabe o que o grupo gastou, a conta é do sistema, e o acerto vira Pix.
@@ -53,7 +54,8 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
       Cria `p16@panela.test` / `teste123` (Alex) e `bruna.p16@panela.test`,
       `caio.p16@panela.test`, `duda.p16@panela.test`. Para o segundo ensaio,
       `servidor 17`; para o dia, `servidor 18`. Isso grava no banco de produção:
-      rodar só com a sua decisão e **depois do fim da coleta (08/11)**.
+      rodar só com a sua decisão, **depois do fim da coleta (08/11) e do deploy
+      de 09/11**.
 - [ ] **Chaves rotacionadas em 12/11:** depois de trocar a chave da Anthropic e
       a do Firebase, conferir num ensaio que a VM recebeu as novas (gerar um
       resumo por IA e receber um push).
@@ -89,13 +91,16 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
     aparecer dois avisos.)
   - "Salvar planejamento". Não tocar em "Sugerir itens com IA".
 - [ ] **"Primeiros passos":** o Alex não tem chave Pix, então o cartão aparece
-      na panela ("3 de 4"). Ocultar pelo próprio cartão, para a aba Resumo abrir
-      com "Seu acerto". (Se preferir mostrar, cite em uma frase no passo 2.)
+      na panela ("3 de 4", depois do planejamento salvo). Tocar em "Ocultar os
+      primeiros passos", no pé do cartão, para a aba Resumo abrir com "Seu
+      acerto". (Se preferir mostrar, cite em uma frase no passo 2.)
 - [ ] **Teste da IA e depois retirar a permissão.** Aba Resumo, "Entender as
       contas com IA": aparece a folha "Antes de usar a IA"; "Permitir e
       continuar"; o resumo sai; fechar. Depois, **Perfil, "Uso de IA", "Retirar
       permissão"**. Assim a folha aparece de novo, ao vivo, no passo 5.
       `[CONFERIR NO ENSAIO]` que, depois de retirar, a folha volta a aparecer.
+      (Pelo código, sim: retirar zera a permissão da sessão, e o próximo pedido
+      de IA abre a folha de novo.)
 - [ ] **Não lançar despesa nenhuma:** o alerta do passo 4 depende de o gasto
       estar em R$ 360,00.
 - [ ] Voltar para o **Início** e deixar o app parado ali.
@@ -166,9 +171,13 @@ extensão do fim.
   é gerado.
 - **Falar:** "O topo mudou: agora o Alex deve 90. Quem fez essa conta foi o
   sistema. Agora peço o resumo por IA. Na primeira vez, o app pede permissão à
-  parte: diz que é o Claude, da Anthropic, nos Estados Unidos, e o que vai. Eu
-  permito. E a IA explica, já com o gelo que acabei de lançar, sem eu digitar
-  nada. E o próprio app avisa que os valores exatos estão no acerto."
+  parte para usar a IA: diz que é o Claude, da Anthropic, nos Estados Unidos, e
+  o que é enviado. Eu permito. E a IA explica o saldo novo, que já conta o gelo
+  que acabei de lançar, sem eu digitar nada. E o próprio app avisa que os
+  valores exatos estão no acerto."
+- **Cuidado:** o resumo recebe o nome da panela e os saldos, não a lista de
+  despesas. Se o texto não citar o gelo, está certo assim: não diga que a IA
+  "sabe do gelo".
 - **Deve aparecer:** "VOCÊ DEVE R$ 90,00" e, em "Seu acerto", "Você deve para
   Bruna Lima R$ 90,00"; a folha "Antes de usar a IA" com "O que é enviado"; o
   resumo e o aviso "Texto gerado por IA".
@@ -240,6 +249,9 @@ Sem vídeo, os três slides do plano B, 0:50 cada.
 ## Depois da apresentação
 - Opção B: `node scripts/teste-usabilidade.mjs voltar` religa a API no banco de
   desenvolvimento.
-- Opção A: as contas p16 a p18 ficam no servidor como contas de teste; apagar ou
-  não é decisão sua (o TCC ainda precisa dizer quando as contas de teste são
-  apagadas).
+- Opção A: as contas p16 a p18 ficam no servidor como contas de teste. O TCC
+  (3.8, cuidados éticos) diz que as contas de teste serão apagadas depois da
+  defesa e da entrega da versão final; faz sentido apagar as da demo junto. Até
+  lá, elas seguem com `teste123`: se quiser, troque a senha depois do dia, como
+  foi feito com as contas dos participantes ao fim da coleta. Mexer no servidor
+  é decisão sua.

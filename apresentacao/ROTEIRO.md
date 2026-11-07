@@ -1,8 +1,8 @@
 # Roteiro da apresentação (entre 10 e 15 minutos)
 
-Revisado em 2026-11-05 com o `TCC_Final/main.tex` de 05/11 (65 páginas, n = 10).
-Todo número abaixo foi conferido no texto. A numeração de figuras, quadros e
-tabelas é a do `main.aux`.
+Revisado em 2026-11-07 com o `TCC_Final/main.tex` final, o que foi enviado ao
+orientador (65 páginas, n = 10). Todo número abaixo foi conferido no texto. A
+numeração de figuras, quadros e tabelas é a do `main.aux` de 07/11.
 
 - **Defesa:** quinta, 19/11/2026, às 21:00, Banca 2, sala Mini 2 AMF 3 (a banca
   começa às 19:00; você é o último). Banca: Prof. Me. Daniel Visentini de
@@ -33,8 +33,8 @@ tabelas é a do `main.aux`.
 | 1 | Abertura | 0:25 | 0:25 | | |
 | 2 | O jeito de dividir a conta não é neutro | 0:35 | 1:00 | | |
 | 3 | Os mais usados resolvem o depois; só o Wanderlog traz orçamento | 0:45 | 1:45 | tira 0:15 | mais 0:15 |
-| 4 | A proposta: o antes, o durante e o depois | 0:40 | 2:25 | | |
-| 5 | Pesquisa aplicada, com critério fixado antes | 0:35 | 3:00 | tira 0:15 | |
+| 4 | A proposta: cobrir o antes, o durante e o depois da conta | 0:40 | 2:25 | | |
+| 5 | Pesquisa aplicada, em ciclos curtos, com critério fixado antes | 0:35 | 3:00 | tira 0:15 | |
 | 6 | A conta fica no servidor; a IA só explica | 0:35 | 3:35 | tira 0:10 | mais 0:20 |
 | 7 | Por que não perguntar direto ao ChatGPT? | 0:55 | 4:30 | | |
 | 8 | Ao vivo: do orçamento ao Pix (demo) | 2:40 | 7:10 | tira 0:20 | mais 0:20 |
@@ -44,7 +44,7 @@ tabelas é a do `main.aux`.
 | 12 | T5: a conta estava certa; a tela é que enganava | 0:50 | 10:10 | | |
 | 13 | T3: o planejamento se perdia; agora o app guarda e avisa | 0:35 | 10:45 | tira 0:15 | |
 | 14 | LGPD: o serviço vai pelo contrato; a IA pede permissão à parte | 0:45 | 11:30 | | |
-| 15 | Clareza percebida no registro e nos saldos | 0:45 | 12:15 | | |
+| 15 | Clareza percebida no registro e nos saldos; a forma de mostrar decide | 0:45 | 12:15 | | |
 
 Soma dos cortes: 1:30 (fecharia em 10:45). Soma das extensões: 1:30 (fecharia
 em 13:45; não use todas).
@@ -97,8 +97,8 @@ Yafe (2004), com o 19 de 24.
 **Fala:**
 > Quem já dividiu conta de viagem, churrasco ou república sabe: alguém anota,
 > alguém cobra, e no fim a conta não fecha. Gneezy, Haruvy e Yafe fizeram um
-> experimento num restaurante: com a conta dividida por igual, o grupo gastou
-> bem mais do que com cada um pagando o seu. Se a conta é dividida por quatro,
+> experimento num restaurante: com a conta dividida por igual, o gasto foi
+> significativamente maior do que com cada um pagando o seu. Se a conta é dividida por quatro,
 > o pedido extra custa só um quarto para quem pede. No meu trabalho, isso é
 > inspiração, não prova: mostra que o jeito de dividir não é neutro. E o que os
 > apps que já existem fazem?
@@ -108,8 +108,8 @@ inspiração, e o app não mediu consumo. Se perguntarem números: 19 de 24
 consultados, cerca de 80%, preferiam pagar individualmente.
 
 ## 3. Os mais usados resolvem o depois; só o Wanderlog traz orçamento (0:45, acumulado 1:45)
-**Na tela:** recorte do Quadro 1 com as seis soluções (Splitwise, Tricount,
-Splid, Settle Up, Wanderlog e Panela) em sete critérios; o chip dos 45 apps de
+**Na tela:** o Quadro 1 com as seis soluções (Splitwise, Tricount, Splid,
+Settle Up, Wanderlog e Panela) nos nove critérios; o chip dos 45 apps de
 Alenazi e Sas.
 
 **Fala:**
@@ -122,12 +122,17 @@ Alenazi e Sas.
 > contra realizado, junto com Pix e IA. E, sendo honesto, o Panela não funciona
 > sem internet. Foi nesse espaço que eu montei a proposta.
 
+Se perguntarem do Splitwise e do Tricount: os dois dividem de forma desigual,
+simplificam as transferências e funcionam sem internet; nenhum tem Pix (o acerto
+é registrado no app e a transferência é por fora); IA, só no Splitwise Pro, para
+ler nota fiscal. Os outros cinco funcionam sem conexão; o Panela, não.
+
 **[CORTE, tira 0:15]:** não citar o "sem internet" nem o chip dos 45 apps.
 **[EXTENSÃO, mais 0:15]:** "Em finanças pessoais o padrão se repete: Alenazi e
 Sas avaliaram 45 apps de orçamento e acharam pouco apoio a planejar. É evidência
 de um domínio vizinho, mas converge."
 
-## 4. A proposta: o antes, o durante e o depois (0:40, acumulado 2:25)
+## 4. A proposta: cobrir o antes, o durante e o depois da conta (0:40, acumulado 2:25)
 **Na tela:** três colunas (Antes: planejar; Durante: registrar; Depois:
 acertar), o "Antes" com borda escura; embaixo, a pergunta de pesquisa.
 
@@ -136,11 +141,11 @@ acertar), o "Antes" com borda escura; embaixo, a pergunta de pesquisa.
 > grupo planeja: orçamento, reservas e quem cuida de cada uma. Durante,
 > registra e divide. Depois, acerta, com o Pix pronto. A pergunta de pesquisa
 > está na tela: como os usuários percebem esse suporte integrado quanto à
-> transparência, à organização e à coordenação do grupo? A pergunta é sobre percepção.
+> transparência, à organização e à coordenação financeira em grupos? A pergunta é sobre percepção.
 > Eu não medi se o app reduz conflito: isso exigiria acompanhar grupos reais
 > por um tempo. Para responder, o caminho foi este.
 
-## 5. Pesquisa aplicada, com critério fixado antes (0:35, acumulado 3:00)
+## 5. Pesquisa aplicada, em ciclos curtos, com critério fixado antes (0:35, acumulado 3:00)
 **Na tela:** as sete etapas da Figura 2; três cartões (classificação, MoSCoW,
 critério do teste).
 
@@ -148,7 +153,7 @@ critério do teste).
 > A pesquisa é aplicada, quali-quantitativa, exploratória e descritiva.
 > Desenvolvi em ciclos curtos, nestas sete etapas. Priorizei os requisitos com
 > MoSCoW, e o planejamento e a IA entraram como obrigatórios. Para avaliar,
-> usei tarefas e o SUS, na versão validada em português. E fixei o critério
+> usei tarefas e o SUS, na versão traduzida e adaptada ao português. E fixei o critério
 > antes do teste: uma tarefa passa se 80% concluírem sem ajuda. Depois, como
 > análise de sensibilidade, recalculei com um critério mais estrito. Por dentro,
 > o sistema é assim.
@@ -166,9 +171,9 @@ dentro da VM da AMF; embaixo, Firebase, Claude (em `ia`), Photon e o e-mail
 > em ASP.NET Core e o banco PostgreSQL. A regra mais importante é esta: toda
 > conta de dinheiro fica no servidor. Saldo e acerto são calculados de forma
 > determinística, e dá para conferir. Os serviços de fora, o Claude, o
-> Firebase, a busca de local e o e-mail, só a API chama. E tudo roda na VM
-> cedida pela AMF, com HTTPS, desde 29 de outubro. E aí vem a pergunta que a
-> banca já me fez.
+> Firebase, a busca de local e o e-mail, só a API chama. E a API e o banco
+> rodam na VM cedida pela AMF, com HTTPS, desde 29 de outubro. E aí vem a
+> pergunta que a banca já me fez.
 
 **[CORTE, tira 0:10]:** não citar a VM.
 **[EXTENSÃO, mais 0:20]:** "O acerto usa uma heurística gulosa: o maior devedor
@@ -186,14 +191,19 @@ conta quantidade vezes preço feita pelo servidor).
 
 **Fala:**
 > Por que não perguntar direto ao ChatGPT? São quatro diferenças. Primeiro, o
-> contexto: a IA do Panela já recebe os dados do grupo, quem pagou o quê,
-> saldos e orçamento, sem ninguém copiar e colar. Segundo, a conta: quem
+> contexto: a IA do Panela já recebe os dados do grupo, os saldos de cada um,
+> o orçamento e as reservas, sem ninguém copiar e colar. Segundo, a conta: quem
 > calcula é o servidor, e a IA só explica. Eu testei isso: em 60 cenários
 > aleatórios, todos os valores que a IA citou estavam certos. Terceiro, vira
 > ação: a sugestão vira reserva com um toque, e o acerto vira código Pix com o
 > valor. Quarto, é do grupo: todo mundo vê a mesma coisa. Uma conversa no chat é
 > de uma pessoa só e se perde. O Panela usa a IA, não compete com ela. Vou
 > mostrar ao vivo.
+
+Cuidado: o resumo por IA recebe o nome da panela e os saldos de cada um (até
+seis de cada lado), e não a lista de despesas; o orçamento, as reservas e o
+evento vão nas sugestões de reservas. Não diga que o resumo "sabe quem pagou o
+quê" (TCC, 4.6, RNF04).
 
 ## 8. Ao vivo: do orçamento ao Pix (2:40, acumulado 7:10)
 **Na tela:** o espelho do celular. O slide só lista os seis passos (o 5 em `ia`).
@@ -212,9 +222,9 @@ Passo a passo, dados, preparação e plano B estão em `DEMO.md`.
 **Fala (resumo; a fala de cada passo está em `DEMO.md`):**
 > Este é o Alex. O app abre dizendo que ele deve 120 reais e para quem. [...]
 > Na primeira vez, o app pede permissão à parte para usar a IA: diz que é o
-> Claude, da Anthropic, nos Estados Unidos, e o que vai. Eu permito. [...] Um
-> toque e o código Pix sai com o valor. O Panela não movimenta dinheiro. Agora,
-> os resultados.
+> Claude, da Anthropic, nos Estados Unidos, e o que é enviado. Eu permito. [...]
+> Um toque e o código Pix sai com o valor. O Panela não movimenta dinheiro.
+> Agora, os resultados.
 
 **[CORTE, tira 0:20]:** pular o passo 4 (falar do alerta em uma frase).
 **[EXTENSÃO, mais 0:20]:** depois do passo 6, abrir "Editar planejamento",
@@ -346,14 +356,20 @@ códigos no teste; o print `consentimento-ia.jpg` (Figura 10).
 > para a IA. Duas ressalvas: isso veio depois do teste, e é o meu enquadramento,
 > sem análise jurídica. Para fechar, volto à pergunta.
 
+Se a folha não apareceu na demo (versão antiga no ar ou plano B), troque "é a
+folha que vocês viram na demo" por "é esta folha, na tela".
+
 Se perguntarem: a permissão fica gravada com a data; sem ela a API responde 428;
 retirar em Perfil, "Uso de IA", é a revogação do art. 8º, § 5º. Os termos de
 05/11 citam também o Google e a Hostinger. No teste: TCLE e participantes só por
 código.
 
-## 15. Clareza percebida no registro e nos saldos (0:45, acumulado 12:15)
+## 15. Clareza percebida no registro e nos saldos; a forma de mostrar decide (0:45, acumulado 12:15)
 **Na tela:** fundo `ink`; quatro linhas (Percebido, Não medido, Aprendido,
-Próximo), a linha de limites e "Obrigado".
+Próximo), a linha de limites e "Obrigado". A linha de limites traz: n = 10, de
+conveniência, só Android, sessão única, cenário fictício, itens de percepção
+próprios, melhorias pós-teste não avaliadas e avaliação não submetida ao
+sistema CEP/Conep (as mesmas da 4.7 e das Considerações Finais).
 
 **Fala:**
 > Voltando à pergunta. Os participantes perceberam com clareza o registro e os
@@ -364,7 +380,9 @@ Próximo), a linha de limites e "Obrigado".
 > As limitações estão na tela, e eu assumo todas. O próximo passo é testar as
 > melhorias com mais gente, de perfis variados. Obrigado.
 
-Depois do "Obrigado": parar de falar, olhar para a banca e esperar.
+Depois do "Obrigado": parar de falar, olhar para a banca e esperar. Se a banca
+apontar o CEP, a resposta está na pergunta 4 do `PERGUNTAS.md`: reconhecer, sem
+falar em dispensa.
 
 ## Apêndice do `slides.html` (não conta no tempo)
 Depois do slide 15, as setas seguem para o apêndice. A tecla **B** vai direto ao
@@ -386,9 +404,11 @@ primeiro.
   sem ele, o APK antigo recebe 428 na IA e a demo não mostra a folha. Ver
   `DEMO.md`.
 - `[CONFERIR NO DIA]` A numeração de figuras, quadros e tabelas citada aqui e em
-  `PERGUNTAS.md` é a do `main.aux` de 05/11. Se o texto mudar até a entrega,
-  conferir de novo.
-- CEP: não foi submetido, e o texto registra como limitação (resposta pronta na
-  pergunta 4 do `PERGUNTAS.md`). Se o orientador pedir outro tratamento, ajustar.
+  `PERGUNTAS.md` foi conferida no `main.aux` de 07/11. Se o texto mudar com os
+  ajustes do orientador (10 e 11/11), conferir de novo.
+- CEP: a avaliação não foi submetida ao sistema CEP/Conep, e o texto registra
+  como limitação na 3.8, na 4.7 e nas Considerações Finais (resposta pronta na
+  pergunta 4 do `PERGUNTAS.md`). Nunca falar em dispensa. Se o orientador pedir
+  outro tratamento, ajustar.
 - Banca: os três são Prof. Me. (Daniel Visentini de Barcelos, Fernando Emílio
   Puntel e Rhauani Weber Aita Fazul).

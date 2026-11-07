@@ -1,8 +1,9 @@
 # Perguntas prováveis da banca
 
-Revisado em 2026-11-05 com o `main.tex` de 05/11 (65 páginas, n = 10) e com a
-revisão do orientador. Cada resposta cabe em 20 a 40 segundos falados (de 45 a
-90 palavras). "Evidência" diz onde está no TCC, com a numeração do `main.aux`.
+Revisado em 2026-11-07 com o `main.tex` final, o que foi enviado ao orientador
+(65 páginas, n = 10). Cada resposta cabe em 20 a 40 segundos falados (de 45 a
+90 palavras). "Evidência" diz onde está no TCC, com a numeração do `main.aux` de
+07/11.
 
 **Seções:** 1.1 Problema · 1.2 Objetivos · 1.3 Justificativa · 2.4 Rateio ·
 2.5 Colaborativos · 2.6 Usabilidade · 2.7 IA · 2.8 LGPD · 2.9 Correlatos ·
@@ -57,10 +58,11 @@ Apresentei as duas leituras para não esconder nada.
 Todos os participantes concordaram com o TCLE antes de começar: a P1 assinou o
 termo impresso, e os outros aceitaram no formulário, como condição para seguir.
 O formulário não coletou nome, e-mail nem dado sensível; a identificação é só
-por código. Mas não submeti ao CEP, e eu deixo isso claro no texto: pela
-Resolução 510 de 2016, TCC com participantes deveria apresentar o protocolo,
-e o meu caso não cabe na dispensa de pesquisa de opinião anônima, porque os
-participantes eram conhecidos meus. Registrei como limitação. O que eu fiz foi
+por código. Mas não submeti ao sistema CEP/Conep, e deixo isso claro no texto:
+pela Resolução 510 de 2016, no artigo 1º, parágrafo 1º, trabalho de conclusão de
+curso deve apresentar o protocolo, e o meu caso também não cabe na dispensa da
+pesquisa de opinião com participantes não identificados, porque os participantes
+eram conhecidos meus. Registrei como limitação. O que eu fiz foi
 seguir os princípios da resolução: consentimento, confidencialidade e risco
 mínimo, num teste de usabilidade com cenário fictício.
 *Evidência:* 3.8 (cuidados éticos); 4.7 e Considerações Finais (limitações);
@@ -103,7 +105,7 @@ inciso IX, com o artigo 7º, V. A IA é opcional e usa o consentimento destacado
 do inciso VIII: a folha "Antes de usar a IA", com revogação no Perfil. E-mail,
 senha e chave Pix nunca vão para a IA. Ressalva: veio depois do teste e é o meu
 enquadramento, sem análise jurídica.
-*Evidência:* 2.8; 4.2 e Figura 10. Detalhes nas perguntas 30 a 34.
+*Evidência:* 2.8; 4.2 e Figura 10. Detalhes nas perguntas 31 a 34.
 
 ## Sobre a proposta
 
@@ -345,17 +347,20 @@ TCLE antes de começar: assinado na sessão presencial e aceite obrigatório no
 formulário nas remotas. Identificação só por código, sem nome, sem e-mail e sem
 dado sensível, uso só acadêmico. As tarefas foram feitas em contas de teste com
 dados fictícios. Os códigos foram dados no convite, por isso a numeração tem
-saltos.
-*Evidência:* 3.8; Apêndice A.
+saltos. As senhas iniciais das contas foram trocadas ao fim da coleta, e as
+contas serão apagadas depois da defesa e da entrega da versão final. A avaliação
+não passou pelo sistema CEP/Conep, e isso está como limitação (pergunta 4).
+*Evidência:* 3.8 (cuidados éticos); Apêndice A.
 
 ## Sobre o processo
 
 ### 35. O que você faria diferente?
-Três coisas. Testar com pessoas mais cedo: o problema da T5 era um rótulo, barato
-de achar no começo. Fazer um piloto das tarefas e definir os critérios estritos
-desde o início: parte das quedas veio do enunciado, como o nome da panela na T2 e
-a data na T3. E observar as sessões remotas, para medir tempo e ver os desvios.
-*Evidência:* 4.4; 5 (trabalhos futuros).
+Quatro coisas. Testar com pessoas mais cedo: o problema da T5 era um rótulo,
+barato de achar no começo. Fazer um piloto das tarefas e definir os critérios
+estritos desde o início: parte das quedas veio do enunciado, como o nome da
+panela na T2 e a data na T3. Observar as sessões remotas, para medir tempo e ver
+os desvios. E submeter o protocolo ao CEP antes da coleta.
+*Evidência:* 3.8 (CEP); 4.4; 5 (trabalhos futuros).
 
 ### 36. Quais os trabalhos futuros?
 Primeiro, um novo ciclo de teste com as melhorias, mais gente e perfis variados,

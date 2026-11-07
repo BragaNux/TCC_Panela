@@ -1,11 +1,11 @@
 # Referências-chave do TCC (apoio à defesa)
 
 Levantamento feito sobre `TCC_Final/main.tex` e `TCC_Final/referencias.bib`,
-conferido em 2026-11-05 (versão de 65 páginas, com a revisão do orientador e
-n = 10). Só entra aqui o que o texto do TCC efetivamente diz sobre cada fonte.
-Se o `main.tex` mudar até a entrega, refazer a conferência.
+conferido em 2026-11-07 (versão final de 65 páginas, a que foi enviada ao
+orientador, n = 10). Só entra aqui o que o texto do TCC efetivamente diz sobre
+cada fonte. Se o `main.tex` mudar até a entrega, refazer a conferência.
 
-Estado do trabalho em 2026-11-05: app em Flutter com backend ASP.NET Core e
+Estado do trabalho em 2026-11-07: app em Flutter com backend ASP.NET Core e
 PostgreSQL, no ar na VM da AMF desde 29/10. Implementados: grupos; despesas com
 divisão igual, por porcentagem, por valor fixo ou só de quem pagou; saldos com
 acerto sugerido via Pix; planejamento com orçamento e reservas; busca de local;
@@ -61,7 +61,12 @@ método, ou responde a uma cobrança da banca.
 ### 3. Splitwise, Tricount, Splid, Settle Up e Wanderlog (sites, 2026)
 - **Onde:** Introdução, 1.3, 2.4 e 2.9 (Quadro 1).
 - **O que diz o TCC:** Splitwise e Tricount, por uso direto do autor; Splid,
-  Settle Up e Wanderlog, pelas páginas oficiais consultadas em 05/11/2026. O
+  Settle Up e Wanderlog, pelas páginas oficiais consultadas em 05/11/2026. No
+  Quadro 1, Splitwise e Tricount têm divisão desigual, simplificação das
+  transferências e uso sem conexão; nenhum dos dois tem Pix (o acerto é
+  registrado no app e a transferência é por fora); IA, só no Splitwise Pro
+  (leitura de nota fiscal), e o Tricount não tem. A data e a versão exatas desse
+  uso não estão registradas no texto. O
   Wanderlog é a solução mais próxima: associa orçamento de viagem, categorias,
   quem deve a quem e uso sem conexão, com parte em plano pago. "A combinação de
   orçamento e divisão de despesas não é exclusiva do Panela." Não identificado
@@ -126,12 +131,18 @@ método, ou responde a uma cobrança da banca.
   pesquisa (aplicada, quali-quantitativa, exploratória e descritiva) (3.1).
 - **Krug (2014):** interface que não faz pensar; erro de interpretação gera
   cobrança indevida (2.1, 2.6, 4.5 e 4.7).
-- **CNS 510/2016:** está no `.bib`, mas a frase que a citaria está comentada no
-  `.tex`, à espera do orientador. Não citar na defesa sem confirmar.
+- **CNS 510/2016 (no texto, Brasil, 2016):** citada na 3.8 (cuidados éticos) e
+  nomeada na 4.7. O TCC diz que a resolução exclui os TCC das hipóteses de
+  dispensa e pede que apresentem o protocolo ao sistema CEP/Conep (art. 1º,
+  § 1º), e que a dispensa da pesquisa de opinião com participantes não
+  identificados (art. 1º, parágrafo único, inciso I) não cabe, porque os
+  participantes eram conhecidos do pesquisador. A avaliação não foi submetida, e
+  isso é limitação (3.8, 4.7 e Considerações Finais). Nunca falar em dispensa
+  (`PERGUNTAS.md`, 4).
 
 ## Lista das referências citadas no corpo do texto
 
-45 entradas, todas presentes no `.bib`. Título curto.
+46 entradas, todas presentes no `.bib`. Título curto.
 
 | Referência | Título curto | Onde | Papel no argumento |
 | :-- | :-- | :-- | :-- |
@@ -139,6 +150,7 @@ método, ou responde a uma cobrança da banca.
 | ABNT (2025), NBR 6023 | Referências | 3 (abertura) | Norma das referências |
 | Alenazi e Sas (2023) | Evaluating Budgeting Apps | 1.3, 2.9 | Lacuna planejar x registrar (evidência adjacente) |
 | Bommasani et al. (2021) | Foundation Models | 2.7 | Base conceitual de modelos de linguagem |
+| Brasil (2016), CNS | Resolução nº 510 | 3.8 (nomeada na 4.7) | Por que a avaliação deveria ter ido ao CEP/Conep; registrada como limitação |
 | Brasil (2018) | Lei nº 13.709 (LGPD) | 2.8, 4.2 | Arts. 6º, 7º, 8º e 33 |
 | Brooke (1996) | SUS | 2.6, 3.1, 3.8, 4.4 | Instrumento e cálculo |
 | Clegg e Barker (1994) | CASE Method Fast-Track | 3.4 | MoSCoW |
@@ -181,8 +193,7 @@ método, ou responde a uma cobrança da banca.
 | Wanderlog (2026) | site oficial | 1.3, 2.9 | Correlato mais próximo |
 | Zhao et al. (2023) | Survey of LLMs | 2.7 | Base conceitual de LLMs |
 
-No `.bib`, mas fora do corpo em 05/11: Bangor, Kortum e Miller (2008) e CNS
-510/2016 (frase comentada).
+No `.bib`, mas fora do corpo em 07/11: Bangor, Kortum e Miller (2008).
 
 ## Pontos de atenção (são do TCC; não corrigir pela apresentação, só não contradizer)
 - A tela "Acerto sugerido" diz "O mínimo de transferências", enquanto a 2.4

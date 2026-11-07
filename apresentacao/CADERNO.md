@@ -1,7 +1,8 @@
 # Caderno da defesa
 
-Quinta, 19/11, às 21h. Banca 2, sala Mini 2 AMF 3. Uns 12 minutos.
+Quinta, 19/11, às 21h. Banca 2, sala Mini 2 AMF 3. Planejado: 12:15.
 A fala completa está no `ROTEIRO.md`. Aqui fica só o que eu preciso decorar.
+Os títulos abaixo são os mesmos da tela.
 
 ## Como eu vou estudar
 
@@ -22,7 +23,7 @@ resto eu falo do meu jeito, seguindo as palavras.
 Se der branco: olho o título do slide. O título é a conclusão. Falo o título e
 sigo.
 
-## Abertura (decorar inteira)
+## 1. Abertura (0:25, decorar inteira)
 
 > Boa noite, professores. Sou Brayan Martins de Oliveira, de Sistemas de
 > Informação, e meu orientador é o professor Fernando Emílio Puntel. Vou
@@ -32,90 +33,97 @@ sigo.
 
 ## Slide a slide
 
-### 2. O jeito de dividir não é neutro (0:35)
+### 2. O jeito de dividir a conta não é neutro (0:35)
 - **Âncora:** "Se a conta é dividida por quatro, o pedido extra custa só um
   quarto para quem pede."
 - **Palavras:** churrasco · Gneezy · restaurante · um quarto · inspiração
 - **Passo para o 3:** "E o que os apps que já existem fazem?"
 
-### 3. Os mais usados resolvem o depois (0:45)
+### 3. Os mais usados resolvem o depois; só o Wanderlog traz orçamento (0:45)
 - **Âncora:** "O Panela não é o único a juntar orçamento e divisão."
 - **Palavras:** seis soluções · uso direto · depois · Wanderlog · reservas com
   responsável · sem internet
 - **Passo para o 4:** "Foi nesse espaço que eu montei a proposta."
 
-### 4. Antes, durante e depois (0:40)
+### 4. A proposta: cobrir o antes, o durante e o depois da conta (0:40)
 - **Âncora:** "A pergunta é sobre percepção. Eu não medi se o app reduz
-  conflito."
+  conflito: isso exigiria acompanhar grupos reais por um tempo."
 - **Palavras:** planejar · registrar · acertar · pergunta na tela · percepção
 - **Passo para o 5:** "Para responder, o caminho foi este."
 
-### 5. Método (0:35)
+### 5. Pesquisa aplicada, em ciclos curtos, com critério fixado antes (0:35)
 - **Âncora:** "Uma tarefa passa se 80% concluírem sem ajuda."
-- **Palavras:** aplicada · sete etapas · MoSCoW · SUS em português · critério
-  estrito
+- **Palavras:** aplicada · sete etapas · MoSCoW · SUS traduzido e adaptado ·
+  critério estrito
 - **Passo para o 6:** "Por dentro, o sistema é assim."
 
-### 6. Arquitetura (0:35)
+### 6. A conta fica no servidor; a IA só explica (0:35)
 - **Âncora:** "Toda conta de dinheiro fica no servidor."
-- **Palavras:** Flutter · ASP.NET · PostgreSQL · só a API chama · VM da AMF
+- **Palavras:** Flutter · ASP.NET · PostgreSQL · só a API chama · API e banco na
+  VM da AMF
 - **Passo para o 7:** "E aí vem a pergunta que a banca já me fez."
 
-### 7. Por que não o ChatGPT? (0:55)
+### 7. Por que não perguntar direto ao ChatGPT? (0:55)
 Falar devagar. Olhar para a banca.
 - **Âncora:** "O Panela usa a IA, não compete com ela."
-- **Palavras:** contexto · a conta é do servidor · 60 cenários · vira ação · é
-  do grupo
+- **Palavras:** contexto (saldos, orçamento, reservas) · a conta é do servidor ·
+  60 cenários · vira ação · é do grupo
+- **Cuidado:** não dizer que a IA "sabe quem pagou o quê". O resumo recebe os
+  saldos.
 - **Passo para o 8:** "Vou mostrar ao vivo."
 
-### 8. Demo (2:40)
+### 8. Ao vivo: do orçamento ao Pix (2:40)
 - **Âncora:** "Este é o Alex. O app abre dizendo que ele deve 120 reais e para
   quem."
 - **Palavras:** 120 · orçamento de 500 · gelo 45 · 80% · deve 90 · permissão da
-  IA · Pix com o valor
-- **Na folha da IA:** "Na primeira vez, o app pede permissão à parte. Eu
-  permito."
+  IA · saldo novo · Pix com o valor
+- **Na folha da IA:** "Na primeira vez, o app pede permissão à parte para usar a
+  IA: diz que é o Claude, da Anthropic, nos Estados Unidos, e o que é enviado.
+  Eu permito."
 - **Se falhar:** "Vou mostrar no print." Tecla B. Depois, tecla V.
 - **Passo para o 9:** "Agora, os resultados."
 
-### 9. Testes técnicos (0:45)
+### 9. Antes das pessoas, os testes acharam defeitos reais (0:45)
 - **Âncora:** "Os testes acharam defeito de verdade."
 - **Palavras:** 20 de 20 · 74 · o centavo · quem não era membro · IA esquecia
   uma pessoa · e-mail da senha
 - **Passo para o 10:** "Depois, vieram as pessoas."
 
-### 10. SUS (0:45)
+### 10. Usabilidade acima da referência: SUS médio 82,3 (0:45)
 - **Âncora:** "A média do SUS foi 82,3, nota A na escala de Sauro e Lewis."
 - **Palavras:** dez pessoas · 82,3 · 87,5 · oito de dez acima de 68 · conhecidos
   · P9
 - **Passo para o 11:** "E nas tarefas?"
 
-### 11. Tarefas (0:40)
+### 11. 6 de 8 tarefas pelo critério prévio; 3 de 8 pelo estrito (0:40)
 - **Âncora:** "Pelo critério definido antes, seis de oito passaram. Pelo
   critério estrito, só três."
 - **Palavras:** digitação (T2 e T8) · remoto (T7) · T3 e T5 · problema de tela
 - **Passo para o 12:** "Começo pela T5."
 
-### 12. Antes e depois da T5 (0:50)
+### 12. T5: a conta estava certa; a tela é que enganava (0:50)
 - **Âncora:** "A conta estava certa. A tela é que enganava."
 - **Palavras:** SUA PARTE 150 · o certo era 60 · P10 concordou · achar claro não
   é ler certo · VOCÊ DEVE · Seu acerto
 - **Passo para o 13:** "A T3 teve outra causa."
 
-### 13. T3 e as melhorias (0:35)
+### 13. T3: o planejamento se perdia; agora o app guarda e avisa (0:35)
 - **Âncora:** "Tudo isso veio depois do teste. Ainda não foi avaliado com
   usuários."
 - **Palavras:** saiu sem salvar · rascunho · 2011 e 1920 · tutorial · Primeiros
   passos
 - **Passo para o 14:** "E falando em permissão da IA: a LGPD."
 
-### 14. LGPD (0:45)
+### 14. LGPD: o serviço vai pelo contrato; a IA pede permissão à parte (0:45)
 - **Âncora:** "E-mail, senha e chave Pix nunca vão para a IA."
 - **Palavras:** artigo 33 · inciso IX, contrato · inciso VIII, consentimento ·
   a folha da demo · sem análise jurídica
 - **Passo para o 15:** "Para fechar, volto à pergunta."
 
-## Fechamento (decorar inteiro)
+## 15. Clareza percebida no registro e nos saldos; a forma de mostrar decide (0:45, decorar inteiro)
+
+Na tela, a linha de limites inclui o CEP. Se a banca perguntar: pergunta 4 do
+`PERGUNTAS.md` (não foi submetido; nunca falar em dispensa).
 
 > Voltando à pergunta. Os participantes perceberam com clareza o registro e os
 > saldos: nove de dez acharam claro quem pagou o quê, e os dez acharam que o app
@@ -144,5 +152,5 @@ Depois do "obrigado": calar, olhar para a banca e esperar.
 12 10:10  certa · SUA PARTE 150 · 60 · P10 · VOCÊ DEVE
 13 10:45  sem salvar · datas · tutorial · depois do teste
 14 11:30  art. 33 · IX contrato · VIII consentimento · nunca vão
-15 12:15  clareza · não medi · como o número aparece · obrigado
+15 12:15  clareza · não medi · como o número aparece · limites · obrigado
 ```
