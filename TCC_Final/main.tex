@@ -32,24 +32,34 @@
 \usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
 \usepackage[hidelinks]{hyperref}
 
-\usepackage[style=abnt,backend=biber,uniquelist=false]{biblatex}
+% sortcites: várias obras na mesma chamada saem em ordem alfabética (manual da
+% AMF, "Vários documentos de vários autores").
+\usepackage[style=abnt,backend=biber,uniquelist=false,sortcites]{biblatex}
 \addbibresource{referencias.bib}
 \AtEveryBibitem{\ifrevisao\ifkeyword{novo}{\color{blue}}{\normalcolor}\fi}
+% Intervalo de páginas com hífen (manual da AMF, "Pontuação": "p. 10-15").
+\DefineBibliographyExtras{brazilian}{\renewcommand*{\bibrangedash}{-}}
+% Endereços eletrônicos na mesma fonte do texto (Times), e não em monoespaçada.
+\urlstyle{same}
+% Título "REFERÊNCIAS" centralizado, como os demais títulos sem indicativo numérico.
+\defbibheading{centrada}[\refname]{%
+  \begin{center}\bfseries\MakeUppercase{#1}\end{center}}
 
 \onehalfspacing
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
 \setlist{noitemsep,topsep=0.25\baselineskip}
 
+% Indicativo numérico separado do título por um espaço de caractere (manual da AMF).
 \titleformat{\section}
   {\normalfont\bfseries\MakeUppercase}
-  {\thesection}{1em}{}
+  {\thesection}{0.25em}{}
 \titleformat{\subsection}
   {\normalfont\bfseries}
-  {\thesubsection}{1em}{}
+  {\thesubsection}{0.25em}{}
 \titleformat{\subsubsection}
   {\normalfont\bfseries}
-  {\thesubsubsection}{1em}{}
+  {\thesubsubsection}{0.25em}{}
 \titlespacing*{\section}{0pt}{1.5\baselineskip}{0.75\baselineskip}
 \titlespacing*{\subsection}{0pt}{1.0\baselineskip}{0.5\baselineskip}
 \titlespacing*{\subsubsection}{0pt}{1.0\baselineskip}{0.5\baselineskip}
@@ -59,15 +69,20 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[R]{\thepage}
+% Paginação em fonte 10, a 1,5 cm da borda superior (manual da AMF, Quadro 6).
+\fancyhead[R]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \setlength{\headheight}{15pt}
+\setlength{\headsep}{1.5cm}
 
+% Legendas e fontes em tamanho 10 (\footnotesize na classe de 12 pt; \small
+% daria 10,95 pt); título com mais de uma linha alinhado sob a primeira palavra.
 \DeclareCaptionLabelSeparator{hifen}{\space-\space}
 \captionsetup{
-  font={small,stretch=1},
+  font={footnotesize,stretch=1},
   labelfont=normalfont,
   labelsep=hifen,
+  format=hang,
   justification=raggedright,
   singlelinecheck=false,
   skip=4pt
@@ -84,7 +99,7 @@
 \AtBeginEnvironment{quadro}{\setlength{\extrarowheight}{2pt}}
 
 \renewenvironment{quote}
-  {\begin{adjustwidth}{4cm}{0cm}\small\singlespacing\noindent}
+  {\begin{adjustwidth}{4cm}{0cm}\footnotesize\singlespacing\noindent}
   {\end{adjustwidth}}
 
 \AtBeginBibliography{%
@@ -142,7 +157,7 @@
   \begin{minipage}[t]{#1\textwidth}\centering
     {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
      \fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{Imagens/app/#2}}}\par
-    \vspace{2pt}{\small\setstretch{1}#3\par}%
+    \vspace{2pt}{\footnotesize\setstretch{1}#3\par}%
   \end{minipage}}
 
 % ====== Apêndices (manual da AMF: "APÊNDICE A - Título", centralizado, em
@@ -211,7 +226,7 @@
     \singlespacing
     \noindent Artigo apresentado como requisito parcial para obtenção do título de
     \grau, Curso de Graduação em Sistemas de Informação, \novo{Antonio
-    Meneghetti Faculdade} -- AMF.
+    Meneghetti Faculdade} \novo{-} AMF.
 
     \vspace{\baselineskip}
     \noindent \novo{Orientador: \orientador.}
@@ -236,7 +251,7 @@
     \singlespacing
     \noindent Artigo apresentado como requisito parcial para obtenção do título de
     \grau, Curso de Graduação em Sistemas de Informação, \novo{Antonio
-    Meneghetti Faculdade} -- AMF.
+    Meneghetti Faculdade} \novo{-} AMF.
 
     \vspace{\baselineskip}
     \noindent \novo{Orientador: \orientador.}
@@ -244,11 +259,12 @@
 
   \vspace{2\baselineskip}
   \raggedright
-  \noindent \cidade%
+  % Sem data definida, sai o espaço em branco do Modelo do Artigo da AMF
+  % ("Local (cidade), ____ de ________ de ____.").
   \if\relax\detokenize\expandafter{\datadefesa}\relax
-  .%
+  \noindent \novo{Restinga Sêca, \rule{1.2cm}{0.4pt} de \rule{4cm}{0.4pt} de \rule{1.6cm}{0.4pt}.}%
   \else
-  , \datadefesa.%
+  \noindent \novo{Restinga Sêca}, \datadefesa.%
   \fi
 
   \vspace{2\baselineskip}
@@ -285,25 +301,28 @@
 
   \vspace{1.5\baselineskip}
   \MakeUppercase{\tituloestrangeiro}
+\end{center}
 
-  \vspace{1.5\baselineskip}
+% Autor e orientador alinhados à direita, como no Modelo do Artigo da AMF.
+\vspace{0.5\baselineskip}
+\begin{flushright}
   \normalfont
   \imprimirautor
 
   \imprimirorientador
-\end{center}
+\end{flushright}
 
 \vspace{\baselineskip}
 \noindent\textbf{RESUMO:} \novo{Este trabalho apresenta o desenvolvimento e a avaliação do Panela, um aplicativo móvel voltado à gestão e à divisão de despesas compartilhadas em grupos, com foco no planejamento prévio, na transparência e na coordenação entre participantes. Investiga-se como os usuários percebem o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas, uma vez que soluções consolidadas, como Splitwise e Tricount, concentram-se no acerto de valores após os gastos. Adotou-se pesquisa aplicada, de abordagem quali-quantitativa, exploratória e descritiva, que combina revisão bibliográfica, análise comparativa de soluções correlatas e desenvolvimento incremental de protótipo cliente-servidor, com aplicativo em Flutter, backend em ASP.NET Core e banco PostgreSQL. Foram implementados grupos, registro e divisão de despesas, saldos com acerto via Pix em número reduzido de transferências, planejamento com orçamento e reservas por tipo de gasto, notificações e, com inteligência artificial, sugestão de reservas, leitura de cupons e resumo interpretativo do grupo. A API foi verificada por testes funcionais e unitários, e todos os valores citados pelo resumo por IA conferiram com o cálculo do sistema em 60 cenários sintéticos. Na avaliação de usabilidade com dez participantes, seis das oito tarefas atingiram o critério de conclusão sem ajuda definido previamente, e três sob um critério estrito; a Escala de Usabilidade do Sistema obteve média \susMedia{} e mediana \susMediana. A consulta do saldo e o planejamento ficaram abaixo do critério e orientaram ajustes. Os resultados indicam percepção favorável de clareza sobre o registro e os saldos, mas a redução de conflitos não foi medida.}
 
 \vspace{\baselineskip}
-\noindent\textbf{Palavras-chave:} Divisão de despesas. Planejamento financeiro em grupo. Aplicativo móvel. Inteligência artificial. Sistemas colaborativos.
+\noindent\textbf{Palavras-chave:} \novo{divisão de despesas; planejamento financeiro em grupo; aplicativo móvel; inteligência artificial; sistemas colaborativos.}
 
 \vspace{\baselineskip}
 \noindent\textbf{ABSTRACT:} \novo{This paper presents the development and evaluation of Panela, a mobile application aimed at managing and splitting shared expenses within groups, focusing on advance planning, transparency, and coordination among participants. It investigates how users perceive integrated support for advance planning and shared expense tracking, given that established solutions, such as Splitwise and Tricount, focus on settling amounts after expenses occur. An applied, exploratory and descriptive research with a mixed qualitative and quantitative approach was adopted, combining a literature review, comparative analysis of related solutions, and incremental development of a client-server prototype, with a Flutter application, an ASP.NET Core backend, and a PostgreSQL database. The implemented features include groups, expense recording and splitting, balances with settlement via Pix in a reduced number of transfers, planning with a budget and reserves by type of expense, notifications and, supported by artificial intelligence, reserve suggestions, receipt reading, and an interpretive summary of the group. The API was verified by functional and unit tests, and every amount cited by the AI summary matched the system's calculation in 60 synthetic scenarios. In the usability evaluation with ten participants, six of the eight tasks met the predefined criterion of completion without help, and three under a strict criterion; the System Usability Scale reached a mean of 82.3 and a median of 87.5. Checking one's balance and planning fell below the criterion and guided adjustments. The results indicate a favorable perception of clarity about records and balances, but conflict reduction was not measured.}
 
 \vspace{\baselineskip}
-\noindent\textbf{Keywords:} Expense splitting. Group financial planning. Mobile application. Artificial intelligence. Collaborative systems.
+\noindent\textbf{Keywords:} \novo{expense splitting; group financial planning; mobile application; artificial intelligence; collaborative systems.}
 
 % ======================================================
 \section{Introdução}
@@ -315,9 +334,9 @@ Paralelamente, o crescimento expressivo do uso de dispositivos móveis criou um 
 
 Atualmente, existem soluções consolidadas no mercado, como o Splitwise e o Tricount \parencite{splitwiseSite,tricountSite}, reconhecidas pela praticidade no registro de gastos e na visualização de saldos. Entretanto, essas ferramentas concentram-se predominantemente no acerto de valores após a ocorrência dos gastos, oferecendo menor suporte ao planejamento prévio de despesas, à organização coletiva de eventos e à mediação social envolvida na cobrança entre participantes.
 
-O público-alvo do \textit{Panela} é composto por adultos que compartilham despesas em grupos de forma recorrente ou eventual, como estudantes em repúblicas, amigos em viagens e grupos sociais em geral. \novo{A avaliação com usuários, porém, abrangeu um recorte mais estreito desse público, majoritariamente de 21 a 25 anos e sem experiência com aplicativos de divisão de despesas, o que limita o alcance dos resultados, conforme discutido na Seção~\ref{sec:resultados}.}
+O público-alvo do \textit{Panela} é composto por adultos que compartilham despesas em grupos de forma recorrente ou eventual, como estudantes em repúblicas, amigos em viagens e grupos sociais em geral. \novo{A avaliação com usuários, porém, abrangeu um recorte mais estreito desse público, majoritariamente de 21 a 25 anos e sem experiência com aplicativos de divisão de despesas, o que limita o alcance dos resultados, conforme discutido na seção~\ref{sec:resultados}.}
 
-Nesse cenário, este trabalho propõe o desenvolvimento do aplicativo \textit{Panela}, uma plataforma móvel voltada à gestão e à divisão de despesas compartilhadas com foco em planejamento, organização e experiência do usuário. A solução proposta vai além do cálculo aritmético de rateio, incorporando gestão de grupos, planejamento prévio de eventos com orçamento por categoria e responsáveis, notificações, relatórios financeiros e suporte de inteligência artificial para análise e resumo das despesas de um grupo.
+Nesse cenário, este trabalho propõe o desenvolvimento do aplicativo \textit{Panela}, uma plataforma móvel voltada à gestão e à divisão de despesas compartilhadas com foco em planejamento, organização e experiência do usuário. A solução proposta vai além do cálculo aritmético de rateio, incorporando gestão de grupos, planejamento prévio de eventos com orçamento por categoria e responsáveis, notificações, relatórios financeiros e suporte de inteligência artificial \novo{(IA)} para análise e resumo das despesas de um grupo.
 
 \subsection{Problema de pesquisa}
 
@@ -330,19 +349,21 @@ Nesse cenário, este trabalho propõe o desenvolvimento do aplicativo \textit{Pa
 \textbf{Objetivo geral:} \novo{Desenvolver e avaliar} um aplicativo móvel para a gestão e divisão de despesas compartilhadas \novo{que apoie a organização e a transparência do processo colaborativo}, integrando funcionalidades de planejamento, organização e comunicação entre os usuários.
 
 \textbf{Objetivos específicos:}
-\begin{enumerate}[label=\Roman*.]
-  \item Implementar funcionalidades de planejamento prévio de despesas para apoiar a organização de eventos, viagens e grupos recorrentes;
-  \item Disponibilizar mecanismos de registro, divisão e acompanhamento de despesas compartilhadas com saldos claros entre participantes;
-  \item Incorporar recursos de comunicação e transparência que reduzam ruídos sociais no processo de cobrança e quitação;
-  \item Integrar recurso de inteligência artificial para gerar resumos interpretativos sobre as despesas de um grupo;
-  \item \novo{Avaliar} o protótipo funcional por meio de testes de usabilidade e avaliação da percepção dos usuários quanto à organização, clareza e utilidade da solução.
+% Alíneas conforme o manual da AMF: letras minúsculas seguidas de parêntese,
+% texto iniciado em minúscula, ponto e vírgula entre elas e ponto na última.
+\begin{enumerate}[label=\alph*)]
+  \item \novo{implementar} funcionalidades de planejamento prévio de despesas para apoiar a organização de eventos, viagens e grupos recorrentes;
+  \item \novo{disponibilizar} mecanismos de registro, divisão e acompanhamento de despesas compartilhadas com saldos claros entre participantes;
+  \item \novo{incorporar} recursos de comunicação e transparência que reduzam ruídos sociais no processo de cobrança e quitação;
+  \item \novo{integrar} recurso de inteligência artificial para gerar resumos interpretativos sobre as despesas de um grupo;
+  \item \novo{avaliar} o protótipo funcional por meio de testes de usabilidade e avaliação da percepção dos usuários quanto à organização, clareza e utilidade da solução.
 \end{enumerate}
 
 \subsection{Justificativa}
 
 A relevância deste trabalho se apoia em três dimensões. Do ponto de vista social, a ausência de ferramentas adequadas para gestão financeira coletiva frequentemente leva indivíduos a assumirem informalmente o papel de organizadores, gerando desgastes nas relações interpessoais. \novo{Delegar parte dessas funções a um sistema digital estruturado pode reduzir esse desgaste, hipótese que motiva o trabalho, mas que não é testada por ele.}
 
-Do ponto de vista prático, o desenvolvimento de uma aplicação que integre planejamento prévio, registro de despesas, cálculo de rateio, gestão de amizades e relatórios financeiros em uma única plataforma móvel contribui para explorar uma lacuna observada nas soluções de maior adoção analisadas (Seção~\ref{sec:correlatos}), documentada também para aplicativos de orçamento pessoal por \textcite{alenaziSas2023}.
+Do ponto de vista prático, o desenvolvimento de uma aplicação que integre planejamento prévio, registro de despesas, cálculo de rateio, gestão de amizades e relatórios financeiros em uma única plataforma móvel contribui para explorar uma lacuna observada nas soluções de maior adoção analisadas (\novo{subseção}~\ref{sec:correlatos}), documentada também para aplicativos de orçamento pessoal por \textcite{alenaziSas2023}.
 
 Sob a perspectiva acadêmica e tecnológica, o trabalho se justifica ao articular conceitos de desenvolvimento móvel, arquitetura cliente-servidor, modelagem de dados, usabilidade, colaboração digital e inteligência artificial em um problema cotidiano de organização financeira coletiva. A contribuição está na integração desses fundamentos em uma solução que busca apoiar não apenas o cálculo de valores, mas também o planejamento, a transparência e a comunicação entre participantes. \novo{Para a área de Sistemas de Informação, a contribuição científica proposta consiste em analisar, em caráter exploratório, a percepção dos usuários sobre a integração de planejamento prévio, registro colaborativo e síntese por inteligência artificial em uma única plataforma móvel. Essas dimensões aparecem de forma fragmentada nas soluções de maior adoção analisadas, como Splitwise e Tricount, ainda que outras aplicações explorem parte delas, como o Wanderlog, que associa o orçamento de uma viagem à divisão de gastos \parencite{wanderlogSite}; a comparação é detalhada na subseção~\ref{sec:correlatos}.}
 
@@ -355,37 +376,37 @@ Além desta introdução, o artigo está organizado em quatro seções. A fundam
 O referencial teórico organiza os fundamentos conceituais necessários para sustentar a proposta de pesquisa, articulando discussões sobre mobilidade, colaboração digital, interoperabilidade entre sistemas, persistência de dados, usabilidade e apoio computacional à tomada de decisão. Em vez de descrever apenas ferramentas específicas, busca-se compreender princípios e abordagens que explicam por que determinadas escolhas técnicas se mostram adequadas em aplicações voltadas à gestão coletiva de despesas.
 
 % ------------------------------------------------------
-\subsection{Aplicações Móveis e Abordagens Multiplataforma}
+\subsection{\novo{Aplicações móveis e abordagens multiplataforma}}
 % ------------------------------------------------------
 
-O desenvolvimento de aplicações móveis evoluiu significativamente ao longo das últimas décadas, acompanhando a expansão dos smartphones e a maturação dos ecossistemas Android e iOS. Em um primeiro momento, predominou o desenvolvimento nativo, no qual cada plataforma exigia tecnologias, equipes e ciclos de manutenção próprios. Embora essa abordagem ofereça amplo acesso aos recursos do dispositivo, ela também tende a ampliar custo de implementação, esforço de sincronização entre versões e complexidade de evolução do produto \parencite{sommerville2016}.
+O desenvolvimento de aplicações móveis evoluiu significativamente ao longo das últimas décadas, acompanhando a expansão dos \novo{\textit{smartphones}} e a maturação dos ecossistemas Android e iOS. Em um primeiro momento, predominou o desenvolvimento nativo, no qual cada plataforma exigia tecnologias, equipes e ciclos de manutenção próprios. Embora essa abordagem ofereça amplo acesso aos recursos do dispositivo, ela também tende a ampliar custo de implementação, esforço de sincronização entre versões e complexidade de evolução do produto \parencite{sommerville2016}.
 
 Diante dessas limitações, ganharam espaço abordagens multiplataforma, que procuram equilibrar reaproveitamento de código, consistência visual e desempenho. Nesse cenário, a literatura e a prática de engenharia de software discutem diferentes estratégias, como renderização baseada em componentes nativos, camadas híbridas e motores próprios de interface. Mais do que a ferramenta em si, o ponto relevante é que a escolha arquitetural da camada de apresentação afeta diretamente portabilidade, previsibilidade da interface, capacidade de manutenção e velocidade de evolução do produto \parencite{pressmanMaxim2020}.
 
-Entre as soluções contemporâneas, o Flutter exemplifica uma abordagem em que a interface é desenhada por um motor gráfico próprio, reduzindo dependências diretas de componentes visuais nativos e favorecendo maior uniformidade entre plataformas. Sua arquitetura é organizada em três camadas principais, conforme ilustrado na Figura~\ref{fig:flutter-arch}: o \textit{Framework}, responsável por widgets, renderização e animações; o \textit{Engine}, que processa composição gráfica, eventos e integração com bibliotecas de baixo nível; e o \textit{Embedder}, específico de cada sistema operacional, que realiza a conexão com a plataforma hospedeira. Em termos conceituais, essa organização reforça princípios importantes para aplicações interativas: separação de responsabilidades, previsibilidade visual e facilidade de composição de interfaces complexas \parencite{flutterArchitecture}.
+Entre as soluções contemporâneas, o Flutter exemplifica uma abordagem em que a interface é desenhada por um motor gráfico próprio, reduzindo dependências diretas de componentes visuais nativos e favorecendo maior uniformidade entre plataformas. Sua arquitetura é organizada em três camadas principais, conforme ilustrado na Figura~\ref{fig:flutter-arch}: o \textit{Framework}, responsável por \novo{\textit{widgets}}, renderização e animações; o \textit{Engine}, que processa composição gráfica, eventos e integração com bibliotecas de baixo nível; e o \textit{Embedder}, específico de cada sistema operacional, que realiza a conexão com a plataforma hospedeira. Em termos conceituais, essa organização reforça princípios importantes para aplicações interativas: separação de responsabilidades, previsibilidade visual e facilidade de composição de interfaces complexas \parencite{flutterArchitecture}.
 
 \begin{figure}[H]
   \centering
   \caption{Arquitetura em camadas do Flutter}
   \label{fig:flutter-arch}
   \includegraphics[width=0.85\textwidth]{Imagens/flutter_arch.png}
-  \caption*{\textbf{Fonte:} Flutter Documentation \parencite{flutterArchitecture}.}
+  \caption*{\textbf{Fonte:} \novo{\textcite{flutterArchitecture}}.}
 \end{figure}
 
-Do ponto de vista da engenharia de software, aplicações móveis apresentam restrições e oportunidades específicas: espaço de tela reduzido, interações rápidas e gestuais, uso em contextos dinâmicos e necessidade de feedback imediato. Isso reforça a importância de decisões de interface que minimizem a carga cognitiva do usuário e tornem os fluxos de criação, acompanhamento e quitação de despesas simples e previsíveis \parencite{norman2013,krug2014}.
+Do ponto de vista da engenharia de software, aplicações móveis apresentam restrições e oportunidades específicas: espaço de tela reduzido, interações rápidas e gestuais, uso em contextos dinâmicos e necessidade de \novo{\textit{feedback}} imediato. Isso reforça a importância de decisões de interface que minimizem a carga cognitiva do usuário e tornem os fluxos de criação, acompanhamento e quitação de despesas simples e previsíveis \parencite{norman2013,krug2014}.
 
 % ------------------------------------------------------
-\subsection{Arquitetura Cliente-Servidor e APIs REST}
+\subsection{\novo{Arquitetura cliente-servidor e APIs REST}}
 % ------------------------------------------------------
 
-Em sistemas cliente-servidor contemporâneos, a comunicação entre aplicações móveis e serviços de backend é normalmente mediada por APIs. Nesse contexto, o estilo arquitetural REST (\textit{Representational State Transfer}) consolidou-se como uma referência para o desenho de serviços web por privilegiar comunicação sem estado (\textit{stateless}), interface uniforme orientada a recursos, uso semântico dos verbos HTTP e intercâmbio de representações padronizadas, como JSON \novo{\parencite{fielding2000,sommerville2016}}.
+Em sistemas cliente-servidor contemporâneos, a comunicação entre aplicações móveis e serviços de backend é normalmente mediada por APIs \novo{(\textit{Application Programming Interfaces})}. Nesse contexto, o estilo arquitetural REST (\textit{Representational State Transfer}) consolidou-se como uma referência para o desenho de serviços web por privilegiar comunicação sem estado (\textit{stateless}), interface uniforme orientada a recursos, uso semântico dos verbos HTTP \novo{(\textit{Hypertext Transfer Protocol})} e intercâmbio de representações padronizadas, como JSON \novo{(\textit{JavaScript Object Notation})} \novo{\parencite{fielding2000,sommerville2016}}.
 
-Do ponto de vista de engenharia de software, arquiteturas desse tipo são especialmente relevantes quando o domínio envolve múltiplos clientes, regras de negócio compartilhadas e necessidade de evolução incremental. A separação entre camada de apresentação, regras de negócio e persistência favorece reutilização, escalabilidade, testabilidade e manutenção. Além disso, mecanismos como autenticação baseada em token, injeção de dependência e organização modular por domínio contribuem para reduzir acoplamento e facilitar a expansão do sistema ao longo do tempo \parencite{pressmanMaxim2020,sommerville2016}.
+Do ponto de vista de engenharia de software, arquiteturas desse tipo são especialmente relevantes quando o domínio envolve múltiplos clientes, regras de negócio compartilhadas e necessidade de evolução incremental. A separação entre camada de apresentação, regras de negócio e persistência favorece reutilização, escalabilidade, testabilidade e manutenção. Além disso, mecanismos como autenticação baseada em \novo{\textit{token}}, injeção de dependência e organização modular por domínio contribuem para reduzir acoplamento e facilitar a expansão do sistema ao longo do tempo \parencite{pressmanMaxim2020,sommerville2016}.
 
 Em aplicações financeiras colaborativas, tais princípios são particularmente importantes porque diferentes operações \novo{(autenticação, cadastro de grupos, registro de despesas, cálculo de saldos, notificações e geração de relatórios)} precisam permanecer coerentes sob uma mesma lógica de negócio, ainda que sejam consumidas por interfaces e fluxos distintos.
 
 % ------------------------------------------------------
-\subsection{Modelagem de Dados Relacional e Persistência}
+\subsection{\novo{Modelagem de dados relacional e persistência}}
 % ------------------------------------------------------
 
 A persistência de dados é elemento central em sistemas que lidam com histórico financeiro, múltiplos participantes e rastreabilidade de operações. O modelo relacional, formalizado por \novo{\textcite{codd1970}}, organiza dados em tabelas relacionadas por chaves primárias e estrangeiras, oferecendo integridade referencial e suporte a transações ACID (\textit{Atomicity, Consistency, Isolation, Durability}) \parencite{sommerville2016}.
@@ -397,7 +418,7 @@ Além disso, sistemas gerenciadores relacionais contemporâneos oferecem recurso
 Assim, a discussão sobre persistência não se limita à escolha de um banco específico, mas envolve a capacidade de manter consistência entre lançamentos, divisões, saldos e registros históricos em um ambiente colaborativo.
 
 % ------------------------------------------------------
-\subsection{Algoritmos de Rateio e Simplificação de Dívidas}
+\subsection{\novo{Algoritmos de rateio e simplificação de dívidas}}
 % ------------------------------------------------------
 
 O núcleo funcional de qualquer sistema de divisão de despesas é o algoritmo de cálculo de saldos e simplificação de transações. Em um grupo com $n$ participantes e múltiplas despesas, cada membro pode ser tanto credor (pagou mais do que deve) quanto devedor (deve mais do que pagou). O cálculo ingênuo gera até $n(n-1)/2$ transferências entre pares, o que é impraticável em grupos maiores.
@@ -407,7 +428,7 @@ O problema de simplificação de dívidas pode ser modelado \novo{sobre um grafo
 Em aplicações reais, diferentes critérios de rateio podem coexistir, como divisão igualitária, proporcional ou personalizada. A flexibilidade para representar tais cenários é relevante porque grupos distintos negociam justiça distributiva de maneiras diferentes, e a ferramenta precisa acomodar essas variações sem comprometer clareza e rastreabilidade \parencite{splitwiseSite}.
 
 % ------------------------------------------------------
-\subsection{Sistemas Colaborativos e Coordenação de Grupo}\label{sec:colaborativos}
+\subsection{\novo{Sistemas colaborativos e coordenação de grupo}}\label{sec:colaborativos}
 % ------------------------------------------------------
 
 No campo de sistemas colaborativos, a literatura aponta que boa parte das dificuldades em produtos digitais de uso coletivo não está apenas na lógica computacional, mas na coordenação entre pessoas, no compartilhamento de contexto e na negociação de responsabilidades \parencite{ellis1991,grudin1994}. Embora esses estudos clássicos tenham estabelecido fundamentos importantes para a área, discussões posteriores reforçam que o trabalho cooperativo mediado por computador depende de mecanismos de articulação, percepção do estado do grupo e visibilidade das ações realizadas \parencite{schmidtBannon2013}.
@@ -423,21 +444,21 @@ Estudos de economia comportamental oferecem evidência empírica adicional sobre
 \novo{Esse estudo não trata de planejamento prévio nem de aplicativos, e o \textit{Panela} também oferece a divisão igualitária, sem mecanismo próprio sobre o consumo individual, nem mediu esse efeito. Por isso, o achado é utilizado aqui como inspiração, e não como apoio empírico ao requisito de planejamento: ele indica que a forma de dividir uma conta não é neutra do ponto de vista comportamental e motiva funcionalidades que tornem explícitos, antes do gasto, o orçamento, as reservas e os responsáveis, cujo efeito sobre o comportamento do grupo permanece uma hipótese.}
 
 % ------------------------------------------------------
-\subsection{Usabilidade e Experiência do Usuário}
+\subsection{\novo{Usabilidade e experiência do usuário}}
 % ------------------------------------------------------
 
 Segundo a \textcite{iso9241_11_2018}, usabilidade é o grau em que um produto pode ser usado por usuários específicos para atingir objetivos específicos com eficácia, eficiência e satisfação em um contexto específico de uso. Essa definição estabelece três dimensões centrais: eficácia, eficiência e satisfação.
 
-A evolução histórica do campo da usabilidade acompanhou o próprio desenvolvimento dos sistemas interativos. Nos anos 1980, o foco estava em interfaces de linha de comando, onde a usabilidade era medida pela memorização de comandos. Com o surgimento das interfaces gráficas (GUIs) popularizadas pelo Macintosh em 1984 e pelo Windows nos anos 1990, o campo evoluiu para avaliar também a descoberta de funcionalidades e a consistência visual. Com a chegada dos dispositivos touch e smartphones nos anos 2000, novos desafios surgiram: tamanho reduzido de tela, interação por gestos, uso em movimento e atenção fragmentada \parencite{cooper2014,norman2013}.
+A evolução histórica do campo da usabilidade acompanhou o próprio desenvolvimento dos sistemas interativos. Nos anos 1980, o foco estava em interfaces de linha de comando, onde a usabilidade era medida pela memorização de comandos. Com o surgimento das interfaces gráficas (GUIs) popularizadas pelo Macintosh em 1984 e pelo Windows nos anos 1990, o campo evoluiu para avaliar também a descoberta de funcionalidades e a consistência visual. Com a chegada dos dispositivos \novo{\textit{touch}} e \novo{\textit{smartphones}} nos anos 2000, novos desafios surgiram: tamanho reduzido de tela, interação por gestos, uso em movimento e atenção fragmentada \parencite{cooper2014,norman2013}.
 
-\textcite{norman2013} propõe o conceito de \textit{design centrado no humano}, que coloca as necessidades, capacidades e comportamentos do usuário no centro das decisões de projeto. Seus princípios de affordances (o design deve sugerir seu próprio uso), feedback (o sistema deve responder a cada ação do usuário) e mapeamento natural (os controles devem corresponder intuitivamente ao que controlam) são fundamentais para o desenvolvimento de interfaces móveis de qualidade.
+\textcite{norman2013} propõe o conceito de \textit{design centrado no humano}, que coloca as necessidades, capacidades e comportamentos do usuário no centro das decisões de projeto. Seus princípios de \novo{\textit{affordances}} (o design deve sugerir seu próprio uso), \novo{\textit{feedback}} (o sistema deve responder a cada ação do usuário) e mapeamento natural (os controles devem corresponder intuitivamente ao que controlam) são fundamentais para o desenvolvimento de interfaces móveis de qualidade.
 
 \textcite{krug2014} acrescenta que o principal objetivo de uma interface deve ser não fazer o usuário pensar: cada tela, botão e fluxo deve ser autoexplicativo ao ponto de dispensar instruções. Em aplicativos financeiros colaborativos, essa diretriz é especialmente relevante, pois erros de interpretação de interface podem resultar em lançamentos incorretos, cobranças indevidas e conflitos entre participantes.
 
 Para avaliação de usabilidade, a literatura apresenta métodos consolidados como testes com usuários, inspeções heurísticas e questionários padronizados. A Escala de Usabilidade do Sistema \novo{(\textit{System Usability Scale}, SUS) \parencite{brooke1996}} é um dos instrumentos mais utilizados: composta por dez afirmações avaliadas em escala Likert de cinco pontos, produz uma pontuação de 0 a 100. A interpretação da pontuação apoia-se em referenciais posteriores: a média de referência de 68 pontos e as faixas de graus de \textcite{sauroLewis2016}\novo{, utilizadas na leitura dos resultados deste trabalho}. Neste trabalho, utiliza-se a versão traduzida e adaptada ao português brasileiro por \textcite{lourencoCarmonaLopes2022}.
 
 % ------------------------------------------------------
-\subsection{Inteligência Artificial Aplicada à Interpretação de Dados}
+\subsection{\novo{Inteligência artificial aplicada à interpretação de dados}}
 % ------------------------------------------------------
 
 A integração de inteligência artificial em aplicações cotidianas tem ampliado as possibilidades de apoio à interpretação de dados e à geração de conteúdo em linguagem natural. Modelos de linguagem de grande escala, também associados à discussão sobre \textit{foundation models}, destacam-se pela capacidade de processar instruções textuais, sintetizar informações e produzir respostas compreensíveis a partir de contextos estruturados \parencite{bommasani2021,zhao2023}.
@@ -449,10 +470,10 @@ A aplicação de IA nesse cenário deve ser tratada como apoio à interpretaçã
 Desse modo, a IA se relaciona ao objetivo do trabalho como um recurso complementar de comunicação e compreensão, capaz de transformar registros financeiros em narrativas mais claras para o usuário final. A contribuição esperada não está em automatizar decisões de pagamento, mas em tornar a informação mais acessível, especialmente em grupos com muitas despesas, participantes e categorias.
 
 % ------------------------------------------------------
-\subsection{Proteção de Dados Pessoais e a LGPD}\label{sec:lgpd}
+\subsection{\novo{Proteção de dados pessoais e a LGPD}}\label{sec:lgpd}
 % ------------------------------------------------------
 
-A incorporação de sistemas de inteligência artificial em aplicações que processam dados pessoais impõe a observância da Lei Geral de Proteção de Dados Pessoais (LGPD -- Lei nº 13.709/2018), que disciplina o tratamento de dados pessoais por pessoa natural ou jurídica, de direito público ou privado, no território nacional \parencite{limaSa2020}. A lei define tratamento de forma ampla, abrangendo praticamente qualquer operação realizada sobre um dado pessoal, como coleta, classificação, uso, armazenamento e transmissão, de modo que a geração de um resumo interpretativo a partir do histórico financeiro de um grupo, ainda que por meio de uma API externa de modelo de linguagem, configura tratamento de dados pessoais sujeito à legislação \parencite{limaSa2020}.
+A incorporação de sistemas de inteligência artificial em aplicações que processam dados pessoais impõe a observância da Lei Geral de Proteção de Dados Pessoais (LGPD\novo{,} Lei nº 13.709/2018), que disciplina o tratamento de dados pessoais por pessoa natural ou jurídica, de direito público ou privado, no território nacional \parencite{limaSa2020}. A lei define tratamento de forma ampla, abrangendo praticamente qualquer operação realizada sobre um dado pessoal, como coleta, classificação, uso, armazenamento e transmissão, de modo que a geração de um resumo interpretativo a partir do histórico financeiro de um grupo, ainda que por meio de uma API externa de modelo de linguagem, configura tratamento de dados pessoais sujeito à legislação \parencite{limaSa2020}.
 
 Entre os princípios estabelecidos no art. 6º da LGPD, destacam-se, para o contexto deste trabalho, os princípios da finalidade, da necessidade e da transparência: o tratamento deve se limitar a propósitos legítimos e informados ao titular, restringir-se ao mínimo necessário para cumprir essa finalidade e garantir ao usuário informações claras sobre como seus dados são processados \parencite{limaSa2020}. A lei prevê ainda, em seu art. 20, o direito do titular à revisão de decisões tomadas unicamente com base em tratamento automatizado que afetem seus interesses, o chamado direito à explicação; embora dirigido primariamente a decisões automatizadas com efeitos jurídicos ou de definição de perfil, esse dispositivo reforça a exigência de transparência sobre os critérios empregados por qualquer sistema de IA que produza inferências sobre o comportamento do titular \parencite{limaSa2020}.
 
@@ -463,7 +484,7 @@ Outro aspecto relevante é a transferência internacional de dados pessoais. O a
 \end{novobloco}
 
 % ------------------------------------------------------
-\subsection{Soluções Correlatas e Oportunidades de Contribuição}
+\subsection{\novo{Soluções correlatas e oportunidades de contribuição}}
 \label{sec:correlatos}
 % ------------------------------------------------------
 
@@ -474,7 +495,7 @@ A análise de soluções correlatas combinou duas fontes. A primeira foi o uso d
 No uso direto do Splitwise e do Tricount, observou-se que ambas as ferramentas direcionam o usuário imediatamente ao registro de despesas, sem oferecer suporte específico ao planejamento ou à organização prévia do grupo. No caso do Tricount, também se verifica o incentivo à adoção de seu próprio cartão de crédito como forma de pagamento, deslocando parte da experiência para a transação financeira. \novo{Nenhuma dessas duas ferramentas apresentou, no uso observado,} recursos voltados à organização de eventos, à definição de orçamentos prévios ou à atribuição de responsabilidades antes da ocorrência dos gastos.
 
 \begin{novobloco}
-Entre as demais, Splid e Settle Up também se concentram no registro e no acerto: ambos funcionam sem conexão e reduzem o número de pagamentos necessários para quitar o grupo, e o Splid permite divisão desigual e exportação em PDF; em nenhum dos dois se identificou orçamento prévio \parencite{splidSite,settleUpSite}. O Wanderlog é a solução mais próxima da proposta deste trabalho: associa o planejamento de uma viagem a um orçamento, organiza os gastos por categoria, mostra quem deve a quem e permite edição sem conexão, com parte dos recursos em plano pago \parencite{wanderlogSite}. A combinação de orçamento e divisão de despesas em um mesmo produto, portanto, não é exclusiva do \textit{Panela}. O que não foi identificado nas soluções analisadas é o orçamento dividido em reservas por tipo de gasto, com responsáveis e comparação entre previsto e realizado, associado ao acerto por Pix e ao resumo interpretativo por IA.
+Entre as demais, Splid e Settle Up também se concentram no registro e no acerto: ambos funcionam sem conexão e reduzem o número de pagamentos necessários para quitar o grupo, e o Splid permite divisão desigual e exportação em PDF \novo{(\textit{Portable Document Format})}; em nenhum dos dois se identificou orçamento prévio \parencite{splidSite,settleUpSite}. O Wanderlog é a solução mais próxima da proposta deste trabalho: associa o planejamento de uma viagem a um orçamento, organiza os gastos por categoria, mostra quem deve a quem e permite edição sem conexão, com parte dos recursos em plano pago \parencite{wanderlogSite}. A combinação de orçamento e divisão de despesas em um mesmo produto, portanto, não é exclusiva do \textit{Panela}. O que não foi identificado nas soluções analisadas é o orçamento dividido em reservas por tipo de gasto, com responsáveis e comparação entre previsto e realizado, associado ao acerto por Pix e ao resumo interpretativo por IA.
 \end{novobloco}
 
 A lacuna entre rastrear e planejar não é exclusiva do rateio: \textcite{alenaziSas2023}, ao avaliar 45 aplicativos de orçamento pessoal, constatam suporte limitado ao planejamento orçamentário em comparação ao registro de gastos. Trata-se de evidência adjacente, por envolver finanças individuais, mas convergente com a observação feita aqui. \novo{No plano acadêmico, os trabalhos mais próximos encontrados são auditorias de aplicativos, e não propostas de artefato: além do estudo de \textcite{alenaziSas2023}, a auditoria de 31 aplicativos financeiros colaborativos de \textcite{leeBellini2025}, apresentada na subseção sobre sistemas colaborativos, examina como esses produtos distribuem informação e responsabilidade entre as pessoas, sem tratar do planejamento antes do gasto.}
@@ -508,7 +529,7 @@ A lacuna entre rastrear e planejar não é exclusiva do rateio: \textcite{alenaz
     Uso sem conexão & \novo{Sim} & \novo{Sim} & Sim & Sim & Sim & Não \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir do uso direto do Splitwise e do Tricount e das páginas oficiais do Splid, do Settle Up e do Wanderlog, consultadas em 5 nov. 2026. Sim: recurso observado no uso ou declarado pela solução; Não: ausente no uso observado ou declarado como ausente; n.i.: não identificado nas fontes consultadas. \novo{(a) Leitura de nota fiscal, só no Splitwise Pro. Nenhum dos dois integra o Pix: o acerto é registrado no aplicativo e a transferência é feita por fora.}}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir do uso direto do Splitwise e do Tricount e das páginas oficiais do Splid, do Settle Up e do Wanderlog, consultadas em 5 nov. 2026. Sim: recurso observado no uso ou declarado pela solução; Não: ausente no uso observado ou declarado como ausente; n.i.: não identificado nas fontes consultadas. \novo{(a) Leitura de nota fiscal, só no Splitwise Pro. Nenhum dos dois integra o Pix: o acerto é registrado no aplicativo e a transferência é feita por fora.}}
 \end{quadro}
 
 \novo{Essa análise, restrita às soluções examinadas, sugere uma oportunidade em torno da combinação de dimensões tratadas de forma separada: controle financeiro, organização operacional do grupo, planejamento prévio por reservas e suporte à comunicação entre participantes. As soluções observadas oferecem contribuições relevantes, e o Wanderlog já aproxima orçamento e divisão; a articulação dessas dimensões com reservas, responsáveis, Pix e síntese por IA em uma jornada única representa o espaço explorado neste trabalho.}
@@ -547,7 +568,7 @@ Esta seção descreve os materiais, métodos e procedimentos adotados para trans
     \draw[seta] (e5) -- (e6);
     \draw[seta] (e6) -- (e7);
   \end{tikzpicture}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 \begin{novobloco}
@@ -555,17 +576,17 @@ O trabalho foi organizado nas seguintes etapas encadeadas:
 
 \begin{enumerate}[label=\arabic*.]
   \item \textbf{Revisão bibliográfica e análise de soluções correlatas:} aprofundou-se o referencial sobre aplicações móveis, colaboração digital, usabilidade, rateio de despesas, IA aplicada à interpretação de dados e proteção de dados, e compararam-se as soluções correlatas (subseção~\ref{sec:correlatos});
-  \item \textbf{Especificação de requisitos:} organizaram-se os requisitos funcionais e não funcionais, priorizados pela técnica MoSCoW, e definiu-se o escopo do MVP;
+  \item \textbf{Especificação de requisitos:} organizaram-se os requisitos funcionais e não funcionais, priorizados pela técnica MoSCoW, e definiu-se o escopo do MVP \novo{(\textit{Minimum Viable Product}, produto mínimo viável)};
   \item \textbf{Modelagem da solução:} construíram-se os diagramas de casos de uso, de arquitetura, entidade-relacionamento e de fluxo de navegação;
   \item \textbf{Migração e desenvolvimento do frontend:} reescreveram-se todas as telas do aplicativo em Flutter, a partir das nove telas do redesenho e da tela de planejamento, e ampliou-se o backend com os módulos descritos na subseção seguinte;
-  \item \textbf{Testes técnicos:} executaram-se testes funcionais da API, testes unitários do backend, um teste de carga no servidor da AMF e um teste de exatidão dos valores citados pelo resumo por IA;
+  \item \textbf{Testes técnicos:} executaram-se testes funcionais da API, testes unitários do backend, um teste de carga no servidor da \novo{Antonio Meneghetti Faculdade (AMF)} e um teste de exatidão dos valores citados pelo resumo por IA;
   \item \textbf{Avaliação de usabilidade:} aplicaram-se tarefas orientadas, o SUS e itens de percepção a dez participantes;
   \item \textbf{Análise dos resultados:} consolidaram-se as evidências, discutiram-se as limitações e indicaram-se melhorias, parte delas implementada depois da avaliação.
 \end{enumerate}
 \end{novobloco}
 
 % ------------------------------------------------------
-\subsection{Classificação da Pesquisa}
+\subsection{\novo{Classificação da pesquisa}}
 % ------------------------------------------------------
 
 O presente estudo classifica-se, quanto à sua natureza, como \textbf{pesquisa aplicada}, pois visa resolver um problema concreto de organização financeira coletiva por meio do desenvolvimento de um artefato computacional, gerando conhecimento orientado ao uso prático \parencite{gil2019}. Conforme \textcite{lakatosMarconi2017}, pesquisas aplicadas partem de demandas reais e constroem soluções sustentadas em fundamentos teóricos consolidados.
@@ -577,10 +598,10 @@ Quanto ao objetivo, a pesquisa é \textbf{exploratória e descritiva} \parencite
 Quanto ao procedimento técnico, adota-se a combinação de \textbf{revisão bibliográfica}, \textbf{análise comparativa de ferramentas} e \textbf{desenvolvimento de protótipo} \parencite{lakatosMarconi2017}, estratégia comum em pesquisas da área de Sistemas de Informação que resultam em artefatos computacionais. \novo{Por construir um artefato e avaliá-lo em ciclos, com ajustes motivados pela própria avaliação, o trabalho aproxima-se da \textit{Design Science Research}, em que a pesquisa em Sistemas de Informação produz e avalia artefatos voltados a problemas identificados \parencite{hevner2004}.}
 
 % ------------------------------------------------------
-\subsection{Procedimento de Desenvolvimento do Protótipo}
+\subsection{\novo{Procedimento de desenvolvimento do protótipo}}
 % ------------------------------------------------------
 
-O desenvolvimento do protótipo foi conduzido de forma incremental, com ciclos curtos de implementação, verificação e ajuste. A estratégia técnica parte de um backend já funcional em ASP.NET Core com PostgreSQL e concentrou a etapa do TCC na consolidação do aplicativo móvel em Flutter, preservando regras de negócio já implementadas e exercitadas no protótipo anterior e reorganizando a camada de apresentação para a versão do TCC.
+O desenvolvimento do protótipo foi conduzido de forma incremental, com ciclos curtos de implementação, verificação e ajuste. A estratégia técnica parte de um backend já funcional em ASP.NET Core com PostgreSQL e concentrou a etapa do \novo{Trabalho de Conclusão de Curso (TCC)} na consolidação do aplicativo móvel em Flutter, preservando regras de negócio já implementadas e exercitadas no protótipo anterior e reorganizando a camada de apresentação para a versão do TCC.
 
 A escolha por desenvolvimento incremental se justifica porque o sistema envolve módulos interdependentes: autenticação, grupos, despesas, participantes, rateio, relatórios e IA. Em vez de construir todas as funcionalidades antes de qualquer validação, cada módulo foi implementado e verificado progressivamente, reduzindo risco técnico e permitindo ajustes a partir \novo{de cada verificação} \parencite{pressmanMaxim2020,sommerville2016}.
 
@@ -589,7 +610,7 @@ Para delimitar a parte original deste trabalho, distingue-se o que já existia a
 \end{novobloco}
 
 % ------------------------------------------------------
-\subsection{Stack Tecnológica Adotada}
+\subsection{\novo{Stack tecnológica adotada}}
 % ------------------------------------------------------
 
 A solução foi desenvolvida com uma stack organizada em camadas, separando interface móvel, serviços de backend, persistência de dados e integração externa de IA. Essa divisão permite responder de forma objetiva como o sistema é implementado e quais tecnologias sustentam cada parte da solução. \novo{O Quadro~\ref{qua:stack-tecnologica}} sintetiza as tecnologias adotadas e suas finalidades.
@@ -605,13 +626,13 @@ A solução foi desenvolvida com uma stack organizada em camadas, separando inte
     \hline
     Aplicativo móvel & Flutter e Dart & Construção das telas, navegação, validações iniciais e consumo da API REST \\
     \hline
-    Backend & ASP.NET Core e C\# & Implementação dos endpoints, regras de negócio, autenticação, rateio e relatórios \\
+    Backend & ASP.NET Core e C\# & Implementação dos \novo{\textit{endpoints}}, regras de negócio, autenticação, rateio e relatórios \\
     \hline
     Persistência & PostgreSQL & Armazenamento relacional de usuários, grupos, despesas, divisões e histórico \\
     \hline
     ORM & Entity Framework Core & Mapeamento objeto-relacional e controle de migrações do banco de dados \\
     \hline
-    Segurança & JWT & Proteção de rotas autenticadas e identificação do usuário nas requisições \\
+    Segurança & JWT \novo{(\textit{JSON Web Token})} & Proteção de rotas autenticadas e identificação do usuário nas requisições \\
     \hline
     \novo{Autenticação externa} & \novo{Google Sign-In} & \novo{Entrada com conta Google; o \textit{token} emitido pelo Google é validado pela API} \\
     \hline
@@ -623,18 +644,18 @@ A solução foi desenvolvida com uma stack organizada em camadas, separando inte
     \hline
     \novo{Relatórios} & \novo{QuestPDF} & \novo{Geração do relatório em PDF no backend} \\
     \hline
-    \novo{E-mail} & \novo{SMTP (Hostinger)} & \novo{Envio do código de recuperação de senha} \\
+    \novo{E-mail} & \novo{SMTP (\textit{Simple Mail Transfer Protocol}), na Hostinger} & \novo{Envio do código de recuperação de senha} \\
     \hline
-    \novo{Implantação} & \novo{Docker Compose e Caddy} & \novo{Execução da API e do banco em contêineres e terminação HTTPS no servidor da AMF} \\
+    \novo{Implantação} & \novo{Docker Compose e Caddy} & \novo{Execução da API e do banco em contêineres e terminação HTTPS (\textit{Hypertext Transfer Protocol Secure}) no servidor da AMF} \\
     \hline
     Validação & \novo{xUnit, \textit{scripts} em Node.js e SUS} & \novo{Testes unitários, funcionais, de carga e de exatidão da IA e avaliação de usabilidade com usuários} \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{quadro}
 
 % ------------------------------------------------------
-\subsection{Requisitos e Priorização}
+\subsection{\novo{Requisitos e priorização}}
 % ------------------------------------------------------
 
 Os requisitos foram organizados em funcionais (RF), relacionados às ações que o sistema deve executar, e não funcionais (RNF), relacionados a atributos de qualidade\novo{, como segurança, usabilidade, rastreabilidade e privacidade; não se definiu requisito de desempenho com meta numérica}. A priorização utilizou a técnica \textbf{MoSCoW}, originalmente difundida por \novo{\textcite{cleggBarker1994}}, com as categorias \textit{Must Have}, \textit{Should Have}, \textit{Could Have} e \textit{Won't Have}. No contexto deste TCC, os requisitos classificados como \textit{Must Have} \novo{compuseram o MVP, e os classificados como \textit{Won't Have} ficaram fora deste ciclo de desenvolvimento}. \novo{O Quadro~\ref{qua:requisitos-funcionais} apresenta a priorização dos requisitos funcionais, e o Quadro~\ref{qua:requisitos-nao-funcionais}, a dos não funcionais, com a categoria de qualidade a que cada um se refere.}
@@ -649,32 +670,32 @@ Os requisitos foram organizados em funcionais (RF), relacionados às ações que
     \hline
     \textbf{Código} & \textbf{Requisito} & \textbf{Prioridade} \\
     \hline
-    RF01 & Permitir cadastro, autenticação e recuperação de acesso do usuário & Must Have \\
+    RF01 & Permitir cadastro, autenticação e recuperação de acesso do usuário & \novo{\textit{Must Have}} \\
     \hline
-    RF02 & Permitir criação de grupos e inclusão de participantes & Must Have \\
+    RF02 & Permitir criação de grupos e inclusão de participantes & \novo{\textit{Must Have}} \\
     \hline
-    RF03 & Planejar eventos, definir orçamento prévio \novo{organizado em reservas por tipo de gasto} e atribuir responsabilidades & Must Have \\
+    RF03 & Planejar eventos, definir orçamento prévio \novo{organizado em reservas por tipo de gasto} e atribuir responsabilidades & \novo{\textit{Must Have}} \\
     \hline
-    RF04 & Registrar despesas e dividir valores entre participantes & Must Have \\
+    RF04 & Registrar despesas e dividir valores entre participantes & \novo{\textit{Must Have}} \\
     \hline
-    RF05 & Calcular saldos e sugerir simplificação de pagamentos & Must Have \\
+    RF05 & Calcular saldos e sugerir simplificação de pagamentos & \novo{\textit{Must Have}} \\
     \hline
-    RF06 & Exibir resumo financeiro do grupo & Must Have \\
+    RF06 & Exibir resumo financeiro do grupo & \novo{\textit{Must Have}} \\
     \hline
-    RF07 & Gerar resumo interpretativo das despesas com apoio de IA & Must Have \\
+    RF07 & Gerar resumo interpretativo das despesas com apoio de IA & \novo{\textit{Must Have}} \\
     \hline
-    RF08 & Emitir relatórios exportáveis por grupo & Should Have \\
+    RF08 & Emitir relatórios exportáveis por grupo & \novo{\textit{Should Have}} \\
     \hline
-    RF09 & Notificar participantes sobre despesas, saldos e pendências de pagamento, com chave Pix do credor & Should Have \\
+    RF09 & Notificar participantes sobre despesas, saldos e pendências de pagamento, com chave Pix do credor & \novo{\textit{Should Have}} \\
     \hline
-    RF10 & Gerenciar vínculos de amizade para convite a grupos & Could Have \\
+    RF10 & Gerenciar vínculos de amizade para convite a grupos & \novo{\textit{Could Have}} \\
     \hline
-    \novo{RF11} & \novo{Editar uma despesa já registrada} & \novo{Won't Have} \\
+    \novo{RF11} & \novo{Editar uma despesa já registrada} & \novo{\textit{Won't Have}} \\
     \hline
-    \novo{RF12} & \novo{Realizar o pagamento dentro do aplicativo} & \novo{Won't Have} \\
+    \novo{RF12} & \novo{Realizar o pagamento dentro do aplicativo} & \novo{\textit{Won't Have}} \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{quadro}
 
 \begin{quadro}[H]
@@ -686,16 +707,16 @@ Os requisitos foram organizados em funcionais (RF), relacionados às ações que
     \hline
     \textbf{Código} & \novo{\textbf{Categoria}} & \textbf{Requisito} & \textbf{Prioridade} \\
     \hline
-    RNF01 & \novo{Segurança} & Proteger rotas e dados sensíveis por autenticação & Must Have \\
+    RNF01 & \novo{Segurança} & Proteger rotas e dados sensíveis por autenticação & \novo{\textit{Must Have}} \\
     \hline
-    RNF02 & \novo{Usabilidade} & Apresentar interface simples e adequada a dispositivos móveis & Must Have \\
+    RNF02 & \novo{Usabilidade} & Apresentar interface simples e adequada a dispositivos móveis & \novo{\textit{Must Have}} \\
     \hline
-    RNF03 & \novo{Rastreabilidade} & Manter histórico das operações para rastreabilidade & Should Have \\
+    RNF03 & \novo{Rastreabilidade} & Manter histórico das operações para rastreabilidade & \novo{\textit{Should Have}} \\
     \hline
-    RNF04 & \novo{Privacidade} & Informar o usuário sobre o processamento do histórico por serviço externo de IA e enviar apenas os dados necessários & Must Have \\
+    RNF04 & \novo{Privacidade} & Informar o usuário sobre o processamento do histórico por serviço externo de IA e enviar apenas os dados necessários & \novo{\textit{Must Have}} \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{quadro}
 
 \begin{novobloco}
@@ -777,12 +798,12 @@ A Figura~\ref{fig:casos-de-uso} apresenta o diagrama de casos de uso do MVP, que
     \draw[assoc] (ggl.west) -- (u1.east);
     \draw[assoc] (mail.west) -- (u1.east);
   \end{tikzpicture}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 \end{novobloco}
 
 % ------------------------------------------------------
-\subsection{Arquitetura da Solução}
+\subsection{\novo{Arquitetura da solução}}
 % ------------------------------------------------------
 
 A arquitetura do \textit{Panela} segue o modelo \textbf{cliente-servidor em três camadas}: o aplicativo móvel comunica-se com uma API REST, que concentra regras de negócio e realiza operações de leitura e escrita em um banco de dados relacional. Essa organização favorece separação de responsabilidades, manutenção incremental e possibilidade de evolução futura do sistema.
@@ -830,7 +851,7 @@ A Figura~\ref{fig:arquitetura-panela} apresenta \novo{os componentes da soluçã
       {\textbf{Provedor de e-mail}\\SMTP, código de recuperação};
     \draw[seta] ([xshift=-1.9cm]api.north) |- node[rot, pos=0.75, above]{envio} (smtp.west);
   \end{tikzpicture}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 \textbf{Camada de apresentação:} responsável pela interface do usuário, navegação entre telas, validações iniciais e comunicação com a API via requisições HTTP. A migração do protótipo anterior para Flutter \novo{buscou} maior uniformidade visual entre plataformas, melhor previsibilidade do comportamento da interface e uma base de código mais coesa para evolução incremental.
@@ -840,12 +861,12 @@ A Figura~\ref{fig:arquitetura-panela} apresenta \novo{os componentes da soluçã
 \textbf{Camada de dados:} responsável pela persistência de usuários, grupos, membros, despesas, divisões, amizades, notificações e histórico financeiro. O uso de banco relacional é adequado ao domínio por preservar integridade referencial e rastreabilidade das operações.
 
 % ------------------------------------------------------
-\subsection{\novo{Modelagem do Banco de Dados}}
+\subsection{\novo{Modelagem do banco de dados}}
 % ------------------------------------------------------
 
 A modelagem de dados parte das entidades necessárias para representar usuários, grupos, participação em grupos, despesas e divisões de valores. O modelo relacional foi escolhido porque o domínio exige integridade entre registros, rastreabilidade de lançamentos e consistência no cálculo de saldos. A Figura~\ref{fig:modelagem-dados} apresenta a versão atual do diagrama entidade-relacionamento do MVP.
 
-O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizades e notificações, indicando seus relacionamentos principais. Para representar o planejamento prévio definido nos requisitos, a modelagem incorpora, além das entidades operacionais, as entidades de planejamento \textit{PlanoEvento} (data prevista, local e orçamento total) e \textit{ItemPlanejado} (descrição, categoria, valor previsto e responsável), com vínculo opcional entre despesa e item planejado, o que permite comparar o planejado com o realizado\novo{. A Figura~\ref{fig:modelagem-dados} mostra as entidades com suas chaves, os campos mais relevantes e as cardinalidades; as tabelas auxiliares de recuperação de senha e de tokens de notificação foram omitidas.} \novo{O campo \textit{GroupId} da notificação apenas indica a panela de origem, sem chave estrangeira, e o nome da panela é guardado na própria notificação; os campos \textit{TermosAceitosEm} e \textit{TermosVersao} registram o aceite dos termos de uso. Não há tabela própria para os acertos via Pix nem tabela de auditoria: o acerto registrado pelo botão ``Já paguei'' é gravado como uma despesa identificada como acerto, paga pelo devedor e atribuída a quem recebe, e é excluído dos totais de gasto e do orçamento.}
+O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizades e notificações, indicando seus relacionamentos principais. Para representar o planejamento prévio definido nos requisitos, a modelagem incorpora, além das entidades operacionais, as entidades de planejamento \textit{PlanoEvento} (data prevista, local e orçamento total) e \textit{ItemPlanejado} (descrição, categoria, valor previsto e responsável), com vínculo opcional entre despesa e item planejado, o que permite comparar o planejado com o realizado\novo{. A Figura~\ref{fig:modelagem-dados} mostra as entidades com suas chaves, os campos mais relevantes e as cardinalidades; as tabelas auxiliares de recuperação de senha e de \textit{tokens} de notificação foram omitidas.} \novo{O campo \textit{GroupId} da notificação apenas indica a panela de origem, sem chave estrangeira, e o nome da panela é guardado na própria notificação; os campos \textit{TermosAceitosEm} e \textit{TermosVersao} registram o aceite dos termos de uso. Não há tabela própria para os acertos via Pix nem tabela de auditoria: o acerto registrado pelo botão ``Já paguei'' é gravado como uma despesa identificada como acerto, paga pelo devedor e atribuída a quem recebe, e é excluído dos totais de gasto e do orçamento.}
 \begin{figure}[H]
   \ifrevisao\color{blue}\fi
   \centering
@@ -891,13 +912,13 @@ O modelo atual contempla usuários, grupos, membros, despesas, divisões, amizad
     \draw[rel] (E.south) -- node[card, pos=0.2, right]{N} node[card, pos=0.8, right]{0..1} (I.north);
     \draw[rel] (G.east) -- ++(0.32,0) |- node[card, pos=0.1, right]{1} node[card, pos=0.95, above]{N} (I.east);
   \end{tikzpicture}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 No nível lógico, a tabela de usuários armazena dados de identificação e autenticação; a tabela de grupos representa os ambientes de divisão; a tabela de membros indica quais usuários pertencem a cada grupo; a tabela de despesas armazena valor, descrição, pagador e data; e a tabela de divisões registra quanto cada participante deve em cada despesa. Essa estrutura permite calcular saldos por grupo, identificar credores e devedores e \novo{manter o registro de cada despesa com o pagador, a data de criação e a divisão entre os participantes. Esse registro não constitui um histórico de alterações: uma despesa excluída é removida sem deixar rastro, limitação discutida no atendimento do RNF03 (subseção~\ref{sec:atendimento-rnf}).}
 
 % ------------------------------------------------------
-\subsection{Fluxo de Navegação do MVP}
+\subsection{\novo{Fluxo de navegação do MVP}}
 % ------------------------------------------------------
 
 Além da arquitetura e da modelagem de dados, o MVP é organizado a partir de fluxos de navegação que representam a jornada principal do usuário. Essa jornada inicia pela autenticação, passa pela criação ou seleção de um grupo e chega ao registro, acompanhamento e interpretação das despesas.
@@ -952,13 +973,13 @@ A Figura~\ref{fig:fluxo-navegacao} representa a sequência de telas e ações do
     \draw[seta] ([xshift=1.1cm]G.south) -- (C4.north);
     \draw[seta] ([xshift=2.2cm]G.south) -- (C5.north);
   \end{tikzpicture}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 Esse fluxo evidencia que o aplicativo não é estruturado apenas em torno do lançamento de uma despesa isolada. A navegação privilegia o grupo como unidade central de organização, permitindo que o usuário acompanhe histórico, saldos, relatórios e resumos contextuais. Dessa forma, a interface reforça o objetivo de apoiar planejamento e transparência antes, durante e depois dos gastos.
 
 % ------------------------------------------------------
-\subsection{Método de Validação do Sistema}\label{sec:validacao}
+\subsection{\novo{Método de validação do sistema}}\label{sec:validacao}
 % ------------------------------------------------------
 
 \begin{novobloco}
@@ -975,9 +996,9 @@ A análise foi descritiva. A pontuação SUS foi calculada conforme o procedimen
 Os participantes foram recrutados por conveniência, na rede de contatos do autor, entre adultos que já haviam dividido despesas em viagens, eventos, moradia ou grupos de amigos. Previu-se um mínimo de cinco participantes, ampliado conforme o prazo permitiu, e a avaliação reuniu dez. \novo{O número apoia-se no modelo de \textcite{nielsenLandauer1993}, segundo o qual cerca de cinco usuários tendem a revelar a maior parte dos problemas de usabilidade em uma avaliação formativa, e na discussão de \textcite{sauroLewis2016} sobre o dimensionamento de amostras para a descoberta de problemas, que relaciona o tamanho da amostra à probabilidade de ocorrência dos problemas a serem detectados. Ainda assim, a amostra reduzida é assumida} como limitação para inferência quantitativa: as métricas foram tratadas de forma descritiva, sem generalização estatística. Os códigos dos participantes (P1, P2 e assim por diante) foram atribuídos aos convidados no momento do convite, e não na ordem das sessões; como nem todos os convidados participaram, a numeração apresenta saltos. A avaliação capta a percepção dos participantes após uso orientado em sessão única; não mede redução efetiva de conflitos ao longo do tempo, o que se registra como limitação do estudo.
 
 Quanto aos cuidados éticos, a participação foi voluntária, sem pagamento nem custo, e cada participante manifestou concordância com o Termo de Consentimento Livre e Esclarecido antes de iniciar: P1 assinou o termo impresso, e os demais aceitaram o termo apresentado na primeira seção do formulário, condição para prosseguir. O termo informava o objetivo e os procedimentos da avaliação, os riscos mínimos envolvidos e o direito de desistir a qualquer momento, sem justificativa e sem prejuízo. Os participantes foram identificados apenas por código, o formulário não coletou nome, e-mail nem dados sensíveis, e as informações foram tratadas exclusivamente para fins acadêmicos, em conformidade com a LGPD. As tarefas foram feitas em contas de teste com dados fictícios, criadas pelo pesquisador no servidor da AMF; como essas contas foram criadas por \textit{script}, com o aceite dos Termos de Uso já registrado, os participantes não passaram pela tela de aceite dos termos do aplicativo. \novo{Depois do encerramento da coleta, as senhas iniciais dessas contas foram substituídas, e as contas, com os dados nelas registrados, serão eliminadas do servidor após a defesa e a entrega da versão final do trabalho, mantidas até lá apenas para eventual conferência dos resultados.}
-\novo{A avaliação não foi submetida ao sistema CEP/Conep. A Resolução CNS nº 510/2016 exclui das hipóteses de dispensa os trabalhos de conclusão de curso, que devem apresentar o protocolo de pesquisa a esse sistema (art. 1º, § 1º), e o estudo também não se enquadra na dispensa da pesquisa de opinião com participantes não identificados (art. 1º, parágrafo único, inciso I), porque os participantes, embora tratados por código no texto e no formulário, eram conhecidos do pesquisador \parencite{cns510_2016}. A ausência dessa apreciação é registrada como limitação do estudo; os cuidados descritos acima seguiram os princípios da mesma resolução, como o consentimento livre e esclarecido, a confidencialidade e o risco mínimo.}
+\novo{A avaliação não foi submetida ao sistema \novo{formado pelos Comitês de Ética em Pesquisa (CEP) e pela Comissão Nacional de Ética em Pesquisa (Conep), o sistema} CEP/Conep. A Resolução \novo{do Conselho Nacional de Saúde (CNS)} nº 510/2016 exclui das hipóteses de dispensa os trabalhos de conclusão de curso, que devem apresentar o protocolo de pesquisa a esse sistema (art. 1º, § 1º), e o estudo também não se enquadra na dispensa da pesquisa de opinião com participantes não identificados (art. 1º, parágrafo único, inciso I), porque os participantes, embora tratados por código no texto e no formulário, eram conhecidos do pesquisador \parencite{cns510_2016}. A ausência dessa apreciação é registrada como limitação do estudo; os cuidados descritos acima seguiram os princípios da mesma resolução, como o consentimento livre e esclarecido, a confidencialidade e o risco mínimo.}
 
-Para a aplicação, os instrumentos foram reunidos em um kit de sessão impresso, composto pelo roteiro do moderador, por oito tarefas (T1 a T8), cada uma vinculada a um requisito e com o critério de conclusão definido previamente, pelo Termo de Consentimento Livre e Esclarecido, por uma ficha anônima do participante (faixa etária, ocupação e uso anterior de aplicativos de divisão de despesas), pelo SUS e pelos itens de percepção com as perguntas abertas. Cada participante utilizou uma conta de teste própria, preparada com o mesmo cenário inicial, e os registros das sessões foram consolidados por um script que calcula a pontuação SUS, a taxa de conclusão sem ajuda, os tempos, os erros e a distribuição das respostas de percepção (\nolinkurl{avaliacao/teste-usabilidade/apurar.mjs}). \novo{O texto do Termo de Consentimento Livre e Esclarecido apresentado no formulário eletrônico está no Apêndice~\ref{ap:tcle}; o enunciado e o critério de conclusão de cada tarefa, no Apêndice~\ref{ap:tarefas}; e a ficha do participante, o SUS, os itens de percepção e as perguntas abertas, no Apêndice~\ref{ap:questionarios}.}
+Para a aplicação, os instrumentos foram reunidos em um kit de sessão impresso, composto pelo roteiro do moderador, por oito tarefas (T1 a T8), cada uma vinculada a um requisito e com o critério de conclusão definido previamente, pelo Termo de Consentimento Livre e Esclarecido, por uma ficha anônima do participante (faixa etária, ocupação e uso anterior de aplicativos de divisão de despesas), pelo SUS e pelos itens de percepção com as perguntas abertas. Cada participante utilizou uma conta de teste própria, preparada com o mesmo cenário inicial, e os registros das sessões foram consolidados por um \textit{script} que calcula a pontuação SUS, a taxa de conclusão sem ajuda, os tempos, os erros e a distribuição das respostas de percepção (\nolinkurl{avaliacao/teste-usabilidade/apurar.mjs}). \novo{O texto do Termo de Consentimento Livre e Esclarecido apresentado no formulário eletrônico está no Apêndice~\ref{ap:tcle}; o enunciado e o critério de conclusão de cada tarefa, no Apêndice~\ref{ap:tarefas}; e a ficha do participante, o SUS, os itens de percepção e as perguntas abertas, no Apêndice~\ref{ap:questionarios}.}
 
 A primeira sessão, com a participante P1, foi presencial e moderada, realizada em 29 de outubro de 2026 com o kit impresso e o tempo de cada tarefa cronometrado pelo pesquisador. Para ampliar a amostra dentro do prazo do trabalho, as sessões seguintes foram remotas. Entre 31 de outubro e 3 de novembro de 2026, sete participantes (P2, P3, P4, P5, P6, P9 e P13) realizaram a avaliação sem moderador, seguindo um formulário eletrônico (Google Forms) com os mesmos instrumentos do kit: o Termo de Consentimento Livre e Esclarecido, cuja concordância era condição para prosseguir, a ficha do participante, as tarefas T1 a T8 com o texto literal do kit, o SUS, os itens de percepção e as perguntas abertas. Em 2 de novembro de 2026, P10 seguiu o mesmo formulário acompanhado pelo pesquisador por chamada, sem receber ajuda, e, em 3 de novembro, P15 seguiu o formulário sem o pesquisador, acompanhada por uma pessoa que já havia participado da avaliação e que a ajudou em parte das tarefas, como a própria participante relatou; essas tarefas foram contadas como concluídas com ajuda. Nas sessões remotas, o participante instalava o aplicativo no próprio celular Android, a partir de um link do formulário, e utilizava uma conta de teste própria no servidor da AMF, preparada com o mesmo cenário da sessão presencial. As sessões remotas utilizaram a versão do aplicativo publicada em 31 de outubro de 2026; a sessão de P1, anterior, utilizou a versão de 29 de outubro, que ainda não tinha a folha de perfil da pessoa com a chave Pix, descrita nos Resultados. Em cada tarefa, o próprio participante indicava se a havia concluído sozinho, com ajuda ou se não a havia concluído, e podia relatar dúvidas e dificuldades, registradas junto com as observadas pelo pesquisador na sessão acompanhada.
 
@@ -1017,7 +1038,7 @@ O Quadro~\ref{qua:plano-validacao} sintetiza os fluxos avaliados, os critérios 
     Coordenação financeira & Percepção sobre transparência, responsabilidades e cobrança & Itens A a D e respostas abertas \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{quadro}
 
 % ======================================================
@@ -1044,12 +1065,12 @@ As telas do aplicativo ilustram esses módulos. A Figura~\ref{fig:telas-panela} 
   \telaapp[0.29]{inicio.jpg}{(a) Início}\hfill
   \telaapp[0.29]{panela-resumo.jpg}{(b) Panela, aba Resumo}\hfill
   \telaapp[0.29]{panela-despesas.jpg}{(c) Panela, aba Despesas}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 No aplicativo Flutter, as notificações geradas pelo sistema (despesa nova com a parte que cabe ao usuário, convite para grupo, entrada de membro, encerramento de grupo e pedidos de amizade) também são enviadas como notificações \textit{push} por meio do Firebase Cloud Messaging; o aparelho registra seu identificador após o login e o remove no logout. A tela de nova despesa oferece a leitura de cupom com apoio de IA: a fotografia do cupom é usada para preencher descrição, valor e itens, que o usuário revisa antes de salvar, e a imagem não é armazenada. A tela de acesso apresenta uma tela de boas-vindas com ilustração e dois caminhos (criar conta ou entrar), com o formulário exibido em uma folha que sobe da base da tela; o cadastro solicita apenas nome, e-mail e senha, e a chave Pix é informada posteriormente no perfil. O cadastro exige também o aceite dos Termos de Uso e da Política de Privacidade, descritos na subseção~\ref{sec:dados-pessoais}, e a tela de acesso oferece a entrada com conta Google (``Continuar com Google''). Nesse caminho, o aplicativo obtém o \textit{token} de identificação emitido pelo login do Google, e a API valida a assinatura e o público (\textit{audience}) desse \textit{token} com a biblioteca oficial do Google, para então entrar na conta que já utiliza o mesmo e-mail ou criar uma conta nova, esta somente depois do aceite dos termos. A senha existe apenas nas contas criadas com e-mail e senha, e sua recuperação é feita por um código de seis dígitos enviado por e-mail, válido por 15 minutos e invalidado após cinco tentativas erradas. No planejamento, cada item planejado é apresentado ao usuário como uma reserva, isto é, um valor separado do orçamento para um tipo de gasto, e a despesa registrada pode ser descontada de uma reserva, o que alimenta a comparação entre previsto e realizado.
 
-Outros recursos complementam o planejamento e o registro de despesas. O campo de local do evento sugere lugares enquanto o usuário digita, com base no Photon \parencite{photonKomoot}; a lista identifica as ``Sugestões do OpenStreetMap'', atribuição exigida pela licença ODbL sob a qual esses dados são distribuídos \parencite{odbl}, e pode ser ignorada pelo usuário. A consulta passa pela API do \textit{Panela}, que devolve lista vazia se o serviço falhar, com os cuidados de privacidade descritos na subseção~\ref{sec:dados-pessoais}. O Photon foi preferido ao serviço público do Nominatim, cuja política de uso limita as consultas a uma requisição por segundo e não permite autocompletar \parencite{nominatimPolicy}, enquanto o Photon público solicita apenas uso moderado, sem limite numérico divulgado \parencite{photonKomoot}. Quando uma nova despesa faz com que uma reserva ou o orçamento total atinja 80\% ou ultrapasse 100\% do previsto, todos os membros recebem um alerta na tela Novidades e por notificação \textit{push}; o alerta é emitido apenas no momento em que o limite é cruzado, no máximo uma vez por despesa, e os acertos via Pix não são contabilizados como gasto. Ao finalizar um grupo, cada membro recebe uma notificação de fechamento com o gasto total, a sua parte e o saldo final (a receber, a pagar ou quite). A categoria é gravada na despesa: ao digitar a descrição, o aplicativo seleciona a reserva e a categoria por palavras-chave e, quando não reconhece a descrição (por exemplo, ``Posto Shell''), consulta o mesmo modelo de linguagem para sugerir ambas; a escolha automática é sempre exibida e pode ser desfeita com um toque. Por fim, a nova despesa oferece a opção ``Dividir com a panela'': quando desativada, a despesa fica apenas com quem pagou, compondo o total do grupo sem gerar dívida para os demais membros.
+Outros recursos complementam o planejamento e o registro de despesas. O campo de local do evento sugere lugares enquanto o usuário digita, com base no Photon \parencite{photonKomoot}; a lista identifica as ``Sugestões do OpenStreetMap'', atribuição exigida pela licença ODbL (\textit{Open Database License}) sob a qual esses dados são distribuídos \parencite{odbl}, e pode ser ignorada pelo usuário. A consulta passa pela API do \textit{Panela}, que devolve lista vazia se o serviço falhar, com os cuidados de privacidade descritos na subseção~\ref{sec:dados-pessoais}. O Photon foi preferido ao serviço público do Nominatim, cuja política de uso limita as consultas a uma requisição por segundo e não permite autocompletar \parencite{nominatimPolicy}, enquanto o Photon público solicita apenas uso moderado, sem limite numérico divulgado \parencite{photonKomoot}. Quando uma nova despesa faz com que uma reserva ou o orçamento total atinja 80\% ou ultrapasse 100\% do previsto, todos os membros recebem um alerta na tela Novidades e por notificação \textit{push}; o alerta é emitido apenas no momento em que o limite é cruzado, no máximo uma vez por despesa, e os acertos via Pix não são contabilizados como gasto. Ao finalizar um grupo, cada membro recebe uma notificação de fechamento com o gasto total, a sua parte e o saldo final (a receber, a pagar ou quite). A categoria é gravada na despesa: ao digitar a descrição, o aplicativo seleciona a reserva e a categoria por palavras-chave e, quando não reconhece a descrição (por exemplo, ``Posto Shell''), consulta o mesmo modelo de linguagem para sugerir ambas; a escolha automática é sempre exibida e pode ser desfeita com um toque. Por fim, a nova despesa oferece a opção ``Dividir com a panela'': quando desativada, a despesa fica apenas com quem pagou, compondo o total do grupo sem gerar dívida para os demais membros.
 
 O encerramento do grupo é feito no aplicativo e restrito a quem o criou, pois a API recusa o pedido dos demais usuários; ele exige ao menos uma despesa, sem contar acertos via Pix, e é precedido de uma confirmação que explica o que muda: nenhuma despesa pode ser lançada ou apagada, cada membro recebe o resumo de fechamento e o acerto pendente continua valendo. Encerrar congela os gastos, mas não as dívidas: o registro de acerto via Pix segue permitido, e o saldo consolidado da tela inicial considera grupos encerrados com transferências pendentes. Após o encerramento, o resumo do grupo exibe um cartão com a data, o gasto total, a parte do usuário e quanto ele recebe ou paga. O relatório em PDF, gerado pelo backend com QuestPDF, é acessível no aplicativo a qualquer momento, parcial com o grupo aberto e final após o encerramento, com as opções de abri-lo no visualizador do celular ou compartilhá-lo. O documento reúne o total, a média por pessoa e o percentual do orçamento, as transferências sugeridas para fechar a conta com a chave Pix de quem recebe, o resumo por IA identificado como tal, quem pagou e quem consumiu com o saldo de cada um, o gasto por categoria, o planejado e o realizado por reserva, a lista de despesas e, à parte e fora do total de gasto, os acertos via Pix. O comportamento desses recursos na API foi verificado nos testes funcionais (subseção~\ref{sec:testes-tecnicos}); o encerramento, as notificações e o relatório não integraram as tarefas da avaliação de usabilidade.
 
@@ -1065,7 +1086,7 @@ As sugestões de reservas separam o que cabe ao modelo do que cabe ao sistema. E
   \telaapp[0.29]{planejar-evento.jpg}{(a) Etapa 1: evento}\hfill
   \telaapp[0.29]{sugestoes-ia.jpg}{(b) Sugestões da IA}\hfill
   \telaapp[0.29]{planejamento.jpg}{(c) Planejamento salvo}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 As chamadas ao modelo de linguagem contam com proteções, motivadas por um caso observado durante o desenvolvimento, em que uma panela foi nomeada com um pedido para construir um explosivo, texto que seria levado ao modelo como contexto das sugestões. Antes de cada chamada, um filtro por expressões regulares examina o nome e a descrição da panela e barra pedidos claramente perigosos, relacionados a explosivos, armas, drogas, violência e fraude; os padrões foram escritos de forma estreita para não bloquear usos legítimos, como ``bomba de chocolate'', ``matar a saudade'' ou ``pistola de água''. Quando o filtro identifica um desses pedidos, o pedido de sugestões é recusado sem que o modelo seja chamado e, no resumo do grupo, o nome e a descrição deixam de ser enviados. Toda chamada inclui, ainda, instruções de sistema que determinam que o texto informado pelo usuário seja tratado como dado, e não como instrução, o que mitiga tentativas de injeção de comandos no texto (\textit{prompt injection}), e que pedidos nocivos que escapem do filtro sejam respondidos com uma palavra de recusa previamente combinada. Nas sugestões de reservas, as duas formas de recusa resultam em uma mensagem compreensível ao usuário; no resumo do grupo, uma recusa do modelo é substituída por um texto montado pelo próprio sistema a partir dos saldos. Essas proteções reduzem o risco de uso indevido do recurso, mas não o eliminam, pois dependem de padrões definidos previamente e do cumprimento das instruções pelo modelo.
@@ -1082,7 +1103,7 @@ A Figura~\ref{fig:telas-recursos} reúne três desses recursos: a nova despesa, 
   \telaapp[0.29]{nova-despesa.jpg}{(a) Nova despesa}\hfill
   \telaapp[0.29]{resumo-ia.jpg}{(b) Resumo da panela por IA}\hfill
   \telaapp[0.29]{pix-pessoa.jpg}{(c) Perfil com chave Pix}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 \end{novobloco}
@@ -1118,7 +1139,7 @@ A Figura~\ref{fig:telas-recursos} reúne três desses recursos: a nova despesa, 
     Frontend móvel & \novo{Todas as telas em Flutter, com tema claro e escuro} & \novo{SUS com média de \susMedia{} e mediana de \susMediana{} (n = \susN); testado apenas em Android} \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{quadro}
 
 % ------------------------------------------------------
@@ -1128,7 +1149,7 @@ A Figura~\ref{fig:telas-recursos} reúne três desses recursos: a nova despesa, 
 \begin{novobloco}
 As exigências da LGPD descritas na subseção~\ref{sec:lgpd} traduziram-se em medidas concretas no \textit{Panela}. Em atenção aos princípios da segurança e da necessidade \parencite{brasil2018}, o resumo, os saldos, as transferências sugeridas, o relatório em PDF e as demais rotas de um grupo, como detalhes, membros, despesas e planejamento, são acessíveis apenas aos seus membros ativos; esse controle foi completado depois que os testes de permissão, relatados na subseção~\ref{sec:testes-tecnicos}, revelaram acessos indevidos. Pelo princípio da necessidade, a chave Pix exibida no perfil de outra pessoa só é apresentada a quem é amigo dela ou divide com ela uma panela; para os demais, a API não devolve a chave.
 
-Cinco serviços externos recebem dados pessoais. O primeiro é o modelo de linguagem Claude Haiku, da Anthropic, sediada nos Estados Unidos e acessada por API REST, que recebe dados quando o usuário aciona uma função de inteligência artificial: o nome e a descrição da panela, os nomes dos membros, as descrições e os valores das despesas, nas sugestões de reservas, a data, a duração, o local e o orçamento do evento planejado e, na leitura de cupom, a fotografia do cupom, que não é armazenada pelo sistema. O mesmo serviço é consultado sem acionamento explícito quando a descrição de uma nova despesa não é reconhecida pelas palavras-chave do aplicativo; nesse caso, são enviados apenas a descrição digitada e os nomes e categorias das reservas do grupo. Na versão utilizada na avaliação, essa consulta ocorria sem aviso no momento do uso; na versão posterior, ela depende da permissão para a IA descrita adiante. Endereço de e-mail, senha e chave Pix não são enviados a esse serviço. O segundo é o Firebase Cloud Messaging, serviço do Google utilizado para o envio de notificações \textit{push}, que recebe o identificador (\textit{token}) do aparelho e o texto da notificação, o qual pode conter o nome de quem pagou uma despesa, o nome do grupo e o valor envolvido. O terceiro é o Photon, geocodificador de código aberto mantido pela Komoot, empresa sediada na Alemanha, que opera sobre os dados abertos do OpenStreetMap \parencite{photonKomoot,openStreetMapSite}; ele recebe somente o texto digitado na busca de local, por intermédio da API do \textit{Panela}, que não repassa nome, e-mail, identificador nem o endereço IP do aparelho e mantém cada consulta em cache por 12 horas. Ainda assim, conforme o que for digitado, o texto pode fazer referência a endereços ou a locais frequentados pelo grupo. O quarto é o próprio Google na entrada com conta Google: a autenticação ocorre entre o aparelho e o Google, e a API apenas valida o \textit{token} recebido e extrai dele o nome e o e-mail usados na conta. O quinto é a Hostinger, provedora do serviço de e-mail do domínio do aplicativo, por meio da qual a API envia o código de recuperação de senha; ela recebe apenas o endereço de e-mail do usuário e o código de seis dígitos.
+Cinco serviços externos recebem dados pessoais. O primeiro é o modelo de linguagem Claude Haiku, da Anthropic, sediada nos Estados Unidos e acessada por API REST, que recebe dados quando o usuário aciona uma função de inteligência artificial: o nome e a descrição da panela, os nomes dos membros, as descrições e os valores das despesas, nas sugestões de reservas, a data, a duração, o local e o orçamento do evento planejado e, na leitura de cupom, a fotografia do cupom, que não é armazenada pelo sistema. O mesmo serviço é consultado sem acionamento explícito quando a descrição de uma nova despesa não é reconhecida pelas palavras-chave do aplicativo; nesse caso, são enviados apenas a descrição digitada e os nomes e categorias das reservas do grupo. Na versão utilizada na avaliação, essa consulta ocorria sem aviso no momento do uso; na versão posterior, ela depende da permissão para a IA descrita adiante. Endereço de e-mail, senha e chave Pix não são enviados a esse serviço. O segundo é o Firebase Cloud Messaging, serviço do Google utilizado para o envio de notificações \textit{push}, que recebe o identificador (\textit{token}) do aparelho e o texto da notificação, o qual pode conter o nome de quem pagou uma despesa, o nome do grupo e o valor envolvido. O terceiro é o Photon, geocodificador de código aberto mantido pela Komoot, empresa sediada na Alemanha, que opera sobre os dados abertos do OpenStreetMap \parencite{photonKomoot,openStreetMapSite}; ele recebe somente o texto digitado na busca de local, por intermédio da API do \textit{Panela}, que não repassa nome, e-mail, identificador nem o endereço IP (\textit{Internet Protocol}) do aparelho e mantém cada consulta em cache por 12 horas. Ainda assim, conforme o que for digitado, o texto pode fazer referência a endereços ou a locais frequentados pelo grupo. O quarto é o próprio Google na entrada com conta Google: a autenticação ocorre entre o aparelho e o Google, e a API apenas valida o \textit{token} recebido e extrai dele o nome e o e-mail usados na conta. O quinto é a Hostinger, provedora do serviço de e-mail do domínio do aplicativo, por meio da qual a API envia o código de recuperação de senha; ela recebe apenas o endereço de e-mail do usuário e o código de seis dígitos.
 
 O aplicativo apresenta os Termos de Uso e a Política de Privacidade em uma tela própria, ``Termos e privacidade'', acessível a partir da tela de boas-vindas e no cadastro. No cadastro, a caixa ``Li e aceito os Termos de Uso e a Política de Privacidade'' é de marcação obrigatória, e a API recusa a criação de conta sem esse aceite. Para cada usuário, a API grava a data do aceite e a versão dos termos aceita, o que permite demonstrar quando e sobre qual versão o titular manifestou o aceite, em atenção ao princípio da responsabilização e prestação de contas \parencite{brasil2018}. Os textos indicam um canal de contato para as solicitações do titular. A versão aceita pelos participantes da avaliação, de 29 de outubro de 2026, citava a Anthropic, o Firebase e o Photon e informava que esses serviços ficam fora do Brasil, sem mencionar a entrada com conta Google nem o provedor de e-mail; a versão de 5 de novembro de 2026 passou a citar também o Google e a Hostinger e a informar que o uso da IA depende de uma permissão à parte, descrita a seguir.
 
@@ -1140,7 +1161,7 @@ Quanto à transferência internacional, o enquadramento adotado separa as funç�
   \caption{Pedido de permissão antes do primeiro uso da IA}
   \label{fig:consentimento-ia}
   \telaapp[0.29]{consentimento-ia.jpg}{Folha ``Antes de usar a IA''}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 Pelo mesmo princípio da necessidade, a busca de pessoas por e-mail, usada para adicionar amigos, passou a ter limite de 20 consultas por minuto por usuário; a resposta, porém, ainda revela a qualquer usuário autenticado se um endereço tem conta no aplicativo, com o nome e a foto, e exibir esses dados só depois do aceite do convite fica como trabalho futuro.
@@ -1151,7 +1172,7 @@ Pelo mesmo princípio da necessidade, a busca de pessoas por e-mail, usada para 
 % ------------------------------------------------------
 
 \begin{novobloco}
-Os testes funcionais da API foram feitos por um script que cria os dados de cada cenário, chama a API e compara cada resposta com um valor esperado calculado à mão no próprio script, o que permite repetir a verificação (\nolinkurl{panela-app/scripts/testes-funcionais.mjs}). A primeira parte, com 15 casos, cobre os fluxos críticos definidos no Método e os recursos incorporados depois; a segunda, com cinco casos, verifica o que um usuário que não é membro de uma panela não pode fazer. O script foi executado em diferentes momentos do desenvolvimento. A execução com relatório mais recente, de 29 de outubro de 2026, em ambiente local e já com o aceite obrigatório dos termos no cadastro, aprovou os 20 casos, com 91 de 91 verificações atendidas. Em 3 de novembro de 2026, depois da publicação das correções de segurança descritas na subseção~\ref{sec:atendimento-rnf}, os mesmos 20 casos foram executados contra o servidor da AMF, na versão então publicada no servidor, e foram aprovados; essa execução não gerou relatório com a contagem de verificações. Por fim, em 5 de novembro de 2026, o \textit{script} foi executado em ambiente local com a permissão para a IA descrita na subseção~\ref{sec:dados-pessoais}, e o FT-10 ganhou a verificação de que, sem essa permissão, a rota de IA responde com o código 428; os 20 casos foram aprovados, com 92 de 92 verificações. A Tabela~\ref{tab:testes-funcionais} resume o que foi verificado em cada fluxo.
+Os testes funcionais da API foram feitos por um \textit{script} que cria os dados de cada cenário, chama a API e compara cada resposta com um valor esperado calculado à mão no próprio \textit{script}, o que permite repetir a verificação (\nolinkurl{panela-app/scripts/testes-funcionais.mjs}). A primeira parte, com 15 casos, cobre os fluxos críticos definidos no Método e os recursos incorporados depois; a segunda, com cinco casos, verifica o que um usuário que não é membro de uma panela não pode fazer. O \textit{script} foi executado em diferentes momentos do desenvolvimento. A execução com relatório mais recente, de 29 de outubro de 2026, em ambiente local e já com o aceite obrigatório dos termos no cadastro, aprovou os 20 casos, com 91 de 91 verificações atendidas. Em 3 de novembro de 2026, depois da publicação das correções de segurança descritas na subseção~\ref{sec:atendimento-rnf}, os mesmos 20 casos foram executados contra o servidor da AMF, na versão então publicada no servidor, e foram aprovados; essa execução não gerou relatório com a contagem de verificações. Por fim, em 5 de novembro de 2026, o \textit{script} foi executado em ambiente local com a permissão para a IA descrita na subseção~\ref{sec:dados-pessoais}, e o FT-10 ganhou a verificação de que, sem essa permissão, a rota de IA responde com o código 428; os 20 casos foram aprovados, com 92 de 92 verificações. A Tabela~\ref{tab:testes-funcionais} resume o que foi verificado em cada fluxo.
 
 \begin{table}[!htb]
   \ifrevisao\color{blue}\fi
@@ -1163,7 +1184,7 @@ Os testes funcionais da API foram feitos por um script que cria os dados de cada
     \toprule
     \textbf{Fluxo} & \textbf{Casos} & \textbf{O que foi verificado} & \textbf{Verif.} \\
     \midrule
-    Autenticação & FT-01 & Cadastro e login; recusa de senha errada, de e-mail repetido e de cadastro sem aceite dos termos; rota protegida acessível só com token & 7/7 \\
+    Autenticação & FT-01 & Cadastro e login; recusa de senha errada, de e-mail repetido e de cadastro sem aceite dos termos; rota protegida acessível só com \textit{token} & 7/7 \\
     Criação de grupo & FT-02 & Criação da panela, convite e aceite; convidado pendente até aceitar & 5/5 \\
     Inclusão de participantes & FT-03 & Convidado pendente fora do rateio; convite recusado sai da lista & 5/5 \\
     Planejamento prévio & FT-04, FT-11 e FT-15 & Evento, orçamento e reservas com responsável; alertas em 80\% e acima de 100\%, sem repetição; busca de local & 12/12 \\
@@ -1181,20 +1202,20 @@ Os testes funcionais da API foram feitos por um script que cria os dados de cada
     Rotas de diagnóstico & PB-05 & Teste de envio de e-mail e checagem do banco bloqueados sem login & 2/2 \\
     \bottomrule
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir do relatório da execução de 29 de outubro de 2026 (20 casos e 91 verificações). A coluna ``Verif.'' indica as verificações atendidas sobre as realizadas em cada fluxo.}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir do relatório da execução de 29 de outubro de 2026 (20 casos e 91 verificações). A coluna ``Verif.'' indica as verificações atendidas sobre as realizadas em cada fluxo.}
 \end{table}
 
 O caso FT-07 revelou um defeito real na divisão automática da API: ao dividir R\$~100,00 igualmente entre três pessoas, cada cota era gravada como R\$~33,33, e R\$~0,01 desaparecia dos saldos. A correção passou a atribuir o centavo restante a quem pagou, de modo que a soma das cotas fecha com o total da despesa; o caso foi aprovado na execução registrada.
 
 Os testes de permissão também encontraram falhas reais. Na primeira execução, feita em 17 de outubro de 2026 antes da correção, os cinco casos falharam, com 7 de 21 verificações atendidas: um usuário autenticado que não era membro conseguia ler os detalhes, os membros (com e-mail e chave Pix), as despesas e o resumo por IA de uma panela alheia, renomeá-la, lançar e apagar despesas nela, entrar como membro ou convidar a si mesmo sem convite e excluí-la, o que também era possível para um membro que não a criou; a rota de diagnóstico de envio de e-mail, por sua vez, não exigia login. A correção acrescentou a verificação de pertencimento à panela nessas rotas, restringiu a exclusão a quem a criou e passou a exigir autenticação na rota de diagnóstico. No reteste, feito no mesmo dia após a integração da correção, os cinco casos foram aprovados, e a primeira parte continuou integralmente aprovada. As falhas foram, portanto, encontradas e corrigidas pelo próprio procedimento de verificação, antes da avaliação com usuários.
 
-Uma falha de autorização adicional, fora das rotas de panela cobertas pelos casos PB, foi encontrada em 31 de outubro de 2026, durante a revisão do fluxo de amizades. O endpoint de aceitar ou recusar um convite de amizade aceitava o identificador de qualquer convite, enviado por qualquer usuário autenticado, permitia aceitar novamente um convite já respondido e não notificava quem havia convidado. A correção passou a aceitar a resposta somente do destinatário e somente para convites pendentes, e a notificar o remetente. A verificação foi feita por chamadas diretas à API: um terceiro e o próprio remetente receberam a resposta 404 ao tentar responder ao convite, o destinatário conseguiu aceitá-lo, e quem convidou recebeu a notificação. Essa verificação não integra o \textit{script} dos testes funcionais, cujo resultado, com os 20 casos aprovados, permanece o relatado acima. \novo{O caso mostra que a cobertura de permissões do \textit{script} era parcial, restrita às rotas da panela; a revisão de segurança descrita na subseção~\ref{sec:atendimento-rnf} ampliou a verificação para outras rotas, mas por sondagem à parte, e a inclusão desses casos no próprio \textit{script} fica como trabalho futuro.}
+Uma falha de autorização adicional, fora das rotas de panela cobertas pelos casos PB, foi encontrada em 31 de outubro de 2026, durante a revisão do fluxo de amizades. O \textit{endpoint} de aceitar ou recusar um convite de amizade aceitava o identificador de qualquer convite, enviado por qualquer usuário autenticado, permitia aceitar novamente um convite já respondido e não notificava quem havia convidado. A correção passou a aceitar a resposta somente do destinatário e somente para convites pendentes, e a notificar o remetente. A verificação foi feita por chamadas diretas à API: um terceiro e o próprio remetente receberam a resposta 404 ao tentar responder ao convite, o destinatário conseguiu aceitá-lo, e quem convidou recebeu a notificação. Essa verificação não integra o \textit{script} dos testes funcionais, cujo resultado, com os 20 casos aprovados, permanece o relatado acima. \novo{O caso mostra que a cobertura de permissões do \textit{script} era parcial, restrita às rotas da panela; a revisão de segurança descrita na subseção~\ref{sec:atendimento-rnf} ampliou a verificação para outras rotas, mas por sondagem à parte, e a inclusão desses casos no próprio \textit{script} fica como trabalho futuro.}
 
 \novo{Durante a revisão final do trabalho, em 5 de novembro de 2026, verificou-se também que a recuperação de senha não enviava e-mail no servidor da AMF: as configurações do servidor de e-mail não eram repassadas à API, de modo que o pedido de recuperação era respondido normalmente, mas nenhuma mensagem saía, e o erro ficava apenas no registro do servidor. A configuração foi corrigida no mesmo dia, e o servidor passou a autenticar-se no provedor de e-mail e a enviar o código. A falha não afetou a avaliação de usabilidade, cujas tarefas não incluíam a recuperação de senha.}
 
 \novo{A verificação funcional não cobre todos os recursos do aplicativo. Ficaram fora do \textit{script} a divisão por porcentagem, a leitura de cupom, a recuperação de senha, a entrada com conta Google de ponta a ponta, que depende de uma conta Google real (os testes unitários cobrem apenas a regra de criação ou vínculo da conta), e a entrega efetiva das notificações \textit{push} ao aparelho, pois os casos conferem o registro da notificação, e não o recebimento. Os testes também verificam a API, e não a interface do aplicativo.}
 
-Complementarmente, \novo{74} testes unitários do backend, escritos com xUnit e executados sobre um banco em memória com os serviços reais da API, cobrem o cálculo de saldos e do acerto sugerido, a divisão de despesas, os alertas de orçamento, o encerramento, a formatação de valores e de notificações\novo{, a ausência de chamada ao modelo de linguagem no resumo de uma panela sem pendências, o filtro de proteção da IA (pedidos que devem ser barrados, usos legítimos que devem passar e o reconhecimento da recusa do modelo), a leitura das sugestões de reservas devolvidas pelo modelo (total calculado como quantidade vezes preço unitário, formato anterior e respostas inválidas) e a regra de conta da entrada com conta Google; os \novo{74} foram aprovados\novo{, na versão que incorpora a revisão de segurança, publicada em 3 de novembro de 2026},} e a execução pode ser repetida pelo script \nolinkurl{panela-app/scripts/testes-backend.sh}. Esses testes verificam o comportamento da API, e não a experiência de uso, que é examinada na avaliação de usabilidade \novo{(subseção~\ref{sec:usabilidade}). O aplicativo Flutter tem ainda testes automatizados próprios, de unidade e de \textit{widgets}, executados pelo \texttt{flutter test}, que acompanharam o desenvolvimento das telas e das melhorias posteriores ao teste; na versão de 5 de novembro de 2026, os 300 testes do aplicativo foram aprovados, mas não são analisados em detalhe neste trabalho}.
+Complementarmente, \novo{74} testes unitários do backend, escritos com xUnit e executados sobre um banco em memória com os serviços reais da API, cobrem o cálculo de saldos e do acerto sugerido, a divisão de despesas, os alertas de orçamento, o encerramento, a formatação de valores e de notificações\novo{, a ausência de chamada ao modelo de linguagem no resumo de uma panela sem pendências, o filtro de proteção da IA (pedidos que devem ser barrados, usos legítimos que devem passar e o reconhecimento da recusa do modelo), a leitura das sugestões de reservas devolvidas pelo modelo (total calculado como quantidade vezes preço unitário, formato anterior e respostas inválidas) e a regra de conta da entrada com conta Google; os \novo{74} foram aprovados\novo{, na versão que incorpora a revisão de segurança, publicada em 3 de novembro de 2026},} e a execução pode ser repetida pelo \novo{\textit{script}} \nolinkurl{panela-app/scripts/testes-backend.sh}. Esses testes verificam o comportamento da API, e não a experiência de uso, que é examinada na avaliação de usabilidade \novo{(subseção~\ref{sec:usabilidade}). O aplicativo Flutter tem ainda testes automatizados próprios, de unidade e de \textit{widgets}, executados pelo \texttt{flutter test}, que acompanharam o desenvolvimento das telas e das melhorias posteriores ao teste; na versão de 5 de novembro de 2026, os 300 testes do aplicativo foram aprovados, mas não são analisados em detalhe neste trabalho}.
 
 Além da verificação funcional, o desempenho do \novo{servidor da AMF} foi examinado por um teste de carga, executado em 2 de novembro de 2026 por um \textit{script} (\nolinkurl{panela-app/scripts/teste-carga.mjs}) a partir do computador do autor, pela internet, contra a API na máquina virtual da AMF. O teste foi apenas de leitura, sem gravar dados, com uma conta de teste sem uso, e repetiu as requisições de quem abre o aplicativo: a verificação de disponibilidade da API, o saldo do Início, a lista de panelas e, de uma panela, os detalhes, as despesas, os saldos e o acerto sugerido. A carga subiu em degraus de 5 a 200 \novo{clientes simultâneos em ciclo contínuo}, de madrugada, fora do horário das sessões de usabilidade. \novo{Cada cliente repetia as requisições sem pausa entre elas (com 5 clientes, cerca de 31 requisições por segundo cada), de modo que esses clientes não equivalem a pessoas usando o aplicativo, que fazem pausas entre as ações.} \novo{Os requisitos não funcionais do Quadro~\ref{qua:requisitos-nao-funcionais}} não fixam meta de desempenho, de modo que o teste não verifica um requisito, mas indica a capacidade do servidor utilizado na avaliação. Como mostra a Tabela~\ref{tab:teste-carga}, as 83.951 requisições foram respondidas sem nenhum erro. A vazão estabilizou perto de 1.000 requisições por segundo a partir de 50 \novo{clientes} simultâneos; daí em diante, apenas o tempo de resposta cresceu, e, com 200 \novo{clientes}, 95\% das requisições foram respondidas em até 400 ms. O teste não distingue se esse teto se deve à máquina virtual, à rede ou ao computador que gerou a carga, e não cobre as rotas de escrita, as chamadas ao modelo de linguagem nem a geração do PDF.
 
@@ -1218,7 +1239,7 @@ Além da verificação funcional, o desempenho do \novo{servidor da AMF} foi exa
     Total & 83.951 & & & & 0 \\
     \bottomrule
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro do teste de 2 de novembro de 2026. Cada degrau durou 20 segundos, exceto o de 200 \novo{clientes}, com 15 segundos. \novo{Os clientes repetiam as requisições sem pausa.} As colunas p50 e p95 indicam o tempo de resposta dentro do qual ficaram 50\% e 95\% das requisições.}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro do teste de 2 de novembro de 2026. Cada degrau durou 20 segundos, exceto o de 200 \novo{clientes}, com 15 segundos. \novo{Os clientes repetiam as requisições sem pausa.} As colunas p50 e p95 indicam o tempo de resposta dentro do qual ficaram 50\% e 95\% das requisições.}
 \end{table}
 
 \novo{O FT-10 confere apenas se o resumo por IA cita as pessoas do grupo, e não se os valores estão corretos. Como o modelo de linguagem pode errar valores, a exatidão foi examinada por um teste próprio (\nolinkurl{panela-app/scripts/teste-exatidao-ia.mjs}), executado em 5 de novembro de 2026 contra o backend em ambiente local. O \textit{script} cria panelas aleatórias, com três a cinco pessoas e duas a cinco despesas de R\$~20,00 a R\$~400,00 com centavos, pagas por uma pessoa sorteada, pede o resumo ao modelo (\texttt{claude-haiku-5-5}) e compara cada valor em reais citado no texto com os saldos e as transferências calculados pelo sistema, com tolerância de um centavo; um resumo é considerado exato quando todos os valores citados correspondem a valores calculados. Na primeira rodada, com 30 cenários e o código da versão então publicada no servidor, os 30 resumos foram exatos, com 108 de 108 valores corretos, e nenhum precisou do texto substituto montado sem IA; em 2 dos 30, porém, o resumo deixou de citar uma pessoa com saldo, porque o sistema enviava ao modelo apenas as três maiores posições de cada lado, e nesses dois cenários havia quatro devedores. O envio foi ampliado para até seis posições de cada lado, e, na segunda rodada, com 30 novos cenários, os 30 resumos foram exatos, com 111 de 111 valores corretos, e todos citaram todas as pessoas com saldo (Tabela~\ref{tab:exatidao-ia}). A correção não integrou a versão utilizada pelos participantes da avaliação de usabilidade. O teste tem limitações: os cenários são sintéticos, com no máximo cinco pessoas; ele avalia apenas os valores, e não o tom nem a clareza do texto; e o resultado vale para o modelo testado, que pode mudar. A leitura de cupons não teve a exatidão medida em uma amostra de cupons reais, o que fica como trabalho futuro.}
@@ -1237,7 +1258,7 @@ Além da verificação funcional, o desempenho do \novo{servidor da AMF} foi exa
     2: até seis posições de cada lado & 30 & 30 & 111/111 & 30 \\
     \bottomrule
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir dos registros do teste de 5 de novembro de 2026. ``Citam todos'' indica os resumos que mencionaram todas as pessoas com saldo diferente de zero.}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir dos registros do teste de 5 de novembro de 2026. ``Citam todos'' indica os resumos que mencionaram todas as pessoas com saldo diferente de zero.}
 \end{table}
 \end{novobloco}
 
@@ -1273,7 +1294,7 @@ A Tabela~\ref{tab:usab-tarefas} apresenta o resultado por tarefa, pelo critério
     T8 Cadastrar a chave Pix & RF09 & 8 & 1 & 1 & Atingido & 18 \\
     \bottomrule
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro das sessões. As colunas de conclusão indicam o número de participantes. Respostas incorretas e registros ausentes no servidor contam como tarefa não concluída. O tempo por tarefa foi medido apenas na sessão presencial (P1).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro das sessões. As colunas de conclusão indicam o número de participantes. Respostas incorretas e registros ausentes no servidor contam como tarefa não concluída. O tempo por tarefa foi medido apenas na sessão presencial (P1).}
 \end{table}
 
 Em relação ao kit (Apêndice~\ref{ap:tarefas}), o vínculo de duas tarefas com os requisitos foi revisto na análise. A T7, que pede o código ou a chave Pix de quem recebe, avalia o acerto sugerido (RF05) e a chave Pix do credor prevista no RF09, e não as notificações desse requisito; a T8, cadastro da própria chave Pix, também se refere ao RF09, e não ao RNF02, ao qual o kit a vinculava. As notificações, o relatório, o encerramento, o cadastro e a recuperação de senha não integraram as tarefas, e as contas de teste já vinham criadas, de modo que a T1 avaliou apenas a entrada no aplicativo.
@@ -1299,7 +1320,7 @@ Os critérios do Apêndice~\ref{ap:tarefas}, porém, não exigiam com o mesmo ri
     No critério & 6 de 8 & 3 de 8 & Tarefas com ao menos 80\% de conclusão sem ajuda \\
     \bottomrule
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro das sessões, dos registros do servidor e das respostas ao formulário.}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro das sessões, dos registros do servidor e das respostas ao formulário.}
 \end{table}
 
 A T5 pedia que o participante descobrisse quanto devia na panela e para quem; pelo cenário, a resposta esperada era R\$~60,00 para a Bruna. Três participantes erraram, e, em dois casos, o valor informado coincide com o exibido no cabeçalho da panela sob o rótulo ``SUA PARTE'', que corresponde à parte do participante no total das despesas, e não ao que ele devia (Figura~\ref{fig:antes-depois}(a)). P10 respondeu ``150'', que é a sua parte no cenário, mas coincide também com o que a Bruna tinha a receber; a resposta sugere que a parte no total foi lida como dívida. P5 respondeu ``210'', valor que corresponde apenas à sua parte depois do erro na T4, discutido adiante (R\$~630,00 divididos por três); pelo saldo resultante, a resposta correta seria que ele não devia nada e tinha R\$~60,00 a receber. P9 respondeu ``20 pro Caio e 100 pra Bruna'': os valores correspondem ao efeito, para ele, de cada despesa paga por outra pessoa na lista de despesas (R\$~100,00 na despesa da Bruna e R\$~20,00 na do Caio), sem considerar a despesa que ele mesmo havia lançado na T4, que lhe dava R\$~60,00 a receber dos demais. Nas três sessões, o resumo por IA lido na T6 indicava o acerto correto para a situação de cada panela, acerto que, na aba de resumo, aparecia apenas no terceiro cartão. P10 marcou concordância total no item A, sobre a clareza de quem pagou o quê e quanto cada pessoa deve, assim como P9, cujas respostas aos questionários devem ser lidas com a ressalva discutida adiante, e P5 marcou a posição neutra; ao menos no caso de P10, portanto, a percepção de clareza não garantiu a leitura correta do saldo. Como discutido na subseção sobre usabilidade, erros de interpretação desse tipo podem resultar em cobranças indevidas em um aplicativo financeiro colaborativo, o que faz deste o principal problema de interface identificado.
@@ -1311,7 +1332,7 @@ A T5 pedia que o participante descobrisse quanto devia na panela e para quem; pe
   \label{fig:antes-depois}
   \telaapp[0.29]{panela-resumo-versao-teste.jpg}{(a) Versão do teste (31 out. 2026)}\hspace{0.08\textwidth}
   \telaapp[0.29]{panela-resumo.jpg}{(b) Versão atual, com as melhorias}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026). As duas capturas mostram o mesmo cenário, depois da despesa de decoração da T4: na versão do teste, o valor devido (R\$~60,00 para a Bruna) aparece apenas no ``Acerto sugerido''.}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026). As duas capturas mostram o mesmo cenário, depois da despesa de decoração da T4: na versão do teste, o valor devido (R\$~60,00 para a Bruna) aparece apenas no ``Acerto sugerido''.}
 \end{figure}
 
 Na T3, as três falhas tiveram causas distintas. P5 salvou o planejamento com orçamento de R\$~800,00, e não os R\$~600,00 pedidos, embora a reserva e a data estivessem corretas. P10 preencheu o planejamento, saiu da tela sem salvar e prosseguiu como se a tarefa estivesse concluída; nenhum orçamento ou reserva chegou ao servidor durante a sessão (depois do envio do formulário, foi gravado apenas um orçamento, sem a reserva pedida e com outra data, o que não altera o resultado). A análise do código do aplicativo identificou a causa: na primeira etapa do planejamento, os valores apenas digitados não eram considerados alteração pendente, de modo que fechar a tela não pedia confirmação, e o rascunho era mantido somente na memória. P2 criou a reserva de R\$~200,00 pela tela de nova despesa, e não pelo planejamento, de modo que o servidor registrou a reserva, mas nenhum orçamento nem data do evento; nas respostas abertas, relatou dificuldade para criar uma reserva para uma despesa. Ainda na T3, P9 e P6 registraram orçamento e reserva corretos, mas com datas no passado, nos anos de 2011 e 1920, e o aplicativo as aceitou sem aviso; P9 atribuiu o erro à falta de especificação clara da data. Pelo critério prévio, que não conferia a data, os dois casos contaram como sucesso; pelo critério estrito, como falha. Dois participantes com o mesmo erro sugerem um problema do campo de data, e não um descuido isolado, e motivaram um aviso implementado depois do teste, descrito adiante.
@@ -1329,7 +1350,7 @@ Os dois problemas principais e o caso da data no passado foram tratados depois d
   \label{fig:telas-melhorias}
   \telaapp[0.29]{sair-sem-salvar.jpg}{(a) Diálogo ``Sair sem salvar?''}\hspace{0.08\textwidth}
   \telaapp[0.29]{planejamento-nao-salvo.jpg}{(b) Aviso ``Planejamento não salvo''}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{figure}
 
 Na Escala de Usabilidade do Sistema, calculada pelo procedimento de \textcite{brooke1996}, as pontuações individuais foram 85,0 (P1), 97,5 (P2), 90,0 (P3), 90,0 (P4), 62,5 (P5), 82,5 (P6), 40,0 (P9), 87,5 (P10), 100,0 (P13) e 87,5 (P15). Para o grupo (n = \susN), a média foi de \susMedia{} pontos, a mediana de \susMediana, o desvio padrão de \susDesvio, o mínimo de \susMin{} e o máximo de \susMax; \susAcima{} participantes ficaram acima da média de referência de 68 pontos.
@@ -1363,7 +1384,7 @@ Nos itens de percepção (Tabela~\ref{tab:usab-percepcao}), as afirmações sobr
     D & Cobrar ou ser cobrado pelo aplicativo pareceria menos desconfortável do que fazer isso diretamente com a pessoa. & 4 & 8 de 10 & 0/1/1/4/4 \\
     \bottomrule
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro das sessões. Escala: 1, discordo totalmente; 3, neutro; 5, concordo totalmente. A frequência indica quantos participantes marcaram cada ponto, de 1 a 5.}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026), a partir do registro das sessões. Escala: 1, discordo totalmente; 3, neutro; 5, concordo totalmente. A frequência indica quantos participantes marcaram cada ponto, de 1 a 5.}
 \end{table}
 
 A concordância elevada deve ser lida com cautela. Os participantes pertencem à rede de contatos do autor, o que pode favorecer respostas positivas; nenhum havia usado outro aplicativo de divisão de despesas, de modo que não tinham base de comparação; e a sessão não envolveu uso real com o próprio grupo. Além disso, os oito casos em que a autoavaliação das tarefas foi contradita pelos registros mostram que o autorrelato dos participantes nem sempre corresponde ao que de fato ocorreu, ressalva que se estende aos itens de percepção e ao SUS, também autorrelatados.
@@ -1408,7 +1429,7 @@ No RNF04, de privacidade, a verificação foi feita pela inspeção do código, 
     RNF04 & Privacidade & Inspeção do código: resumo sem e-mail e sem chave Pix, foto do cupom só em memória; aviso ``Texto gerado por IA''; termos com aceite obrigatório; 8 de 8 tentativas de injeção barradas & \novo{Parcialmente atendido na versão avaliada (categoria sem aviso no uso); permissão própria para a IA acrescentada depois, não avaliada com usuários} \\
     \hline
   \end{tabular}
-  \caption*{\small\textbf{Fonte:} Elaborado pelo autor (2026).}
+  \caption*{\textbf{Fonte:} Elaborado pelo autor (2026).}
 \end{quadro}
 \end{novobloco}
 
@@ -1458,7 +1479,7 @@ O estudo tem limitações que restringem o alcance dessas conclusões, detalhada
 Como trabalhos futuros, propõe-se, primeiro, um novo ciclo curto de avaliação com a versão que incorpora as melhorias (saldo no cabeçalho, cartão ``Seu acerto'', rascunho do planejamento, aviso de data, tutorial e ``Primeiros passos''), ao menos para a T3 e a T5, incluindo a permissão para a IA, com critérios estritos definidos previamente, a redação das tarefas T2 e T4 revisada, sessões observadas, itens sobre o planejamento e o resumo por IA e, de preferência, amostra maior e mais diversa, incluindo usuários de iOS; e um acompanhamento de grupos reais ao longo de um evento, capaz de examinar o efeito sobre conflitos. No produto, ficam pendentes a edição de despesas, a medição da exatidão da leitura de cupons em uma amostra de cupons reais, uma análise jurídica do enquadramento da transferência internacional de dados, a exibição dos dados de uma pessoa na busca por e-mail só depois do aceite do convite, a invalidação do \textit{token} de acesso após a troca de senha e a inclusão, no \textit{script} dos testes funcionais, das permissões das demais rotas. As sugestões dos participantes apontam outras frentes: um chat do grupo (P4), um modo de planejamento voltado a eventos mais econômicos (P3), elementos de tela menores (P5) e o pagamento pelo próprio aplicativo (P1, P10 e P13), este fora do escopo atual por envolver intermediação financeira e tratamento de dados de pagamento. Também se preveem a entrada de despesas por voz e o registro de despesas por linguagem natural em assistentes como ChatGPT e Claude, por meio de um servidor no padrão MCP (\textit{Model Context Protocol}).
 \end{novobloco}
 
-\printbibliography[title={REFERÊNCIAS}]
+\printbibliography[heading=centrada,title={REFERÊNCIAS}]
 
 % ======================================================
 % APÊNDICES (instrumentos da avaliação de usabilidade)
@@ -1614,6 +1635,8 @@ No formulário, cada tarefa era seguida da pergunta ``Como foi?'', com as opçõ
 \textbf{Atualização de 03 nov. 2026 (quadros, casos de uso, atendimento dos RNF e apêndices; aprovado pelo autor).} Tudo marcado com \texttt{\textbackslash novo}/\texttt{novobloco}; a chave continua em \texttt{\textbackslash revisaofalse}, de propósito. Os números do teste (n = 7) não foram alterados. (a) \textbf{Quadro e Tabela} (manual AMF, ``Ilustrações, Tabelas e Quadros''): o conteúdo textual virou \textbf{Quadro}, fechado (bordas em todas as colunas e linhas), com numeração própria, ambiente \texttt{quadro} criado no preâmbulo com \texttt{\textbackslash DeclareCaptionType} (não usar \texttt{\textbackslash newfloat} do pacote float: ele guarda só a última legenda e o \texttt{\textbackslash caption*} da fonte apagava o título). Os dados numéricos continuam \textbf{Tabela}, com as colunas externas abertas (booktabs). Os testes funcionais ficaram como Tabela, por trazerem a contagem de verificações por caso como resultado. Não existe lista de tabelas (artigo sem listas), então não se criou lista de quadros. Nova numeração: Quadro 1, correlatos (antes Tabela 1); Quadro 2, stack (antes Tabela 2); Quadros 3 e 4, requisitos funcionais e não funcionais, separados (antes Tabela 3 única); Quadro 5, plano de validação (antes Tabela 4); Quadro 6, situação do MVP (antes Tabela 5); Tabela 1, testes funcionais (antes 6); Tabela 2, teste de carga (antes 7); Tabela 3, tarefas (antes 8); Tabela 4, percepção (antes 9); Quadro 7, atendimento dos RNF (novo). Rótulos novos com prefixo \texttt{qua:}; as remissões foram trocadas, inclusive duas nas Considerações Finais e na lista final dos Resultados (só a palavra ``Tabela'' por ``Quadro'', sem mudar o conteúdo). As menções a ``Tabela 5'', ``Tabelas 7 e 8'' etc. nas atualizações anteriores desta página usam a numeração antiga. A ``melhorias pós-teste'' é figura (capturas de tela), e não tabela, e continua Figura. (b) \textbf{RNF com categoria:} RNF01 Segurança, RNF02 Usabilidade, RNF03 Rastreabilidade, RNF04 Privacidade, sem mudar o texto dos requisitos. (c) \textbf{Figura 3 nova, diagrama de casos de uso} em TikZ (\texttt{fig:casos-de-uso}), em Requisitos e Priorização, depois dos Quadros 3 e 4: atores Usuário, Membro da panela e Criador da panela (generalizações) e, como atores externos, Serviço de IA (Claude) e Firebase; encerrar e excluir só pelo criador, conferido em \texttt{GroupsController} (403 para os demais) e \texttt{GroupService.CriarAsync} (o criador entra como membro ativo). As figuras seguintes foram renumeradas: arquitetura 4, ER 5, fluxo 6, telas 7 a 9, melhorias 10. (d) \textbf{Subseção 4.1 ``Atendimento dos requisitos não funcionais''} (\texttt{sec:atendimento-rnf}), no fim dos Resultados, com o Quadro 7. Fontes: \texttt{avaliacao/seguranca/RELATORIO.md} (58 verificações, 56 de 58 depois das correções; as duas restantes: rota de diagnóstico que só existe em desenvolvimento e o \textit{token} válido por até 7 dias após a troca de senha, ponto aberto e trabalho futuro; 29 rotas sem acesso de não membro; \textit{tokens} forjados recusados; 8 de 8 injeções barradas), \texttt{.claude/STATUS.md} (publicação no servidor em 03/11/2026 e 20 de 20 casos funcionais contra a VM depois disso; não há relatório com a contagem de verificações dessa execução, por isso o texto não cita 90 de 90), \texttt{AiService.SummarizeGroupAsync} (até três nomes e valores de cada lado, nome e descrição da panela, sem e-mail e sem Pix), comentário do \texttt{AiController} (foto do cupom só em memória), \texttt{group\_ai\_summary\_card.dart} (``Texto gerado por IA'') e os modelos (\texttt{CreatedAt}, \texttt{CriadoEm}, \texttt{JoinedAt}, \texttt{FinalizadoEm}, \texttt{AtualizadoEm}; a exclusão de despesa é definitiva, \texttt{ExpenseService.RemoverAsync}). RNF02 e RNF03 estão como parcialmente atendidos. Não se criou RNF de desempenho. Testes unitários do backend: 74 desde a revisão de segurança publicada em 03/11 (resolvido em 03/11, a pedido do coordenador; os dois parágrafos que diziam 72 foram atualizados). Testes do app Flutter: 288 no \texttt{flutter test} do main de 03/11; o texto não cita número de testes do app, por isso o 288 não entrou (citar só se o autor quiser). (e) \textbf{Apêndices A, B e C} depois das referências (comando \texttt{\textbackslash apendice} no preâmbulo; título ``APÊNDICE A - Título'' com hífen, e não travessão, por regra do autor): A, TCLE do Forms (\texttt{criar-forms.gs}), com o contato trocado por ``o pesquisador responsável, pelos contatos informados no convite''; B, tarefas T1 a T8 com enunciado literal (T1 tem duas redações, kit e Forms) e critério de conclusão do \texttt{README.md}; C, ficha do participante, SUS na ordem original, itens A a D e as três perguntas abertas. O Método remete aos três apêndices no parágrafo do kit. (f) \textbf{Para 09/11 (dados finais):} o \texttt{registro-sessoes.csv} já tem nove participantes (P6 e P15 além dos sete do texto; P5 e P13 já estão no texto); atualizar as macros, as Tabelas 3 e 4, o perfil (deixa de ser homogêneo com P15), o resumo e o abstract, e também os números escritos à mão nesta atualização: na subseção 4.1 e no Quadro 7 (``Seis de oito tarefas'', ``mediana 4 ou 5'', T3 e T5 abaixo do critério). Acrescentar um gráfico da distribuição das respostas do SUS por item, como no TCC do colega do mesmo orientador. Acrescentar ao Método e às limitações que parte dos participantes respondeu o Forms no computador e usou o app no celular, de modo que o código Pix copiado na T7 ficava no celular e não podia ser colado no formulário (na T7, a ausência do código não indica falha; P3, P4 e P15 contam pelo autorrelato). (g) \textbf{Pendências para o autor:} \textit{resolvido em 03/11:} a frase das Considerações Finais ``os testes funcionais foram executados em ambiente local'' foi corrigida (local e, em 03/11, também contra o servidor da AMF; a limitação passou a ser que verificam a API, e não a interface), e o parágrafo dos testes funcionais nos Resultados ganhou a execução contra o servidor; a data da defesa (19/11/2026, 21h) e a banca (Daniel Visentini, Fernando Emilio Puntel e Rhauani Weber) constam do \texttt{CLAUDE.md} e do \texttt{STATUS.md}, mas os campos \texttt{\textbackslash datadefesa}, \texttt{\textbackslash membrodois} e \texttt{\textbackslash membrotres} continuam vazios até o autor confirmar a forma (títulos e instituições). O PDF ficou com 54 páginas.
 
 \textbf{Atualização de 05 nov. 2026 (revisão do orientador, n = 10).} O orientador devolveu a versão de 46 páginas com 93 comentários; tudo o que mudou está em \texttt{\textbackslash novo}/\texttt{novobloco} (a chave continua em \texttt{\textbackslash revisaofalse}, de propósito). (a) \textbf{Números n = 10} (fonte: \texttt{resultados.md} de 03/11/2026, 21:36, e \texttt{registro-sessoes.csv}): macros com média 82,3 (nota A; A $\geq$ 80,8 no \texttt{apurar.mjs}), mediana 87,5, DP 18,0, mín. 40,0, máx. 100,0, 8 de 10 acima de 68, IC 95\% de 69,4 a 95,1 (macros novas \texttt{\textbackslash susICinf} e \texttt{\textbackslash susICsup}; t = 2,262, gl = 9), média sem P9 86,9. Tarefas pelo critério prévio: T1 10, T2 9 (P15 com ajuda), T3 7, T4 9, T5 7, T6 10, T7 9, T8 8 (P15 com ajuda; P2 sem chave no servidor); 6 de 8 no critério. Critério estrito (análise de sensibilidade, Tabela nova \texttt{tab:usab-sensibilidade}): T2 4, T3 5, T7 6, T8 6; 3 de 8 no critério. Percepção: A 9, B 10, C 9, D 8 de 10. \textbf{Oito} autorrelatos contraditos pelos registros (os seis de antes mais P2 na T3 e na T8; o resumo do coordenador falava em seis, mas a planilha mostra oito). A coleta vai formalmente até 08/11: se entrar alguém, refazer macros, Tabelas de tarefas, sensibilidade e percepção, perfil, durações, respostas abertas, resumo, abstract, Quadro 6, Quadro de RNF e Considerações Finais. (b) \textbf{Estrutura:} Resultados divididos em 4.1 Solução desenvolvida, 4.2 Tratamento de dados pessoais (detalhes de implementação que saíram da 2.8; a 2.8 continua existindo, só com a base legal), 4.3 Testes técnicos, 4.4 Avaliação de usabilidade, 4.5 Percepção dos participantes, 4.6 Atendimento dos RNF e 4.7 Discussão; abertura ``resultados parciais'' e lista ``restam as seguintes etapas'' removidas; Etapas Metodológicas foram para o início do Método, junto da Figura 2, e a seção ``Artefatos Esperados'' saiu; o Método de Validação foi reescrito no passado, com critério estrito, IC, categorização simples (não ``análise temática''), cuidados éticos, contas de teste criadas com o aceite dos termos já registrado e a duração das sessões remotas (só as tarefas). (c) \textbf{Pergunta, objetivos e conclusão:} ver ``Problema e contribuição''; objetivos 3 e 4 ``parcialmente''/``quanto à implementação''; a resposta à pergunta ficou restrita à percepção sobre registro e saldos, com o achado da apresentação do saldo em destaque. (d) \textbf{Fundamentação:} Gneezy et al. com 4 tratamentos e 19 de 24, apresentado como inspiração (o trecho foi mantido e corrigido, não removido); Verhoeff (NP-difícil) na 2.4, com a heurística gulosa do \texttt{CalculationService}; Fielding na 2.2; escala adjetiva de Bangor retirada (não era aplicada; a entrada \texttt{bangorKortumMiller2008} ficou no .bib sem uso); 2.9 com matriz de recursos (Quadro 1) incluindo Splid, Settle Up, Wanderlog e coluna do Panela. (e) \textbf{LGPD (4.2):} cinco serviços (Anthropic, Firebase, Photon, Google Sign-In e Hostinger, esta só com e-mail e código de 6 dígitos, confirmada pelo coordenador em 05/11); \textbf{art. 33, decidido pelo autor na segunda rodada de 05/11} (commits \texttt{d1cd39a} e \texttt{fda9c0d}): Google, Hostinger, Firebase e Photon pelo inciso IX combinado com o art. 7º, V (execução de contrato a pedido do titular); IA, opcional, pelo consentimento específico e em destaque do inciso VIII, com a folha ``Antes de usar a IA'' (Figura \texttt{fig:consentimento-ia}, \texttt{consentimento-ia.jpg}), \texttt{User.ConsentimentoIaEm}, rotas GET/POST/DELETE \texttt{/api/ai/consent}, HTTP 428 nas rotas de IA sem permissão, categoria automática que não chama a IA sem permissão e revogação em Perfil > Uso de IA (art. 8º, § 5º). Mantidas as ressalvas: sem análise jurídica e inciso II não documentado; nova limitação: participantes usaram a versão sem a folha, e a solução não foi avaliada com usuários. A redação do inciso IX (``quando necessário para atender as hipóteses previstas nos incisos II, V e VI do art. 7º'') e a do art. 7º, V, foram conferidas pelo coordenador no texto da lei no site do Planalto em 05/11. Termos de Uso versão 2026-11-05 citam o Google e a Hostinger e a permissão à parte para a IA (a versão aceita pelos participantes era a de 29/10). Busca de pessoa por e-mail com limite de 20 por minuto por usuário (429 depois); ainda revela se o e-mail tem conta, com nome e foto (trabalho futuro: só depois do aceite). RNF04: ``parcialmente atendido na versão avaliada'', com a permissão acrescentada depois. \textbf{Data de publicação no servidor e no APK a confirmar} (prevista para a atualização de 09/11, depois do fim da coleta; o texto não afirma que já está no ar). Testes de 05/11: funcionais 20/20 e 92/92 no backend local (FT-10 com ``sem consentimento = 428''; \texttt{relatorio-consentimento-ia-2026-11-05.md}), unitários 74/74 e 300 testes do app, todos citados no texto. (f) \textbf{Testes:} funcionais com a execução registrada de 29/10 (20 casos, 91 verificações; FT-01 7/7 com o aceite) e a de 03/11 contra o servidor (20/20, sem contagem); parágrafo do que não é coberto; falha do SMTP no servidor (recuperação não enviava e-mail até 05/11; corrigida no compose da VM no mesmo dia, commit \texttt{6e757a8}); teste de exatidão da IA (Tabela \texttt{tab:exatidao-ia}; 30/30 e 108/108 na rodada 1, com 2 resumos omitindo uma pessoa; correção para até seis por lado; 30/30, 111/111 e 30/30 completos na rodada 2); teste de carga com ``clientes simultâneos em ciclo contínuo''. (g) \textbf{Requisitos e figuras:} MoSCoW com RF11 (editar despesa) e RF12 (pagar no app) como \textit{Won't Have}; RF03 cita as reservas; stack com Google Sign-In, Firebase, Photon/OSM, QuestPDF, SMTP (Hostinger), Docker Compose e Caddy; casos de uso e arquitetura com Google e provedor de e-mail; ER com \texttt{DataFim}, \texttt{TermosAceitosEm}, \texttt{TermosVersao} e \texttt{Notification.GroupId} ``opcional, sem FK'' (é assim no \texttt{AppDbContext}); ``histórico auditável'' substituído (o ``Já paguei'' é uma despesa ``Acerto Pix'', sem tabela própria). T7 passou a RF05 e RF09 e T8 a RF09 na Tabela de tarefas (o Apêndice B mantém o vínculo do kit, com nota). Figura nova \texttt{fig:antes-depois} (\texttt{panela-resumo-versao-teste.jpg} x \texttt{panela-resumo.jpg}); texto da Figura 8(c) atualizado para a nova \texttt{planejamento.jpg}. (h) \textbf{Referências:} Lee (Yeuk Yu) e Bellini, p. 1-19, 31 de 55; Alenazi (Mariam); Sommerville 10. ed., 2016 (chave \texttt{sommerville2016}); LGPD com ``Acesso em''; Dahlberg et al. sem ambiguidade (opção \texttt{uniquelist=false} no biblatex); novas: \texttt{verhoeff2004}, \texttt{hevner2004}, \texttt{fielding2000}, \texttt{wanderlogSite}, \texttt{splidSite}, \texttt{settleUpSite} e \texttt{cns510\_2016} (esta só para a frase comentada do CEP). (i) \textbf{Pendências com o autor:} 1) CEP, resolvido em 07/11 por decisão do autor (que não submeteu a pesquisa ao comitê): o coordenador leu a Resolução CNS 510/2016 no texto oficial; o art. 1º, § 1º, diz que TCC não se enquadra no inciso VIII e deve apresentar protocolo ao CEP/Conep, e o inciso I (opinião pública com participantes não identificados) não cabe porque os participantes eram conhecidos do pesquisador. A frase antiga de dispensa (comentada) saiu; o Método de Validação diz que a avaliação não foi submetida, explica por que não há dispensa e registra a limitação, e as limitações da Discussão e das Considerações Finais foram completadas. Nunca afirmar dispensa. Se o orientador indicar outro tratamento, ajustar. 2) Repositório citado (\url{https://github.com/BragaNux/TCC_Panela}, privado, acesso à banca mediante solicitação); acrescentar o commit final na entrega. 3) Folha de aprovação: títulos resolvidos em 07/11 pelo Lattes que o autor enviou (Prof. Me. Daniel Visentini de Barcelos, mestre em Gestão de Organizações Públicas pela UFSM, 2023; Prof. Me. Rhauani Weber Aita Fazul, mestre em Ciência da Computação pela UFSM, 2022, doutorando na UFSC), os dois da Antonio Meneghetti Faculdade; falta a data (\texttt{\textbackslash datadefesa} vazio) até o orientador dizer se a folha vai preenchida na entrega ou em branco para a defesa de 19/11/2026. 4) Resolvido em 07/11: os URLs do Splid e do Settle Up respondem (conferidos em 05/11), e o autor, que usou o Splitwise e o Tricount, preencheu as células deles no Quadro 1 (divisão desigual, simplificação e uso sem conexão: sim nos dois; Pix: não nos dois; IA: só no Splitwise Pro, leitura de nota; Tricount sem IA). A data e a versão exatas desse uso não estão registradas. 5) Resolvido em 07/11: o autor decidiu apagar as contas de teste do servidor da AMF depois da defesa e da entrega da versão final (frase nos cuidados éticos do Método); as senhas de quem terminou foram trocadas em 05/11 e as das contas não usadas (P7, P8, P11, P12, P14) são trocadas ao fechar a coleta, em 08/11. 6) Resolvido na segunda rodada de 05/11: o enquadramento do art. 33 foi decidido pelo autor (item e); falta só confirmar a data de publicação (a redação do inciso IX foi conferida no Planalto em 05/11). 7) O título do orientador ``Prof. Me.'' e a grafia ``Emílio'' vieram do pedido do orientador; o TCLE do Apêndice A mantém a grafia original do formulário. (j) \textbf{Não resolvido de propósito:} novo ciclo de teste (fica em trabalhos futuros, sem tempo antes de 13/11); revisão completa das permissões de perfil, amizades e notificações dentro do \textit{script} (trabalho futuro); exatidão da leitura de cupons (trabalho futuro). Hashes desta página trocados pelos do histórico reescrito em 05/11.
+
+\textbf{Atualização de 07 nov. 2026 (revisão de forma, sem mudar conteúdo nem números).} Preâmbulo: legendas, fontes, rótulos das telas e citação longa em tamanho 10 (\texttt{\textbackslash footnotesize}; o \texttt{\textbackslash small} da classe de 12 pt dá 10,95 pt), título de legenda com recuo sob a primeira palavra (\texttt{format=hang}); paginação em fonte 10 a 1,5 cm da borda (\texttt{\textbackslash headsep}); indicativo numérico separado do título por um espaço; \texttt{sortcites} (chamadas com várias obras em ordem alfabética); intervalo de páginas com hífen; URLs em Times (\texttt{\textbackslash urlstyle\{same\}}); ``REFERÊNCIAS'' centralizado. Pré-textuais: ``- AMF'' com hífen (como no Modelo do Artigo), data da folha de aprovação em branco no formato do modelo enquanto \texttt{\textbackslash datadefesa} estiver vazio, autor e orientador alinhados à direita na abertura, palavras-chave e \textit{keywords} com ponto e vírgula e em minúsculas (Modelo do Artigo, seção 2.1.8 do Manual e NBR 6028; a seção 5.1 do Manual fala em ponto). Texto: subseções em minúsculas depois da inicial; objetivos específicos como alíneas a) a e); siglas por extenso na primeira ocorrência (IA, APIs, HTTP, JSON, MVP, AMF, TCC, JWT, SMTP, HTTPS, PDF, ODbL, IP, CEP, Conep, CNS); estrangeirismos que apareciam ora em itálico, ora não, passaram a itálico; ``Seção'' trocado por ``seção''/``subseção''; vírgula no lugar do traço em ``(LGPD, Lei''; fonte da Figura 1 como ``Flutter (2026)''. Bibliografia: subtítulo fora do negrito (normas ABNT e ISO, Krug, Cooper, Pressman, Sauro, Clegg), ISO por extenso como a ABNT, Resolução CNS com o DOU em destaque e ``[...]'' na ementa truncada, edição do Norman, fascículo ``4-6''. A entrada \texttt{bangorKortumMiller2008} continua no .bib, mas não sai na lista (não é citada). Pendências relatadas ao autor, não corrigidas: referências de eventos sem local e número do evento, arXiv sem ``Disponível em'' e ``Acesso em'', DOI só em parte dos artigos, datas de acesso das fontes on-line, logotipo da AMF na capa, formato das seções secundárias (o Manual se contradiz), espaçamento do resumo e alinhamento dos títulos de tabela.
 
 \textbf{Roteiro para as Considerações Finais (escrever após o teste de usabilidade).} Estrutura combinada com o autor; não redigir a seção antes de existirem resultados reais registrados no repositório e não preencher valores.
 (1) Abertura: retomar a pergunta de pesquisa (``Como o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas pode contribuir para reduzir conflitos, aumentar a transparência e melhorar a coordenação financeira em grupos?'') e explicar como o método a respondeu (desenvolvimento do artefato e avaliação com usuários).
