@@ -191,8 +191,8 @@ table.matriz{border-collapse:separate;border-spacing:0;font-size:20px;width:100%
 .lado{display:flex;gap:30px;align-items:flex-start}
 .lado figure figcaption{max-width:290px}
 .etq{font-family:var(--f-num);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:10px;margin-bottom:10px;display:inline-block}
-.etq.teste{background:var(--pagarBg);color:#5a2516}
-.etq.agora{background:var(--surface);border:1px solid var(--lineStrong);color:var(--text)}
+.etq-teste{background:var(--pagarBg);color:#5a2516}
+.etq-agora{background:var(--surface);border:1px solid var(--lineStrong);color:var(--text)}
 .antes,.agora{font-size:19px;line-height:1.42;padding:14px 16px;border-radius:14px;margin-bottom:12px}
 .antes{background:var(--pagarBg);color:#5a2516}
 .agora{background:var(--surface);border:1px solid var(--line);color:var(--text)}
@@ -571,13 +571,13 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   <h2>T5: a conta estava certa; a tela é que enganava</h2>
   <div class="row" style="flex:1;gap:56px;align-items:center;margin-top:8px">
     <div class="grow">
-      <div class="antes"><b>No teste</b>O topo mostrava “SUA PARTE R$ 150,00”: a parte no total, não a dívida. Dois dos três que erraram deram esse valor. O P10 respondeu 150; o certo era R$ 60 para a Bruna.</div>
+      <div class="antes"><b>No teste</b>O topo mostrava “SUA PARTE R$ 150,00”: a parte no total, não a dívida. Dois dos três que erraram responderam o valor da SUA PARTE. O P10 respondeu 150; o certo era R$ 60 para a Bruna.</div>
       <div class="agora"><b>Agora</b>O topo diz “VOCÊ DEVE R$ 60,00”, e o primeiro cartão é “Seu acerto”, com o Pix de quem recebe.</div>
       <p class="citacao">O P10 concordou totalmente que estava claro quanto cada um deve. Achar que está claro não é ler certo.</p>
     </div>
     <div class="lado">
-      <figure><span class="etq teste">No teste (31/10)</span><div class="phone" style="width:262px"><img src="../TCC_Final/Imagens/app/panela-resumo-versao-teste.jpg" alt="Versão do teste: cabeçalho com SUA PARTE R$ 150,00 e o valor devido só no terceiro cartão, Acerto sugerido"></div><figcaption>“SUA PARTE” no topo; o que devo, só no 3º cartão</figcaption></figure>
-      <figure><span class="etq agora">Agora</span><div class="phone" style="width:262px"><img src="../TCC_Final/Imagens/app/panela-resumo.jpg" alt="Versão atual: cabeçalho com VOCÊ DEVE R$ 60,00 e o cartão Seu acerto"></div><figcaption>“VOCÊ DEVE” no topo e o cartão “Seu acerto”</figcaption></figure>
+      <figure><span class="etq etq-teste">No teste (31/10)</span><div class="phone" style="width:262px"><img src="../TCC_Final/Imagens/app/panela-resumo-versao-teste.jpg" alt="Versão do teste: cabeçalho com SUA PARTE R$ 150,00 e o valor devido só no terceiro cartão, Acerto sugerido"></div><figcaption>“SUA PARTE” no topo; o que devo, só no 3º cartão</figcaption></figure>
+      <figure><span class="etq etq-agora">Agora</span><div class="phone" style="width:262px"><img src="../TCC_Final/Imagens/app/panela-resumo.jpg" alt="Versão atual: cabeçalho com VOCÊ DEVE R$ 60,00 e o cartão Seu acerto"></div><figcaption>“VOCÊ DEVE” no topo e o cartão “Seu acerto”</figcaption></figure>
     </div>
   </div>
   <p class="fonte">TCC, Figura 11: mesmo cenário, depois da despesa de decoração da T4. Melhoria feita depois da coleta, ainda não avaliada com usuários.</p>

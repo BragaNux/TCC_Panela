@@ -301,7 +301,7 @@ o cartão "Seu acerto").
 > A T5 é o achado mais importante do trabalho. A conta estava certa. A tela é
 > que enganava. Na versão do teste, o topo da panela mostrava "SUA PARTE", 150
 > reais. Isso é a parte da pessoa no total, não a dívida. Dois dos três que
-> erraram deram justamente esse valor. O P10 respondeu 150, e o certo era 60
+> erraram responderam o valor da SUA PARTE. O P10 respondeu 150, e o certo era 60
 > para a Bruna. E o P10 marcou "concordo totalmente" em "ficou claro quanto
 > cada um deve". Ou seja: achar que está claro não é ler certo. Na versão nova,
 > o topo diz "VOCÊ DEVE 60 reais", e o primeiro cartão é "Seu acerto", com o
