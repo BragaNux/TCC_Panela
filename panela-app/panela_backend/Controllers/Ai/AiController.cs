@@ -67,7 +67,7 @@ public class AiController : ControllerBase
         return StatusCode(StatusCodes.Status428PreconditionRequired, new
         {
             code = "consentimento_ia",
-            message = "Para usar a IA, permita o envio dos dados da panela ao serviço de IA (Perfil > Termos e privacidade).",
+            message = "Para usar a IA, permita o envio dos dados da panela ao serviço de IA (Perfil > Uso de IA).",
         });
     }
 
