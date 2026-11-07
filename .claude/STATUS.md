@@ -1,4 +1,4 @@
-# Status: 2026-11-07 (coleta fechada com n = 10, revisão geral feita)
+# Status: 2026-11-07 (coleta fechada, deploy e APK 1.1.0 no ar)
 
 ## Onde estamos
 - **Coleta do teste de usabilidade fechada em 07/11**, um dia antes do previsto, porque o autor confirmou com os convidados que mais ninguém vai fazer. **n = 10 é final.**
@@ -19,7 +19,10 @@
 - **CEP:** a avaliação não foi submetida. O texto diz isso, explica por que a Res. 510/2016 não dispensa (art. 1º, § 1º; inciso I não cabe) e registra como limitação. Nunca afirmar dispensa.
 - **Banca:** Prof. Me. Daniel Visentini de Barcelos e Prof. Me. Rhauani Weber Aita Fazul na folha de aprovação; a data (`\datadefesa`) está vazia.
 
-## Código pronto e no GitHub, mas NÃO no servidor
+## No ar desde 07/11 (deploy com o OK do autor)
+- Backup do banco antes: `~/panela/backups/panela_db_20261107_antes_deploy.sql.gz` (e o código anterior em `backups/panela_backend_antes_20261107`). Migration `AddConsentimentoIa` aplicada; 428 conferido em produção com a conta P7 (só leitura).
+- **APK 1.1.0 (código 2)** em `Desktop/panela-apk/panela.apk`, apontando para o servidor; o de 31/10 ficou como `panela-1.0.0-2026-10-31.apk`. Testado no emulador contra produção.
+- Também entraram: dica do e-mail no login, mensagem do 428 apontando para Perfil > Uso de IA, folhas e barras de baixo que não ficam sob os três botões do Android.
 - resumo da IA com 6 por lado (`5abf1c2`);
 - e-mail em pt-BR/UTF-8 (`896ef03`);
 - consentimento da IA no backend (`d1cd39a`): `ConsentimentoIaEm`, migration `AddConsentimentoIa`, 428 sem aceite; busca por e-mail com 20/min;
@@ -30,10 +33,7 @@
 - O SMTP do servidor já foi corrigido em 05/11 (Hostinger, porta 587).
 
 ## Próximos passos
-- **Deploy** (precisa do OK e da VPN do autor). Com a coleta fechada, pode ser antes de 09/11.
-  - backup do banco antes; a migration nova roda sozinha;
-  - **APK novo no mesmo dia**, porque o APK de 31/10 não tem a folha de consentimento e vai receber 428 na IA;
-  - depois, confirmar a data de publicação no TCC (página auxiliar) e ensaiar a demo.
+- **Feito em 07/11:** deploy, APK 1.1.0 e a data de publicação no TCC (Seção 4.2 e página auxiliar). Falta ensaiar a demo com o APK novo no celular.
 - **10 e 11/11:** ajustes do orientador.
 - **12/11:**
   - rotacionar chaves: Anthropic, Firebase, JWT, senha da VM e senha do SMTP;

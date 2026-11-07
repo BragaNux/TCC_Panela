@@ -308,8 +308,8 @@ corrigi uma falha no servidor: o "Esqueci a senha" não mandava e-mail, porque a
 configuração do e-mail não chegava à API. Não afetou o teste, que não tinha essa
 tarefa.
 *Evidência:* 3.5; 4.3 (parágrafo da recuperação de senha).
-`[CONFERIR NO DIA]` Dizer se o deploy de 09/11 (melhorias e permissão da IA) foi
-feito.
+As melhorias de depois do teste e a permissão da IA foram ao ar em 07/11, já com
+a coleta fechada (servidor atualizado e APK 1.1.0).
 
 ## Sobre LGPD (detalhes)
 

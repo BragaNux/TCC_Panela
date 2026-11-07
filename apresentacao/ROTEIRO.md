@@ -335,9 +335,9 @@ ressalva da escala, o P5 marcou neutro).
 > cada panela e a permissão da IA. Mas tudo isso veio depois do teste. Ainda
 > não foi avaliado com usuários. E falando em permissão da IA: a LGPD.
 
-`[CONFERIR NO DIA]` Se o deploy de 09/11 tiver sido feito (servidor e APK novo),
-acrescente "já está no ar, e foi o que vocês viram na demo". Se não, diga "está
-no código e entra no ar depois da coleta".
+O servidor e o APK novo (1.1.0) foram ao ar em 07/11, depois da coleta.
+Acrescente "já está no ar desde 7 de novembro, e foi o que vocês viram na demo"
+(se a demo foi pela opção A, no servidor).
 
 **[CORTE, tira 0:15]:** só a primeira e a última frase.
 
@@ -398,9 +398,9 @@ primeiro.
 
 ## O que conferir antes do dia
 - Coleta fechada em 07/11 com n = 10: os números dos slides são os finais.
-- `[CONFERIR NO DIA]` Deploy de 09/11 (backend com a permissão da IA e APK novo):
-  sem ele, o APK antigo recebe 428 na IA e a demo não mostra a folha. Ver
-  `DEMO.md`.
+- Deploy feito em 07/11 (backend com a permissão da IA e APK 1.1.0, em
+  `Desktop/panela-apk/panela.apk`). O APK antigo recebe 428 na IA: o celular da
+  demo precisa estar com o novo. Ver `DEMO.md`.
 - `[CONFERIR NO DIA]` A numeração de figuras, quadros e tabelas citada aqui e em
   `PERGUNTAS.md` foi conferida no `main.aux` de 07/11. Se o texto mudar com os
   ajustes do orientador (10 e 11/11), conferir de novo.

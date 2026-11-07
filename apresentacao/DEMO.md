@@ -1,8 +1,8 @@
 # Roteiro da demo ao vivo (slide 8, 2:40)
 
-Revisado em 2026-11-07 para o app novo (o APK e o backend que vão ao ar em
-09/11, com a permissão da IA, o tutorial e os "Primeiros passos"). Até o deploy,
-o servidor da AMF roda a versão do teste. A demo é o slide 8 do `ROTEIRO.md` e segue a
+Revisado em 2026-11-07 para o app novo (o APK 1.1.0 e o backend que foram ao ar
+em 07/11, com a permissão da IA, o guia do primeiro evento e os "Primeiros
+passos"). A demo é o slide 8 do `ROTEIRO.md` e segue a
 conta: **antes** (planejar), **durante** (lançar e dividir) e **depois**
 (entender e acertar). O objetivo é mostrar, na prática, a resposta do slide 7:
 a IA já sabe o que o grupo gastou, a conta é do sistema, e o acerto vira Pix.
@@ -14,14 +14,15 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 ## Onde rodar
 
 ### Opção A (recomendada): celular real, servidor da AMF
-- App: o APK novo de 09/11, apontando para `https://api.panela.host:9443`.
+- App: o APK 1.1.0 de 07/11 (`Desktop/panela-apk/panela.apk`), apontando para
+  `https://api.panela.host:9443`.
 - Vantagem: é o sistema real; o push chega no celular.
 - Depende de: internet no celular (usar **dados móveis**, não o Wi-Fi da sala)
   e a VM no ar.
-- `[CONFERIR NO DIA]` O deploy de 09/11 foi feito? Ele leva o backend com a
-  permissão da IA (sem ela, a rota responde 428) e o APK novo. **O APK de 31/10
-  não tem a folha de consentimento e recebe 428 na IA** quando o backend novo
-  estiver no ar. Se o deploy não saiu, ver "Se a versão no ar for a antiga".
+- Deploy feito em 07/11: o servidor já exige a permissão da IA (sem ela, a
+  rota responde 428). **O APK de 31/10 não tem a folha de consentimento e
+  recebe 428 na IA**: confira que o celular da demo está com o 1.1.0 (Perfil
+  mostra "Como usar o Panela" com o guia).
 
 ### Opção B: emulador no notebook, backend local
 - `panela-app/docker-compose.dev.yml` e `node scripts/teste-usabilidade.mjs
@@ -46,8 +47,8 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 ## Preparação
 
 ### Na semana (com calma)
-- [ ] Decidir A ou B. Para A, confirmar que o deploy de 09/11 foi feito (mexer
-      no servidor é decisão sua e exige a VPN).
+- [ ] Decidir A ou B. Para A, instalar o APK 1.1.0 no celular da demo (o
+      deploy do servidor já saiu em 07/11).
 - [ ] **Conta da demo na opção A.** Uma conta nova por ensaio, porque no
       servidor não há reset. Em `panela-app/`, no PowerShell:
       `$env:PANELA_API="https://api.panela.host:9443"; node scripts/teste-usabilidade.mjs servidor 16`
@@ -210,7 +211,8 @@ Voltar aos slides (seta para o slide 9).
   mostrar o slide 13.
 
 ## Se a versão no ar for a antiga
-Se o deploy de 09/11 não tiver saído, o APK do teste mostra "SUA PARTE" no topo,
+O deploy saiu em 07/11, então isto só vale se o celular ainda estiver com o APK
+de 31/10 (aí a IA nem funciona, por causa do 428). O APK do teste mostra "SUA PARTE" no topo,
 não tem "Seu acerto", nem "Sair sem salvar?", nem a folha da IA. Então:
 - prefira a **opção B** (roda o código novo);
 - se tiver que usar a A: no passo 2, não comentar o topo; no passo 5, mostrar
