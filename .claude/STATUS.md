@@ -24,7 +24,8 @@
 - e-mail em pt-BR/UTF-8 (`896ef03`);
 - consentimento da IA no backend (`d1cd39a`): `ConsentimentoIaEm`, migration `AddConsentimentoIa`, 428 sem aceite; busca por e-mail com 20/min;
 - folha "Antes de usar a IA", Perfil > Uso de IA e Termos versão 2026-11-05 (`fda9c0d`);
-- saldo no cabeçalho, "Seu acerto", rascunho do planejamento, aviso de data, tutorial e "Primeiros passos".
+- saldo no cabeçalho, "Seu acerto", rascunho do planejamento, aviso de data, tutorial e "Primeiros passos";
+- **guia do primeiro evento (07/11)**: destaque por cima das telas de verdade, da criação da panela ao acerto (27 passos), oferecido na boas-vindas e em Perfil > Como usar o Panela; visão geral com 8 passos; "Abrir e planejar agora" agora recarrega a panela ao voltar. Percorrido inteiro no emulador. O TCC (Resultados e trabalhos futuros) diz só "um tutorial na primeira entrada": continua verdadeiro, mas dá para detalhar se o autor quiser.
 - Testes: 74 do backend, 300 do app, funcionais 20/20 (92/92) no local.
 - O SMTP do servidor já foi corrigido em 05/11 (Hostinger, porta 587).
 

@@ -75,8 +75,11 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 - [ ] Entrar com a conta do Alex (`p18@panela.test` na opção A;
       `participante@panela.test` na B). Depois de um `reset`, sempre sair e
       entrar de novo: os usuários ganham IDs novos.
-- [ ] **Tutorial da primeira entrada:** aparece uma vez por conta. Passe por ele
-      agora, para não aparecer na demo.
+- [ ] **Boas-vindas da primeira entrada:** aparece uma vez por conta, com
+      "Criar com o guia", "Só ver como funciona" e "Agora não". Toque em
+      "Agora não" agora, para não aparecer na demo. (O guia nas telas, de
+      07/11, cria uma panela de verdade; se quiser mostrar, abra por Perfil >
+      Como usar o Panela e saia em "Sair do guia" depois de 2 ou 3 passos.)
 - [ ] `[CONFERIR NO ENSAIO]` Se o app pedir o aceite da versão nova dos Termos
       (05/11), aceitar agora.
 - [ ] Montar o planejamento (como Alex): panela "Aniversário da Bruna", aba
