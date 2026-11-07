@@ -149,7 +149,7 @@ class _StyleGuidePreviewState extends State<StyleGuidePreview> {
                         const SizedBox(height: AppSpacing.xl),
                         Text('Input', style: AppTypography.overline.on(colors.textMuted)),
                         const SizedBox(height: AppSpacing.sm),
-                        AppInput(label: 'E-mail', hint: 'voce@email.com', prefixIcon: LucideIcons.mail),
+                        AppInput(label: 'E-mail', hint: 'Seu e-mail', prefixIcon: LucideIcons.mail),
                         const SizedBox(height: AppSpacing.md),
                         AppInput(
                           label: 'Senha',

@@ -189,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       case _Field.email:
         final email = value.trim();
         if (email.isEmpty) return 'Digite seu e-mail.';
-        if (!_emailPattern.hasMatch(email)) return 'Confira o e-mail. Exemplo: voce@email.com';
+        if (!_emailPattern.hasMatch(email)) return 'Confira o e-mail: falta o @ ou o domínio (como @gmail.com).';
         return null;
       case _Field.senha:
         if (value.isEmpty) return _isLogin ? 'Digite sua senha.' : 'Crie uma senha.';
@@ -501,7 +501,9 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           ),
           AppInput(
             label: 'E-mail',
-            hint: 'voce@email.com',
+            // Mesmo tom da senha ("Sua senha" / "Crie uma senha"); o antigo
+            // "voce@email.com" parecia um e-mail já preenchido.
+            hint: _isLogin ? 'Seu e-mail' : 'O e-mail que você mais usa',
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
             prefixIcon: LucideIcons.mail,
