@@ -5,10 +5,9 @@ Todo número abaixo foi conferido no texto. A numeração de figuras, quadros e
 tabelas é a do `main.aux`.
 
 - **Defesa:** quinta, 19/11/2026, às 21:00, Banca 2, sala Mini 2 AMF 3 (a banca
-  começa às 19:00; você é o último). Banca: professor Daniel Visentini,
-  professor Fernando Emílio Puntel (orientador) e professor Rhauani Weber. Os
-  títulos (Me. ou Dr.) do Daniel e do Rhauani ainda não são conhecidos: na
-  fala, diga só "professor".
+  começa às 19:00; você é o último). Banca: Prof. Me. Daniel Visentini de
+  Barcelos, Prof. Me. Fernando Emílio Puntel (orientador) e Prof. Me. Rhauani
+  Weber Aita Fazul, os três da AMF. Na fala, "professor" basta.
 - **Tempo planejado: 12:15.** O limite é de 10 a 15 minutos. Sobram 2:45 para
   cima (demo atrasada, nervoso) e 2:15 para baixo (se acelerar).
 - **Ritmo:** cerca de 130 palavras por minuto. A fala abaixo está completa, do

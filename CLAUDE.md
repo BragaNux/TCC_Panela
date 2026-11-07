@@ -19,9 +19,10 @@ Sistemas de Informação. O produto é o **Panela**, app mobile de rateio
 de despesas entre grupos de amigos com resumo por IA. **Entrega do TCC:
 2026-11-13** (antecipada em 1 semana; era 20/11). **Defesa: quinta-feira,
 2026-11-19, às 21:00**, Banca 2, sala Mini 2 AMF 3 (a banca começa às 19:00;
-o Brayan é o último). Banca: Prof. Daniel Visentini, Prof. Fernando Emilio
-Puntel (orientador) e Prof. Rhauani Weber. Fonte: calendário que o autor
-mandou em 2026-11-03.
+o Brayan é o último). Banca: Prof. Me. Daniel Visentini de Barcelos, Prof. Me.
+Fernando Emílio Puntel (orientador) e Prof. Me. Rhauani Weber Aita Fazul, os
+três da AMF. Fonte: calendário que o autor mandou em 2026-11-03; títulos pelo
+Lattes, enviados pelo autor em 2026-11-07.
 
 - Backend: ASP.NET Core 8 / C#, EF Core, PostgreSQL 16, JWT —
   `panela-app/panela_backend/`
