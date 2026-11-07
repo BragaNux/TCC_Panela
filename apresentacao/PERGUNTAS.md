@@ -121,9 +121,11 @@ previsto contra realizado, junto com Pix e resumo por IA. A comparação indica
 presença de recurso, não qualidade, e o Panela também perde num ponto: não
 funciona sem internet.
 *Evidência:* 1.3; 2.9 e Quadro 1.
-`[CONFIRMAR COM VOCÊ MESMO]` O texto diz que você usou o Splitwise e o Tricount
-diretamente. Se a banca perguntar como foi esse uso, responda do seu jeito, com
-a verdade.
+*Se perguntarem como foi a análise do Splitwise e do Tricount:* "Usei os dois. Os
+dois dividem de forma desigual, simplificam as transferências e funcionam sem
+internet, mas nenhum tem Pix: o acerto é registrado no app e a transferência é
+por fora. IA, só no Splitwise pago, para ler nota fiscal." Fale do seu jeito,
+com o que você lembra do uso.
 
 ### 11. Um experimento de restaurante vale para o seu caso?
 Ele não trata de planejamento nem de app, e eu uso como inspiração, não como
