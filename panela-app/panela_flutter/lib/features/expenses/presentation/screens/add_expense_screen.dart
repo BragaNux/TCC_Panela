@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/bottom_bar_safe_area.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -320,9 +321,8 @@ class _Footer extends StatelessWidget {
         color: colors.surface,
         border: Border(top: BorderSide(color: colors.line)),
       ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 16),
+      child: BottomBarSafeArea(
+        minimum: 16,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
           child: Column(

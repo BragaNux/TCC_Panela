@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/push/live_refresh.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/bottom_bar_safe_area.dart';
 import '../../../../core/widgets/ink_icon_button.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -248,9 +249,8 @@ class _BottomActionBar extends StatelessWidget {
         color: colors.surface,
         border: Border(top: BorderSide(color: colors.line)),
       ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 30),
+      child: BottomBarSafeArea(
+        minimum: 30,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
           child: GuideTarget(
@@ -331,9 +331,8 @@ class GroupDetailSkeleton extends StatelessWidget {
           color: colors.surface,
           border: Border(top: BorderSide(color: colors.line)),
         ),
-        child: const SafeArea(
-          top: false,
-          minimum: EdgeInsets.only(bottom: 30),
+        child: const BottomBarSafeArea(
+          minimum: 30,
           child: Padding(
             padding: EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
             child: Skeleton(

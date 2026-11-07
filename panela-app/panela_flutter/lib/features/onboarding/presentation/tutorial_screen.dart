@@ -325,9 +325,11 @@ Future<HelpChoice?> showTutorialOffer(BuildContext context, {bool firstTime = tr
     builder: (sheetContext) {
       final colors = sheetContext.colors;
       // Rolável: em celular baixo (ou com fonte grande) a folha não estoura.
+      // `useSafeArea` só protege o topo: embaixo soma a barra do Android (com
+      // os três botões, a última linha ficava por baixo deles).
       return SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 22, AppSpacing.lg, 20),
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, 22, AppSpacing.lg, 20 + MediaQuery.paddingOf(sheetContext).bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

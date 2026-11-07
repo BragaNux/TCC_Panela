@@ -218,9 +218,11 @@ class _ConsentSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     // Rolável: em celular baixo ou com fonte grande a folha não estoura.
+    // `useSafeArea` só protege o topo: embaixo soma a barra do Android (com os
+    // três botões, o último botão ficava por baixo deles).
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 22, AppSpacing.lg, 20),
+        padding: EdgeInsets.fromLTRB(AppSpacing.lg, 22, AppSpacing.lg, 20 + MediaQuery.paddingOf(context).bottom),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/bottom_bar_safe_area.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -353,9 +354,8 @@ class _Footer extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(color: colors.surface, border: Border(top: BorderSide(color: colors.line))),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 30),
+      child: BottomBarSafeArea(
+        minimum: 30,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 14, AppSpacing.lg, 0),
           child: Column(
