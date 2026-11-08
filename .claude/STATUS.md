@@ -41,9 +41,10 @@
 - **13/11:** entrega. **19/11, 21h:** defesa (Banca 2, Mini 2 AMF 3).
 
 ## Pendências com o autor ou o orientador
-- **Notas de rodapé da abertura** (o modelo da AMF exige): currículo curto e e-mail do autor e do orientador (`\curriculoautor`, `\curriculoorientador` vazios).
-- **Data de acesso do Splitwise e do Tricount** (hoje 15 mar. 2026): confirmar com o autor.
-- **Folha de aprovação:** preenchida com 19/11/2026 ou em branco? Pergunta feita ao orientador.
-- **Repositório:** usuário do orientador no GitHub para dar acesso.
-- **Opcional:** restringir no Google Cloud a chave do Firebase ao app Android; tirar `bangorKortumMiller2008` do .bib (sem uso).
+- **Orientador (aguardando resposta em 08/11):** se há ajustes e se já pode entregar. Depois disso o autor envia à banca, antes de 13/11: PDF, APK e convite ao repositório.
+- **E-mail do orientador** para o rodapé: o currículo saiu do Lattes, que não traz e-mail; o rodapé está sem ele.
+- **Folha de aprovação:** data em branco, por decisão do autor (08/11). Grafia "Emílio" veio do pedido do orientador; o Lattes escreve "Emilio".
+- **Troca de chaves:** script pronto em `panela-app/deploy/vm/trocar-chaves.mjs` (lê `secrets/novas-chaves.env` e `secrets/firebase-novo.json`, nada passa pelo chat). Falta o autor gerar as chaves. A senha da VM ele troca com `passwd`.
+- **Antes de convidar a banca:** tirar a página auxiliar do `main.tex`, gerar o PDF final e dar o push. O repositório mostra `.claude/`, `CLAUDE.md` e `imagens/testes_realizados_pela_ia/`; a pergunta 40 de `apresentacao/PERGUNTAS.md` (uso de IA) segue sem a resposta do autor.
+- **Chave do Firebase no APK:** restrição descartada em 08/11; é pública por natureza e o autor preferiu não mexer.
 - O backup em `Desktop/backup-git-TCC/` tem nomes: não compartilhar, apagar depois da defesa.
