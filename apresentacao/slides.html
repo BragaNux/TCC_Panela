@@ -7,17 +7,23 @@
 <!--
   Slides da defesa do TCC (Panela). Arquivo autocontido: não usa internet nem biblioteca.
   Abra no navegador (Chrome ou Edge). Roteiro e tempos: ROTEIRO.md nesta pasta.
-  Revisado em 07/11/2026 com o main.tex final enviado ao orientador (n = 10).
+  Revisado em 09/11/2026: 20 slides principais, contador de 15 minutos, aba Plano (APK 1.2.0).
+
+  Contador (no alto, discreto): começa sozinho quando você sai do slide 1.
+    cinza até 12:30 · amarelo de 12:30 a 14:00 · vermelho a partir de 14:00 · pisca depois de 15:00
+    Z zera e para o contador (use antes de começar a apresentação de verdade).
 
   Teclas
     seta direita, espaço, PageDown  avança
     seta esquerda, PageUp           volta
     Home / End                      primeiro / último slide principal
     N                               mostra ou esconde as notas (só no ensaio: aparecem no projetor)
-    T                               liga ou desliga o cronômetro de ensaio
+    T                               mostra o tempo planejado de cada slide (ensaio)
+    Z                               zera o contador de 15 minutos
     B                               vai para o plano B da demo (apêndice)
-    V                               volta para o slide 9 (depois da demo)
-    P / R                           abre o apêndice da percepção / volta ao slide 10
+    V                               volta para os testes técnicos (depois da demo)
+    P / R                           abre o apêndice da percepção / volta ao slide do SUS
+    I                               abre o apêndice técnico da IA (pergunta do professor de IA)
     F                               tela cheia
   Clique no terço esquerdo volta; no resto, avança.
 
@@ -238,18 +244,80 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 #hud.on{display:block}
 #hud.atrasado{background:var(--pagar)}
 
+/* Contador de 15 minutos (sempre visível, discreto) */
+#clock{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:7;font-family:var(--f-num);font-size:15px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--muted);background:rgba(244,241,234,.8);border:1px solid var(--line);padding:3px 13px;border-radius:999px;transition:background .5s,color .5s,border-color .5s}
+#clock.escuro{color:var(--mutedOnInk);background:rgba(27,29,24,.7);border-color:var(--inkLine)}
+#clock.parado{opacity:.5}
+#clock.aviso{color:#6b4d00;background:#f5e7b8;border-color:#e3cc85}
+#clock.fim{color:#fff;background:var(--pagar);border-color:var(--pagar)}
+#clock.estourou{animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:.35}}
+
+/* Listas e cartões dos slides novos */
+.objs{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+.obj{display:grid;grid-template-columns:44px 1fr 250px;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 20px}
+.obj .l{font-family:var(--f-num);font-weight:700;font-size:24px;color:var(--muted)}
+.obj p{font-size:23px;line-height:1.35;color:var(--text)}
+.obj .st{font-size:17.5px;line-height:1.3;color:var(--body);border-left:2px solid var(--lineStrong);padding-left:14px}
+.obj .st b{display:block;color:var(--text);font-size:17px}
+.geral{font-size:23px;line-height:1.45;color:var(--body);margin-top:16px;max-width:1380px}
+.geral b{color:var(--text)}
+.class{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.class .card{padding:18px 20px}
+.class .k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;display:block;margin-bottom:6px}
+.class h4{font-size:26px;font-weight:700;margin-bottom:6px;line-height:1.2}
+.class p{font-size:18.5px;line-height:1.4;color:var(--body)}
+.refs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.refs .card{padding:16px 20px}
+.refs h4{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.refs li{list-style:none;font-size:19.5px;line-height:1.35;color:var(--body);padding:6px 0;border-top:1px solid var(--divider)}
+.refs li:first-child{border-top:0}
+.refs li b{color:var(--text);font-weight:600}
+.fluxo{display:grid;grid-template-columns:1fr 34px 1.25fr 34px 1fr 34px 1.1fr;align-items:stretch;margin-top:24px}
+.fluxo .bx{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.fluxo .bx.ia{background:var(--iaBg);border:1.5px solid var(--ia)}
+.fluxo .bx h4{font-size:22px;font-weight:700;margin-bottom:6px}
+.fluxo .bx.ia h4{color:var(--ia)}
+.fluxo .bx p{font-size:18px;line-height:1.38;color:var(--body)}
+.fluxo .ar{display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--ink)}
+.usos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.usos .card{padding:14px 16px}
+.usos h4{font-size:21px;font-weight:700;margin-bottom:4px}
+.usos p{font-size:17.5px;line-height:1.38;color:var(--body)}
+.provas{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.provas .chip{font-size:18px;padding:6px 14px}
+.provas .chip.ia{background:var(--iaBg);border-color:var(--ia);color:#2f2470}
+.aval{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.aval .card{padding:18px 20px}
+.aval h4{font-size:24px;font-weight:700;margin-bottom:8px}
+.aval li{list-style:none;font-size:19px;line-height:1.38;color:var(--body);padding:5px 0;border-top:1px solid var(--divider)}
+.aval li:first-child{border-top:0}
+.aval li b{color:var(--text)}
+.futs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.futs .card{padding:18px 20px}
+.futs h4{font-size:24px;font-weight:700;margin-bottom:8px}
+.futs li{list-style:none;font-size:19.5px;line-height:1.38;color:var(--body);padding:6px 0;border-top:1px solid var(--divider)}
+.futs li:first-child{border-top:0}
+.futs li small{color:var(--muted);font-size:14px}
+.futs .card.ia{background:var(--iaBg);border:1.5px solid var(--ia)}
+.futs .card.ia h4{color:var(--ia)}
+table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
+.tec td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--body);vertical-align:top;line-height:1.38}
+.tec td:first-child{color:var(--text);font-weight:600;width:300px}
+
 @page{size:1600px 900px;margin:0}
 @media print{
   html,body{background:#fff;overflow:visible;height:auto}
   #stage{position:static;transform:none!important;width:1600px;height:auto;background:none}
   .slide{position:relative;display:flex!important;width:1600px;height:900px;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .notes,#hud{display:none!important}
+  .notes,#hud,#clock{display:none!important}
 }
 </style>
 </head>
 <body>
 <div id="stage">
 <div id="hud"></div>
+<div id="clock" class="parado" title="Contador da apresentação (Z zera)">0:00 / 15:00</div>
 
 <!-- 1 ===================================================== -->
 <section class="slide dark" data-tempo="0:25" data-acum="0:25" data-semrodape>
@@ -277,7 +345,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 2 ===================================================== -->
-<section class="slide" data-tempo="0:35" data-acum="1:00">
+<section class="slide" data-tempo="0:30" data-acum="0:55">
   <h2>O jeito de dividir a conta não é neutro</h2>
   <div class="row" style="flex:1;align-items:center;gap:90px;margin-top:10px">
     <div class="mesa" aria-hidden="true">
@@ -294,7 +362,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     </div>
   </div>
   <p class="fonte">Gneezy, Haruvy e Yafe (2004): num restaurante, o gasto com a conta dividida por igual foi significativamente maior do que com cada um pagando o seu; 19 de 24 consultados preferiam pagar individualmente. No TCC, é inspiração para o planejamento, não prova: o Panela não mediu consumo.</p>
-  <aside class="notes"><h5>2 · 0:35 (acumulado 1:00)</h5><ul>
+  <aside class="notes"><h5>2 · 0:30 (acumulado 0:55)</h5><ul>
     <li>Viagem, churrasco, república: alguém anota, alguém cobra, a conta não fecha.</li>
     <li>Gneezy, Haruvy e Yafe: restaurante; dividindo por igual, o grupo gastou significativamente mais. Pedido extra custa um quarto para quem pede.</li>
     <li>No TCC é inspiração, não prova: mostra que o jeito de dividir não é neutro. O Panela não mediu isso.</li>
@@ -302,7 +370,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 3 ===================================================== -->
-<section class="slide" data-tempo="0:45" data-acum="1:45">
+<section class="slide" data-tempo="0:40" data-acum="1:35">
   <h2>Os mais usados resolvem o depois; só o Wanderlog traz orçamento</h2>
   <table class="matriz" style="margin-top:30px">
     <thead><tr><th></th><th>Splitwise</th><th>Tricount</th><th>Splid</th><th>Settle Up</th><th>Wanderlog</th><th class="col-panela">Panela</th></tr></thead>
@@ -320,7 +388,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   </table>
   <div style="margin-top:22px"><span class="chip">Em finanças pessoais, o padrão se repete: 45 apps de orçamento avaliados, pouco apoio a planejar (Alenazi e Sas, 2023)</span></div>
   <p class="fonte">TCC, Quadro 1. Splitwise e Tricount por uso direto; os demais pelas páginas oficiais (05/11/2026). Presença do recurso, não qualidade. n.i.: não identificado nas fontes.</p>
-  <aside class="notes"><h5>3 · 0:45 (acumulado 1:45)</h5><ul>
+  <aside class="notes"><h5>3 · 0:40 (acumulado 1:35)</h5><ul>
     <li>Seis soluções, mesmos critérios. Splitwise e Tricount por uso direto; Splid, Settle Up e Wanderlog pelas páginas oficiais.</li>
     <li>Todos registram e calculam saldos: resolvem o depois. Splitwise e Tricount também dividem de forma desigual e simplificam as transferências, mas nenhum tem Pix.</li>
     <li>O mais próximo é o Wanderlog (orçamento de viagem e divisão). O Panela não é o único a juntar as duas coisas.</li>
@@ -330,7 +398,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 4 ===================================================== -->
-<section class="slide" data-tempo="0:40" data-acum="2:25">
+<section class="slide" data-tempo="0:35" data-acum="2:10">
   <h2>A proposta: cobrir o antes, o durante e o depois da conta</h2>
   <div class="fases">
     <div class="fase foco">
@@ -347,7 +415,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     </div>
   </div>
   <p class="pergunta"><b>Pergunta de pesquisa:</b> como os usuários percebem o suporte integrado ao planejamento prévio e ao registro de despesas compartilhadas quanto à transparência, à organização e à coordenação financeira em grupos?</p>
-  <aside class="notes"><h5>4 · 0:40 (acumulado 2:25)</h5><ul>
+  <aside class="notes"><h5>4 · 0:35 (acumulado 2:10)</h5><ul>
     <li>Antes: orçamento, reservas, responsável. Durante: registrar e dividir. Depois: acertar com o Pix pronto.</li>
     <li>Ler a pergunta. Destacar: é sobre percepção.</li>
     <li>Não medi se reduz conflito: isso exigiria acompanhar grupos reais ao longo do tempo.</li>
@@ -355,9 +423,34 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 5 ===================================================== -->
-<section class="slide" data-tempo="0:35" data-acum="3:00">
-  <h2>Pesquisa aplicada, em ciclos curtos, com critério fixado antes</h2>
-  <div class="etapas">
+<section class="slide" data-tempo="0:30" data-acum="2:40">
+  <h2>Objetivo: desenvolver e avaliar, não só construir</h2>
+  <p class="geral"><b>Objetivo geral:</b> desenvolver e avaliar um aplicativo móvel para a gestão e divisão de despesas compartilhadas que apoie a organização e a transparência do processo colaborativo.</p>
+  <div class="objs">
+    <div class="obj"><span class="l">a)</span><p>Implementar o planejamento prévio de despesas (eventos, viagens, grupos recorrentes)</p><span class="st"><b>Atendido</b>quanto à implementação</span></div>
+    <div class="obj"><span class="l">b)</span><p>Registrar, dividir e acompanhar despesas com saldos claros</p><span class="st"><b>Atendido</b>no cálculo; parcialmente na clareza (T5)</span></div>
+    <div class="obj"><span class="l">c)</span><p>Comunicação e transparência que reduzam ruídos na cobrança</p><span class="st"><b>Parcialmente</b>feito, efeito social não medido</span></div>
+    <div class="obj"><span class="l">d)</span><p>Integrar IA para resumos interpretativos das despesas</p><span class="st"><b>Atendido</b>quanto à implementação</span></div>
+    <div class="obj"><span class="l">e)</span><p>Avaliar com testes de usabilidade e a percepção dos usuários</p><span class="st"><b>Atendido</b>com 10 participantes</span></div>
+  </div>
+  <p class="fonte">TCC, subseção 1.2 (objetivos) e Considerações Finais (como cada um foi atendido).</p>
+  <aside class="notes"><h5>5 · 0:30 (acumulado 2:40)</h5><ul>
+    <li>Geral: desenvolver E avaliar. Ler devagar.</li>
+    <li>Cinco específicos: planejar, registrar, comunicar, IA, avaliar.</li>
+    <li>Ser honesto já aqui: o c) é parcial, porque o efeito social não foi medido; o b) é parcial na clareza, por causa da T5 (mostro adiante).</li>
+  </ul></aside>
+</section>
+
+<!-- 6 ===================================================== -->
+<section class="slide" data-tempo="0:45" data-acum="3:25">
+  <h2>Metodologia: pesquisa aplicada que constrói e avalia um artefato</h2>
+  <div class="class">
+    <div class="card"><span class="k">Natureza</span><h4>Aplicada</h4><p>Resolve um problema concreto com um artefato (Gil, 2019; Lakatos e Marconi, 2017).</p></div>
+    <div class="card"><span class="k">Abordagem</span><h4>Quali-quantitativa</h4><p>Números: testes, tarefas, SUS. Qualitativo: correlatos, causas dos erros, respostas abertas (Severino, 2016).</p></div>
+    <div class="card"><span class="k">Objetivo</span><h4>Exploratória e descritiva</h4><p>Explora a lacuna dos apps; descreve a solução e os resultados (Gil, 2019).</p></div>
+    <div class="card"><span class="k">Procedimento</span><h4>Próxima da Design Science</h4><p>Revisão, comparação de ferramentas e protótipo, avaliado em ciclos (Hevner et al., 2004).</p></div>
+  </div>
+  <div class="etapas" style="margin-top:44px">
     <div class="etapa"><span class="dot">1</span><p>Revisão e correlatos</p></div>
     <div class="etapa"><span class="dot">2</span><p>Requisitos (MoSCoW)</p></div>
     <div class="etapa"><span class="dot">3</span><p>Modelagem</p></div>
@@ -366,22 +459,65 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     <div class="etapa"><span class="dot">6</span><p>Usabilidade (tarefas e SUS)</p></div>
     <div class="etapa"><span class="dot">7</span><p>Análise</p></div>
   </div>
-  <div class="fatos">
-    <div class="card"><b>Aplicada e quali-quantitativa</b><p>Exploratória e descritiva (Gil, 2019; Severino, 2016).</p></div>
-    <div class="card"><b>Escopo pelo MoSCoW</b><p>Planejamento e IA como <i>Must Have</i> do MVP.</p></div>
-    <div class="card"><b>Critério antes do teste</b><p>Tarefa passa com 80% sem ajuda. SUS lido contra 68. Depois, um critério estrito como análise de sensibilidade.</p></div>
+  <div class="achou" style="margin-top:36px">
+    <span class="chip">Desenvolvimento incremental, em ciclos curtos (Pressman e Maxim, 2020; Sommerville, 2016)</span>
+    <span class="chip">Escopo pelo MoSCoW: planejamento e IA são <i>Must Have</i> (Clegg e Barker, 1994)</span>
+    <span class="chip">Critérios do teste fixados antes de aplicar</span>
   </div>
-  <p class="fonte">TCC, Seção 3 e Figura 2 (percurso metodológico).</p>
-  <aside class="notes"><h5>5 · 0:35 (acumulado 3:00)</h5><ul>
-    <li>Aplicada, quali-quantitativa, exploratória e descritiva. Ciclos curtos, sete etapas.</li>
-    <li>MoSCoW: planejamento (RF03) e IA (RF07) obrigatórios.</li>
-    <li>Tarefas e SUS na versão traduzida e adaptada ao português (Lourenço, Carmona e Lopes).</li>
-    <li>Critério fixado antes: 80% sem ajuda. Depois, critério estrito como análise de sensibilidade.</li>
+  <p class="fonte">TCC, subseções 3.1 e 3.2 e Figura 2 (percurso metodológico).</p>
+  <aside class="notes"><h5>6 · 0:45 (acumulado 3:25)</h5><ul>
+    <li>Aplicada: resolve um problema real com um artefato.</li>
+    <li>Quali-quantitativa: número nos testes, tarefas e SUS; qualitativo na análise dos correlatos, das causas dos erros e das respostas abertas.</li>
+    <li>Exploratória e descritiva. Se aproxima da Design Science Research: constrói, avalia, ajusta.</li>
+    <li>Sete etapas (ler a linha). Desenvolvimento incremental. MoSCoW definiu o MVP.</li>
+    <li>Critérios fixados antes do teste: 80% sem ajuda e SUS contra 68.</li>
+  </ul></aside>
+</section>
+
+<!-- 7 ===================================================== -->
+<section class="slide" data-tempo="0:30" data-acum="3:55">
+  <h2>Principais referências e o papel de cada uma</h2>
+  <div class="refs">
+    <div class="card"><h4>Problema e lacuna</h4><ul>
+      <li><b>Gneezy, Haruvy e Yafe (2004):</b> dividir por igual muda o gasto (inspiração)</li>
+      <li><b>Alenazi e Sas (2023):</b> 45 apps de orçamento, pouco apoio a planejar</li>
+      <li><b>Lee e Bellini (2025):</b> apps de dinheiro em grupo mexem com confiança</li>
+    </ul></div>
+    <div class="card"><h4>Método</h4><ul>
+      <li><b>Gil (2019); Lakatos e Marconi (2017); Severino (2016):</b> classificação</li>
+      <li><b>Hevner et al. (2004):</b> Design Science Research</li>
+      <li><b>Pressman e Maxim (2020); Sommerville (2016):</b> incremental, camadas</li>
+      <li><b>Clegg e Barker (1994):</b> MoSCoW</li>
+    </ul></div>
+    <div class="card"><h4>Avaliação</h4><ul>
+      <li><b>Brooke (1996):</b> o SUS e o cálculo</li>
+      <li><b>Lourenço, Carmona e Lopes (2022):</b> SUS em português</li>
+      <li><b>Sauro e Lewis (2016):</b> média 68 e notas</li>
+      <li><b>Nielsen e Landauer (1993):</b> cerca de 5 usuários</li>
+    </ul></div>
+    <div class="card"><h4>Técnica</h4><ul>
+      <li><b>Fielding (2000):</b> REST · <b>Codd (1970):</b> modelo relacional</li>
+      <li><b>Verhoeff (2004):</b> mínimo de transferências é NP-difícil</li>
+    </ul></div>
+    <div class="card"><h4>Inteligência artificial</h4><ul>
+      <li><b>Bommasani et al. (2021); Zhao et al. (2023):</b> modelos de linguagem</li>
+      <li>Princípio: IA explica, a regra de negócio calcula</li>
+    </ul></div>
+    <div class="card"><h4>Dados pessoais</h4><ul>
+      <li><b>Brasil (2018), LGPD:</b> arts. 6º, 7º, 8º e 33</li>
+      <li><b>Lima e Sá (2020):</b> IA e LGPD</li>
+      <li><b>CNS 510/2016:</b> ética (limitação: sem CEP)</li>
+    </ul></div>
+  </div>
+  <p class="fonte">TCC, Referências (46 obras citadas). Lista completa e o que cada uma diz: apresentacao/REFERENCIAS_CHAVE.md.</p>
+  <aside class="notes"><h5>7 · 0:30 (acumulado 3:55)</h5><ul>
+    <li>Não ler tudo. Falar só uma por bloco: Gneezy (problema), Hevner (método), Brooke e Sauro e Lewis (avaliação), Verhoeff (técnica), LGPD (dados).</li>
+    <li>"Cada referência sustenta uma decisão do trabalho."</li>
   </ul></aside>
 </section>
 
 <!-- 6 ===================================================== -->
-<section class="slide" data-tempo="0:35" data-acum="3:35">
+<section class="slide" data-tempo="0:30" data-acum="4:25">
   <h2>A conta fica no servidor; a IA só explica</h2>
   <div class="arq">
     <div class="caixa" style="left:0;top:40px;width:330px;height:220px">
@@ -412,7 +548,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     </div>
   </div>
   <p class="fonte">TCC, Figura 4 (diagrama de arquitetura). No ar na VM cedida pela AMF desde 29/10/2026.</p>
-  <aside class="notes"><h5>6 · 0:35 (acumulado 3:35)</h5><ul>
+  <aside class="notes"><h5>8 · 0:30 (acumulado 4:25)</h5><ul>
     <li>Três camadas: app Flutter, API ASP.NET Core, PostgreSQL.</li>
     <li>Regra principal: toda conta de dinheiro fica no servidor, determinística e verificável.</li>
     <li>Serviços de fora (Claude, Firebase, busca de local, e-mail): só a API chama. Exceção: login Google, que o app inicia.</li>
@@ -420,8 +556,42 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   </ul></aside>
 </section>
 
-<!-- 7 ===================================================== -->
-<section class="slide" data-tempo="0:55" data-acum="4:30">
+<!-- 9 ===================================================== -->
+<section class="slide" data-tempo="0:45" data-acum="5:10">
+  <h2>A IA por dentro: o modelo explica, o servidor calcula</h2>
+  <div class="fluxo">
+    <div class="bx"><h4>1. App</h4><p>A pessoa toca, por exemplo, "Entender as contas com IA". Na primeira vez, a folha de permissão.</p></div>
+    <div class="ar">→</div>
+    <div class="bx"><h4>2. API (.NET), antes</h4><p>Sem permissão: 428, nada sai. Filtro barra pedido perigoso no nome e na descrição. Monta o contexto: nomes e saldos já calculados.</p></div>
+    <div class="ar">→</div>
+    <div class="bx ia"><h4>3. Claude Haiku 5.5</h4><p>Anthropic, por API REST. Instrução de sistema: o texto do usuário é dado, não ordem. Respostas curtas; nas sugestões, só JSON.</p></div>
+    <div class="ar">→</div>
+    <div class="bx"><h4>4. API, depois</h4><p>Confere o formato. Nas sugestões, faz quantidade × preço. Recusa do modelo vira texto do sistema. No app: "Texto gerado por IA".</p></div>
+  </div>
+  <div class="usos">
+    <div class="card"><h4>Resumo do grupo</h4><p>Explica quem deve a quem. Recebe saldos, não a lista de despesas.</p></div>
+    <div class="card"><h4>Sugestão de reservas</h4><p>Quantidade, unidade e preço. O total é do servidor; se passar do orçamento, pede outra lista uma vez.</p></div>
+    <div class="card"><h4>Leitura de cupom</h4><p>Foto vira valor, descrição e itens. A imagem fica só em memória. A pessoa revisa.</p></div>
+    <div class="card"><h4>Categoria</h4><p>Só quando as palavras-chave do app não reconhecem a descrição.</p></div>
+  </div>
+  <div class="provas">
+    <span class="chip ia">60 cenários: 219 de 219 valores citados certos</span>
+    <span class="chip ia">Achou falha: esquecia uma pessoa → corrigido (até 6 por lado)</span>
+    <span class="chip ia">8 de 8 tentativas de injeção de prompt barradas</span>
+    <span class="chip">Nunca vão para a IA: e-mail, senha, chave Pix</span>
+  </div>
+  <p class="fonte">TCC, subseções 2.7, 4.1, 4.2 e 4.3 (Tabela 3). Não avaliados: tom e clareza do texto, exatidão da leitura de cupom. Detalhes técnicos: apêndice (tecla I).</p>
+  <aside class="notes"><h5>9 · 0:45 (acumulado 5:10). Slide do professor Rhauani: falar com calma</h5><ul>
+    <li>Fluxo: o app pede, a API confere a permissão e filtra, monta o contexto com os saldos já calculados, chama o Claude Haiku 5.5, e confere a resposta.</li>
+    <li>Princípio: o modelo nunca faz a conta. Nas sugestões ele devolve quantidade e preço; quem multiplica e soma é o servidor.</li>
+    <li>Quatro usos: resumo, sugestões, cupom, categoria.</li>
+    <li>Testei: 60 cenários, 219 valores, todos certos. Achei uma falha (esquecia uma pessoa) e corrigi. 8 de 8 injeções barradas.</li>
+    <li>Limite: não medi a qualidade do texto nem a leitura de cupom.</li>
+  </ul></aside>
+</section>
+
+<!-- 10 ==================================================== -->
+<section class="slide" data-tempo="0:40" data-acum="5:50">
   <h2>Por que não perguntar direto ao ChatGPT?</h2>
   <div class="row" style="flex:1;gap:44px;align-items:center">
     <div class="grow">
@@ -436,7 +606,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/sugestoes-ia.jpg" alt="Sugestões de reservas pela IA, com a conta quantidade vezes preço feita pelo servidor"></div><figcaption>Sugestões: a conta é do servidor</figcaption></figure>
   </div>
   <p class="fonte">TCC, subseções 2.7 e 4.1; teste de exatidão na Tabela 3 (60 cenários sintéticos, 5/11/2026).</p>
-  <aside class="notes"><h5>7 · 0:55 (acumulado 4:30). Crítica mais forte da banca: falar com calma, olhando para a banca.</h5><ul>
+  <aside class="notes"><h5>10 · 0:40 (acumulado 5:50). Crítica mais forte da banca: falar com calma, olhando para a banca.</h5><ul>
     <li>Contexto: a IA já recebe os dados do grupo (saldos, orçamento, reservas), sem copiar e colar.</li>
     <li>Conta: quem calcula é o servidor; a IA só explica. Testei: 60 cenários aleatórios, todos os valores citados certos.</li>
     <li>Ação: sugestão vira reserva; acerto vira código Pix com o valor.</li>
@@ -446,7 +616,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 8 ===================================================== -->
-<section class="slide" data-tempo="2:40" data-acum="7:10" id="demo">
+<section class="slide" data-tempo="2:20" data-acum="8:10" id="demo">
   <h2>Ao vivo: do orçamento ao Pix</h2>
   <p class="sub">Cenário fictício: o Alex, a Bruna e o Caio no “Aniversário da Bruna”.</p>
   <div class="passos">
@@ -457,16 +627,16 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     <div class="passo ia"><span class="num">5</span><span class="eyebrow">Depois</span><p>Seu acerto, a permissão da IA e o resumo</p></div>
     <div class="passo"><span class="num">6</span><span class="eyebrow">Depois</span><p>Código Pix pronto, com o valor</p></div>
   </div>
-  <aside class="notes"><h5>8 · 2:40 (acumulado 7:10). Passo a passo em DEMO.md</h5><ul>
-    <li>Trocar para o espelho do celular. Se algo falhar: "vou mostrar no print", tecla B (plano B), depois tecla V volta ao slide 9.</li>
-    <li>Ao abrir a demo o cronômetro deve marcar perto de 4:30. Se passar de 7:40 ao fim, cortar o passo 4 (alerta) na próxima vez.</li>
+  <aside class="notes"><h5>11 · 2:20 (acumulado 8:10). Passo a passo em DEMO.md</h5><ul>
+    <li>Trocar para o espelho do celular. Se algo falhar: "vou mostrar no print", tecla B (plano B), depois tecla V volta aos testes técnicos.</li>
+    <li>Ao abrir a demo o contador deve marcar perto de 5:50. Se passar de 8:40 ao fim, corte o passo 4 (alerta) e só fale dele.</li>
     <li>Passo 5: na primeira vez aparece "Antes de usar a IA". Ler a primeira linha, tocar "Permitir e continuar".</li>
     <li>Ligar ao slide 7: "a IA explica o saldo novo, que já conta o gelo que acabei de lançar, sem eu digitar nada". (O resumo recebe os saldos, não a lista de despesas: não dizer que a IA "sabe do gelo".)</li>
   </ul></aside>
 </section>
 
 <!-- 9 ===================================================== -->
-<section class="slide" data-tempo="0:45" data-acum="7:55" id="verificacao">
+<section class="slide" data-tempo="0:40" data-acum="8:50" id="verificacao">
   <h2>Antes das pessoas, os testes acharam defeitos reais</h2>
   <div class="quatroN">
     <div class="card">
@@ -497,7 +667,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     <span class="chip">“Esqueci a senha” não mandava e-mail no servidor (corrigido em 05/11)</span>
   </div>
   <p class="fonte">TCC, subseção 4.3: Tabela 1 (testes funcionais), Tabela 2 (carga, 02/11/2026) e Tabela 3 (exatidão da IA, 05/11/2026).</p>
-  <aside class="notes"><h5>9 · 0:45 (acumulado 7:55)</h5><ul>
+  <aside class="notes"><h5>12 · 0:40 (acumulado 8:50)</h5><ul>
     <li>20 casos funcionais por script, valor calculado à mão: 20 de 20. 74 testes unitários.</li>
     <li>Acharam defeito real: o centavo (FT-07) e o acesso de não membro (7 de 21 verificações na 1ª rodada). Corrigidos antes do teste com pessoas.</li>
     <li>Exatidão da IA: 2 de 30 resumos omitiam uma pessoa (só 3 de cada lado); subiu para 6, segunda rodada completa.</li>
@@ -506,8 +676,41 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   </ul></aside>
 </section>
 
-<!-- 10 ==================================================== -->
-<section class="slide" data-tempo="0:45" data-acum="8:40" id="resultadosSus">
+<!-- 13 ==================================================== -->
+<section class="slide" data-tempo="0:35" data-acum="9:25">
+  <h2>Como foi a avaliação com usuários</h2>
+  <div class="aval">
+    <div class="card"><h4>Quem e quando</h4><ul>
+      <li><b>10 participantes</b>, por conveniência, que já dividiram despesas</li>
+      <li>Mínimo previsto: 5 (Nielsen e Landauer, 1993)</li>
+      <li><b>1 presencial</b> moderada (P1, 29/10), com tempo cronometrado</li>
+      <li><b>9 remotas</b> por formulário (31/10 a 03/11), no próprio Android</li>
+      <li>Conta de teste própria, cenário fictício igual para todos</li>
+    </ul></div>
+    <div class="card"><h4>Instrumentos</h4><ul>
+      <li><b>TCLE</b> aceito antes de começar; só códigos (P1, P2...)</li>
+      <li><b>8 tarefas</b> (T1 a T8), cada uma ligada a um requisito</li>
+      <li><b>SUS</b>, 10 itens (Brooke, 1996), versão em português (Lourenço, Carmona e Lopes, 2022)</li>
+      <li><b>4 itens de percepção</b> (1 a 5) e 3 perguntas abertas</li>
+    </ul></div>
+    <div class="card"><h4>Critérios e conferência</h4><ul>
+      <li>Fixados antes: tarefa passa com <b>80% sem ajuda</b>; SUS contra <b>68</b> e as notas de Sauro e Lewis</li>
+      <li>Depois: <b>critério estrito</b>, como análise de sensibilidade</li>
+      <li>Sem ver a tela: conferi no <b>servidor</b> (T1 a T4, T8) e nas <b>respostas</b> (T5 a T7)</li>
+      <li>8 "concluí" desmentidos pelos registros: valeu o critério</li>
+    </ul></div>
+  </div>
+  <p class="fonte">TCC, subseção 3.8 (método de validação), Quadro 5 e Apêndices A a C. A avaliação não foi submetida ao sistema CEP/Conep: registrado como limitação.</p>
+  <aside class="notes"><h5>13 · 0:35 (acumulado 9:25)</h5><ul>
+    <li>Dez pessoas, uma presencial e nove remotas, cada uma com conta própria e o mesmo cenário.</li>
+    <li>TCLE, oito tarefas, SUS em português, quatro itens de percepção.</li>
+    <li>Critério antes: 80% sem ajuda. Depois, o estrito.</li>
+    <li>Como não via a tela, conferi tudo no servidor e nas respostas. Oito "concluí" não batiam: valeu o registro.</li>
+  </ul></aside>
+</section>
+
+<!-- 14 ==================================================== -->
+<section class="slide" data-tempo="0:35" data-acum="10:00" id="resultadosSus">
   <h2>Usabilidade acima da referência: SUS médio 82,3</h2>
   <div class="row" style="flex:1;gap:70px;align-items:center;margin-top:6px">
     <div style="width:440px">
@@ -536,7 +739,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     </div>
   </div>
   <p class="fonte">n = 10, de 29/10 a 03/11/2026: 1 presencial, 9 remotas. Amostra pequena, de conveniência (rede do autor): leitura descritiva, sem generalização. TCC, subseção 4.4.</p>
-  <aside class="notes"><h5>10 · 0:45 (acumulado 8:40)</h5><ul>
+  <aside class="notes"><h5>14 · 0:35 (acumulado 10:00)</h5><ul>
     <li>Dez participantes, nove de 21 a 25 anos; nenhum tinha usado app de divisão.</li>
     <li>Média 82,3, nota A (Sauro e Lewis). Mediana 87,5. Oito de dez acima de 68. IC 95% de 69,4 a 95,1.</li>
     <li>Amostra pequena e de conhecidos: vale para esse grupo, sem generalizar.</li>
@@ -546,7 +749,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 11 ==================================================== -->
-<section class="slide" data-tempo="0:40" data-acum="9:20">
+<section class="slide" data-tempo="0:35" data-acum="10:35">
   <h2>6 de 8 tarefas pelo critério prévio; 3 de 8 pelo estrito</h2>
   <div class="barras" style="--rot:320px;--numw:150px;position:relative;margin-top:52px;max-width:1340px;gap:12px">
     <div class="barra"><span class="r">T1 Entrar no app</span><div class="pista"><div class="trilho"><div class="v" style="width:100%"></div></div><div class="trilho fino"><div class="v" style="width:100%"></div></div><span class="ref" style="left:80%"></span><span class="refRot" style="left:80%">critério 80%</span></div><span class="n">10/10<small>estrito 10/10</small></span></div>
@@ -560,7 +763,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   </div>
   <div class="legenda"><span><i style="height:14px;background:var(--ink)"></i>critério definido antes</span><span><i style="height:6px;background:var(--muted)"></i>critério estrito (análise de sensibilidade)</span><span><i style="height:14px;background:var(--pagar)"></i>abaixo nas duas leituras: problema de tela</span></div>
   <p class="fonte">Conclusão sem ajuda (n = 10). T2 e T8 caem por detalhe de digitação; T7, porque no remoto o código copiado no celular não podia ser colado no formulário do computador. Em 8 casos, os registros do servidor contradisseram o “concluí”, e valeu o critério. TCC, Tabelas 4 e 5.</p>
-  <aside class="notes"><h5>11 · 0:40 (acumulado 9:20)</h5><ul>
+  <aside class="notes"><h5>15 · 0:35 (acumulado 10:35)</h5><ul>
     <li>Critério prévio: 6 de 8. Estrito: só 3 de 8. Explicar a diferença.</li>
     <li>T2 e T8: nome exato da panela, chave exata. Detalhe de digitação.</li>
     <li>T7: dois aparelhos no remoto, sem como colar o código.</li>
@@ -569,7 +772,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
 </section>
 
 <!-- 12 ==================================================== -->
-<section class="slide" data-tempo="0:50" data-acum="10:10">
+<section class="slide" data-tempo="0:40" data-acum="11:15">
   <h2>T5: a conta estava certa; a tela é que enganava</h2>
   <div class="row" style="flex:1;gap:56px;align-items:center;margin-top:8px">
     <div class="grow">
@@ -583,7 +786,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     </div>
   </div>
   <p class="fonte">TCC, Figura 11: mesmo cenário, depois da despesa de decoração da T4. Melhoria feita depois da coleta, ainda não avaliada com usuários.</p>
-  <aside class="notes"><h5>12 · 0:50 (acumulado 10:10). O achado mais importante do trabalho</h5><ul>
+  <aside class="notes"><h5>16 · 0:40 (acumulado 11:15). O achado mais importante do trabalho</h5><ul>
     <li>A conta estava certa; a tela é que enganava.</li>
     <li>"SUA PARTE" = parte no total, lida como dívida. P10 respondeu 150; certo era 60 para a Bruna. P5 deu 210 (a parte dele depois do erro na T4). P9 somou despesa por despesa.</li>
     <li>P10 concordou totalmente com "ficou claro quanto cada um deve". Achar claro não é ler certo.</li>
@@ -591,35 +794,36 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   </ul></aside>
 </section>
 
-<!-- 13 ==================================================== -->
-<section class="slide" data-tempo="0:35" data-acum="10:45">
-  <h2>T3: o planejamento se perdia; agora o app guarda e avisa</h2>
+<!-- 17 ==================================================== -->
+<section class="slide" data-tempo="0:35" data-acum="11:50">
+  <h2>O que mudou depois do feedback dos participantes</h2>
   <div class="ciclo"><span>testar</span>→<span>achar a causa</span>→<span>corrigir</span>→<span class="fut">testar de novo (trabalho futuro)</span></div>
-  <div class="row" style="flex:1;gap:56px;align-items:center;margin-top:10px">
+  <div class="row" style="flex:1;gap:44px;align-items:center;margin-top:8px">
     <div class="grow">
       <ul class="lista">
-        <li><b>Saiu sem salvar (P10):</b> o rascunho fica no celular, e sair pergunta “Sair sem salvar?”.</li>
-        <li><b>Datas no passado (P9 e P6, 2011 e 1920):</b> “Essa data já passou. Confira o ano.”</li>
-        <li><b>Tutorial</b> na primeira entrada, pedido pelo P6, e <b>“Primeiros passos”</b> em cada panela.</li>
-        <li><b>Permissão da IA</b> antes do primeiro uso (próximo slide).</li>
+        <li><b>T5, leram a parte como dívida:</b> “VOCÊ DEVE” no topo e o cartão “Seu acerto” (slide anterior).</li>
+        <li><b>T3, P10 saiu sem salvar:</b> rascunho guardado, “Sair sem salvar?” e o aviso “Planejamento não salvo”.</li>
+        <li><b>T3, P9 e P6 com 2011 e 1920:</b> “Essa data já passou. Confira o ano.”</li>
+        <li><b>P6 pediu tutorial:</b> guia que acompanha a pessoa pelas telas no primeiro evento, e “Primeiros passos”.</li>
+        <li><b>Planejamento difícil de achar:</b> aba própria, <b>Plano</b>, ao lado de Resumo, Despesas e Pessoas.</li>
+        <li><b>Antes da IA:</b> permissão própria (próximo slide).</li>
       </ul>
-      <p class="aviso" style="margin-top:18px;font-size:18px;font-weight:600;color:var(--body)">Tudo feito depois do teste. Ainda não avaliado com usuários.</p>
+      <p style="margin-top:14px;font-size:18px;font-weight:600;color:var(--body)">Tudo feito depois do teste e ainda não avaliado com usuários. Servidor atualizado em 07/11; app 1.2.0 em 09/11.</p>
     </div>
-    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/sair-sem-salvar.jpg" alt="Diálogo Sair sem salvar? no planejamento"></div><figcaption>Continuar, terminar depois ou descartar</figcaption></figure>
-    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/planejamento-nao-salvo.jpg" alt="Aviso Planejamento não salvo com Continuar de onde parei"></div><figcaption>Ao voltar: “Planejamento não salvo”</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/sair-sem-salvar.jpg" alt="Diálogo Sair sem salvar? no planejamento"></div><figcaption>“Sair sem salvar?”</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/panela-plano.jpg" alt="Aba Plano da panela, com orçamento, evento e reservas"></div><figcaption>A nova aba Plano</figcaption></figure>
   </div>
-  <p class="fonte">TCC, subseção 4.4 e Figura 12. Na T3, as outras falhas: orçamento digitado diferente (P5) e reserva criada fora do planejamento (P2).</p>
-  <aside class="notes"><h5>13 · 0:35 (acumulado 10:45)</h5><ul>
-    <li>P10 preencheu e saiu sem salvar; o app não avisou. Agora guarda e pergunta.</li>
-    <li>P9 e P6 marcaram 2011 e 1920; agora há aviso.</li>
-    <li>Tutorial (pedido do P6), Primeiros passos, permissão da IA.</li>
-    <li>Honestidade: depois do teste, não avaliado com usuários.</li>
-    <li>No ar desde 07/11 (servidor e APK 1.1.0): dizer "já está no ar".</li>
+  <p class="fonte">TCC, subseção 4.4 e Figuras 11 e 12. Na T3, outras falhas: orçamento digitado diferente (P5) e reserva criada fora do planejamento (P2).</p>
+  <aside class="notes"><h5>17 · 0:35 (acumulado 11:50)</h5><ul>
+    <li>Ciclo: testar, achar a causa, corrigir. Testar de novo é trabalho futuro.</li>
+    <li>T3: P10 saiu sem salvar, agora o app guarda e pergunta. P9 e P6 com datas no passado, agora há aviso.</li>
+    <li>P6 pediu tutorial: virou um guia pelas telas. E o planejamento ganhou a aba Plano.</li>
+    <li>Honestidade: tudo depois do teste, não avaliado com usuários.</li>
   </ul></aside>
 </section>
 
 <!-- 14 ==================================================== -->
-<section class="slide" data-tempo="0:45" data-acum="11:30">
+<section class="slide" data-tempo="0:35" data-acum="12:25">
   <h2>LGPD: o serviço vai pelo contrato; a IA pede permissão à parte</h2>
   <div class="row" style="flex:1;gap:56px;align-items:center">
     <div class="grow">
@@ -633,7 +837,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     <figure><div class="phone sm" style="width:250px"><img src="../TCC_Final/Imagens/app/consentimento-ia.jpg" alt="Folha Antes de usar a IA: diz que é o Claude, da Anthropic, nos Estados Unidos, o que é enviado, e as opções Permitir e continuar ou Agora não"></div><figcaption>Folha “Antes de usar a IA” (TCC, Figura 10)</figcaption></figure>
   </div>
   <p class="fonte">LGPD (Brasil, 2018), arts. 6º, 7º, 8º e 33; Lima e Sá (2020). TCC, subseções 2.8 e 4.2. Feito depois do teste, não avaliado com usuários. Enquadramento do autor, sem análise jurídica.</p>
-  <aside class="notes"><h5>14 · 0:45 (acumulado 11:30). Cobrança da banca do pré-projeto</h5><ul>
+  <aside class="notes"><h5>18 · 0:35 (acumulado 12:25). Cobrança da banca do pré-projeto</h5><ul>
     <li>Serviços fora do Brasil: artigo 33.</li>
     <li>Necessário para o serviço (Google, e-mail, push, busca de local): inciso IX com o 7º, V.</li>
     <li>IA opcional: consentimento destacado, inciso VIII. A folha da demo. Sem ela, nada sai. Retirar no Perfil.</li>
@@ -642,8 +846,42 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   </ul></aside>
 </section>
 
-<!-- 15 ==================================================== -->
-<section class="slide dark fecho" data-tempo="0:45" data-acum="12:15">
+<!-- 19 ==================================================== -->
+<section class="slide" data-tempo="0:30" data-acum="12:55">
+  <h2>Trabalhos futuros</h2>
+  <div class="futs">
+    <div class="card"><h4>Avaliar de novo</h4><ul>
+      <li>Novo ciclo curto com as melhorias, ao menos T3 e T5, e a permissão da IA</li>
+      <li>Sessões observadas, critérios estritos definidos antes</li>
+      <li>Itens sobre o planejamento e a IA</li>
+      <li>Amostra maior e diversa, com iOS</li>
+      <li>Grupos reais ao longo de um evento: medir conflito</li>
+    </ul></div>
+    <div class="card"><h4>Completar o produto</h4><ul>
+      <li>Editar despesa (RF11)</li>
+      <li>Medir a leitura de cupons com cupons reais</li>
+      <li>Análise jurídica do art. 33 da LGPD</li>
+      <li>Busca por e-mail só depois do aceite</li>
+      <li>Invalidar o login antigo ao trocar a senha</li>
+      <li>Chat do grupo (P4), modo econômico (P3)</li>
+    </ul></div>
+    <div class="card ia"><h4>Novas ideias com IA</h4><ul>
+      <li>Lista de compras sugerida a partir do planejamento</li>
+      <li>Nota fiscal com subdespesas: cada item do cupom dentro do total</li>
+      <li>Despesa por voz e por linguagem natural em assistentes (MCP)</li>
+      <li>Panela individual para juntar dinheiro para uma meta <small>(sem IA)</small></li>
+    </ul></div>
+  </div>
+  <p class="fonte">TCC, Considerações Finais. Pagar pelo próprio app (P1, P10, P13) fica fora: é intermediação financeira.</p>
+  <aside class="notes"><h5>19 · 0:30 (acumulado 12:55)</h5><ul>
+    <li>Primeiro: testar de novo as melhorias, com mais gente e observando.</li>
+    <li>Produto: editar despesa, medir o cupom, análise jurídica.</li>
+    <li>Ideias novas: lista de compras pela IA e nota fiscal com subdespesas. Dizer: "essas duas mandam mais dados para a IA, então antes eu revisaria a permissão e os testes".</li>
+  </ul></aside>
+</section>
+
+<!-- 20 ==================================================== -->
+<section class="slide dark fecho" data-tempo="0:40" data-acum="13:35">
   <h2>Clareza percebida no registro e nos saldos; a forma de mostrar decide</h2>
   <p class="l"><b>Percebido:</b> <span>9 de 10 acharam claro quem pagou o quê; 10 de 10, que o app organizaria sem conversa paralela.</span></p>
   <p class="l"><b>Não medido:</b> <span>a percepção do planejamento e da IA, e a redução de conflitos.</span></p>
@@ -651,7 +889,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   <p class="l"><b>Próximo:</b> <span>novo ciclo de teste com as melhorias, mais gente e perfis variados; grupos reais num evento.</span></p>
   <p class="lim">Limites: n = 10, de conveniência (rede do autor), só Android, sessão única, cenário fictício, itens de percepção próprios, melhorias pós-teste não avaliadas, avaliação não submetida ao sistema CEP/Conep.</p>
   <p style="margin-top:auto;font-size:30px;font-weight:700">Obrigado.</p>
-  <aside class="notes"><h5>15 · 0:45 (acumulado 12:15)</h5><ul>
+  <aside class="notes"><h5>20 · 0:40 (acumulado 13:35)</h5><ul>
     <li>Voltando à pergunta: clareza percebida no registro e nos saldos (A 9 de 10; B 10 de 10).</li>
     <li>Planejamento e IA: percepção não medida. Conflito: não medido.</li>
     <li>Aprendizado: transparência depende de como o número aparece.</li>
@@ -668,7 +906,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   <div class="trio">
     <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/planejar-evento.jpg" alt="Primeira etapa do planejamento: evento, datas, local e orçamento"></div><figcaption>Evento, data, local e orçamento</figcaption></figure>
     <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/sugestoes-ia.jpg" alt="Sugestões de reservas pela IA"></div><figcaption>Sugestões da IA, total pelo servidor</figcaption></figure>
-    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/planejamento.jpg" alt="Planejamento com planejado, realizado e reservas"></div><figcaption>Planejado x realizado por reserva</figcaption></figure>
+    <figure><div class="phone sm"><img src="../TCC_Final/Imagens/app/panela-plano.jpg" alt="Aba Plano da panela com orçamento, evento e reservas"></div><figcaption>Aba Plano: orçamento, evento e reservas</figcaption></figure>
   </div>
   <aside class="notes"><h5>Plano B · Antes</h5><ul><li>"Num exemplo parecido": os prints são de outro momento do mesmo cenário (orçamento R$ 600; sugestões de um churrasco de 12 pessoas).</li></ul></aside>
 </section>
@@ -751,6 +989,21 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   <p class="fonte">TCC, Tabela 3. Teste de 05/11/2026, backend local, modelo claude-haiku-5-5. Panelas aleatórias de 3 a 5 pessoas, 2 a 5 despesas de R$ 20 a R$ 400 com centavos; tolerância de um centavo. Limites: cenários sintéticos, só os valores (não tom nem clareza), vale para o modelo testado. A correção não estava na versão usada pelos participantes.</p>
 </section>
 
+<section class="slide apendice" id="iaTec" data-apendice>
+  <p class="eyebrow">Apoio às perguntas · IA, detalhes de implementação</p>
+  <h2 style="margin-top:8px">Como a chamada ao modelo é feita</h2>
+  <table class="tec">
+    <tr><td>Modelo e acesso</td><td>Claude Haiku 5.5 (<span class="num">claude-haiku-5-5</span>), da Anthropic, pela API REST de mensagens. Só o backend chama; a chave fica no servidor, nunca no app. O modelo pode ser trocado por variável de ambiente.</td></tr>
+    <tr><td>Contexto</td><td>Sem treinamento e sem ajuste fino: os dados do grupo vão no próprio pedido, já calculados pelo servidor (saldos, nomes, orçamento, reservas, datas).</td></tr>
+    <tr><td>Instrução de sistema</td><td>Em toda chamada: papel restrito a organizar gastos de eventos; o texto do usuário é dado, não ordem; pedido nocivo recebe uma palavra de recusa combinada.</td></tr>
+    <tr><td>Saída</td><td>Resumo: texto curto (limite de tokens baixo). Sugestões, cupom e categoria: só JSON, conferido pelo servidor; resposta fora do formato cai num caminho seguro. Raciocínio estendido desligado.</td></tr>
+    <tr><td>Conta</td><td>O modelo nunca soma: nas sugestões devolve quantidade, unidade e preço unitário; o servidor multiplica, soma e escreve a conta.</td></tr>
+    <tr><td>Proteções</td><td>Filtro por expressões regulares antes da chamada (explosivos, armas, drogas, violência, fraude), estreito para não barrar “bomba de chocolate”. 8 de 8 injeções barradas.</td></tr>
+    <tr><td>Avaliação</td><td>Exatidão dos valores do resumo: 60 cenários sintéticos, 219 de 219 valores certos. Não medidos: tom, clareza, leitura de cupom.</td></tr>
+  </table>
+  <p class="fonte">TCC, subseções 4.1, 4.2 e 4.3; código em panela-app/panela_backend/Services/Ai/ (AiService.cs e AiGuard.cs).</p>
+</section>
+
 <section class="slide apendice" data-apendice>
   <p class="eyebrow">Apoio às perguntas · Escalabilidade</p>
   <h2 style="margin-top:8px">Teste de carga na VM da AMF (02/11/2026, só leitura)</h2>
@@ -777,6 +1030,7 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
   var slides=[].slice.call(document.querySelectorAll('.slide'));
   var principais=slides.filter(function(s){return !s.hasAttribute('data-apendice')});
   var atual=0, inicio=null, timer=null;
+  var clock=document.getElementById('clock'), clockInicio=null, LIMITE=15*60;
 
   // Rodapé automático
   slides.forEach(function(s){
@@ -800,15 +1054,32 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     hud.textContent=fmt(dec)+(alvo!==null?'  ·  fim deste slide: '+fmt(alvo):'');
     hud.classList.toggle('atrasado',alvo!==null&&dec>alvo+30);
   }
+  // Contador de 15 minutos: começa ao sair do slide 1; cinza, amarelo a partir
+  // de 12:30, vermelho a partir de 14:00, piscando depois de 15:00.
+  function atualizarClock(){
+    var dec=clockInicio?(Date.now()-clockInicio)/1000:0;
+    clock.textContent=fmt(dec)+' / 15:00';
+    clock.classList.toggle('parado',!clockInicio);
+    clock.classList.toggle('aviso',dec>=750&&dec<840);
+    clock.classList.toggle('fim',dec>=840);
+    clock.classList.toggle('estourou',dec>=LIMITE);
+    clock.classList.toggle('escuro',slides[atual].classList.contains('dark')&&dec<750);
+  }
+  function iniciarClock(){if(!clockInicio){clockInicio=Date.now();}}
+  function zerarClock(){clockInicio=null;atualizarClock();}
+  setInterval(atualizarClock,500);
   function mostrar(n){
+    var antes=atual;
     atual=Math.max(0,Math.min(slides.length-1,n));
+    if(antes===0&&atual>0)iniciarClock();
     slides.forEach(function(s,k){s.classList.toggle('active',k===atual)});
     try{history.replaceState(null,'','#'+(atual+1));}catch(err){}
-    atualizarHud();
+    atualizarHud();atualizarClock();
   }
+  // T: mostra o planejado de cada slide, medido pelo mesmo contador.
   function cronometro(){
     if(inicio){inicio=null;clearInterval(timer);hud.classList.remove('on');return;}
-    inicio=Date.now();hud.classList.add('on');atualizarHud();timer=setInterval(atualizarHud,500);
+    iniciarClock();inicio=clockInicio;hud.classList.add('on');atualizarHud();timer=setInterval(function(){inicio=clockInicio||Date.now();atualizarHud();},500);
   }
   function porId(id){var k=slides.findIndex(function(s){return s.id===id});if(k>=0)mostrar(k);}
 
@@ -820,6 +1091,8 @@ table.simples{border-collapse:collapse;font-size:21px;width:100%;margin-top:24px
     else if(k==='End'){mostrar(principais.length-1);}
     else if(k==='n'||k==='N'){stage.classList.toggle('com-notas');}
     else if(k==='t'||k==='T'){cronometro();}
+    else if(k==='z'||k==='Z'){zerarClock();}
+    else if(k==='i'||k==='I'){porId('iaTec');}
     else if(k==='b'||k==='B'){porId('planoB');}
     else if(k==='v'||k==='V'){porId('verificacao');}
     else if(k==='p'||k==='P'){porId('percepcao');}

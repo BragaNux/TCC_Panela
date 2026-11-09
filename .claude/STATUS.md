@@ -1,50 +1,62 @@
-# Status: 2026-11-07 (coleta fechada, deploy e APK 1.1.0 no ar)
+# Status: 2026-11-09 (APK 1.2.0 com a aba Plano, apresentação refeita)
 
 ## Onde estamos
-- **Coleta do teste de usabilidade fechada em 07/11**, um dia antes do previsto, porque o autor confirmou com os convidados que mais ninguém vai fazer. **n = 10 é final.**
-  - P7, P8, P11, P12 e P14 não usaram as contas: só têm o grupo "Aniversário da Bruna" criado na preparação.
-  - As senhas dessas 5 contas foram trocadas em 07/11; as dos 10 que terminaram, em 05/11. Todas estão em `panela-app/secrets/senhas-contas-teste.txt`, fora do git.
-  - As contas são apagadas depois da defesa e da entrega da versão final, conforme diz o Método.
-- **Monografia, 65 páginas** (`TCC_Final/main.tex`), compila sem aviso. A cópia para enviar está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. A versão com o CEP já foi para o orientador.
+- **Coleta fechada em 07/11, n = 10 final.** As contas de teste têm as senhas em `panela-app/secrets/senhas-contas-teste.txt` (fora do git) e são apagadas depois da defesa e da entrega final.
+- **Monografia, 65 páginas** (`TCC_Final/main.tex`), compila sem aviso. A cópia para enviar está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf` (09/11).
   - Sem azul (`\revisaofalse`), edições em `\novo`.
-  - A página auxiliar (dentro de `\iffalse`) tem a "Atualização de 05 nov. 2026" com tudo o que mudou e as pendências.
-- **Revisão geral de 07/11:**
-  - forma ABNT/AMF: legendas em 10 pt, logo da AMF na capa, palavras-chave com ";", siglas, itálicos;
-  - referências: dados de evento, DOIs (11 novos, conferidos na Crossref), arXiv com acesso;
-  - apresentação: slide 7 (a IA recebe só saldos), nota do "sem internet" (são os 5), títulos e frases iguais em slides, roteiro e caderno, CEP nas limitações.
+  - A página auxiliar continua dentro de `\iffalse`. Ela sai na rodada final.
+- **Mudanças de 08 e 09/11 no TCC:**
+  - rodapés `*`/`**` da abertura;
+  - parágrafo do uso de IA no fim da 3.2 (pedido do professor da disciplina);
+  - aba Plano na 3.7 (texto e Figura 6) e na 4.4, como melhoria pós-teste não avaliada;
+  - prints novos `panela-resumo.jpg`, `panela-despesas.jpg` e `panela-plano.jpg` (4 abas);
+  - três ideias do autor em trabalhos futuros: lista de compras pela IA, nota fiscal com subdespesas e panela individual para meta.
 - **Números (n = 10):**
-  - SUS: média 82,3 (A), mediana 87,5, DP 18,0, IC 95% de 69,4 a 95,1;
-  - tarefas: 6 de 8 pelo critério pré-registrado, 3 de 8 pelo estrito;
-  - autorrelatos contraditos pelo servidor: 8.
-- **CEP:** a avaliação não foi submetida. O texto diz isso, explica por que a Res. 510/2016 não dispensa (art. 1º, § 1º; inciso I não cabe) e registra como limitação. Nunca afirmar dispensa.
-- **Banca:** Prof. Me. Daniel Visentini de Barcelos e Prof. Me. Rhauani Weber Aita Fazul na folha de aprovação; a data (`\datadefesa`) está vazia.
+  - SUS: média 82,3 (A), mediana 87,5, IC 95% de 69,4 a 95,1;
+  - tarefas: 6 de 8 pelo critério prévio, 3 de 8 pelo estrito;
+  - autorrelatos contraditos: 8.
+- **CEP:** não submetido, registrado como limitação. Nunca afirmar dispensa.
 
-## No ar desde 07/11 (deploy com o OK do autor)
-- Backup do banco antes: `~/panela/backups/panela_db_20261107_antes_deploy.sql.gz` (e o código anterior em `backups/panela_backend_antes_20261107`). Migration `AddConsentimentoIa` aplicada; 428 conferido em produção com a conta P7 (só leitura).
-- **APK 1.1.1 (código 3, 09/11)** em `Desktop/panela-apk/panela.apk`, apontando para o servidor: só corrige o ícone do calendário que saía do campo de data, sem mudar a API. O de 07/11 ficou como `panela-1.1.0-2026-11-07.apk` e o de 31/10 como `panela-1.0.0-2026-10-31.apk`. O TCC cita `3da0570` como a versão publicada em 07/11: rever a frase na rodada final.
-- Também entraram: dica do e-mail no login, mensagem do 428 apontando para Perfil > Uso de IA, folhas e barras de baixo que não ficam sob os três botões do Android.
-- resumo da IA com 6 por lado (`5abf1c2`);
-- e-mail em pt-BR/UTF-8 (`896ef03`);
-- consentimento da IA no backend (`d1cd39a`): `ConsentimentoIaEm`, migration `AddConsentimentoIa`, 428 sem aceite; busca por e-mail com 20/min;
-- folha "Antes de usar a IA", Perfil > Uso de IA e Termos versão 2026-11-05 (`fda9c0d`);
-- saldo no cabeçalho, "Seu acerto", rascunho do planejamento, aviso de data, tutorial e "Primeiros passos";
-- **guia do primeiro evento (07/11)**: destaque por cima das telas de verdade, da criação da panela ao acerto (27 passos), oferecido na boas-vindas e em Perfil > Como usar o Panela; visão geral com 8 passos; "Abrir e planejar agora" agora recarrega a panela ao voltar. Percorrido inteiro no emulador. O TCC (Resultados e trabalhos futuros) diz só "um tutorial na primeira entrada": continua verdadeiro, mas dá para detalhar se o autor quiser.
-- Testes: 74 do backend, 300 do app, funcionais 20/20 (92/92) no local.
-- O SMTP do servidor já foi corrigido em 05/11 (Hostinger, porta 587).
+## App e servidor
+- **Servidor:** o mesmo desde o deploy de 07/11. A chave da Anthropic foi trocada em 08/11; ela vale cerca de 30 dias (até ~08/12). O backup do `.env` está em `~/panela/backups/env.202611090054`.
+- **APK 1.2.0 (código 4, 09/11)** em `Desktop/panela-apk/panela.apk`.
+  - **O que mudou:** a aba **Plano** na panela (Resumo, Despesas, Plano, Pessoas) e o ícone do calendário que saía do campo de data (1.1.1). O backend não mudou.
+  - **Versões antigas:** `panela-1.1.0-2026-11-07.apk` e `panela-1.0.0-2026-10-31.apk`.
+- **Testes:** 321 do app passando, 74 do backend.
+- **Ainda não testado:** o resumo da IA pelo app com a chave nova (fazer no ensaio da demo).
+- **Docker e emulador:** a stack dev local e o emulador podem estar ligados (dá para parar). O emulador está com `wm size 1080x2400` e densidade 440: rodar `adb shell wm size reset` e `adb shell wm density reset`.
+
+## Apresentação (refeita em 09/11)
+- **`slides.html`:** 20 slides principais, planejado 13:35 e limite 15:00.
+  - **Slides novos:** objetivos, metodologia, referências, a IA por dentro (para o professor Rhauani), o método da avaliação, as melhorias depois do feedback e os trabalhos futuros.
+  - **Contador discreto no alto:** começa ao sair do slide 1; amarelo em 12:30, vermelho em 14:00, pisca em 15:00. A tecla Z zera.
+  - **Apêndice técnico da IA:** tecla I.
+- **`CADERNO.md`:** é o que o autor copia à mão.
+  1. A fala completa de cada slide.
+  2. Os números de cor.
+  3. "Como funciona": login e JWT, saldo, centavo, heurística gulosa, Pix, SUS, LGPD.
+  4. 14 perguntas do professor de IA.
+  5. As perguntas gerais.
+  6. O mapa.
+
+  Na resposta 1 da Parte 4 (por que o Haiku), o autor precisa confirmar o próprio motivo.
+- **Outros arquivos:**
+  - `ROTEIRO.md`: só logística, porque a fala está no caderno;
+  - `DEMO.md`: o passo 2 agora usa a aba Plano, e a demo tem 2:20.
+- **`PERGUNTAS.md`:** a pergunta 40 ainda tem a marca `[RASCUNHO]`. Ela sai na rodada final.
 
 ## Próximos passos
-- **Feito em 07/11:** deploy, APK 1.1.0 e a data de publicação no TCC (Seção 4.2 e página auxiliar). Falta ensaiar a demo com o APK novo no celular.
-- **10 e 11/11:** ajustes do orientador.
-- **12/11:**
-  - remover a página auxiliar e gerar o PDF final, com o commit final do repositório.
-- **13/11:** entrega. **19/11, 21h:** defesa (Banca 2, Mini 2 AMF 3).
+- **10 e 11/11:** ajustes do orientador, se ele pedir.
+- **Rodada final, quando o orientador disser "pode entregar":**
+  - tirar a página auxiliar e a marca da pergunta 40;
+  - rever a frase do commit publicado (`3da0570`, de 07/11). O APK que a banca recebe é o 1.2.0;
+  - gerar o PDF final e dar o push.
+- **Depois:** o autor envia à banca o PDF, o APK e o convite do repositório (ele faz o convite à mão).
+- **13/11:** entrega. **19/11, 21h:** defesa.
 
 ## Pendências com o autor ou o orientador
-- **Orientador (aguardando resposta em 08/11):** se há ajustes e se já pode entregar. Depois disso o autor envia à banca, antes de 13/11: PDF, APK e convite ao repositório.
-- **E-mail do orientador** para o rodapé: o currículo saiu do Lattes, que não traz e-mail; o rodapé está sem ele.
-- **Folha de aprovação:** data em branco, por decisão do autor (08/11). Grafia "Emílio" veio do pedido do orientador; o Lattes escreve "Emilio".
-- **Chaves (decisão do autor em 08/11):** só a da Anthropic muda; SMTP, Firebase, JWT e senha da VM ficam como estão. A chave nova dura 30 dias (até cerca de 08/12) e está no ar desde 08/11, com backup do `.env` em `~/panela/backups/env.202611090054`. O resumo da IA pelo app ainda não foi testado com ela (ensaio da demo). Para trocar de novo: `secrets/novas-chaves.env` + `node deploy/vm/trocar-chave-ia.mjs`, com a VPN ligada.
-- **Antes de convidar a banca (o autor envia o convite à mão):** tirar a página auxiliar do `main.tex`, gerar o PDF final e dar o push. Push até `ac4a0ab` feito em 08/11; histórico sem chaves, conferido. O autor autorizou os pushes, mas a pergunta 40 fica só local até ele validar.
-- **Uso de IA:** o professor da disciplina de TCC pediu um parágrafo curto; está no fim da subseção 3.2 do Método (08/11, PDF na área de trabalho). O autor confirmou esse parágrafo e o rascunho da pergunta 40 em `apresentacao/PERGUNTAS.md`, e os dois foram publicados em 08/11. O orientador ainda tem o PDF sem esse parágrafo.
-- **Chave do Firebase no APK:** restrição descartada em 08/11; é pública por natureza e o autor preferiu não mexer.
-- O backup em `Desktop/backup-git-TCC/` tem nomes: não compartilhar, apagar depois da defesa.
+- **E-mail do orientador** para o rodapé: o Lattes não traz.
+- **Avisar o orientador** de que o PDF dele não tem o parágrafo da IA nem a aba Plano.
+- **Folha de aprovação:** data em branco, por decisão do autor. "Emílio" veio do pedido do orientador; o Lattes escreve "Emilio".
+- **Chaves:** só a da Anthropic mudou, por decisão do autor (08/11). Não insistir em trocar as outras.
+- O backup em `Desktop/backup-git-TCC/` tem nomes: não compartilhar e apagar depois da defesa.

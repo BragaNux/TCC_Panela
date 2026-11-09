@@ -1,10 +1,10 @@
-# Roteiro da demo ao vivo (slide 8, 2:40)
+# Roteiro da demo ao vivo (slide 11, 2:20)
 
-Revisado em 2026-11-07 para o app novo (o APK 1.1.0 e o backend que foram ao ar
+Revisado em 2026-11-09 (APK 1.2.0, com a aba Plano; o backend é o de 07/11, que foi ao ar
 em 07/11, com a permissão da IA, o guia do primeiro evento e os "Primeiros
-passos"). A demo é o slide 8 do `ROTEIRO.md` e segue a
+passos"). A demo é o slide 11 dos slides (fala no `CADERNO.md`) e segue a
 conta: **antes** (planejar), **durante** (lançar e dividir) e **depois**
-(entender e acertar). O objetivo é mostrar, na prática, a resposta do slide 7:
+(entender e acertar). O objetivo é mostrar, na prática, a resposta do slide 10:
 a IA já sabe o que o grupo gastou, a conta é do sistema, e o acerto vira Pix.
 De quebra, mostra a folha "Antes de usar a IA" que o slide 14 (LGPD) cita.
 
@@ -14,14 +14,14 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 ## Onde rodar
 
 ### Opção A (recomendada): celular real, servidor da AMF
-- App: o APK 1.1.0 de 07/11 (`Desktop/panela-apk/panela.apk`), apontando para
+- App: o APK 1.2.0 de 09/11 (`Desktop/panela-apk/panela.apk`, com a aba Plano), apontando para
   `https://api.panela.host:9443`.
 - Vantagem: é o sistema real; o push chega no celular.
 - Depende de: internet no celular (usar **dados móveis**, não o Wi-Fi da sala)
   e a VM no ar.
 - Deploy feito em 07/11: o servidor já exige a permissão da IA (sem ela, a
   rota responde 428). **O APK de 31/10 não tem a folha de consentimento e
-  recebe 428 na IA**: confira que o celular da demo está com o 1.1.0 (Perfil
+  recebe 428 na IA**: confira que o celular da demo está com o 1.2.0 (Perfil
   mostra "Como usar o Panela" com o guia).
 
 ### Opção B: emulador no notebook, backend local
@@ -47,7 +47,7 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 ## Preparação
 
 ### Na semana (com calma)
-- [ ] Decidir A ou B. Para A, instalar o APK 1.1.0 no celular da demo (o
+- [ ] Decidir A ou B. Para A, instalar o APK 1.2.0 no celular da demo (o
       deploy do servidor já saiu em 07/11).
 - [ ] **Conta da demo na opção A.** Uma conta nova por ensaio, porque no
       servidor não há reset. Em `panela-app/`, no PowerShell:
@@ -108,24 +108,24 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 - [ ] **Não lançar despesa nenhuma:** o alerta do passo 4 depende de o gasto
       estar em R$ 360,00.
 - [ ] Voltar para o **Início** e deixar o app parado ali.
-- [ ] Slides abertos no slide 8; o espelho do celular pronto em outra janela.
+- [ ] Slides abertos no slide 11 (e o contador zerado com Z antes de começar); o espelho do celular pronto em outra janela.
 
 Conta da demo (regra do backend): a panela está em R$ 360,00 de R$ 500,00 (72%).
 O gelo de R$ 45,00 leva a R$ 405,00 (81%), cruza 80% e dispara o alerta para os
 três. Depois do gelo, a parte de cada um vira R$ 135,00: o Alex fica devendo
 R$ 90,00 à Bruna, e o Caio, R$ 75,00 à Bruna.
 
-## Os 6 passos (2:40 com a troca de tela)
+## Os 6 passos (2:20 com a troca de tela; revisado em 09/11)
 
 | # | Momento | Passo | Tempo | Acumulado na demo | Cronômetro geral |
 | :-- | :-- | :-- | --: | --: | --: |
-| | | Troca para o espelho do celular | 0:10 | 0:10 | 4:40 |
-| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:25 | 4:55 |
-| 2 | Antes | Panela e planejamento | 0:25 | 0:50 | 5:20 |
-| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:25 | 1:15 | 5:45 |
-| 4 | Durante | Divisão igual e alerta de 80% | 0:20 | 1:35 | 6:05 |
-| 5 | Depois | Seu acerto, permissão da IA e resumo | 0:50 | 2:25 | 6:55 |
-| 6 | Depois | Código Pix com o valor | 0:15 | 2:40 | 7:10 |
+| | | Troca para o espelho do celular | 0:10 | 0:10 | 6:00 |
+| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:25 | 6:15 |
+| 2 | Antes | Panela e aba Plano | 0:20 | 0:45 | 6:35 |
+| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:20 | 1:05 | 6:55 |
+| 4 | Durante | Divisão igual e alerta de 80% | 0:15 | 1:20 | 7:10 |
+| 5 | Depois | Seu acerto, permissão da IA e resumo | 0:45 | 2:05 | 7:55 |
+| 6 | Depois | Código Pix com o valor | 0:15 | 2:20 | 8:10 |
 
 **Se atrasar:** cortar o passo 4 (falar do alerta em uma frase) e, no passo 2,
 mostrar só o orçamento, sem as reservas. **Se estiver adiantado:** usar a
@@ -138,18 +138,18 @@ extensão do fim.
 - **Deve aparecer:** "Você deve R$ 120,00"; em "Resolver agora", "Pagar Bruna
   Lima" com "Copiar código Pix" e "Já paguei".
 
-### 2. Antes: panela e planejamento (0:25)
-- **Tocar:** panela "Aniversário da Bruna" (aba Resumo), depois o cartão
-  "Orçamento", que abre o "Planejamento".
+### 2. Antes: panela e aba Plano (0:20)
+- **Tocar:** panela "Aniversário da Bruna" (aba Resumo), depois a aba
+  **Plano** (desde o APK 1.2.0; o cartão "Orçamento" também leva para ela).
 - **Falar:** "Na panela, o topo já diz quanto ele deve, descontado o que pagou.
   Antes de gastar, o grupo combinou: orçamento de 500 reais e reservas, cada uma
   com um responsável."
 - **Deve aparecer:** na panela, "VOCÊ DEVE R$ 120,00" e o cartão "Seu acerto";
-  no planejamento, PLANEJADO R$ 500,00 e REALIZADO R$ 360,00, o cartão "Evento"
-  e as reservas "Decoração" e "Gelo" com o responsável.
+  na aba Plano, "Orçamento" R$ 360,00 de R$ 500,00, o cartão "Evento" e as
+  reservas "Decoração" e "Gelo" com o responsável.
 
-### 3. Durante: nova despesa "Gelo" (0:25)
-- **Tocar:** voltar à panela, "Nova despesa", valor **45**, descrição **Gelo**.
+### 3. Durante: nova despesa "Gelo" (0:20)
+- **Tocar:** "Nova despesa" (a barra de baixo aparece em todas as abas), valor **45**, descrição **Gelo**.
 - **Falar:** "O Alex comprou o gelo: 45 reais. Só pela descrição, o app escolhe
   a categoria e a reserva. Se errar, um toque desfaz."
 - **Deve aparecer:** categoria Bebida marcada; em "Descontar de uma reserva", a
@@ -160,7 +160,7 @@ extensão do fim.
   permissão da IA retirada, a categoria automática não chama a IA, e não
   precisa.
 
-### 4. Durante: divisão e alerta (0:20)
+### 4. Durante: divisão e alerta (0:15)
 - **Tocar:** em "Como dividir", mostrar as opções e deixar a divisão igual;
   "Salvar despesa".
 - **Falar:** "Divido igual, 15 para cada um. Ao salvar, a panela passou de 80%
@@ -169,7 +169,7 @@ extensão do fim.
   "Orçamento quase no limite" (R$ 405,00 de R$ 500,00). O push pode levar alguns
   segundos: não esperar parado, seguir e apontar quando chegar.
 
-### 5. Depois: seu acerto, permissão da IA e resumo (0:50)
+### 5. Depois: seu acerto, permissão da IA e resumo (0:45)
 - **Tocar:** aba Resumo, mostrar "Seu acerto"; tocar "Entender as contas com
   IA"; na folha "Antes de usar a IA", tocar **"Permitir e continuar"**; o resumo
   é gerado.
@@ -199,7 +199,7 @@ extensão do fim.
   da Bruna com a chave para copiar; o código com o valor sai do Início. Por isso
   o passo 6 é no Início.
 
-Voltar aos slides (seta para o slide 9).
+Voltar aos slides (seta para o slide 12, testes técnicos).
 
 ### Extensão, se estiver adiantado
 - **"Sair sem salvar?" ao vivo (mais 0:20).** Panela, cartão "Orçamento",
@@ -224,7 +224,7 @@ Regra: se um passo falhar, não insistir mais de 10 segundos. Dizer "vou mostrar
 no print" e seguir.
 
 **Nos slides:** tecla **B** abre o apêndice do `slides.html`; tecla **V** volta
-ao slide 9 quando terminar.
+aos testes técnicos (slide 12) quando terminar.
 
 | Passo | Falha provável | Mostrar (apêndice do `slides.html`) |
 | :-- | :-- | :-- |
