@@ -21,7 +21,7 @@
 
 ## No ar desde 07/11 (deploy com o OK do autor)
 - Backup do banco antes: `~/panela/backups/panela_db_20261107_antes_deploy.sql.gz` (e o código anterior em `backups/panela_backend_antes_20261107`). Migration `AddConsentimentoIa` aplicada; 428 conferido em produção com a conta P7 (só leitura).
-- **APK 1.1.0 (código 2)** em `Desktop/panela-apk/panela.apk`, apontando para o servidor; o de 31/10 ficou como `panela-1.0.0-2026-10-31.apk`. Testado no emulador contra produção.
+- **APK 1.1.1 (código 3, 09/11)** em `Desktop/panela-apk/panela.apk`, apontando para o servidor: só corrige o ícone do calendário que saía do campo de data, sem mudar a API. O de 07/11 ficou como `panela-1.1.0-2026-11-07.apk` e o de 31/10 como `panela-1.0.0-2026-10-31.apk`. O TCC cita `3da0570` como a versão publicada em 07/11: rever a frase na rodada final.
 - Também entraram: dica do e-mail no login, mensagem do 428 apontando para Perfil > Uso de IA, folhas e barras de baixo que não ficam sob os três botões do Android.
 - resumo da IA com 6 por lado (`5abf1c2`);
 - e-mail em pt-BR/UTF-8 (`896ef03`);
@@ -45,6 +45,6 @@
 - **Folha de aprovação:** data em branco, por decisão do autor (08/11). Grafia "Emílio" veio do pedido do orientador; o Lattes escreve "Emilio".
 - **Chaves (decisão do autor em 08/11):** só a da Anthropic muda; SMTP, Firebase, JWT e senha da VM ficam como estão. A chave nova dura 30 dias (até cerca de 08/12) e está no ar desde 08/11, com backup do `.env` em `~/panela/backups/env.202611090054`. O resumo da IA pelo app ainda não foi testado com ela (ensaio da demo). Para trocar de novo: `secrets/novas-chaves.env` + `node deploy/vm/trocar-chave-ia.mjs`, com a VPN ligada.
 - **Antes de convidar a banca (o autor envia o convite à mão):** tirar a página auxiliar do `main.tex`, gerar o PDF final e dar o push. Push até `ac4a0ab` feito em 08/11; histórico sem chaves, conferido. O autor autorizou os pushes, mas a pergunta 40 fica só local até ele validar.
-- **Uso de IA:** o professor da disciplina de TCC pediu um parágrafo curto; está no fim da subseção 3.2 do Método (08/11, PDF na área de trabalho). Autor precisa confirmar esse parágrafo e o rascunho da pergunta 40 em `apresentacao/PERGUNTAS.md`; os dois seguem só locais até lá.
+- **Uso de IA:** o professor da disciplina de TCC pediu um parágrafo curto; está no fim da subseção 3.2 do Método (08/11, PDF na área de trabalho). O autor confirmou esse parágrafo e o rascunho da pergunta 40 em `apresentacao/PERGUNTAS.md`, e os dois foram publicados em 08/11. O orientador ainda tem o PDF sem esse parágrafo.
 - **Chave do Firebase no APK:** restrição descartada em 08/11; é pública por natureza e o autor preferiu não mexer.
 - O backup em `Desktop/backup-git-TCC/` tem nomes: não compartilhar, apagar depois da defesa.

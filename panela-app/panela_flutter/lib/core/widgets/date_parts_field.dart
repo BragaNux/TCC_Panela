@@ -313,17 +313,33 @@ class _PartsFieldState extends State<_PartsField> {
     final textStyle = AppTypography.input.copyWith(fontSize: compact ? 14 : null).on(colors.text);
     final hintStyle = AppTypography.input.copyWith(fontSize: compact ? 14 : null).on(colors.textMuted);
 
+    // Tudo com largura fixa, pra conta do espaço abaixo valer em qualquer fonte.
+    final leftPad = compact ? 6.0 : 10.0;
+    final separatorWidth = compact ? 8.0 : 14.0;
+    final pickWidth = compact ? 28.0 : 50.0;
+    double partWidth(_PartSpec spec) => compact ? spec.length * 8.0 + 11 : spec.length * 11.0 + 8;
+    final contentWidth = leftPad +
+        widget.specs.fold<double>(0, (sum, spec) => sum + partWidth(spec)) +
+        (widget.specs.length - 1) * separatorWidth;
+
     final children = <Widget>[];
     for (var i = 0; i < widget.specs.length; i++) {
       final spec = widget.specs[i];
       if (i > 0) {
-        children.add(Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 1 : 3),
-          child: Text(widget.separator, style: hintStyle),
+        children.add(SizedBox(
+          width: separatorWidth,
+          child: Text(
+            widget.separator,
+            style: hintStyle,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+          ),
         ));
       }
       children.add(SizedBox(
-        width: compact ? spec.length * 11.0 + 7 : spec.length * 11.0 + 8,
+        width: partWidth(spec),
         child: Focus(
           onKeyEvent: (_, e) => _onKey(i, e),
           child: TextField(
@@ -356,46 +372,51 @@ class _PartsFieldState extends State<_PartsField> {
       children: [
         Text(widget.label, style: AppTypography.meta.copyWith(fontSize: 12, fontWeight: FontWeight.w600).on(colors.textBody)),
         const SizedBox(height: 6),
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _focusFirstEmpty,
-          child: AnimatedContainer(
-            duration: fast,
-            curve: AppMotion.standard,
-            height: AppSpacing.minTouchTarget + 8,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.input),
-              border: Border.all(color: borderColor, width: _focused ? 1.5 : 1),
-              boxShadow: [
-                BoxShadow(color: ringColor.withValues(alpha: _focused ? 0.1 : 0), blurRadius: 0, spreadRadius: _focused ? 3 : 0),
-              ],
-            ),
-            // Estreito demais (celular pequeno, campos lado a lado): o ícone
-            // do calendário sai e dá pra digitar do mesmo jeito.
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final showPick = !compact || box.maxWidth >= 150;
-                return Row(
+        // Estreito demais (celular pequeno, campos lado a lado): o ícone sai e
+        // dá pra digitar do mesmo jeito. A conta usa a largura de fora e a borda
+        // mais grossa, senão o ícone sumiria ao focar o campo.
+        LayoutBuilder(
+          builder: (context, box) {
+            const thickestBorders = 1.5 * 2;
+            final showPick = box.maxWidth >= contentWidth + pickWidth + thickestBorders;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _focusFirstEmpty,
+              child: AnimatedContainer(
+                duration: fast,
+                curve: AppMotion.standard,
+                height: AppSpacing.minTouchTarget + 8,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  border: Border.all(color: borderColor, width: _focused ? 1.5 : 1),
+                  boxShadow: [
+                    BoxShadow(color: ringColor.withValues(alpha: _focused ? 0.1 : 0), blurRadius: 0, spreadRadius: _focused ? 3 : 0),
+                  ],
+                ),
+                child: Row(
                   children: [
-                    SizedBox(width: compact ? 8 : 10),
+                    SizedBox(width: leftPad),
                     ...children,
                     const Spacer(),
                     if (showPick)
-                      IconButton(
-                        tooltip: widget.pickTooltip,
-                        onPressed: _pick,
-                        visualDensity: compact ? VisualDensity.compact : null,
-                        constraints: compact ? const BoxConstraints(minWidth: 34, minHeight: 40) : null,
-                        padding: compact ? EdgeInsets.zero : null,
-                        icon: Icon(widget.pickIcon, size: compact ? 16 : 18, color: colors.textMuted),
+                      SizedBox(
+                        width: compact ? pickWidth : pickWidth - 2,
+                        height: compact ? 40 : 48,
+                        child: IconButton(
+                          tooltip: widget.pickTooltip,
+                          onPressed: _pick,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          icon: Icon(widget.pickIcon, size: compact ? 16 : 18, color: colors.textMuted),
+                        ),
                       ),
-                    SizedBox(width: compact ? 0 : 2),
+                    if (showPick && !compact) const SizedBox(width: 2),
                   ],
-                );
-              },
-            ),
-          ),
+                ),
+              ),
+            );
+          },
         ),
         if (hasError)
           Padding(
