@@ -10,12 +10,11 @@ import '../../../../core/widgets/dashed_border.dart';
 import '../../../../core/widgets/member_avatar.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/motion.dart';
-import '../../../../core/widgets/status_badge.dart';
 import '../../../planning/data/plan_models.dart';
 import '../../../planning/presentation/widgets/plan_format.dart';
 import '../../../onboarding/data/onboarding_store.dart';
 import '../../../people/presentation/person_sheet.dart';
-import '../../../planning/presentation/widgets/plan_progress_bar.dart';
+import '../../../planning/presentation/widgets/plan_overview.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 import 'group_ai_summary_card.dart';
@@ -43,7 +42,8 @@ class GroupSummaryTab extends StatelessWidget {
   final VoidCallback? onNewExpense;
   final VoidCallback? onSetPix;
 
-  /// Abre a `PlanScreen` (card "Orçamento" / CTA "Planejar esta panela").
+  /// Card "Orçamento" (vai pra aba Plano) / CTA "Planejar esta panela" (abre o
+  /// passo a passo).
   final VoidCallback onOpenPlan;
 
 
@@ -107,8 +107,7 @@ class GroupSummaryTab extends StatelessWidget {
 
 /// Card "Orçamento" (RF03) no topo do Resumo: com plano/envelopes mostra
 /// "realizado de planejado" + barra + resumo dos envelopes; sem nada
-/// planejado vira o CTA tracejado "Planejar esta panela". Os dois abrem a
-/// `PlanScreen`.
+/// planejado vira o CTA tracejado "Planejar esta panela".
 class _BudgetCard extends StatelessWidget {
   const _BudgetCard({required this.plan, required this.hasDraft, required this.onTap});
 
@@ -201,30 +200,7 @@ class _BudgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                'Orçamento',
-                style: AppTypography.meta.copyWith(fontWeight: FontWeight.w600, color: colors.text),
-              ),
-              const Spacer(),
-              if (over) const StatusBadge(label: 'Estourou', tone: StatusBadgeTone.pagar),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              // Gasto não é "a receber": neutro, e `pagar` só quando estourou
-              // (mesma correção M4 do "REALIZADO" da PlanScreen).
-              AnimatedMoneyText(p.realizadoTotal, size: 20, tone: over ? MoneyTone.pagar : MoneyTone.neutral),
-              Text(' de ', style: AppTypography.body.copyWith(fontSize: 12, color: colors.textMuted)),
-              MoneyText(p.planejadoTotal, size: 14, tone: MoneyTone.neutral),
-            ],
-          ),
-          const SizedBox(height: 10),
-          PlanProgressBar(fraction: p.fraction, over: over, height: 6),
+          PlanBudgetNumbers(plan: p),
           const SizedBox(height: 10),
           Row(
             children: [

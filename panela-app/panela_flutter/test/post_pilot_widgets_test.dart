@@ -105,7 +105,7 @@ void main() {
       tester,
       Column(
         children: [
-          GroupHeader(viewModel: vm, tabIndex: 2, onTabChanged: (_) {}, onBack: () {}),
+          GroupHeader(viewModel: vm, tabIndex: 3, onTabChanged: (_) {}, onBack: () {}),
           Expanded(child: GroupPeopleTab(viewModel: vm)),
         ],
       ),

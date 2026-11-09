@@ -162,7 +162,7 @@ class GroupHeader extends StatelessWidget {
           GuideTarget(
             id: 'group.tabs',
             child: _TabsBar(
-              labels: const ['Resumo', 'Despesas', 'Pessoas'],
+              labels: const ['Resumo', 'Despesas', 'Plano', 'Pessoas'],
               index: tabIndex,
               onTap: onTabChanged,
               colors: colors,
@@ -281,7 +281,7 @@ class _AvatarStack extends StatelessWidget {
   }
 }
 
-/// As 3 abas da panela. A aba ativa é uma "lingueta" (handoff: fundo
+/// As abas da panela. A aba ativa é uma "lingueta" (handoff: fundo
 /// `surface` no claro; no escuro, `paper` com contorno `lineStrong` sem a
 /// base, emendando no conteúdo) que **desliza** até a aba tocada
 /// ([AppMotion.medium], [AppMotion.emphasized]) enquanto o rótulo troca de
@@ -354,7 +354,15 @@ class _TabsBar extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                   color: i == index ? colors.text : inactiveFg,
                                 ),
-                                child: Text(labels[i]),
+                                // Quatro abas em celular estreito ou com fonte
+                                // grande: o rótulo encolhe em vez de quebrar.
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(labels[i], maxLines: 1, softWrap: false),
+                                  ),
+                                ),
                               ),
                             ),
                           ),

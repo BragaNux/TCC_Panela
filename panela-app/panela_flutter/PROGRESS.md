@@ -2545,3 +2545,30 @@ também foram vistas no emulador.
 - Testes em `test/guide_test.dart` (recorte, bloqueio fora dele, avanço,
   volta, pausa, ids do roteiro existindo nas telas, sem travessão, folha de
   ajuda). Percorrido inteiro no emulador contra o backend local em 07/11.
+
+## Aba Plano na panela (2026-11-09, versão 1.2.0)
+
+Pedido do autor: o planejamento só abria tocando no cartão Orçamento do
+Resumo. A panela passou a ter 4 abas (Resumo, Despesas, Plano, Pessoas).
+
+- `planning/presentation/widgets/plan_overview.dart`: os cartões do
+  planejamento (evento, reservas, por categoria, início, rascunho, encerrada)
+  saíram da `PlanScreen` para servir a tela e a aba. `PlanBudgetNumbers` é o
+  "realizado de planejado" com a barra, usado também no cartão Orçamento.
+- `groups/presentation/widgets/group_plan_tab.dart`: a aba só cria o
+  `PlanViewModel` na primeira vez que aparece; recarrega em silêncio ao voltar
+  a ela e quando o `plan` da panela muda (despesa lançada). Com o passo a passo
+  aberto, não recarrega. `PlanViewModel.load(silent:)` mantém os dados se a
+  recarga falhar, e o `notifyListeners` é ignorado depois do `dispose`.
+- O cartão Orçamento do Resumo agora troca para a aba Plano; sem planejamento,
+  "Planejar esta panela" segue abrindo o passo a passo. A notificação de
+  orçamento continua abrindo a `PlanScreen`.
+- Rótulos das abas com `FittedBox`: 4 abas cabem em 320 px com fonte 1,5x.
+- Guia: "Quatro abas" e o passo "Planejamento salvo" citam a aba Plano.
+- Teste: `test/group_plan_tab_test.dart` (8). Prints novos do TCC
+  (`panela-resumo.jpg`, `panela-despesas.jpg`, `panela-plano.jpg`) no mesmo
+  cenário fictício, backend local.
+
+Também na 1.1.1: o ícone do calendário saía do campo de data com dois campos
+lado a lado (cerca de 152 px). As larguras agora são fixas e somadas; sem
+espaço, o ícone some (`test/date_parts_field_test.dart`).

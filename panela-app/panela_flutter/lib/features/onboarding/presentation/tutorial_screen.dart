@@ -65,7 +65,7 @@ const _pages = [
     text:
         'Diga quando e onde vai ser e quanto querem gastar. Separe o orçamento em reservas (combustível, comida, '
         'bebida). A IA pode sugerir os valores.',
-    tip: 'O planejamento só vale depois de "Salvar planejamento", na última etapa.',
+    tip: 'Só vale depois de "Salvar planejamento", na última etapa. Depois, ele fica na aba Plano da panela.',
   ),
   _TutorialPage(
     icon: LucideIcons.receiptText,

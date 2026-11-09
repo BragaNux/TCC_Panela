@@ -109,10 +109,29 @@ class PlanViewModel extends ChangeNotifier {
 
   bool _autoSuggestDone = false;
 
-  Future<void> load() async {
-    status = LoadStatus.loading;
-    errorMessage = null;
-    notifyListeners();
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// Sair da tela ou da panela com uma busca em andamento não pode dar erro.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  /// [silent]: recarrega com a tela montada (aba Plano, depois de lançar uma
+  /// despesa), sem voltar pro esqueleto e, se falhar, mantendo o que já estava.
+  Future<void> load({bool silent = false}) async {
+    final keepOnFailure = silent && status == LoadStatus.loaded;
+    if (!keepOnFailure) {
+      status = LoadStatus.loading;
+      errorMessage = null;
+      notifyListeners();
+    }
 
     try {
       final results = await Future.wait([
@@ -126,8 +145,10 @@ class PlanViewModel extends ChangeNotifier {
       hasStoredDraft = await _draftStore.exists(currentUserId, groupId);
       status = LoadStatus.loaded;
     } catch (e) {
-      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar o planejamento.';
-      status = LoadStatus.error;
+      if (!keepOnFailure) {
+        errorMessage = e is ApiException ? e.message : 'Não foi possível carregar o planejamento.';
+        status = LoadStatus.error;
+      }
     }
     notifyListeners();
 

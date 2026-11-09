@@ -145,8 +145,8 @@ const firstEventTour = GuideTour(
       advance: GuideAdvance.tap,
       title: 'Planejamento salvo',
       text:
-          'Aqui você acompanha o orçamento e quanto já saiu de cada reserva. Toque na seta para voltar à '
-          'panela.',
+          'Aqui você acompanha o orçamento e quanto já saiu de cada reserva. Depois, isso fica na aba Plano '
+          'da panela. Toque na seta para voltar.',
     ),
 
     // ---- Primeira despesa --------------------------------------------------
@@ -161,10 +161,10 @@ const firstEventTour = GuideTour(
     GuideStep(
       chapter: 2,
       target: 'group.tabs',
-      title: 'Três abas',
+      title: 'Quatro abas',
       text:
-          'Resumo traz o orçamento e quem paga quem. Despesas lista tudo o que foi lançado. Pessoas mostra '
-          'quem entrou e os convites pendentes.',
+          'Resumo traz quem paga quem. Despesas lista tudo o que foi lançado. Plano mostra o orçamento e as '
+          'reservas. Pessoas mostra quem entrou e os convites pendentes.',
     ),
     GuideStep(
       chapter: 2,

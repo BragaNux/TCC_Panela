@@ -25,11 +25,12 @@ import '../widgets/group_expenses_tab.dart';
 import '../widgets/edit_group_sheet.dart';
 import '../widgets/group_header.dart';
 import '../widgets/group_people_tab.dart';
+import '../widgets/group_plan_tab.dart';
 import '../widgets/group_summary_tab.dart';
 import '../widgets/invite_to_group_sheet.dart';
 
-/// "Panela aberta" (1b) — de 6 abas (app RN antigo) para 3: Resumo,
-/// Despesas, Pessoas. Config/Resumo-PDF/Convidar saíram da barra e viraram
+/// "Panela aberta" (1b) — de 6 abas (app RN antigo) para 4: Resumo, Despesas,
+/// Plano (autor, 09/11), Pessoas. Config/Resumo-PDF/Convidar saíram da barra e viraram
 /// menu (⋯) no header, seguindo o handoff — e depois do piloto de
 /// usabilidade o menu foi escondido até esses destinos existirem (M5).
 class GroupDetailScreen extends StatelessWidget {
@@ -47,7 +48,8 @@ class GroupDetailScreen extends StatelessWidget {
 
   static const summaryTab = 0;
   static const expensesTab = 1;
-  static const peopleTab = 2;
+  static const planTab = 2;
+  static const peopleTab = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -144,6 +146,7 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
                 onSetPix: () => _setPix(viewModel),
               ),
               GroupExpensesTab(viewModel: viewModel),
+              GroupPlanTab(viewModel: viewModel, active: _tabIndex == GroupDetailScreen.planTab),
               GroupPeopleTab(viewModel: viewModel),
             ],
           ),
@@ -215,14 +218,18 @@ class _GroupDetailBodyState extends State<_GroupDetailBody> with LiveRefresh {
     }
   }
 
-  /// `PlanScreen` (RF03) fecha com `pop(true)` se alguma escrita no
-  /// planejamento teve sucesso — mesmo gancho da "Nova despesa" acima.
+  /// Com planejamento salvo, o lugar dele é a aba Plano. Sem nada planejado, o
+  /// card já é "Planejar esta panela": entra direto no passo a passo. A
+  /// `PlanScreen` (RF03) fecha com `pop(true)` se alguma escrita no planejamento
+  /// teve sucesso — mesmo gancho da "Nova despesa" acima.
   Future<void> _openPlan(BuildContext context, GroupDetailViewModel viewModel) async {
+    if (viewModel.plan?.hasContent ?? false) {
+      setState(() => _tabIndex = GroupDetailScreen.planTab);
+      return;
+    }
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        // Sem nada planejado, o card já é "Planejar esta panela": entra
-        // direto no passo a passo em vez de parar na tela de resumo vazia.
-        builder: (_) => PlanScreen(groupId: viewModel.groupId, startWizard: !(viewModel.plan?.hasContent ?? false)),
+        builder: (_) => PlanScreen(groupId: viewModel.groupId, startWizard: true),
       ),
     );
     if (changed == true) {
