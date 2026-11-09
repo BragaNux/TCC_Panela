@@ -392,5 +392,26 @@ rastreabilidade: a exclusão não deixa registro.
 *Evidência:* 3.4, Quadro 3 (RF11); 4.6 (RNF03).
 
 ### 40. Você usou IA para escrever o trabalho ou o código?
-`[RESPOSTA DO AUTOR: responder com a verdade, do seu jeito.]` Se usou, dizer
-como: para quê, o que você revisou e o que é decisão sua. Não improvisar na hora.
+`[RASCUNHO: conferir frase por frase e deixar só o que for verdade, do seu jeito.]`
+
+Usei, e prefiro dizer exatamente como. Usei o Claude Code, um assistente de
+programação com IA, para escrever e revisar código e testes, para escrever e
+revisar trechos da monografia e para conferir formatação e referências. As
+configurações estão no próprio repositório, na pasta `.claude`, sem nada
+escondido.
+
+O que não deleguei foi a responsabilidade. Quem escolheu o problema e o escopo,
+quem decidiu o que entrava no app e quem conversou com os participantes fui eu.
+Os dados do teste vieram de pessoas reais, e os números podem ser conferidos.
+Vocês podem abrir qualquer parte do código ou do texto e me perguntar o porquê:
+respondo por tudo o que está aqui.
+
+**Se perguntarem "por que isso não está no texto?":** depende do que o orientador
+responder. Se entrar no Método, apontar a seção. Se não entrar, dizer a verdade:
+o manual da AMF não trata do assunto e eu preferi declarar aqui e no repositório.
+
+**Não usar como argumento:** "todo mundo usa" e "foi só para revisar". O primeiro
+não responde à pergunta. O segundo não bate com o que o repositório mostra.
+
+**Treinar junto:** explicar sem ler, com o código aberto, o cálculo do acerto, o
+login com JWT, o que é enviado à IA e o cálculo do SUS.
