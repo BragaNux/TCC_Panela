@@ -31,6 +31,8 @@
   - **Slides novos:** objetivos, metodologia, referências, a IA por dentro (para o professor Rhauani), o método da avaliação, as melhorias depois do feedback e os trabalhos futuros.
   - **Contador discreto no alto:** começa ao sair do slide 1; amarelo em 12:30, vermelho em 14:00, pisca em 15:00. A tecla Z zera.
   - **Apêndice técnico da IA:** tecla I.
+  - **Modo apresentador (tecla A, desde 09/11):** a fala inteira de cada slide, para ler, numa janela no notebook, sincronizada com o projetor. A tecla L abre o roteiro para imprimir, e o `LEITURA.md` tem o mesmo texto para o celular.
+  - **De onde vem a fala:** do bloco `<script id="falas">` do `slides.html`, que segue o `CADERNO.md`, Parte 1. Se mudar a fala, mude nos três.
 - **`CADERNO.md`:** é o que o autor copia à mão.
   1. A fala completa de cada slide.
   2. Os números de cor.

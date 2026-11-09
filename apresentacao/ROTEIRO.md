@@ -18,6 +18,35 @@ histórico do git.
 - **Tempo planejado: 13:35.** O limite é 15:00, e sobra 1:25 para nervoso ou
   demo lenta. A demo tem 2:20, e a fala, cerca de 11:15.
 
+## Se travar: leia (modo apresentador)
+Desde 09/11, a fala inteira fica numa janela só sua, no notebook. A banca vê só
+o slide. Ler não é problema: leia uma frase, levante os olhos e termine a frase
+olhando para a banca.
+
+1. Ligue o projetor e aperte **Windows + P**. Escolha **Estender**, não
+   "Duplicar".
+2. Abra o `slides.html` e aperte **A**. Abre a janela do apresentador. Se o
+   navegador bloquear, libere os pop-ups e aperte A de novo.
+3. Deixe a janela do apresentador no notebook. Arraste a dos slides para o
+   projetor e aperte **F**.
+4. Aperte **Z** e comece.
+
+**O que a janela do apresentador mostra:**
+- a fala do slide, frase por frase. A frase em amarelo é a âncora; o que está
+  numa caixinha cinza é gesto ou pausa, e não se fala;
+- no fim, a frase para passar ao próximo slide;
+- o slide do projetor, o próximo slide e o contador;
+- até que tempo terminar o slide e se você está adiantado ou atrasado.
+
+**Teclas dessa janela:**
+- as setas (ou os botões) passam os slides do projetor também;
+- **↓** e **↑** rolam o texto;
+- **+** e **-** mudam a letra;
+- **K** mostra só as palavras-chave, para quando estiver seguro.
+
+**Sem como estender a tela:** aperte **L** nos slides e imprima o roteiro
+(Ctrl+P, A4). O mesmo texto está no `LEITURA.md`, que dá para ler no celular.
+
 ## Slides
 Abra o `slides.html` no Chrome ou no Edge.
 
@@ -31,6 +60,8 @@ Abra o `slides.html` no Chrome ou no Edge.
 
 | Tecla | O que faz |
 | :-- | :-- |
+| A | Abre o modo apresentador (a fala para ler, no notebook) |
+| L | Abre o roteiro de leitura para imprimir |
 | Setas | Avançam e voltam |
 | T | Mostra o tempo planejado de cada slide (ensaio) |
 | N | Mostra as notas. Só no ensaio: elas aparecem no projetor |

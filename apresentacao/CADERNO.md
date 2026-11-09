@@ -35,6 +35,10 @@ Este caderno é o que você copia à mão. Ele tem seis partes:
 - **Se não souber uma resposta:** diga "Isso eu não medi" ou "Isso não está no
   trabalho, mas eu faria assim...". Nunca invente número.
 - **Respire entre os slides.** Pausa não é erro. Pausa passa segurança.
+- **Rede de segurança:** se não decorar, leia. A tecla **A** nos slides abre
+  esta mesma fala numa janela só sua, no notebook. O roteiro impresso sai pela
+  tecla **L**, e o `LEITURA.md` tem o mesmo texto para o celular. Como montar:
+  `ROTEIRO.md`, seção "Se travar".
 
 **O contador no alto dos slides:**
 - **Quando começa:** sozinho, quando você passa do slide 1.

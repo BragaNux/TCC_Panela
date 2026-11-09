@@ -13,6 +13,16 @@
     cinza até 12:30 · amarelo de 12:30 a 14:00 · vermelho a partir de 14:00 · pisca depois de 15:00
     Z zera e para o contador (use antes de começar a apresentação de verdade).
 
+  Se travar, leia (revisado em 09/11):
+    A  abre o MODO APRESENTADOR numa janela nova: a fala inteira do slide em letra grande,
+       o próximo slide, o contador e se você está adiantado ou atrasado. Com Windows+P em
+       "Estender", deixe essa janela no notebook e os slides no projetor (tecla F). As duas
+       janelas andam juntas: as setas em qualquer uma passam o slide do projetor.
+       Na janela do apresentador: + e - mudam a letra, K mostra só as palavras-chave,
+       setas para cima e para baixo rolam o texto.
+    L  abre o ROTEIRO DE LEITURA para imprimir (Ctrl+P, A4), se não der para estender a tela.
+  A fala fica no bloco "falas", logo antes do script principal (mesmo texto do LEITURA.md).
+
   Teclas
     seta direita, espaço, PageDown  avança
     seta esquerda, PageUp           volta
@@ -305,8 +315,72 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
 .tec td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--body);vertical-align:top;line-height:1.38}
 .tec td:first-child{color:var(--text);font-weight:600;width:300px}
 
+/* Modo apresentador (tecla A abre: slides.html?apresentador). Só aparece na
+   janela do notebook; o projetor continua só com o slide. */
+#pres,#roteiro{display:none}
+body.apresentador{background:#17180f;color:#f4f1ea;overflow:hidden}
+body.apresentador #pres{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
+#pTopo{grid-column:1/-1;display:flex;align-items:center;gap:24px;padding:14px 28px;border-bottom:1px solid #33362c;font-size:18px}
+#pPos{font-family:var(--f-num);font-weight:700;font-size:20px;white-space:nowrap}
+#pTit{flex:1;min-width:0;color:#c9cbbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pClock{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:700;font-size:34px;padding:2px 16px;border-radius:12px;background:#24261d;white-space:nowrap}
+#pClock small{font-size:16px;color:#8e9186;font-weight:600}
+#pClock.aviso{background:#f5e7b8;color:#6b4d00}
+#pClock.aviso small,#pClock.fim small{color:inherit}
+#pClock.fim{background:var(--pagar);color:#fff}
+#pClock.estourou{animation:pisca 1s steps(2) infinite}
+#pRitmo{font-size:17px;color:#c9cbbf;white-space:nowrap;text-align:right;line-height:1.3}
+#pRitmo b{display:block;font-size:19px;color:#f4f1ea}
+#pRitmo.atras b{color:#ffb39c}
+#pFala{overflow:auto;padding:22px 44px 40px;font-size:var(--fs,28px);line-height:1.45}
+#pFala p{margin:0 0 .4em;max-width:36em}
+#pFala b{color:#ffe08a;font-weight:700}
+#pFala .cue{display:inline-block;font-size:.56em;line-height:1.35;font-weight:600;letter-spacing:.03em;color:#c9cbbf;background:#2b2d24;border:1px solid #3d4036;border-radius:8px;padding:2px 9px;margin-right:6px;vertical-align:.18em}
+#pFala .dica{font-size:.6em;line-height:1.4;color:#f5e7b8;background:#3a3218;border-radius:10px;padding:8px 14px;margin-bottom:.9em;max-width:none}
+#pFala .ponte{margin-top:.9em;padding-top:.6em;border-top:1px solid #33362c;color:#f4f1ea}
+#pFala .ponte span.rot{display:block;font-size:.5em;letter-spacing:.08em;text-transform:uppercase;color:#8e9186;font-weight:600}
+#pFala.palavras p.l{display:none}
+#pFala .kw{display:none}
+#pFala.palavras .kw{display:block;font-size:1.1em;line-height:1.6}
+#pFala.palavras .kw span{display:inline-block;background:#24261d;border:1px solid #33362c;border-radius:10px;padding:2px 14px;margin:0 10px 12px 0}
+#pLado{grid-row:2/4;grid-column:2;border-left:1px solid #33362c;padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#pLado .rot{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8e9186;font-weight:600}
+.pv{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;border:1px solid #33362c;background:#0f100c;flex:none}
+.pv #stage,.pv .stageProx{position:absolute;top:0;left:0;width:1600px;height:900px;overflow:hidden;transform-origin:0 0;background:var(--paper);color:var(--text)}
+.pv .vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8e9186;font-size:16px}
+#pAjuda{font-size:14px;color:#8e9186;line-height:1.55;margin-top:6px}
+#pAjuda kbd{font-family:var(--f-num);background:#24261d;border:1px solid #3d4036;border-radius:5px;padding:0 6px;color:#f4f1ea}
+#pBotoes{grid-column:1;display:flex;gap:12px;padding:12px 28px;border-top:1px solid #33362c}
+#pBotoes button{font:inherit;font-size:17px;font-weight:600;color:#f4f1ea;background:#24261d;border:1px solid #3d4036;border-radius:12px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+#pBotoes button.prim{flex:1;background:#f4f1ea;color:#1b1d18;border-color:#f4f1ea}
+#pBotoes button:hover{filter:brightness(1.15)}
+#pAviso{font-size:14px;color:#ffb39c;align-self:center}
+
+/* Roteiro impresso (tecla L abre: slides.html?roteiro) */
+body.roteiro{background:#fff;overflow:auto;height:auto}
+html:has(body.roteiro){overflow:auto;height:auto;background:#fff}
+body.roteiro #stage{display:none}
+body.roteiro #roteiro{display:block;max-width:820px;margin:0 auto;padding:32px 24px 60px;color:#1b1d18;font-size:21px;line-height:1.55}
+#roteiro .cab{font-size:15px;color:#4b4e46;border-bottom:2px solid #1b1d18;padding-bottom:12px;margin-bottom:8px;line-height:1.5}
+#roteiro .cab h1{font-size:30px;margin-bottom:6px}
+#roteiro section{padding:18px 0 10px;border-bottom:1px solid #d8d4c8;break-inside:avoid}
+#roteiro h2{font-size:23px;max-width:none;margin-bottom:8px}
+#roteiro h2 small{font-size:15px;color:#85887d;font-weight:600;margin-left:8px}
+#roteiro p{margin-bottom:.35em}
+#roteiro b{background:#fff1b8}
+#roteiro .cue{font-size:.72em;font-weight:600;color:#4b4e46;border:1px solid #b9b5a8;border-radius:6px;padding:0 6px;margin-right:4px}
+#roteiro .dica{font-size:.78em;color:#5a4a10}
+#roteiro .ponte{margin-top:.4em}
+#roteiro .ponte .rot{font-size:.72em;color:#85887d;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+#roteiro .kw{font-size:.72em;color:#85887d}
+#roteiro .ap{margin-top:26px;font-size:26px}
+@page roteiro{size:A4;margin:14mm 16mm}
+
 @page{size:1600px 900px;margin:0}
 @media print{
+  body.roteiro #roteiro{page:roteiro;padding:0;max-width:none;font-size:15pt}
+  body.roteiro #roteiro .noprint{display:none}
+  body.roteiro #stage{display:none!important}
   html,body{background:#fff;overflow:visible;height:auto}
   #stage{position:static;transform:none!important;width:1600px;height:auto;background:none}
   .slide{position:relative;display:flex!important;width:1600px;height:900px;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1022,7 +1096,433 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
 </section>
 
 </div>
+<div id="roteiro"></div>
 
+<script id="falas">
+/* Fala de leitura do modo apresentador (tecla A) e do roteiro impresso (tecla L).
+   Uma entrada por slide, na ordem dos <section>, apêndices no fim.
+   **texto** = âncora, a frase para decorar; [texto] = gesto ou pausa, não se fala.
+   Mesma fala do CADERNO.md, Parte 1, e do LEITURA.md. */
+window.FALAS=[
+ {
+  "t": "Abertura",
+  "dica": "Decorar inteira. Olhe para a banca, não para a tela.",
+  "fala": [
+   "Boa noite, professores.",
+   "Sou Brayan Martins de Oliveira, de Sistemas de Informação,",
+   "e meu orientador é o professor Fernando Emílio Puntel.",
+   "Vou apresentar o Panela: um aplicativo para um grupo planejar, registrar e acertar as despesas que divide.",
+   "A frase da tela de entrada resume a ideia: **divida a conta, não a amizade.**"
+  ],
+  "ponte": "[pausa] Começo pelo problema.",
+  "palavras": "boa noite · nome, curso, orientador · planejar, registrar, acertar · divida a conta, não a amizade"
+ },
+ {
+  "t": "O jeito de dividir a conta não é neutro",
+  "fala": [
+   "Viagem, churrasco, república: alguém anota, alguém cobra, e a conta não fecha.",
+   "Gneezy, Haruvy e Yafe fizeram um experimento num restaurante:",
+   "quando a conta era dividida por igual, o grupo gastou mais do que quando cada um pagava o seu.",
+   "[aponte para a mesa] **Se a conta é dividida por quatro, o pedido extra custa só um quarto para quem pede.**",
+   "No meu trabalho isso é inspiração, não prova: mostra que o jeito de dividir não é neutro."
+  ],
+  "ponte": "E o que os apps que já existem fazem?",
+  "palavras": "viagem, churrasco · restaurante · dividir por igual gasta mais · um quarto · inspiração, não prova"
+ },
+ {
+  "t": "Os mais usados resolvem o depois; só o Wanderlog traz orçamento",
+  "fala": [
+   "Comparei seis soluções com os mesmos critérios.",
+   "Splitwise e Tricount eu usei direto; Splid, Settle Up e Wanderlog, pelas páginas oficiais.",
+   "Todas registram despesas e calculam saldos: resolvem o depois.",
+   "O mais próximo é o Wanderlog, que junta orçamento de viagem e divisão.",
+   "**O Panela não é o único a juntar orçamento e divisão.**",
+   "O que eu não encontrei foi reservas por tipo de gasto, com responsável e previsto contra realizado, junto com Pix e IA.",
+   "E sendo honesto: o Panela não funciona sem internet, e os outros funcionam."
+  ],
+  "ponte": "Foi nesse espaço que eu montei a proposta.",
+  "palavras": "seis soluções · uso direto e páginas oficiais · resolvem o depois · Wanderlog · reservas com responsável · sem internet"
+ },
+ {
+  "t": "A proposta: antes, durante e depois",
+  "fala": [
+   "A proposta cobre três momentos.",
+   "[aponte para cada coluna] Antes: o grupo define orçamento, reservas e quem cuida de cada uma.",
+   "Durante: registra as despesas e divide como quiser.",
+   "Depois: acerta, com o código Pix pronto.",
+   "A pergunta de pesquisa é: como os usuários percebem esse suporte quanto à transparência, à organização e à coordenação.",
+   "**A pergunta é sobre percepção. Eu não medi se o app reduz conflito:**",
+   "isso exigiria acompanhar grupos reais por um tempo."
+  ],
+  "ponte": "Para isso, defini estes objetivos.",
+  "palavras": "antes, durante, depois · orçamento, reservas, responsável · Pix pronto · percepção · não medi conflito"
+ },
+ {
+  "t": "Objetivo: desenvolver e avaliar, não só construir",
+  "fala": [
+   "O objetivo geral foi **desenvolver e avaliar** um aplicativo que apoie a organização e a transparência do grupo.",
+   "São cinco objetivos específicos: planejar, registrar com saldos claros, comunicar, integrar IA e avaliar com usuários.",
+   "Já adianto: o c, sobre reduzir ruídos na cobrança, ficou parcial, porque o efeito social eu não medi.",
+   "E o b ficou parcial na clareza: vou mostrar por quê na tarefa T5."
+  ],
+  "ponte": "O caminho para chegar lá foi este.",
+  "palavras": "desenvolver e avaliar · cinco · planejar, registrar, comunicar, IA, avaliar · c parcial · b parcial na clareza"
+ },
+ {
+  "t": "Metodologia: pesquisa aplicada que constrói e avalia um artefato",
+  "fala": [
+   "É uma **pesquisa aplicada**: resolve um problema concreto construindo um artefato.",
+   "A abordagem é quali-quantitativa:",
+   "os números vêm dos testes, das tarefas e do SUS;",
+   "a parte qualitativa está na comparação dos apps, na causa dos erros e nas respostas abertas.",
+   "Quanto ao objetivo, é exploratória e descritiva.",
+   "Por construir e avaliar em ciclos, ela se aproxima da Design Science Research, de Hevner.",
+   "[aponte para as etapas] Foram sete etapas: revisão, requisitos com MoSCoW, modelagem, o app em Flutter, testes técnicos, teste com usuários e análise.",
+   "O desenvolvimento foi incremental.",
+   "**E os critérios do teste foram fixados antes de aplicar.**"
+  ],
+  "ponte": "Cada decisão se apoia numa referência.",
+  "palavras": "aplicada · quali-quantitativa · exploratória e descritiva · Design Science (Hevner) · sete etapas · incremental · MoSCoW · critério antes"
+ },
+ {
+  "t": "Principais referências e o papel de cada uma",
+  "fala": [
+   "Não vou ler todas.",
+   "O problema vem de Gneezy e da análise de Alenazi e Sas, com 45 apps de orçamento que pouco ajudam a planejar.",
+   "O método, de Gil e de Hevner.",
+   "A avaliação usa o SUS de Brooke, na versão em português, lido pela referência de Sauro e Lewis.",
+   "Na técnica, Verhoeff mostra que achar o mínimo de transferências é NP-difícil.",
+   "E os dados pessoais seguem a LGPD.",
+   "**Cada referência sustenta uma decisão do trabalho.**"
+  ],
+  "ponte": "Por dentro, o sistema é assim.",
+  "palavras": "Gneezy · Alenazi e Sas, 45 apps · Gil, Hevner · Brooke, Sauro e Lewis · Verhoeff NP-difícil · LGPD"
+ },
+ {
+  "t": "Arquitetura: a conta fica no servidor; a IA só explica",
+  "fala": [
+   "São três camadas: o app em Flutter, a API em ASP.NET Core e o banco PostgreSQL.",
+   "Eles conversam por REST, com login por JWT.",
+   "**Toda conta de dinheiro fica no servidor**, determinística e verificável.",
+   "Os serviços de fora (a IA, as notificações, a busca de local e o e-mail) só a API chama.",
+   "Tudo roda na VM cedida pela AMF, com HTTPS, desde 29 de outubro."
+  ],
+  "ponte": "Como a IA é a parte mais nova, vou abrir ela.",
+  "palavras": "Flutter · ASP.NET Core · PostgreSQL · REST e JWT · conta no servidor · só a API chama · VM da AMF"
+ },
+ {
+  "t": "A IA por dentro: o modelo explica, o servidor calcula",
+  "dica": "Slide do professor Rhauani. Fale devagar.",
+  "fala": [
+   "Quando a pessoa pede o resumo, a API primeiro confere a permissão. Sem ela, nada sai.",
+   "Depois, um filtro barra pedido perigoso,",
+   "e a API monta o contexto com os saldos que ela mesma já calculou.",
+   "Aí chama o Claude Haiku 5.5, da Anthropic,",
+   "com uma instrução de sistema que manda tratar o texto do usuário como dado, não como ordem.",
+   "[pausa] **O modelo nunca faz a conta:**",
+   "nas sugestões de reservas, ele devolve quantidade e preço, e quem multiplica e soma é o servidor.",
+   "São quatro usos: o resumo, as sugestões de reserva, a leitura de cupom e a categoria.",
+   "Eu testei: em 60 cenários, os 219 valores citados estavam certos.",
+   "O teste achou uma falha, ele esquecia uma pessoa, e eu corrigi.",
+   "E 8 de 8 tentativas de injeção de prompt foram barradas.",
+   "O que eu não medi foi a qualidade do texto e a leitura de cupom."
+  ],
+  "ponte": "E a pergunta que todo mundo faz...",
+  "palavras": "permissão · filtro · contexto com saldos · Claude Haiku 5.5 · texto é dado · modelo não faz conta · quatro usos · 60 cenários, 219 valores · esquecia uma pessoa · 8 de 8 injeções · não medi o texto"
+ },
+ {
+  "t": "Por que não perguntar direto ao ChatGPT?",
+  "dica": "A crítica mais forte da banca. Fale olhando para os professores.",
+  "fala": [
+   "Por quatro motivos.",
+   "Contexto: a IA do Panela já recebe os saldos, o orçamento e as reservas, sem ninguém copiar e colar.",
+   "Conta: quem calcula é o servidor, e eu testei.",
+   "Ação: a sugestão vira reserva com um toque, e o acerto vira Pix.",
+   "Grupo: todos veem a mesma coisa; um chat é de uma pessoa só e se perde.",
+   "[pausa] **O Panela usa a IA, não compete com ela.**"
+  ],
+  "ponte": "Vou mostrar ao vivo.",
+  "palavras": "contexto · conta exata · vira ação · é do grupo · usa, não compete"
+ },
+ {
+  "t": "Demo ao vivo: do orçamento ao Pix",
+  "dica": "Passo a passo completo no DEMO.md. Se um passo falhar, não insista mais de 10 segundos.",
+  "fala": [
+   "[troque para o espelho do celular]",
+   "[1 · Início, não toque em nada] Este é o Alex. **O app abre dizendo que ele deve 120 reais e para quem.**",
+   "[2 · toque na panela, depois na aba Plano] Na panela, o topo já diz quanto ele deve.",
+   "Na aba Plano, o que o grupo combinou antes: orçamento de 500 reais e reservas, cada uma com um responsável.",
+   "[3 · Nova despesa: 45, Gelo] O Alex comprou o gelo: 45 reais.",
+   "Só pela descrição, o app escolhe a categoria e a reserva. Se errar, um toque desfaz.",
+   "[4 · divisão igual, Salvar despesa] Divido igual, 15 para cada um.",
+   "Ao salvar, a panela passou de 80% do orçamento, e todo mundo recebe o aviso.",
+   "[5 · aba Resumo, Entender as contas com IA] O topo mudou: agora o Alex deve 90. Quem fez essa conta foi o sistema.",
+   "Agora peço o resumo por IA. Na primeira vez, o app pede permissão à parte:",
+   "diz que é o Claude, da Anthropic, nos Estados Unidos, e o que é enviado. [Permitir e continuar] Eu permito.",
+   "E o próprio app avisa que os valores exatos estão no acerto.",
+   "[6 · Início, Copiar código Pix · NÃO toque em Já paguei] No Início, um toque e o código Pix sai com o valor e a chave da Bruna.",
+   "É só colar no banco. O Panela não movimenta dinheiro.",
+   "[se algo falhar] Vou mostrar no print. [tecla B; no fim, tecla V]"
+  ],
+  "ponte": "[volte aos slides] Agora, os resultados. Primeiro, os testes técnicos.",
+  "palavras": "deve 120 e para quem · aba Plano: 500 e reservas · gelo, 45 · divido igual, alerta de 80% · deve 90, o sistema fez a conta · permissão da IA · Pix com o valor, não movimenta dinheiro"
+ },
+ {
+  "t": "Antes das pessoas, os testes acharam defeitos reais",
+  "fala": [
+   "Antes de chamar pessoas, testei o sistema.",
+   "São 20 casos de teste funcional da API, com o valor calculado à mão, e os 20 passaram.",
+   "São também 74 testes unitários no backend.",
+   "**Os testes acharam defeito de verdade:**",
+   "dividindo 100 reais por três, um centavo sumia;",
+   "e quem não era membro conseguia ler e mudar a panela.",
+   "Corrigi os dois antes do teste com pessoas.",
+   "No teste de carga, foram zero erros em quase 84 mil requisições."
+  ],
+  "ponte": "Depois, vieram as pessoas.",
+  "palavras": "20 de 20 · 74 unitários · o centavo · quem não era membro · corrigi antes · zero erros, 84 mil"
+ },
+ {
+  "t": "Como foi a avaliação com usuários",
+  "fala": [
+   "Foram dez participantes, da minha rede, que já tinham dividido despesas.",
+   "O mínimo previsto era cinco, pela referência de Nielsen e Landauer.",
+   "Uma sessão foi presencial e nove foram remotas, cada pessoa com uma conta de teste e o mesmo cenário fictício.",
+   "Todos aceitaram o termo de consentimento antes.",
+   "Foram oito tarefas, o SUS em português e quatro perguntas de percepção.",
+   "**Uma tarefa passava se 80% concluíssem sem ajuda.**",
+   "Como eu não via a tela, conferi tudo no servidor e nas respostas;",
+   "em oito casos, o \"concluí\" não batia com o registro, e valeu o registro."
+  ],
+  "ponte": "O resultado do SUS foi este.",
+  "palavras": "dez · mínimo cinco · 1 presencial, 9 remotas · conta e cenário iguais · TCLE · oito tarefas · SUS · 80% · conferi no servidor · oito não batiam"
+ },
+ {
+  "t": "Usabilidade acima da referência: SUS médio 82,3",
+  "fala": [
+   "**A média do SUS foi 82,3, nota A na escala de Sauro e Lewis.**",
+   "A referência é 68.",
+   "A mediana foi 87,5, e oito dos dez ficaram acima de 68.",
+   "O intervalo de confiança vai de 69,4 a 95,1.",
+   "A amostra é pequena e de conhecidos, então isso vale para esse grupo, sem generalizar.",
+   "O P9 deu 40: discordou até das frases positivas, o que parece escala lida ao contrário,",
+   "mas não dá para provar, então a nota ficou."
+  ],
+  "ponte": "E nas tarefas?",
+  "palavras": "82,3 · nota A · referência 68 · mediana 87,5 · oito de dez · 69,4 a 95,1 · sem generalizar · P9, 40, ficou"
+ },
+ {
+  "t": "6 de 8 tarefas pelo critério prévio; 3 de 8 pelo estrito",
+  "fala": [
+   "**Pelo critério definido antes, seis de oito tarefas passaram. Pelo critério estrito, só três.**",
+   "A diferença tem motivo:",
+   "na T2 e na T8, detalhe de digitação, como o nome exato da panela.",
+   "Na T7, no remoto, o código copiado no celular não podia ser colado no formulário do computador.",
+   "Mas a T3, planejar, e a T5, consultar o saldo, ficaram abaixo nas duas leituras.",
+   "Ali era problema de tela."
+  ],
+  "ponte": "Começo pela T5.",
+  "palavras": "seis de oito · três de oito · T2 e T8 digitação · T7 remoto · T3 e T5 abaixo nas duas · problema de tela"
+ },
+ {
+  "t": "T5: a conta estava certa; a tela é que enganava",
+  "dica": "O achado mais importante do trabalho. Fale com calma.",
+  "fala": [
+   "O topo da panela mostrava \"SUA PARTE: 150 reais\", que é a parte da pessoa no total.",
+   "Mas as pessoas leram como dívida.",
+   "O P10 respondeu 150; o certo era 60 para a Bruna.",
+   "E o P10 concordou totalmente que estava claro quanto cada um deve.",
+   "[pausa] **Achar que está claro não é ler certo. A conta estava certa; a tela é que enganava.**",
+   "[aponte para o print da direita] Agora o topo diz \"VOCÊ DEVE 60 reais\", e o primeiro cartão é \"Seu acerto\", com o Pix de quem recebe."
+  ],
+  "ponte": "E não foi só isso que mudou.",
+  "palavras": "SUA PARTE 150 · leram como dívida · P10, certo era 60 · achar claro não é ler certo · VOCÊ DEVE · Seu acerto"
+ },
+ {
+  "t": "O que mudou depois do feedback dos participantes",
+  "fala": [
+   "O ciclo foi: testar, achar a causa e corrigir.",
+   "Na T3, o P10 preencheu o planejamento e saiu sem salvar, e o app não avisou.",
+   "Agora ele guarda o rascunho e pergunta antes de sair.",
+   "O P9 e o P6 marcaram 2011 e 1920 como data, e agora aparece um aviso.",
+   "O P6 pediu um tutorial, e virou um guia que acompanha a pessoa pelas telas no primeiro evento.",
+   "E o planejamento ganhou uma aba própria, a aba Plano.",
+   "**Tudo isso veio depois do teste e ainda não foi avaliado com usuários.**"
+  ],
+  "ponte": "E falando em permissão da IA: a LGPD.",
+  "palavras": "testar, causa, corrigir · saiu sem salvar · rascunho · 2011 e 1920 · tutorial virou guia · aba Plano · depois do teste"
+ },
+ {
+  "t": "LGPD: o serviço vai pelo contrato; a IA pede permissão à parte",
+  "dica": "Cobrança da banca do pré-projeto.",
+  "fala": [
+   "Alguns serviços ficam fora do Brasil, então vale o artigo 33 da LGPD.",
+   "O que é necessário para o app funcionar (login com Google, e-mail de recuperação, notificação e busca de local)",
+   "entra pelo inciso IX, com o artigo 7º, inciso V, que é a execução do contrato.",
+   "A IA é opcional, então pede consentimento à parte, pelo inciso VIII: é a folha que apareceu na demo.",
+   "Sem ela, nada sai.",
+   "**E-mail, senha e chave Pix nunca vão para a IA.**",
+   "Esse enquadramento é meu, sem análise jurídica."
+  ],
+  "ponte": "O que fica para depois:",
+  "palavras": "artigo 33 · IX com 7º V, contrato · VIII, consentimento · a folha da demo · nunca vão · sem análise jurídica"
+ },
+ {
+  "t": "Trabalhos futuros",
+  "fala": [
+   "O primeiro passo é testar de novo as melhorias, com mais gente, perfis variados e sessões observadas,",
+   "e acompanhar grupos reais num evento para medir conflito.",
+   "No produto, falta editar despesa e medir a leitura de cupom.",
+   "E tenho ideias novas com IA:",
+   "uma lista de compras sugerida a partir do planejamento,",
+   "e a nota fiscal com subdespesas, em que cada item do cupom fica separado dentro do total.",
+   "**Essas duas mandam mais dados para a IA, então antes eu revisaria a permissão e os testes.**"
+  ],
+  "ponte": "Para fechar, volto à pergunta.",
+  "palavras": "testar de novo · grupos reais · editar despesa · cupom · lista de compras · nota com subdespesas · revisar a permissão"
+ },
+ {
+  "t": "Fechamento",
+  "dica": "Decorar inteiro. Devagar.",
+  "fala": [
+   "Voltando à pergunta.",
+   "Os participantes perceberam com clareza o registro e os saldos:",
+   "nove de dez acharam claro quem pagou o quê,",
+   "e os dez acharam que o app ajudaria a organizar sem conversa paralela.",
+   "A percepção sobre o planejamento e a IA eu não medi, e a redução de conflito também não.",
+   "[pausa] **O que mais aprendi é que transparência depende de como o número aparece, não só da conta estar certa.**",
+   "As limitações estão na tela, e eu assumo todas.",
+   "Obrigado."
+  ],
+  "ponte": "[cale, olhe para a banca e espere as perguntas]",
+  "palavras": "voltando à pergunta · nove de dez, dez de dez · não medi planejamento, IA, conflito · como o número aparece · assumo as limitações · obrigado"
+ },
+ {
+  "t": "Plano B da demo: Antes",
+  "apendice": true,
+  "dica": "Diga \"num exemplo parecido\": os prints são de outro momento do mesmo cenário.",
+  "fala": [
+   "Vou mostrar no print, num exemplo parecido.",
+   "Primeiro, o evento: data, local e orçamento.",
+   "Depois, a IA sugere as reservas, e quem soma o total é o servidor.",
+   "E na aba Plano fica tudo junto: o orçamento, o evento e as reservas, cada uma com um responsável."
+  ],
+  "ponte": "[avance para o Durante]",
+  "palavras": "evento e orçamento · IA sugere, servidor soma · aba Plano com responsável"
+ },
+ {
+  "t": "Plano B da demo: Durante",
+  "apendice": true,
+  "fala": [
+   "Aqui é a nova despesa.",
+   "Pela descrição, o app escolhe a categoria e a reserva, e um toque desfaz.",
+   "Na lista, cada despesa mostra o efeito para você.",
+   "O alerta de 80% não tem print: quando o gasto cruza o limite, todo mundo recebe o aviso."
+  ],
+  "ponte": "[avance para o Depois]",
+  "palavras": "categoria e reserva pela descrição · efeito para você · alerta de 80% para todos"
+ },
+ {
+  "t": "Plano B da demo: Depois",
+  "apendice": true,
+  "fala": [
+   "No topo, o \"Seu acerto\": quanto você deve e para quem.",
+   "Antes de usar a IA, o app pede permissão à parte.",
+   "Depois vem o resumo, com o aviso de que é texto gerado por IA.",
+   "E no Início, o código Pix já sai com o valor. O Panela não movimenta dinheiro."
+  ],
+  "ponte": "[tecla V volta aos testes técnicos] Agora, os resultados.",
+  "palavras": "Seu acerto · permissão · resumo com aviso · Pix com o valor"
+ },
+ {
+  "t": "Apoio: a chave Pix",
+  "apendice": true,
+  "dica": "Só se perguntarem sobre o Pix.",
+  "fala": [
+   "A chave Pix fica perto de quem precisa pagar.",
+   "Abrindo a pessoa pela panela, a chave aparece com o botão de copiar.",
+   "A própria chave só fica visível para amigos e para quem divide panela com você.",
+   "O código com o valor sai do Início, no padrão do Banco Central, e o Panela não movimenta dinheiro."
+  ],
+  "ponte": "",
+  "palavras": "perto de quem paga · copiar · visível só a amigos e a quem divide panela"
+ },
+ {
+  "t": "Apoio: percepção sobre coordenação",
+  "apendice": true,
+  "dica": "Só se perguntarem. Tecla R volta ao SUS.",
+  "fala": [
+   "São quatro afirmações, de 1 a 5.",
+   "Nove de dez acharam claro quem pagou o quê e quanto cada um deve.",
+   "Dez de dez acharam que facilitaria organizar sem conversa paralela.",
+   "Nove de dez acharam clara a responsabilidade de cada um, e oito de dez, que cobrar pelo app seria menos desconfortável.",
+   "**São itens meus, sem validação, e nenhum perguntou sobre o planejamento nem sobre a IA.**",
+   "Como são pessoas da minha rede, concordância alta pede cautela."
+  ],
+  "ponte": "",
+  "palavras": "9, 10, 9 e 8 de 10 · itens meus, sem validação · nada sobre planejamento e IA · cautela"
+ },
+ {
+  "t": "Apoio: o que os participantes pediram",
+  "apendice": true,
+  "dica": "Só se perguntarem.",
+  "fala": [
+   "O pedido mais comum foi acertar de dentro da panela, até o Pix: virou o cartão \"Seu acerto\".",
+   "Pagar pelo próprio app ficou fora do escopo, porque é intermediação financeira.",
+   "O P9 pediu para compensar o que deve com o que tem a receber: isso já existe, mas não estava evidente, que é o achado da T5.",
+   "O tutorial, pedido pelo P6, foi feito depois do teste.",
+   "Chat do grupo, modo economia e elementos menores ficaram para trabalhos futuros."
+  ],
+  "ponte": "",
+  "palavras": "acertar na panela, Seu acerto · pagar no app fora do escopo · compensar já existe · tutorial feito · resto futuro"
+ },
+ {
+  "t": "Apoio: a IA errou algum valor?",
+  "apendice": true,
+  "dica": "Pergunta provável do professor Rhauani.",
+  "fala": [
+   "Testei a exatidão dos valores em 60 cenários, em duas rodadas de 30.",
+   "Os 219 valores citados estavam certos, com tolerância de um centavo.",
+   "Na primeira rodada, dois resumos esqueceram uma pessoa; corrigi, e na segunda os 30 citaram todos.",
+   "**Isso mede só os valores: não mede tom nem clareza, e vale para o modelo testado.**",
+   "E essa correção não estava na versão que os participantes usaram."
+  ],
+  "ponte": "",
+  "palavras": "60 cenários, duas rodadas · 219 de 219 · dois esqueceram uma pessoa, corrigi · só valores · modelo testado"
+ },
+ {
+  "t": "Apoio: como a chamada ao modelo é feita",
+  "apendice": true,
+  "dica": "Tecla I abre este slide. Para o professor Rhauani.",
+  "fala": [
+   "O modelo é o Claude Haiku 5.5, da Anthropic, pela API de mensagens.",
+   "Só o backend chama; a chave fica no servidor, nunca no app, e o modelo pode ser trocado por configuração.",
+   "Não tem treinamento nem ajuste fino: os dados do grupo vão no próprio pedido, já calculados pelo servidor.",
+   "A instrução de sistema restringe o papel a organizar gastos de eventos e manda tratar o texto do usuário como dado, não como ordem.",
+   "Nas sugestões, no cupom e na categoria, a saída é só JSON, conferido pelo servidor; fora do formato, cai num caminho seguro.",
+   "**O modelo nunca soma:** devolve quantidade, unidade e preço unitário, e o servidor multiplica e soma.",
+   "Antes da chamada, um filtro por expressões regulares barra pedido perigoso, estreito para não barrar \"bomba de chocolate\".",
+   "Foram 8 de 8 injeções barradas e 219 de 219 valores certos. Tom, clareza e leitura de cupom eu não medi."
+  ],
+  "ponte": "",
+  "palavras": "Haiku 5.5 pela API · só o backend · sem treino, contexto no pedido · texto é dado · JSON conferido · modelo não soma · filtro estreito · 8 de 8, 219 de 219"
+ },
+ {
+  "t": "Apoio: teste de carga",
+  "apendice": true,
+  "dica": "Só se perguntarem sobre escalabilidade.",
+  "fala": [
+   "O teste de carga foi na VM da AMF, em 2 de novembro, só com leitura.",
+   "Fui de 5 a 200 clientes simultâneos: quase 84 mil requisições e zero erros.",
+   "A vazão parou perto de mil requisições por segundo a partir de 50 clientes, e o p95 subiu de uns 40 para 400 milissegundos.",
+   "**Cada cliente repetia sem pausa, então não equivale a uma pessoa usando o app.**",
+   "Escrita, IA e PDF ficaram fora, e o teto pode ser da VM, da rede ou do computador que gerou a carga."
+  ],
+  "ponte": "",
+  "palavras": "VM da AMF, 02/11, leitura · 5 a 200 clientes · 84 mil, zero erros · teto perto de mil por segundo · não é uma pessoa"
+ }
+];
+</script>
 <script>
 (function(){
   var stage=document.getElementById('stage');
@@ -1031,6 +1531,11 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
   var principais=slides.filter(function(s){return !s.hasAttribute('data-apendice')});
   var atual=0, inicio=null, timer=null;
   var clock=document.getElementById('clock'), clockInicio=null, LIMITE=15*60;
+  var busca=new URLSearchParams(location.search);
+  var MODO=busca.has('apresentador')?'apresentador':(busca.has('roteiro')?'roteiro':'slides');
+  var FALAS=window.FALAS||[];
+  var filho=null;                                   // janela do apresentador (vista do projetor)
+  var pai=(MODO==='apresentador'&&window.opener&&!window.opener.closed)?window.opener:null;
 
   // Rodapé automático
   slides.forEach(function(s){
@@ -1043,6 +1548,7 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
   });
 
   function encaixar(){
+    if(MODO==='apresentador'){encaixarPreviews();return;}
     var e=Math.min(innerWidth/1600,innerHeight/900);
     stage.style.transform='translate('+((innerWidth-1600*e)/2)+'px,'+((innerHeight-900*e)/2)+'px) scale('+e+')';
   }
@@ -1066,15 +1572,152 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
     clock.classList.toggle('escuro',slides[atual].classList.contains('dark')&&dec<750);
   }
   function iniciarClock(){if(!clockInicio){clockInicio=Date.now();}}
-  function zerarClock(){clockInicio=null;atualizarClock();}
-  setInterval(atualizarClock,500);
-  function mostrar(n){
+  function zerarClock(){
+    if(pai){enviar(pai,{zerar:1});}
+    clockInicio=null;atualizarClock();avisar();
+  }
+  setInterval(function(){atualizarClock();if(MODO==='apresentador')atualizarPres();},500);
+  function mostrar(n,deFora){
     var antes=atual;
     atual=Math.max(0,Math.min(slides.length-1,n));
     if(antes===0&&atual>0)iniciarClock();
     slides.forEach(function(s,k){s.classList.toggle('active',k===atual)});
     try{history.replaceState(null,'','#'+(atual+1));}catch(err){}
     atualizarHud();atualizarClock();
+    if(MODO==='apresentador'){renderPres();if(pai&&!deFora)enviar(pai,{ir:atual});}
+    else avisar();
+  }
+
+  // ---- Sincronia entre a janela dos slides (projetor) e a do apresentador.
+  // postMessage funciona também abrindo o arquivo direto do disco (file://).
+  function enviar(w,dados){try{dados.panela=1;w.postMessage(dados,'*');}catch(err){}}
+  function avisar(){if(filho&&!filho.closed)enviar(filho,{estado:{n:atual,clockInicio:clockInicio}});}
+  addEventListener('message',function(e){
+    var d=e.data;if(!d||!d.panela)return;
+    if(MODO==='apresentador'){
+      if(e.source!==pai||!d.estado)return;
+      clockInicio=d.estado.clockInicio;
+      if(d.estado.n!==atual)mostrar(d.estado.n,true);else{atualizarClock();atualizarPres();}
+    }else{
+      filho=e.source;
+      if(d.oi)avisar();
+      if(typeof d.ir==='number')mostrar(d.ir);
+      if(d.zerar)zerarClock();
+    }
+  });
+  function abrirApresentador(){
+    if(filho&&!filho.closed){filho.focus();return;}
+    filho=window.open(location.pathname+'?apresentador#'+(atual+1),'panelaApresentador','width=1366,height=768');
+    if(!filho)alert('O navegador bloqueou a janela. Libere pop-ups para este arquivo e aperte A de novo.');
+  }
+  function abrirRoteiro(){window.open(location.pathname+'?roteiro','panelaRoteiro');}
+
+  // ---- Texto da fala: **âncora** e [gesto].
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function linha(t){
+    return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]/g,'<span class="cue">$1</span>');
+  }
+  function falaHtml(f,comKw){
+    if(!f)return '<p class="l">Sem fala para este slide.</p>';
+    var h='';
+    if(f.dica)h+='<p class="dica">'+esc(f.dica)+'</p>';
+    f.fala.forEach(function(l){h+='<p class="l">'+linha(l)+'</p>';});
+    if(f.ponte)h+='<p class="l ponte"><span class="rot">Para passar ao próximo</span>'+linha(f.ponte)+'</p>';
+    if(comKw&&f.palavras)h+='<div class="kw">'+f.palavras.split(' · ').map(function(p){return '<span>'+esc(p)+'</span>';}).join('')+'</div>';
+    return h;
+  }
+  function tituloDe(s){var h=s.querySelector('h1,h2');return h?h.textContent.replace(/\s+/g,' ').trim():'';}
+
+  // ---- Modo apresentador
+  var pv1,pv2,proxStage,proxSlides,pFala,fs=28,soPalavras=false;
+  function montarApresentador(){
+    document.body.classList.add('apresentador');
+    document.title='Apresentador · Panela';
+    proxStage=stage.cloneNode(true);
+    proxStage.removeAttribute('id');proxStage.className='stageProx';
+    [].slice.call(proxStage.querySelectorAll('#hud,#clock')).forEach(function(x){x.remove();});
+    proxSlides=[].slice.call(proxStage.querySelectorAll('.slide'));
+    var p=document.createElement('div');p.id='pres';
+    p.innerHTML=
+      '<div id="pTopo"><span id="pPos"></span><span id="pTit"></span><span id="pRitmo"></span><span id="pClock"></span></div>'+
+      '<div id="pFala"></div>'+
+      '<div id="pLado"><span class="rot">No projetor agora</span><div class="pv" id="pv1"></div>'+
+      '<span class="rot">Próximo</span><div class="pv" id="pv2"></div>'+
+      '<div id="pAjuda"><kbd>→</kbd> <kbd>←</kbd> passam os slides (no projetor também) · '+
+      '<kbd>↓</kbd> <kbd>↑</kbd> rolam o texto · <kbd>+</kbd> <kbd>-</kbd> tamanho da letra · <kbd>K</kbd> só palavras-chave · <kbd>Z</kbd> zera o contador · '+
+      '<kbd>B</kbd> plano B · <kbd>V</kbd> volta aos testes · <kbd>I</kbd> IA por dentro · <kbd>R</kbd> SUS · <kbd>P</kbd> percepção.<br>'+
+      'Contador amarelo: comece a fechar. Vermelho: vá ao slide 20.</div></div>'+
+      '<div id="pBotoes"><button id="bVolta">← Voltar</button><button id="bAvanca" class="prim">Avançar →</button>'+
+      '<button id="bKw">Palavras-chave</button><button id="bMenos">A−</button><button id="bMais">A+</button>'+
+      '<button id="bZera">Zerar</button><span id="pAviso"></span></div>';
+    document.body.appendChild(p);
+    pv1=document.getElementById('pv1');pv2=document.getElementById('pv2');pFala=document.getElementById('pFala');
+    pv1.appendChild(stage);pv2.appendChild(proxStage);
+    try{var g=parseInt(localStorage.getItem('panelaFonte'),10);if(g>=20&&g<=60)fs=g;}catch(err){}
+    pFala.style.setProperty('--fs',fs+'px');
+    document.getElementById('bVolta').onclick=function(){mostrar(atual-1);};
+    document.getElementById('bAvanca').onclick=function(){mostrar(atual+1);};
+    document.getElementById('bKw').onclick=alternarPalavras;
+    document.getElementById('bMenos').onclick=function(){fonte(-2);};
+    document.getElementById('bMais').onclick=function(){fonte(2);};
+    document.getElementById('bZera').onclick=zerarClock;
+    if(!pai)document.getElementById('pAviso').textContent='Sem ligação com o projetor (abra pela tecla A).';
+    else enviar(pai,{oi:1});
+  }
+  function fonte(d){
+    fs=Math.max(20,Math.min(60,fs+d));pFala.style.setProperty('--fs',fs+'px');
+    try{localStorage.setItem('panelaFonte',String(fs));}catch(err){}
+  }
+  function alternarPalavras(){soPalavras=!soPalavras;pFala.classList.toggle('palavras',soPalavras);}
+  function encaixarPreviews(){
+    if(!pv1)return;
+    stage.style.transform='scale('+(pv1.clientWidth/1600)+')';
+    proxStage.style.transform='scale('+(pv2.clientWidth/1600)+')';
+  }
+  function renderPres(){
+    if(!pFala)return;
+    var s=slides[atual],pos=principais.indexOf(s),f=FALAS[atual];
+    document.getElementById('pPos').textContent=pos>=0?'Slide '+(pos+1)+' de '+principais.length:'Apêndice';
+    document.getElementById('pTit').textContent=tituloDe(s);
+    pFala.innerHTML=falaHtml(f,true);pFala.scrollTop=0;
+    var prox=(pos===principais.length-1)?-1:atual+1;
+    proxSlides.forEach(function(x,k){x.classList.toggle('active',k===prox);});
+    var vz=pv2.querySelector('.vazio');
+    if(prox<0||prox>=slides.length){if(!vz){vz=document.createElement('div');vz.className='vazio';pv2.appendChild(vz);}vz.textContent='Fim. Agora vêm as perguntas da banca.';proxStage.style.visibility='hidden';}
+    else{if(vz)vz.remove();proxStage.style.visibility='';}
+    encaixarPreviews();atualizarPres();
+  }
+  function atualizarPres(){
+    if(!pFala)return;
+    var dec=clockInicio?(Date.now()-clockInicio)/1000:0,c=document.getElementById('pClock');
+    c.innerHTML=fmt(dec)+' <small>/ 15:00</small>';
+    c.classList.toggle('aviso',dec>=750&&dec<840);c.classList.toggle('fim',dec>=840);c.classList.toggle('estourou',dec>=LIMITE);
+    var s=slides[atual],alvo=seg(s.getAttribute('data-acum')),dur=seg(s.getAttribute('data-tempo')),r=document.getElementById('pRitmo');
+    if(alvo===null){r.innerHTML='<b>Apêndice</b>fora do tempo';r.classList.remove('atras');return;}
+    var txt='no tempo',atras=false;
+    if(!clockInicio)txt='o contador começa ao sair do slide 1';
+    else if(dec>alvo+30){txt='atrasado '+fmt(dec-alvo);atras=true;}
+    else if(dec<alvo-dur-30)txt='adiantado '+fmt(alvo-dur-dec);
+    r.innerHTML='<b>Termine até '+fmt(alvo)+'</b>este slide: '+fmt(dur)+' · '+txt;
+    r.classList.toggle('atras',atras);
+  }
+
+  // ---- Roteiro para imprimir
+  function montarRoteiro(){
+    document.body.classList.add('roteiro');
+    document.title='Roteiro de leitura · Panela';
+    var r=document.getElementById('roteiro'),h='<div class="cab"><h1>Roteiro de leitura da defesa</h1>'+
+      'Frase destacada: a âncora, se for ler só uma coisa. Nas caixinhas: o que fazer (não se fala). '+
+      'Tempo total planejado 13:35, limite 15:00.<span class="noprint"> Para imprimir: Ctrl+P, folha A4.</span></div>';
+    var apOk=false;
+    slides.forEach(function(s,k){
+      var pos=principais.indexOf(s),f=FALAS[k];
+      if(pos<0&&!apOk){h+='<h2 class="ap">Apêndices (só se perguntarem)</h2>';apOk=true;}
+      var tm=s.getAttribute('data-tempo')?' <small>'+s.getAttribute('data-tempo')+' · termina em '+s.getAttribute('data-acum')+'</small>':'';
+      h+='<section><h2>'+(pos>=0?(pos+1)+'. ':'')+esc(f&&f.t?f.t:tituloDe(s))+tm+'</h2>'+falaHtml(f,false)+
+        (f&&f.palavras?'<p class="kw">Palavras-chave: '+esc(f.palavras)+'</p>':'')+'</section>';
+    });
+    r.innerHTML=h;
   }
   // T: mostra o planejado de cada slide, medido pelo mesmo contador.
   function cronometro(){
@@ -1085,6 +1728,16 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
 
   addEventListener('keydown',function(e){
     var k=e.key;
+    if(MODO==='roteiro')return;
+    if(MODO==='apresentador'){
+      if(k==='+'||k==='='){fonte(2);return;}
+      if(k==='-'||k==='_'){fonte(-2);return;}
+      if(k==='k'||k==='K'){alternarPalavras();return;}
+      if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();pFala.scrollBy(0,k==='ArrowDown'?90:-90);return;}
+    }else{
+      if(k==='a'||k==='A'){abrirApresentador();return;}
+      if(k==='l'||k==='L'){abrirRoteiro();return;}
+    }
     if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();mostrar(atual+1);}
     else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();mostrar(atual-1);}
     else if(k==='Home'){mostrar(0);}
@@ -1100,11 +1753,14 @@ table.tec{border-collapse:collapse;font-size:19px;width:100%;margin-top:20px}
     else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
   });
   stage.addEventListener('click',function(e){
+    if(MODO!=='slides')return;
     if(e.target.closest('.notes'))return;
     var r=stage.getBoundingClientRect();
     if(e.clientX-r.left<r.width/3)mostrar(atual-1);else mostrar(atual+1);
   });
   addEventListener('resize',encaixar);
+  if(MODO==='apresentador')montarApresentador();
+  if(MODO==='roteiro')montarRoteiro();
   encaixar();
   var h=parseInt(location.hash.slice(1),10);
   mostrar(isNaN(h)?0:h-1);
