@@ -406,9 +406,7 @@ Os dados do teste vieram de pessoas reais, e os números podem ser conferidos.
 Vocês podem abrir qualquer parte do código ou do texto e me perguntar o porquê:
 respondo por tudo o que está aqui.
 
-**Se perguntarem "por que isso não está no texto?":** depende do que o orientador
-responder. Se entrar no Método, apontar a seção. Se não entrar, dizer a verdade:
-o manual da AMF não trata do assunto e eu preferi declarar aqui e no repositório.
+*Evidência:* 3.2, último parágrafo, escrito a pedido do professor da disciplina de TCC.
 
 **Não usar como argumento:** "todo mundo usa" e "foi só para revisar". O primeiro
 não responde à pergunta. O segundo não bate com o que o repositório mostra.
