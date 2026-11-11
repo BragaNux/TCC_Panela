@@ -57,7 +57,22 @@
 - **13/11:** entrega. **19/11, 21h:** defesa.
 
 ## Pendências com o autor ou o orientador
-- **E-mail do orientador** para o rodapé: o Lattes não traz.
+- **E-mail do orientador:** já está no rodapé (`fernandopuntel@gmail.com`, enviado por ele em 10/11; commit a0b6b6a).
+- **10/11:** o orientador disse que está tudo certo. O autor fica de mandar o documento final e esperar o ok dele para enviar.
+- **Revisões com o Fable (10 e 11/11):** os relatórios estão no scratchpad desta sessão, em `revisao-fable-tcc.md` e `revisao-fable-codigo.md`.
+  - **Aplicado no TCC** (commit a03cc2e, 67 páginas): SUS "oito das dez", T5 com dois erros pelo cabeçalho, ressalvas do teste de exatidão da IA, commit do app 1.2.0 (`9f300d2`), nove sessões remotas, CNS 510 só no inciso VIII, chave Pix possivelmente real em duas contas, ressalva da sessão de P15, intervalo t e português.
+  - **Aplicado nos docs** (commit d0ae8b0): README na raiz e cabeçalho do relatório de segurança.
+  - **74 de 74 testes do backend passando** em 11/11.
+- **Decisões pendentes do autor:**
+  - **push** dos três commits locais;
+  - **deploy de quatro correções pequenas do backend:**
+    - a chave Pix de um convidado pendente aparece para quem o convidou;
+    - o "realizado" da aba Plano soma o "Já paguei";
+    - um erro da Anthropic vira o texto do resumo;
+    - as rotas de IA não têm limite de tamanho do texto;
+  - **a pasta `apresentacao/`**, com o caderno e as respostas ensaiadas, fica visível para a banca no repositório;
+  - **trocar a senha `teste123`** das contas de demonstração e das contas auxiliares no servidor;
+  - **confirmar no TCC:** as execuções "take3" e "take6" do teste de exatidão, P3 e P4 "no computador" na T7, se o RNF01 fica como "Atendido", a API corrigida em 03/11 durante a coleta (sessões de P15, P6 e P2) e a grafia "Ciências da Computação" do orientador.
 - **Avisar o orientador** de que o PDF dele não tem o parágrafo da IA nem a aba Plano.
 - **Folha de aprovação:** data em branco, por decisão do autor. "Emílio" veio do pedido do orientador; o Lattes escreve "Emilio".
 - **Chaves:** só a da Anthropic mudou, por decisão do autor (08/11). Não insistir em trocar as outras.
