@@ -1,16 +1,8 @@
 # panela_flutter
 
-A new Flutter project.
+Aplicativo do Panela em Flutter (MVVM com Provider, organizado por
+funcionalidade em `lib/features/`).
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Como rodar e testar: `README.md` na raiz do repositório.
+- Instalação numa máquina nova: `SETUP.md`.
+- Decisões técnicas e estado de cada tela: `PROGRESS.md`.

@@ -1,9 +1,10 @@
 # Pente fino de segurança (02/11/2026)
 
 Feito no backend **local** (Docker, banco `panela_teste`), com a mesma versão
-que está no servidor da AMF. As correções ficam no branch
-`seguranca-pente-fino` e **só valem no servidor depois do deploy**: até lá,
-os achados abaixo continuam abertos em produção.
+que está no servidor da AMF. As correções foram feitas no branch
+`seguranca-pente-fino`, juntadas ao `main` e **publicadas no servidor em
+03/11/2026**; a seção "Para publicar", no fim, ficou como registro do que foi
+feito. Os pontos que continuam abertos estão marcados como tal abaixo.
 
 Scripts para repetir (com o backend local no ar):
 
