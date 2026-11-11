@@ -287,7 +287,7 @@ ficaram de fora a escrita, a IA e o PDF.
 Testes funcionais da API por script, com o valor esperado calculado à mão: 20
 casos, todos aprovados, com 91 de 91 verificações em 29/10 e 92 de 92 em 05/11.
 Eles acharam um defeito real: dividir 100 reais por três perdia um centavo; agora
-o centavo vai para quem pagou. E há 74 testes unitários no backend, cobrindo
+o centavo vai para quem pagou. E há 79 testes unitários no backend, cobrindo
 saldo, acerto, divisão e alertas.
 *Evidência:* 4.3, Tabela 1 (FT-06 e FT-07).
 

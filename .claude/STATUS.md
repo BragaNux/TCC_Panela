@@ -18,11 +18,17 @@
 - **CEP:** não submetido, registrado como limitação. Nunca afirmar dispensa.
 
 ## App e servidor
-- **Servidor:** o mesmo desde o deploy de 07/11. A chave da Anthropic foi trocada em 08/11; ela vale cerca de 30 dias (até ~08/12). O backup do `.env` está em `~/panela/backups/env.202611090054`.
+- **Servidor:** novo deploy em 11/11 (commit `f254cbf`), com quatro correções da revisão:
+  - não mostra a chave Pix de quem foi só convidado;
+  - o "realizado" da aba Plano não soma o "Já paguei";
+  - o resumo cai no texto do sistema se a IA falhar;
+  - as rotas de IA têm limite de tamanho, e o `POST /api/ai/plan` saiu.
+- **Para voltar à versão anterior:** a imagem anterior está na VM com a tag `panela-api-backup:antes-20261111`.
+- **Chave da Anthropic:** trocada em 08/11; vale cerca de 30 dias (até ~08/12). O backup do `.env` está em `~/panela/backups/env.202611090054`.
 - **APK 1.2.0 (código 4, 09/11)** em `Desktop/panela-apk/panela.apk`.
   - **O que mudou:** a aba **Plano** na panela (Resumo, Despesas, Plano, Pessoas) e o ícone do calendário que saía do campo de data (1.1.1). O backend não mudou.
   - **Versões antigas:** `panela-1.1.0-2026-11-07.apk` e `panela-1.0.0-2026-10-31.apk`.
-- **Testes:** 321 do app passando, 74 do backend.
+- **Testes:** 321 do app passando, 79 do backend (5 novos em 11/11).
 - **Ainda não testado:** o resumo da IA pelo app com a chave nova (fazer no ensaio da demo).
 - **Docker e emulador:** a stack dev local e o emulador podem estar ligados (dá para parar). O emulador está com `wm size 1080x2400` e densidade 440: rodar `adb shell wm size reset` e `adb shell wm density reset`.
 
@@ -63,16 +69,16 @@
   - **Aplicado no TCC** (commit a03cc2e, 67 páginas): SUS "oito das dez", T5 com dois erros pelo cabeçalho, ressalvas do teste de exatidão da IA, commit do app 1.2.0 (`9f300d2`), nove sessões remotas, CNS 510 só no inciso VIII, chave Pix possivelmente real em duas contas, ressalva da sessão de P15, intervalo t e português.
   - **Aplicado nos docs** (commit d0ae8b0): README na raiz e cabeçalho do relatório de segurança.
   - **74 de 74 testes do backend passando** em 11/11.
-- **Decisões pendentes do autor:**
-  - **push** dos três commits locais;
-  - **deploy de quatro correções pequenas do backend:**
-    - a chave Pix de um convidado pendente aparece para quem o convidou;
-    - o "realizado" da aba Plano soma o "Já paguei";
-    - um erro da Anthropic vira o texto do resumo;
-    - as rotas de IA não têm limite de tamanho do texto;
-  - **a pasta `apresentacao/`**, com o caderno e as respostas ensaiadas, fica visível para a banca no repositório;
-  - **trocar a senha `teste123`** das contas de demonstração e das contas auxiliares no servidor;
-  - **confirmar no TCC:** as execuções "take3" e "take6" do teste de exatidão, P3 e P4 "no computador" na T7, se o RNF01 fica como "Atendido", a API corrigida em 03/11 durante a coleta (sessões de P15, P6 e P2) e a grafia "Ciências da Computação" do orientador.
+- **Decisões do autor em 11/11:**
+  - push e deploy autorizados, os dois feitos;
+  - `apresentacao/` pode ficar visível para a banca;
+  - a senha `teste123` das contas de demonstração fica, porque as contas serão apagadas depois da defesa;
+  - **as confirmações já entraram no TCC:**
+    - sessões remotas com o app no celular e o formulário no computador;
+    - "take3" e "take6" são o número de posições enviadas;
+    - RNF01 "Atendido", com dois pontos abertos;
+    - "Ciência da Computação".
+  - **Divergência:** o autor lembrava que a API recebeu as correções de segurança só depois da coleta. Pelo git, o deploy foi às 15h44 de 03/11, antes das sessões de P6 e P2, e o TCC agora diz isso.
 - **Avisar o orientador** de que o PDF dele não tem o parágrafo da IA nem a aba Plano.
 - **Folha de aprovação:** data em branco, por decisão do autor. "Emílio" veio do pedido do orientador; o Lattes escreve "Emilio".
 - **Chaves:** só a da Anthropic mudou, por decisão do autor (08/11). Não insistir em trocar as outras.

@@ -202,13 +202,13 @@ Passo a passo completo no `DEMO.md`. Aqui, só o que falar:
 
 ## Slide 12. Antes das pessoas, os testes acharam defeitos reais (0:40, acumulado 8:50)
 > Antes de chamar pessoas, testei o sistema. São 20 casos de teste funcional da
-> API, com o valor calculado à mão, e os 20 passaram. São também 74 testes
+> API, com o valor calculado à mão, e os 20 passaram. São também 79 testes
 > unitários no backend. **Os testes acharam defeito de verdade:** dividindo
 > 100 reais por três, um centavo sumia; e quem não era membro conseguia ler e
 > mudar a panela. Corrigi os dois antes do teste com pessoas. No teste de carga,
 > foram zero erros em quase 84 mil requisições.
 
-- **Palavras:** 20 de 20 · 74 unitários · o centavo · quem não era membro ·
+- **Palavras:** 20 de 20 · 79 unitários · o centavo · quem não era membro ·
   corrigi antes · zero erros, 84 mil
 - **Ponte:** "Depois, vieram as pessoas."
 
@@ -339,7 +339,7 @@ Escreva esta tabela 3 vezes. Tampe a coluna da direita e tente lembrar.
 | Percepção C (responsabilidades) | 9 de 10 |
 | Percepção D (cobrar é menos chato) | 8 de 10 |
 | Testes funcionais | 20 de 20 (92 de 92 verificações em 05/11) |
-| Testes unitários do backend | 74 |
+| Testes unitários do backend | 79 |
 | Testes do app | 300 (no texto) |
 | Exatidão da IA | 60 cenários, 219 de 219 valores |
 | Injeção de prompt | 8 de 8 barradas |
@@ -605,7 +605,7 @@ Respostas completas estão no `PERGUNTAS.md`. Aqui, a frase-chave de cada uma.
  9  5:10  permissão · filtro · Haiku 5.5 · não faz conta · 219 · 8 de 8
 10  5:50  contexto · conta · ação · grupo · usa, não compete
 11  8:10  120 · aba Plano · gelo 45 · 80% · permissão · 90 · Pix
-12  8:50  20 de 20 · 74 · centavo · não membro · 84 mil
+12  8:50  20 de 20 · 79 · centavo · não membro · 84 mil
 13  9:25  dez · 1 e 9 · TCLE · 8 tarefas · 80% · oito não batiam
 14 10:00  82,3 · A · 68 · 87,5 · 69,4 a 95,1 · P9
 15 10:35  seis de oito · três de oito · T3 e T5

@@ -277,7 +277,7 @@ Antes de chamar pessoas, testei o sistema.
 
 São 20 casos de teste funcional da API, com o valor calculado à mão, e os 20 passaram.
 
-São também 74 testes unitários no backend.
+São também 79 testes unitários no backend.
 
 **Os testes acharam defeito de verdade:**
 
@@ -291,7 +291,7 @@ No teste de carga, foram zero erros em quase 84 mil requisições.
 
 **Para passar ao próximo:** Depois, vieram as pessoas.
 
-<sub>Palavras-chave: 20 de 20 · 74 unitários · o centavo · quem não era membro · corrigi antes · zero erros, 84 mil</sub>
+<sub>Palavras-chave: 20 de 20 · 79 unitários · o centavo · quem não era membro · corrigi antes · zero erros, 84 mil</sub>
 
 ## Slide 13 · Como foi a avaliação com usuários (0:35, termina em 9:25)
 
