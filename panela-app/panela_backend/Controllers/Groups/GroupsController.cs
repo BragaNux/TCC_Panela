@@ -163,7 +163,19 @@ public class GroupsController : ControllerBase
         if (!await _groups.EhMembroOuConvidadoAsync(id, UserId)) return NaoMembro();
         var membros = await _groups.ListarMembrosAsync(id);
         if (membros == null) return NotFound();
-        return Ok(membros.Select(m => new { m.UserId, Nome = m.User!.Nome, Email = m.User!.Email, ChavePix = m.User!.ChavePix, m.Status, m.JoinedAt }));
+        // Convidado pendente ainda não aceitou: a chave Pix dele não sai.
+        // Sem isso, bastava convidar alguém pelo e-mail para ler a chave
+        // (revisão de 11/11). Quem saiu da panela segue com a chave, porque
+        // ainda pode haver acerto com essa pessoa.
+        return Ok(membros.Select(m => new
+        {
+            m.UserId,
+            Nome = m.User!.Nome,
+            Email = m.User!.Email,
+            ChavePix = m.Status == MemberStatus.Pending ? null : m.User!.ChavePix,
+            m.Status,
+            m.JoinedAt
+        }));
     }
 
     [HttpPost("{id}/invite/accept")]

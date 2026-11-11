@@ -84,7 +84,12 @@ public class AiController : ControllerBase
         return Ok(new { summary = s });
     }
 
-    public record PlanEventDto(string DescricaoEvento, int? NumeroPessoas, string? ContextoAdicional);
+    // Limites de tamanho: o limite de taxa conta pedidos, não tokens, e sem
+    // isso um texto enorme sairia caro na chave da IA (revisão de 11/11).
+    public record PlanEventDto(
+        [System.ComponentModel.DataAnnotations.StringLength(500, ErrorMessage = "A descrição do evento pode ter no máximo 500 caracteres.")] string DescricaoEvento,
+        [System.ComponentModel.DataAnnotations.Range(1, 1000, ErrorMessage = "O número de pessoas vai de 1 a 1000.")] int? NumeroPessoas,
+        [System.ComponentModel.DataAnnotations.StringLength(2000, ErrorMessage = "O contexto pode ter no máximo 2000 caracteres.")] string? ContextoAdicional);
 
     [HttpPost("group/{groupId}/plan")]
     public async Task<ActionResult> PlanEvent([FromRoute] Guid groupId, [FromBody] PlanEventDto dto)
@@ -204,14 +209,4 @@ public class AiController : ControllerBase
 
     private static string? DetectarTipoImagem(byte[] b) => ImagemUpload.Tipo(b);
 
-    [HttpPost("plan")]
-    public async Task<ActionResult> PlanEventGeneral([FromBody] PlanEventDto dto)
-    {
-        if (await ExigeConsentimentoAsync() is { } semConsentimento) return semConsentimento;
-        if (string.IsNullOrWhiteSpace(dto.DescricaoEvento))
-            return BadRequest(new { message = "Descrição do evento é obrigatória" });
-
-        var plan = await _ai.PlanEventAsync(Guid.Empty, dto.DescricaoEvento, dto.NumeroPessoas, dto.ContextoAdicional);
-        return Ok(new { plan });
-    }
 }

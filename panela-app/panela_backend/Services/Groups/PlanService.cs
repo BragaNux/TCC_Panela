@@ -50,8 +50,10 @@ public class PlanService
 
         // Total da panela: soma direta de Expense.Amount (mesmo critério de
         // CalculationService.ObterResumoPerfilUsuarioAsync — não por split).
+        // Acerto via Pix ("Já paguei") é pagamento entre pessoas, não gasto:
+        // fica fora, como no alerta de orçamento e no encerramento.
         var realizadoTotal = await _db.Expenses.AsNoTracking()
-            .Where(e => e.GroupId == groupId)
+            .Where(e => e.GroupId == groupId && !e.Descricao.StartsWith("Acerto Pix"))
             .SumAsync(e => (decimal?)e.Amount) ?? 0m;
 
         var itensDto = itens.Select(i =>

@@ -71,8 +71,13 @@ public class AiService
             sb.AppendLine($"- {n.UserNome} deve PAGAR {Formato.Reais(n.Saldo)}");
         sb.AppendLine("Responda em texto corrido, sem markdown (não use **, #, -, listas) e sem travessão (traço longo, U+2014): use vírgula, ponto ou dois-pontos.");
 
-        var resposta = await CallClaudeAsync(sb.ToString(), model ?? _model, 150);
-        return AiGuard.Recusou(resposta) ? semIa : resposta;
+        // Falha da API (sobrecarga, chave vencida, rede), recusa do provedor,
+        // texto vazio ou cortado pelo limite: mostra o resumo do sistema, e
+        // nunca a mensagem de erro no lugar do resumo (revisão de 11/11).
+        var (resposta, _, parada) = await SendClaudeDetalhadoAsync(sb.ToString(), model ?? _model, 150);
+        if (string.IsNullOrWhiteSpace(resposta) || parada is "refusal" or "max_tokens" || AiGuard.Recusou(resposta))
+            return semIa;
+        return resposta;
     }
 
     /// <summary>", das 19:00 às 23:00" (horários já no fuso de Brasília); vazio sem hora.</summary>
@@ -516,6 +521,15 @@ public class AiService
     /// </param>
     private async Task<(string? texto, string? erro)> SendClaudeContentAsync(object content, string model, int maxTokens)
     {
+        var (texto, erro, parada) = await SendClaudeDetalhadoAsync(content, model, maxTokens);
+        // Recusa do provedor chega como HTTP 200 e pode vir sem texto.
+        if (parada == "refusal") return (null, "A IA não respondeu a esse pedido.");
+        return (texto, erro);
+    }
+
+    /// <returns>Texto, mensagem de erro e o stop_reason da resposta (null em falha).</returns>
+    private async Task<(string? texto, string? erro, string? parada)> SendClaudeDetalhadoAsync(object content, string model, int maxTokens)
+    {
         var payload = new
         {
             model,
@@ -542,17 +556,19 @@ public class AiService
             var resp = await _http.SendAsync(request);
             var body = await resp.Content.ReadAsStringAsync();
             if (!resp.IsSuccessStatusCode)
-                return (null, $"Erro na chamada da IA: {resp.StatusCode}.");
+                return (null, $"Erro na chamada da IA: {resp.StatusCode}.", null);
 
             using var doc = JsonDocument.Parse(body);
+            var parada = doc.RootElement.TryGetProperty("stop_reason", out var sr) && sr.ValueKind == JsonValueKind.String
+                ? sr.GetString() : null;
             var txt = string.Concat(doc.RootElement.GetProperty("content").EnumerateArray()
                 .Where(b => b.GetProperty("type").GetString() == "text")
                 .Select(b => b.GetProperty("text").GetString()));
-            return (txt, null);
+            return (txt, null, parada);
         }
         catch
         {
-            return (null, "Não foi possível gerar a resposta da IA no momento.");
+            return (null, "Não foi possível gerar a resposta da IA no momento.", null);
         }
     }
 }
