@@ -32,16 +32,13 @@
 - **Ainda não testado:** o resumo da IA pelo app com a chave nova (fazer no ensaio da demo).
 - **Docker e emulador:** a stack dev local e o emulador podem estar ligados (dá para parar). O emulador está com `wm size 1080x2400` e densidade 440: rodar `adb shell wm size reset` e `adb shell wm density reset`.
 
-## Apresentação (reestruturada em 12/11)
-- **`slides.html`:** 14 slides principais, na ordem pedida pelo autor. O planejado é 12:45, e o limite, 15:00.
-  - **A ordem:** capa, problema, objetivos, justificativa, trabalhos relacionados, metodologia, requisitos (MoSCoW), arquitetura, modelo de dados, demonstração, resultados, limitações, trabalhos futuros e conclusão.
-  - **Cada slide:** 3 a 5 tópicos em frases completas, com a ideia principal em negrito (com fundo amarelo).
-  - **A fala:** de 30 a 60 s, nas notas (N) e no modo apresentador (A).
-  - **Apêndices:** os slides antigos de apoio viraram 21 apêndices.
-    - Teclas: B (plano B), R, D, X, M, G, I, J, C, E (o ER completo, em `img/er-completo.png`) e P.
-    - V volta aos resultados.
-  - **Modo apresentador:** a tecla Q mostra as 10 perguntas mais prováveis da banca, com as respostas. Elas também estão no roteiro impresso (L) e no `LEITURA.md`.
-  - **Contador:** amarelo em 12:30, vermelho em 14:00 e pisca em 15:00. A tecla Z zera.
+## Apresentação (simplificada em 12/11, a pedido do autor, que trava ao apresentar)
+- **`slides.html`:** 15 slides principais. O planejado é 12:10, e o limite, 15:00.
+  - **A ordem:** capa, problema, objetivos, justificativa, trabalhos relacionados, metodologia, requisitos, arquitetura, a solução (antes, durante e depois), demonstração (com os 6 passos na tela), testes do sistema, avaliação com usuários (T5 antes e depois), limitações, trabalhos futuros e conclusão.
+  - **Tópicos são a fala:** cada slide tem 3 ou 4 tópicos curtos, que são a própria fala, com a ideia principal em negrito. Na fala completa, as linhas "+ " são complemento: ficam apagadas no apresentador e podem ser puladas.
+  - **Modelo de dados:** saiu da apresentação. Ficou só o apêndice simples (tecla E, nomes em português); o PNG técnico foi removido.
+  - **Apêndices:** 21, nas teclas B, R, D, X, M, G, I, J, C, E e P. V volta aos resultados.
+  - **10 perguntas da banca:** na tecla Q do apresentador, no roteiro impresso (L) e no `LEITURA.md`.
 - **De onde vem a fala:** do bloco `<script id="falas">` (FALAS e PERGUNTAS).
   - O `LEITURA.md` e o `CADERNO.md` (Partes 1 e 6) foram gerados a partir dele em 12/11.
   - Se mudar a fala, mude nos três.
@@ -50,7 +47,7 @@
 - **`CADERNO.md`:** a Parte 1 tem, para cada slide, o "No slide" e a "Fala". As Partes 2 a 5 não mudaram; a Parte 6 (o mapa) é nova.
 - **Outros arquivos:**
   - `ROTEIRO.md`: reescrito com o mapa de 14 slides e as teclas;
-  - `DEMO.md`: slide 10, com 2:00.
+  - `DEMO.md`: slide 10, com 2:00; o cronômetro geral começa em 6:30.
 - **`PERGUNTAS.md`:** a pergunta 40 ainda tem a marca `[RASCUNHO]`. Ela sai na rodada final.
 
 ## Próximos passos

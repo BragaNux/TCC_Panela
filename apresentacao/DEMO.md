@@ -119,13 +119,13 @@ R$ 90,00 à Bruna, e o Caio, R$ 75,00 à Bruna.
 
 | # | Momento | Passo | Tempo | Acumulado na demo | Cronômetro geral |
 | :-- | :-- | :-- | --: | --: | --: |
-| | | Troca para o espelho do celular | 0:10 | 0:10 | 7:25 |
-| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:25 | 7:40 |
-| 2 | Antes | Panela e aba Plano | 0:20 | 0:45 | 8:00 |
-| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:20 | 1:05 | 8:20 |
-| 4 | Durante | Divisão igual e alerta de 80% | 0:10 | 1:15 | 8:30 |
-| 5 | Depois | Seu acerto, permissão da IA e resumo | 0:35 | 1:50 | 9:05 |
-| 6 | Depois | Código Pix com o valor | 0:10 | 2:00 | 9:15 |
+| | | Troca para o espelho do celular | 0:10 | 0:10 | 6:40 |
+| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:25 | 6:55 |
+| 2 | Antes | Panela e aba Plano | 0:20 | 0:45 | 7:15 |
+| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:20 | 1:05 | 7:35 |
+| 4 | Durante | Divisão igual e alerta de 80% | 0:10 | 1:15 | 7:45 |
+| 5 | Depois | Seu acerto, permissão da IA e resumo | 0:35 | 1:50 | 8:20 |
+| 6 | Depois | Código Pix com o valor | 0:10 | 2:00 | 8:30 |
 
 **Se atrasar:** cortar o passo 4 (falar do alerta em uma frase) e, no passo 2,
 mostrar só o orçamento, sem as reservas. **Se estiver adiantado:** usar a

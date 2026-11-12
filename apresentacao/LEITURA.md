@@ -1,249 +1,275 @@
 # Leitura da apresentação (versão de 12/11/2026)
 
-A fala inteira, para **ler** se der branco. É a mesma do modo apresentador
+A fala inteira, para **ler** se der branco. As linhas marcadas como complemento não aparecem no slide: se estiver nervoso, pule. É a mesma do modo apresentador
 (tecla **A** nos slides) e do `CADERNO.md`, Parte 1.
 
 - **Frase em negrito:** a ideia principal. É a mesma frase que está em
   negrito no slide, para você achar onde está.
 - **_[Entre colchetes]_:** o que fazer, como uma pausa ou apontar. Não se fala.
 
-Tempo planejado: **12:45** (limite 15:00). Como montar o notebook: `ROTEIRO.md`.
+Tempo planejado: **12:10** (limite 15:00). Como montar o notebook: `ROTEIRO.md`.
 
 ---
 
-## Slide 1 · Capa (0:30, termina em 0:30)
+## Slide 1 · Capa (0:25, termina em 0:25)
 
 Boa noite, professores.
 
-Meu nome é Brayan Martins de Oliveira, sou do curso de Sistemas de Informação, e meu orientador é o professor Fernando Emílio Puntel.
+Sou Brayan Martins de Oliveira, de Sistemas de Informação, e meu orientador é o professor Fernando Emílio Puntel.
 
-Hoje eu vou apresentar o Panela, um aplicativo para um grupo de amigos planejar, registrar e acertar as despesas que divide.
+Vou apresentar o Panela, um aplicativo para um grupo de amigos planejar, registrar e acertar as despesas que divide.
 
-A ideia cabe numa frase, que está na tela de entrada do app: **divida a conta, não a amizade.**
+A ideia cabe numa frase: **divida a conta, não a amizade.**
 
 **Para passar ao próximo:** _[pausa]_ Começo pelo problema.
 
 <sub>Palavras-chave: boa noite · nome, curso, orientador · planejar, registrar, acertar · divida a conta, não a amizade</sub>
 
-## Slide 2 · Problema: dividir despesas em grupo (0:50, termina em 1:20)
+## Slide 2 · Problema (0:45, termina em 1:10)
 
-Quem já viajou com amigos conhece a cena.
+<sub>complemento:</sub> Quem já viajou com amigos conhece essa cena.
 
-Um paga a pousada, outro o mercado, outro a gasolina, e no fim **uma pessoa vira a organizadora e a cobradora do grupo.**
+Em viagens e churrascos, **uma pessoa acaba anotando tudo e cobrando todo mundo.**
 
-As contas ficam espalhadas no WhatsApp, numa planilha ou na cabeça de alguém, e quase nunca fecham de primeira.
+As contas ficam espalhadas no WhatsApp, em planilhas ou na cabeça de alguém.
 
-E cobrar amigo é desconfortável: dividir dinheiro em grupo envolve confiança e responsabilidade.
+Cobrar um amigo é desconfortável, e a conta raramente fecha de primeira.
 
-_[aponte para o quadro]_ Dos dez participantes da minha avaliação, sete acertam por Pix na hora, dois anotam no WhatsApp e um usa planilha.
+<sub>complemento:</sub> _[aponte para o quadro]_ Dos dez participantes da minha avaliação, sete acertam por Pix na hora, dois anotam no WhatsApp e um usa planilha.
 
-Os aplicativos que existem ajudam a dividir depois, mas quase não ajudam o grupo a se organizar antes de gastar.
+Os aplicativos mais usados ajudam a dividir depois, mas pouco ajudam a planejar antes.
 
-**Para passar ao próximo:** Foi daí que saiu o objetivo do trabalho.
+**Para passar ao próximo:** Por isso, defini este objetivo.
 
-<sub>Palavras-chave: viagem com amigos · uma pessoa cobra · WhatsApp, planilha · cobrar é desconfortável · 7, 2 e 1 · os apps resolvem o depois</sub>
+<sub>Palavras-chave: uma pessoa anota e cobra · WhatsApp, planilha · cobrar é desconfortável · 7, 2 e 1 · os apps resolvem o depois</sub>
 
-## Slide 3 · Objetivo geral e específicos (0:50, termina em 2:10)
+## Slide 3 · Objetivos (0:45, termina em 1:55)
 
-O objetivo geral foi **desenvolver e avaliar um aplicativo móvel que apoie a organização e a transparência das despesas do grupo.**
+O objetivo geral foi **desenvolver e avaliar um aplicativo que ajude o grupo a se organizar com transparência.**
 
-Repare que não é só construir: avaliar com usuários fazia parte do objetivo.
+Os específicos foram planejar antes do gasto, registrar com saldos claros e comunicar sem atrito.
 
-Para isso, defini cinco objetivos específicos: planejar antes do gasto, registrar e dividir com saldos claros, comunicar para diminuir o atrito da cobrança, usar inteligência artificial para explicar as contas e avaliar com usuários.
+Também integrar inteligência artificial para explicar as contas e avaliar o app com usuários.
 
-Já adianto que dois ficaram parciais: o de reduzir ruídos na cobrança, porque eu não medi esse efeito social, e a clareza do saldo, que eu vou mostrar nos resultados.
+<sub>complemento:</sub> _[aponte para o quadro]_ Já adianto que dois ficaram parciais: a comunicação, porque eu não medi o efeito social, e a clareza do saldo, que eu mostro nos resultados.
 
-**Para passar ao próximo:** Mas por que esse problema merece um TCC?
+**Para passar ao próximo:** Mas por que esse problema importa?
 
-<sub>Palavras-chave: desenvolver e avaliar · cinco objetivos · planejar, registrar, comunicar, IA, avaliar · c parcial · b parcial na clareza</sub>
+<sub>Palavras-chave: desenvolver e avaliar · planejar, registrar, comunicar · IA, avaliar · dois parciais</sub>
 
-## Slide 4 · Justificativa (0:50, termina em 3:00)
+## Slide 4 · Justificativa (0:45, termina em 2:40)
 
-Por três motivos.
+<sub>complemento:</sub> São três motivos.
 
-O primeiro é social: se um sistema organiza as contas, ninguém precisa ser o cobrador do grupo. Isso motiva o trabalho, mas eu não medi esse efeito.
+No lado social, quando o app organiza as contas, ninguém precisa ser o cobrador do grupo.
 
-O segundo vem da economia comportamental. Gneezy, Haruvy e Yafe fizeram um experimento em restaurante: quando a conta era dividida por igual, o grupo gastou mais do que quando cada um pagava o seu.
+<sub>complemento:</sub> Isso motiva o trabalho, mas eu não medi esse efeito.
 
-_[aponte para o ¼]_ Se a conta é dividida por quatro, o pedido extra custa só um quarto para quem pede. Ou seja, **o jeito de dividir a conta não é neutro.**
+Na economia comportamental, um experimento mostrou que **o jeito de dividir a conta muda quanto o grupo gasta.**
 
-O terceiro é a LGPD: o app lida com dados financeiros e usa uma IA fora do Brasil, então desde o projeto eu limitei o que vai para a IA e criei uma permissão separada para ela.
+<sub>complemento:</sub> Gneezy, Haruvy e Yafe testaram num restaurante: quando a conta era dividida por igual, o grupo gastou mais do que quando cada um pagava o seu. _[aponte para o ¼]_ Dividindo por quatro, o pedido extra custa só um quarto para quem pede.
+
+E, como o app trata dados financeiros e usa IA, a LGPD orientou o projeto desde o início.
+
+<sub>complemento:</sub> Por isso, só o necessário vai para a IA, e ela pede uma permissão separada.
 
 **Para passar ao próximo:** E o que os aplicativos que já existem fazem?
 
-<sub>Palavras-chave: social, não medi · Gneezy, restaurante · um quarto · dividir não é neutro · LGPD, dados mínimos, permissão da IA</sub>
+<sub>Palavras-chave: ninguém vira cobrador · Gneezy, restaurante · um quarto · dividir muda o gasto · LGPD, permissão da IA</sub>
 
-## Slide 5 · Trabalhos relacionados e diferencial (0:55, termina em 3:55)
+## Slide 5 · Trabalhos relacionados (0:50, termina em 3:30)
 
-Comparei o Panela com cinco soluções, sempre pelos mesmos critérios.
+Comparei o Panela com cinco aplicativos, pelos mesmos critérios.
 
-O Splitwise e o Tricount eu usei direto; o Splid, o Settle Up e o Wanderlog eu analisei pelas páginas oficiais.
+<sub>complemento:</sub> O Splitwise e o Tricount eu usei; o Splid, o Settle Up e o Wanderlog eu analisei pelas páginas oficiais.
 
-Todos registram despesas e calculam saldos, ou seja, resolvem bem o depois.
+Todos registram despesas e calculam quem deve a quem.
 
-O mais próximo é o Wanderlog, que já junta orçamento de viagem e divisão de gastos. Então o Panela não é o único a juntar orçamento e divisão.
+O mais parecido é o Wanderlog, que junta orçamento de viagem e divisão.
 
-**O diferencial é planejar antes, com reservas por tipo de gasto e um responsável por cada uma, junto com o Pix e a IA.**
+**O diferencial do Panela é planejar antes: reservas por tipo de gasto, com um responsável, junto com Pix e IA.**
 
-E, sendo honesto, o Panela precisa de internet, e os outros funcionam sem conexão.
+<sub>complemento:</sub> Sendo honesto, o Panela precisa de internet, e os outros funcionam sem conexão.
 
 **Para passar ao próximo:** Para construir isso, segui este caminho.
 
-<sub>Palavras-chave: cinco soluções · uso direto e páginas oficiais · resolvem o depois · Wanderlog · reservas com responsável · precisa de internet</sub>
+<sub>Palavras-chave: cinco apps · todos fazem o depois · Wanderlog · reservas com responsável · precisa de internet</sub>
 
-## Slide 6 · Metodologia (0:55, termina em 4:50)
+## Slide 6 · Metodologia (0:45, termina em 4:15)
 
-Metodologicamente, é uma **pesquisa aplicada: resolve um problema real construindo e avaliando um artefato.**
+**É uma pesquisa aplicada: resolve um problema real construindo e avaliando um aplicativo.**
 
-Por construir e avaliar em ciclos, ela se aproxima da Design Science Research, de Hevner.
+<sub>complemento:</sub> Por construir e avaliar em ciclos, ela se aproxima da Design Science Research, de Hevner. A abordagem é quali-quantitativa.
 
-A abordagem é quali-quantitativa: tenho números, dos testes, das tarefas e do SUS, e tenho a parte qualitativa, que é entender por que as pessoas erraram e o que elas escreveram.
+Usei números, dos testes e do questionário SUS, e também a análise dos erros e das opiniões.
 
-_[aponte para as etapas]_ Foram sete etapas: revisão, requisitos, modelagem, desenvolvimento, testes técnicos, teste com usuários e análise.
+Fui construindo em ciclos curtos e defini os critérios do teste antes de aplicar.
 
-Um ponto importante: os critérios de sucesso do teste foram definidos antes de aplicar, para eu não ajustar a régua depois de ver o resultado.
+<sub>complemento:</sub> _[aponte para as etapas]_ Foram sete etapas, da revisão até a análise. Definir os critérios antes evita ajustar a régua depois de ver o resultado.
 
-**Para passar ao próximo:** Na etapa de requisitos, a prioridade foi definida assim.
+**Para passar ao próximo:** Na etapa de requisitos, defini as prioridades.
 
-<sub>Palavras-chave: aplicada · Design Science (Hevner) · quali-quantitativa · sete etapas · incremental · critério antes</sub>
+<sub>Palavras-chave: pesquisa aplicada · Design Science · quali-quantitativa · números e opiniões · ciclos · critério antes · sete etapas</sub>
 
-## Slide 7 · Requisitos (MoSCoW) (0:45, termina em 5:35)
+## Slide 7 · Requisitos (0:40, termina em 4:55)
 
-Levantei doze requisitos funcionais e quatro não funcionais, e priorizei com o método MoSCoW.
+Listei 12 requisitos funcionais e 4 não funcionais e priorizei pelo método MoSCoW.
 
-_[aponte para o Must have]_ **O que era obrigatório: cadastro, grupos, planejamento prévio, registro de despesas, saldos, resumo do grupo e a IA.**
+**Planejamento, registro de despesas, saldos e o resumo com IA eram obrigatórios.**
 
-Relatórios em PDF e notificações com a chave Pix ficaram como desejáveis, e amizades como opcionais.
+<sub>complemento:</sub> Relatório em PDF e notificações ficaram como desejáveis, e amizades como opcionais.
 
-Editar despesa e pagar dentro do app ficaram de fora. O pagamento, porque envolve intermediação financeira e dados de pagamento.
+Editar despesa e pagar dentro do app ficaram de fora desta versão.
 
-Nos não funcionais, segurança, usabilidade e privacidade foram obrigatórios.
+<sub>complemento:</sub> Pagar no app ficou de fora porque envolveria intermediação financeira. Nos não funcionais, segurança, usabilidade e privacidade eram obrigatórios.
 
 **Para passar ao próximo:** Para atender isso, montei esta arquitetura.
 
-<sub>Palavras-chave: 12 funcionais, 4 não funcionais · MoSCoW · Must: planejamento e IA · Should: PDF, notificações · Won't: editar, pagar no app</sub>
+<sub>Palavras-chave: 12 e 4 · MoSCoW · obrigatórios: planejar, registrar, saldos, IA · fora: editar, pagar no app</sub>
 
-## Slide 8 · Arquitetura e tecnologias (1:00, termina em 6:35)
+## Slide 8 · Arquitetura e tecnologias (0:50, termina em 5:45)
 
-São três camadas: o app em Flutter, uma API em ASP.NET Core 8 e o banco PostgreSQL. Eles conversam por REST, e o login usa JWT.
+O app no celular foi feito em Flutter e conversa com um servidor em ASP.NET Core.
 
-**Toda conta de dinheiro é feita no servidor, de forma determinística e verificável.**
+Os dados ficam num banco PostgreSQL, e o acesso é protegido por login com JWT.
 
-A IA é o Claude Haiku 5.5, da Anthropic, e só a API chama o modelo. A chave fica no servidor, nunca no app.
+**Toda conta de dinheiro é feita no servidor, nunca pela IA.**
 
-Ela tem quatro usos: resumir as contas, sugerir reservas, ler cupom e sugerir categoria.
+A IA, o Claude Haiku, explica as contas e sugere reservas, e só o servidor fala com ela.
 
-Mas ela nunca faz a conta: nas sugestões, devolve quantidade e preço, e quem multiplica e soma é o servidor. E a instrução de sistema manda tratar o texto do usuário como dado, não como ordem.
+<sub>complemento:</sub> Quando a IA sugere reservas, ela devolve quantidade e preço, e quem multiplica e soma é o servidor. Ela também lê cupom e sugere categoria.
 
-Tudo roda numa máquina virtual cedida pela AMF, com Docker e HTTPS, desde 29 de outubro.
+<sub>complemento:</sub> Tudo roda numa máquina virtual cedida pela AMF, com HTTPS, desde 29 de outubro.
 
-**Para passar ao próximo:** Os dados ficam organizados assim.
+**Para passar ao próximo:** Com isso, o app ficou assim.
 
-<sub>Palavras-chave: Flutter · ASP.NET Core 8 · PostgreSQL · REST e JWT · conta no servidor · Haiku 5.5 · quatro usos · nunca faz a conta · VM da AMF</sub>
+<sub>Palavras-chave: Flutter · ASP.NET Core · PostgreSQL · JWT · conta no servidor, nunca na IA · Claude Haiku · VM da AMF</sub>
 
-## Slide 9 · Modelo de dados (0:40, termina em 7:15)
+## Slide 9 · O Panela: antes, durante e depois (0:45, termina em 6:30)
 
-O banco é relacional, porque dinheiro exige integridade entre os registros e saldos consistentes.
+Antes: o grupo define o orçamento e as reservas, cada uma com um responsável.
 
-_[aponte para o Group]_ **O centro do modelo é o grupo: ele tem membros, despesas e, se quiser, um plano de evento com reservas.**
+Durante: cada um lança o que pagou, e o app divide e avisa quando o orçamento aperta.
 
-Cada despesa é dividida em partes, uma por membro, e pode ser descontada de uma reserva. É isso que permite comparar o previsto com o realizado.
+**Depois: o app mostra quem deve a quem e gera o código Pix com o valor.**
 
-E o acerto pelo Pix é gravado como uma despesa marcada como acerto, que fica fora dos totais de gasto.
+<sub>complemento:</sub> O Panela não movimenta dinheiro: o Pix sai pronto, e a pessoa paga no banco dela.
 
-**Para passar ao próximo:** Agora vou mostrar o app funcionando.
+A qualquer momento, a IA explica as contas em linguagem simples, se a pessoa permitir.
 
-<sub>Palavras-chave: relacional, integridade · grupo no centro · membros, despesas, plano · despesa em partes · reserva, previsto e realizado · acerto fora do gasto</sub>
+**Para passar ao próximo:** Agora vou mostrar isso funcionando.
 
-## Slide 10 · Demonstração do app (2:00, termina em 9:15)
+<sub>Palavras-chave: antes: orçamento e reservas · durante: lança e divide, alerta · depois: quem deve, Pix · IA com permissão</sub>
+
+## Slide 10 · Demonstração ao vivo (2:00, termina em 8:30)
 
 _[troque para o espelho do celular]_
 
 _[1 · Início, não toque em nada]_ Este é o Alex. O app abre dizendo que ele deve 120 reais e para quem.
 
-_[2 · toque na panela, depois na aba Plano]_ Na panela, o topo já diz quanto ele deve. Na aba Plano, o que o grupo combinou antes: orçamento de 500 reais e reservas, cada uma com um responsável.
+_[2 · toque na panela, depois na aba Plano]_ Na aba Plano, o que o grupo combinou antes: orçamento de 500 reais e reservas, cada uma com um responsável.
 
-_[3 · Nova despesa: 45, Gelo]_ O Alex comprou o gelo: 45 reais. Só pela descrição, o app escolhe a categoria e a reserva. Se errar, um toque desfaz.
+_[3 · Nova despesa: 45, Gelo]_ O Alex comprou o gelo: 45 reais. Só pela descrição, o app escolhe a categoria e a reserva.
 
-_[4 · divisão igual, Salvar despesa]_ Divido igual, 15 para cada um. Ao salvar, a panela passou de 80% do orçamento, e todo mundo recebe o aviso.
+_[4 · divisão igual, Salvar despesa]_ Divido igual. Ao salvar, a panela passou de 80% do orçamento, e todo mundo recebe o aviso.
 
-_[5 · aba Resumo, Entender as contas com IA]_ O topo mudou: agora o Alex deve 90. Quem fez essa conta foi o sistema.
+_[5 · aba Resumo, Entender as contas com IA]_ Agora o Alex deve 90, e quem fez essa conta foi o sistema. Peço o resumo: na primeira vez, o app pede permissão para usar a IA. _[Permitir e continuar]_ Eu permito.
 
-Peço o resumo por IA. Na primeira vez, o app pede permissão à parte: diz que é o Claude, da Anthropic, nos Estados Unidos, e o que é enviado. _[Permitir e continuar]_ Eu permito.
-
-_[6 · Início, Copiar código Pix · NÃO toque em Já paguei]_ No Início, um toque e o código Pix sai com o valor e a chave da Bruna. **O acerto termina no Pix com o valor pronto; o Panela não movimenta dinheiro.**
+_[6 · Início, Copiar código Pix · NÃO toque em Já paguei]_ No Início, um toque e o código Pix sai com o valor. **O sistema faz a conta, a IA só explica, e o Pix sai pronto.**
 
 _[se algo falhar]_ Vou mostrar no print. _[tecla B; no fim, tecla V]_
 
 **Para passar ao próximo:** _[volte aos slides]_ Agora, os resultados.
 
-<sub>Palavras-chave: deve 120 e para quem · aba Plano: 500 e reservas · gelo, 45 · alerta de 80% · deve 90, o sistema fez a conta · permissão da IA · Pix com o valor</sub>
+<sub>Palavras-chave: deve 120 · aba Plano: 500 · gelo 45 · alerta de 80% · deve 90, o sistema fez a conta · permissão · Pix</sub>
 
-## Slide 11 · Resultados e validação (1:15, termina em 10:30)
+## Slide 11 · Resultados: testes do sistema (0:45, termina em 9:15)
 
-Antes de chamar pessoas, testei o sistema.
+Os 20 casos de teste da API e os 79 testes unitários passaram.
 
-Os 20 casos de teste funcional da API passaram, com o valor calculado à mão, e hoje são 79 testes unitários no backend. Esses testes acharam defeitos reais, como um centavo que sumia ao dividir por três, e eu corrigi antes do teste com pessoas.
+Os testes acharam defeitos reais, como um centavo que sumia, e eu corrigi antes do teste com pessoas.
 
-Na IA, os 219 valores citados em 60 cenários estavam certos, e 8 de 8 tentativas de injeção de prompt foram barradas.
+<sub>complemento:</sub> Dividindo 100 reais por três, um centavo sumia; e quem não era membro conseguia ler a panela. Corrigi os dois.
 
-Depois vieram dez participantes. **O SUS médio foi 82,3, nota A, acima da referência de 68.**
+**Na IA, os 219 valores citados em 60 cenários estavam certos.**
 
-Seis das oito tarefas passaram pelo critério definido antes, e três pelo critério estrito. Na consulta do saldo, a T5, a tela mostrava a parte de cada um no total, e as pessoas leram como dívida. A conta estava certa; a tela é que enganava.
+Oito de oito tentativas de enganar a IA foram barradas, e o teste de carga teve zero erros.
 
-Com isso, corrigi o saldo no topo, o rascunho do planejamento e o aviso de data, e criei um tutorial. Essas melhorias ainda não foram avaliadas com usuários.
+**Para passar ao próximo:** Depois, chamei pessoas para usar o app.
 
-**Para passar ao próximo:** E é importante dizer o que esse estudo não permite afirmar.
+<sub>Palavras-chave: 20 de 20 · 79 · o centavo · não membro · 219 de 219 · 8 de 8 · zero erros</sub>
 
-<sub>Palavras-chave: 20 de 20 · 79 unitários · o centavo · 219 de 219 · 8 de 8 · SUS 82,3, nota A · 6 de 8, 3 de 8 · T5: a tela enganava · melhorias não avaliadas</sub>
+## Slide 12 · Resultados: avaliação com usuários (0:55, termina em 10:10)
 
-## Slide 12 · Limitações (0:45, termina em 11:15)
+Dez pessoas fizeram oito tarefas e responderam ao questionário SUS.
 
-A amostra é pequena: dez pessoas da minha rede, sem grupo de comparação. Então **os resultados valem para esse grupo e não se generalizam.**
+**O SUS médio foi 82,3, nota A, acima da referência de 68.**
 
-Foi uma sessão única, com cenário fictício, e eu medi percepção, não a redução de conflitos ao longo do tempo.
+Seis das oito tarefas passaram pelo critério definido antes.
 
-Nove sessões foram remotas, o app só foi testado em Android, e as melhorias feitas depois ainda não foram avaliadas.
+<sub>complemento:</sub> Pelo critério estrito, foram três de oito.
 
-Os preços que a IA sugere nas reservas são estimativas; o app não consulta preços reais de mercado.
+Na consulta do saldo, a tela mostrava a parte de cada um, e as pessoas leram como dívida; agora mostra quanto você deve.
 
-E o enquadramento na LGPD é meu, sem análise jurídica, e a avaliação não passou pelo sistema CEP/Conep.
+<sub>complemento:</sub> _[aponte para as telas]_ Um participante achou totalmente claro e mesmo assim errou: achar claro não é ler certo. Também corrigi o rascunho do planejamento e o aviso de data, e criei um tutorial, mas essas melhorias ainda não foram avaliadas.
+
+**Para passar ao próximo:** E é importante dizer o que o estudo não permite afirmar.
+
+<sub>Palavras-chave: dez pessoas, oito tarefas · SUS 82,3, nota A · 6 de 8, 3 de 8 · SUA PARTE lido como dívida · VOCÊ DEVE</sub>
+
+## Slide 13 · Limitações (0:40, termina em 10:50)
+
+**Foram 10 pessoas da minha rede, então os resultados valem para esse grupo e não se generalizam.**
+
+Medi a percepção numa sessão única, e não se o app reduz conflitos ao longo do tempo.
+
+<sub>complemento:</sub> Nove das dez sessões foram remotas.
+
+O app só foi testado em Android, e as melhorias feitas depois ainda não foram avaliadas.
+
+Os preços sugeridos pela IA são estimativas, e a avaliação não passou pelo comitê de ética.
+
+<sub>complemento:</sub> E o enquadramento na LGPD é meu, sem análise jurídica.
 
 **Para passar ao próximo:** Isso aponta os próximos passos.
 
-<sub>Palavras-chave: 10 da minha rede · não generaliza · sessão única, percepção · nove remotas, só Android · preços estimados · LGPD sem análise jurídica · sem CEP</sub>
+<sub>Palavras-chave: 10 da minha rede, não generaliza · sessão única · só Android · preços estimados · sem comitê de ética</sub>
 
-## Slide 13 · Trabalhos futuros (0:40, termina em 11:55)
+## Slide 14 · Trabalhos futuros (0:35, termina em 11:25)
 
-O primeiro passo é testar de novo, com as melhorias, mais gente, sessões observadas e usuários de iOS.
+Testar de novo com as melhorias, com mais pessoas e também com iPhone.
 
-Depois, acompanhar grupos reais durante um evento, para medir se o app reduz conflitos.
+Acompanhar grupos reais durante um evento, para medir se o app reduz conflitos.
 
-No produto, faltam a edição de despesas e medir a leitura de cupom em notas reais, com cada item virando uma subdespesa.
+**Novas funções: lançar despesas por voz, lista de compras pela IA e uma panela para juntar dinheiro para uma meta.**
 
-**E há ideias novas: entrada de despesas por voz, uma lista de compras sugerida pela IA e uma panela individual para juntar dinheiro para uma meta, como uma viagem.**
+Também editar despesas e separar os itens da nota fiscal dentro de uma despesa.
 
-Pagar dentro do app continua fora do escopo, por envolver intermediação financeira.
+<sub>complemento:</sub> Pagar dentro do app continua fora, por envolver intermediação financeira.
 
 **Para passar ao próximo:** Para fechar, volto à pergunta.
 
-<sub>Palavras-chave: testar de novo · grupos reais · editar despesa · cupom, subdespesas · voz · lista de compras · panela individual · pagar no app, fora</sub>
+<sub>Palavras-chave: testar de novo · grupos reais · voz · lista de compras · panela para meta · editar · itens da nota</sub>
 
-## Slide 14 · Conclusão e agradecimentos (0:50, termina em 12:45)
+## Slide 15 · Conclusão e agradecimentos (0:45, termina em 12:10)
 
-Voltando à pergunta de pesquisa: os participantes perceberam clareza no registro e nos saldos. Nove de dez acharam claro quem pagou o quê, e os dez acharam que o app ajudaria a organizar sem conversas paralelas.
+<sub>complemento:</sub> Voltando à pergunta de pesquisa.
 
-A percepção sobre o planejamento e a IA eu não medi, e a redução de conflito também não.
+Nove de dez participantes acharam claro quem pagou o quê.
 
-_[pausa]_ **O que mais aprendi é que a conta pode estar certa e, mesmo assim, a tela enganar: transparência depende de como o número aparece.**
+Todos acharam que o app ajudaria a organizar as despesas sem conversas paralelas.
 
-Agradeço ao professor Fernando pela orientação, à banca pela leitura, à AMF pelo servidor e aos participantes que testaram o app.
+<sub>complemento:</sub> A percepção sobre o planejamento e a IA eu não medi, e a redução de conflitos também não.
+
+_[pausa]_ **O maior aprendizado: a conta pode estar certa e, mesmo assim, a tela enganar.**
+
+Agradeço ao professor Fernando, à banca, à AMF e aos participantes.
 
 Obrigado.
 
 **Para passar ao próximo:** _[cale, olhe para a banca e espere as perguntas]_
 
-<sub>Palavras-chave: voltando à pergunta · nove de dez, dez de dez · não medi planejamento, IA, conflito · a tela pode enganar · agradecimentos · obrigado</sub>
+<sub>Palavras-chave: nove de dez · todos, sem conversas paralelas · não medi planejamento e IA · a tela pode enganar · obrigado</sub>
 
 ---
 
@@ -611,19 +637,21 @@ E os dados pessoais seguem a LGPD.
 
 <sub>Palavras-chave: Gneezy · Alenazi e Sas, 45 apps · Gil, Hevner · Brooke, Sauro e Lewis · Verhoeff NP-difícil · LGPD</sub>
 
-## Apêndice · Apoio: modelo de dados completo
+## Apêndice · Apoio: modelo de dados
 
 > Tecla E. Só se perguntarem.
 
-Este é o diagrama completo, igual à Figura 5 do TCC.
+Usei um banco relacional, porque dinheiro exige integridade entre os registros.
 
-Além do núcleo, tem as amizades, os pedidos de amizade e as notificações, todos ligados ao usuário.
+**O centro é o grupo: ele tem membros, despesas e, se quiser, um plano com reservas.**
 
-O usuário cria o grupo, paga as despesas e pode ser o responsável por uma reserva.
+Cada despesa é dividida em partes, uma por membro, e pode sair de uma reserva. É isso que permite comparar previsto e realizado.
 
-As tabelas de recuperação de senha e de tokens de notificação ficaram fora do diagrama.
+O acerto pelo Pix é gravado como uma despesa marcada como acerto, fora dos totais de gasto.
 
-<sub>Palavras-chave: Figura 5 · amizades, convites, notificações · cria, paga, responsável</sub>
+<sub>complemento:</sub> No TCC, a Figura 5 tem o diagrama completo, com amizades, convites e notificações ligados ao usuário.
+
+<sub>Palavras-chave: relacional · grupo no centro · despesa em partes · reserva · acerto fora do gasto</sub>
 
 ## Apêndice · Apoio: a chave Pix
 
