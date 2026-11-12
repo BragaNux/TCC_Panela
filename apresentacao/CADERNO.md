@@ -412,7 +412,7 @@ Escreva esta tabela 3 vezes. Tampe a coluna da direita e tente lembrar.
 | Apps comparados | 6 (Splitwise, Tricount, Splid, Settle Up, Wanderlog e Panela) |
 | Apps de orçamento (Alenazi e Sas) | 45 |
 | Alerta de orçamento | em 80% e acima de 100% |
-| Monografia | 65 páginas, 46 referências citadas |
+| Monografia | 67 páginas, 46 referências citadas |
 
 ---
 
