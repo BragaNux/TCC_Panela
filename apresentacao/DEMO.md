@@ -1,12 +1,12 @@
-# Roteiro da demo ao vivo (slide 11, 2:20)
+# Roteiro da demo ao vivo (slide 10, 2:00)
 
 Revisado em 2026-11-09 (APK 1.2.0, com a aba Plano; o backend é o de 07/11, que foi ao ar
 em 07/11, com a permissão da IA, o guia do primeiro evento e os "Primeiros
-passos"). A demo é o slide 11 dos slides (fala no `CADERNO.md`) e segue a
+passos"). A demo é o slide 10 dos slides (reestruturados em 12/11) (fala no `CADERNO.md`) e segue a
 conta: **antes** (planejar), **durante** (lançar e dividir) e **depois**
-(entender e acertar). O objetivo é mostrar, na prática, a resposta do slide 10:
+(entender e acertar). O objetivo é mostrar, na prática, a resposta do apêndice G (por que não o ChatGPT):
 a IA já sabe o que o grupo gastou, a conta é do sistema, e o acerto vira Pix.
-De quebra, mostra a folha "Antes de usar a IA" que o slide 14 (LGPD) cita.
+De quebra, mostra a folha "Antes de usar a IA" que o slide 4 (justificativa) e o apêndice de LGPD citam.
 
 Tudo com dados fictícios: o Alex, a Bruna e o Caio no "Aniversário da Bruna", o
 mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mjs`).
@@ -108,24 +108,24 @@ mesmo cenário do teste de usabilidade (`panela-app/scripts/teste-usabilidade.mj
 - [ ] **Não lançar despesa nenhuma:** o alerta do passo 4 depende de o gasto
       estar em R$ 360,00.
 - [ ] Voltar para o **Início** e deixar o app parado ali.
-- [ ] Slides abertos no slide 11 (e o contador zerado com Z antes de começar); o espelho do celular pronto em outra janela.
+- [ ] Slides abertos no slide 10 (e o contador zerado com Z antes de começar); o espelho do celular pronto em outra janela.
 
 Conta da demo (regra do backend): a panela está em R$ 360,00 de R$ 500,00 (72%).
 O gelo de R$ 45,00 leva a R$ 405,00 (81%), cruza 80% e dispara o alerta para os
 três. Depois do gelo, a parte de cada um vira R$ 135,00: o Alex fica devendo
 R$ 90,00 à Bruna, e o Caio, R$ 75,00 à Bruna.
 
-## Os 6 passos (2:20 com a troca de tela; revisado em 09/11)
+## Os 6 passos (2:00 com a troca de tela; revisado em 12/11)
 
 | # | Momento | Passo | Tempo | Acumulado na demo | Cronômetro geral |
 | :-- | :-- | :-- | --: | --: | --: |
-| | | Troca para o espelho do celular | 0:10 | 0:10 | 6:00 |
-| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:25 | 6:15 |
-| 2 | Antes | Panela e aba Plano | 0:20 | 0:45 | 6:35 |
-| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:20 | 1:05 | 6:55 |
-| 4 | Durante | Divisão igual e alerta de 80% | 0:15 | 1:20 | 7:10 |
-| 5 | Depois | Seu acerto, permissão da IA e resumo | 0:45 | 2:05 | 7:55 |
-| 6 | Depois | Código Pix com o valor | 0:15 | 2:20 | 8:10 |
+| | | Troca para o espelho do celular | 0:10 | 0:10 | 7:25 |
+| 1 | Abertura | Início: quanto devo e para quem | 0:15 | 0:25 | 7:40 |
+| 2 | Antes | Panela e aba Plano | 0:20 | 0:45 | 8:00 |
+| 3 | Durante | Nova despesa "Gelo", R$ 45 | 0:20 | 1:05 | 8:20 |
+| 4 | Durante | Divisão igual e alerta de 80% | 0:10 | 1:15 | 8:30 |
+| 5 | Depois | Seu acerto, permissão da IA e resumo | 0:35 | 1:50 | 9:05 |
+| 6 | Depois | Código Pix com o valor | 0:10 | 2:00 | 9:15 |
 
 **Se atrasar:** cortar o passo 4 (falar do alerta em uma frase) e, no passo 2,
 mostrar só o orçamento, sem as reservas. **Se estiver adiantado:** usar a
@@ -160,7 +160,7 @@ extensão do fim.
   permissão da IA retirada, a categoria automática não chama a IA, e não
   precisa.
 
-### 4. Durante: divisão e alerta (0:15)
+### 4. Durante: divisão e alerta (0:10)
 - **Tocar:** em "Como dividir", mostrar as opções e deixar a divisão igual;
   "Salvar despesa".
 - **Falar:** "Divido igual, 15 para cada um. Ao salvar, a panela passou de 80%
@@ -169,7 +169,7 @@ extensão do fim.
   "Orçamento quase no limite" (R$ 405,00 de R$ 500,00). O push pode levar alguns
   segundos: não esperar parado, seguir e apontar quando chegar.
 
-### 5. Depois: seu acerto, permissão da IA e resumo (0:45)
+### 5. Depois: seu acerto, permissão da IA e resumo (0:35)
 - **Tocar:** aba Resumo, mostrar "Seu acerto"; tocar "Entender as contas com
   IA"; na folha "Antes de usar a IA", tocar **"Permitir e continuar"**; o resumo
   é gerado.
@@ -188,7 +188,7 @@ extensão do fim.
 - **Depende de:** IA (internet e chave) e do backend novo. Se o resumo passar de
   uns 10 s, fechar e mostrar o print (plano B, slide "Depois").
 
-### 6. Depois: código Pix (0:15)
+### 6. Depois: código Pix (0:10)
 - **Tocar:** aba Saldo (Início), "Copiar código Pix" em "Pagar Bruna Lima".
   **Não** tocar "Já paguei": registra o acerto e muda o cenário.
 - **Falar:** "No Início, um toque e o código Pix sai com o valor e a chave da
@@ -199,7 +199,7 @@ extensão do fim.
   da Bruna com a chave para copiar; o código com o valor sai do Início. Por isso
   o passo 6 é no Início.
 
-Voltar aos slides (seta para o slide 12, testes técnicos).
+Voltar aos slides (seta para o slide 11, resultados).
 
 ### Extensão, se estiver adiantado
 - **"Sair sem salvar?" ao vivo (mais 0:20).** Panela, cartão "Orçamento",
@@ -208,7 +208,7 @@ Voltar aos slides (seta para o slide 12, testes técnicos).
   "Descartar o que preenchi". Tocar **"Descartar o que preenchi"**, para não
   deixar rascunho. `[ENSAIAR ANTES]` Conferir que a edição mostra o diálogo e que
   descartar mantém o planejamento salvo; se houver dúvida, não fazer ao vivo e
-  mostrar o slide 13.
+  mostrar o apêndice M (melhorias).
 
 ## Se a versão no ar for a antiga
 O deploy saiu em 07/11, então isto só vale se o celular ainda estiver com o APK
@@ -217,14 +217,14 @@ não tem "Seu acerto", nem "Sair sem salvar?", nem a folha da IA. Então:
 - prefira a **opção B** (roda o código novo);
 - se tiver que usar a A: no passo 2, não comentar o topo; no passo 5, mostrar
   "Acerto sugerido" e dizer "na versão nova, o seu acerto fica no topo"; a folha
-  da IA, mostrar no slide 14 (que tem o print); não fazer a extensão.
+  da IA, mostrar no apêndice de LGPD (que tem o print); não fazer a extensão.
 
 ## Plano B
 Regra: se um passo falhar, não insistir mais de 10 segundos. Dizer "vou mostrar
 no print" e seguir.
 
 **Nos slides:** tecla **B** abre o apêndice do `slides.html`; tecla **V** volta
-aos testes técnicos (slide 12) quando terminar.
+aos resultados (slide 11) quando terminar.
 
 | Passo | Falha provável | Mostrar (apêndice do `slides.html`) |
 | :-- | :-- | :-- |

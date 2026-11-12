@@ -32,25 +32,25 @@
 - **Ainda não testado:** o resumo da IA pelo app com a chave nova (fazer no ensaio da demo).
 - **Docker e emulador:** a stack dev local e o emulador podem estar ligados (dá para parar). O emulador está com `wm size 1080x2400` e densidade 440: rodar `adb shell wm size reset` e `adb shell wm density reset`.
 
-## Apresentação (refeita em 09/11)
-- **`slides.html`:** 20 slides principais, planejado 13:35 e limite 15:00.
-  - **Slides novos:** objetivos, metodologia, referências, a IA por dentro (para o professor Rhauani), o método da avaliação, as melhorias depois do feedback e os trabalhos futuros.
-  - **Contador discreto no alto:** começa ao sair do slide 1; amarelo em 12:30, vermelho em 14:00, pisca em 15:00. A tecla Z zera.
-  - **Apêndice técnico da IA:** tecla I.
-  - **Modo apresentador (tecla A, desde 09/11):** a fala inteira de cada slide, para ler, numa janela no notebook, sincronizada com o projetor. A tecla L abre o roteiro para imprimir, e o `LEITURA.md` tem o mesmo texto para o celular.
-  - **De onde vem a fala:** do bloco `<script id="falas">` do `slides.html`, que segue o `CADERNO.md`, Parte 1. Se mudar a fala, mude nos três.
-- **`CADERNO.md`:** é o que o autor copia à mão.
-  1. A fala completa de cada slide.
-  2. Os números de cor.
-  3. "Como funciona": login e JWT, saldo, centavo, heurística gulosa, Pix, SUS, LGPD.
-  4. 14 perguntas do professor de IA.
-  5. As perguntas gerais.
-  6. O mapa.
-
-  Na resposta 1 da Parte 4 (por que o Haiku), o autor precisa confirmar o próprio motivo.
+## Apresentação (reestruturada em 12/11)
+- **`slides.html`:** 14 slides principais, na ordem pedida pelo autor. O planejado é 12:45, e o limite, 15:00.
+  - **A ordem:** capa, problema, objetivos, justificativa, trabalhos relacionados, metodologia, requisitos (MoSCoW), arquitetura, modelo de dados, demonstração, resultados, limitações, trabalhos futuros e conclusão.
+  - **Cada slide:** 3 a 5 tópicos em frases completas, com a ideia principal em negrito (com fundo amarelo).
+  - **A fala:** de 30 a 60 s, nas notas (N) e no modo apresentador (A).
+  - **Apêndices:** os slides antigos de apoio viraram 21 apêndices.
+    - Teclas: B (plano B), R, D, X, M, G, I, J, C, E (o ER completo, em `img/er-completo.png`) e P.
+    - V volta aos resultados.
+  - **Modo apresentador:** a tecla Q mostra as 10 perguntas mais prováveis da banca, com as respostas. Elas também estão no roteiro impresso (L) e no `LEITURA.md`.
+  - **Contador:** amarelo em 12:30, vermelho em 14:00 e pisca em 15:00. A tecla Z zera.
+- **De onde vem a fala:** do bloco `<script id="falas">` (FALAS e PERGUNTAS).
+  - O `LEITURA.md` e o `CADERNO.md` (Partes 1 e 6) foram gerados a partir dele em 12/11.
+  - Se mudar a fala, mude nos três.
+- **Fora do TCC, por isso não está na apresentação:** o autor pediu "notificações por WhatsApp" nos trabalhos futuros, mas o TCC não traz isso.
+- **Afirmação nova nas limitações:** "os preços da IA são estimativas". É um fato do sistema, mas não está escrito no TCC como limitação.
+- **`CADERNO.md`:** a Parte 1 tem, para cada slide, o "No slide" e a "Fala". As Partes 2 a 5 não mudaram; a Parte 6 (o mapa) é nova.
 - **Outros arquivos:**
-  - `ROTEIRO.md`: só logística, porque a fala está no caderno;
-  - `DEMO.md`: o passo 2 agora usa a aba Plano, e a demo tem 2:20.
+  - `ROTEIRO.md`: reescrito com o mapa de 14 slides e as teclas;
+  - `DEMO.md`: slide 10, com 2:00.
 - **`PERGUNTAS.md`:** a pergunta 40 ainda tem a marca `[RASCUNHO]`. Ela sai na rodada final.
 
 ## Próximos passos
