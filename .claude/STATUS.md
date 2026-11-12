@@ -51,13 +51,17 @@
 - **`PERGUNTAS.md`:** a pergunta 40 ainda tem a marca `[RASCUNHO]`. Ela sai na rodada final.
 
 ## Próximos passos
-- **10 e 11/11:** ajustes do orientador, se ele pedir.
-- **Rodada final, quando o orientador disser "pode entregar":**
-  - tirar a página auxiliar e a marca da pergunta 40;
-  - rever a frase do commit publicado (`3da0570`, de 07/11). O APK que a banca recebe é o 1.2.0;
-  - gerar o PDF final e dar o push.
-- **Depois:** o autor envia à banca o PDF, o APK e o convite do repositório (ele faz o convite à mão).
-- **13/11:** entrega. **19/11, 21h:** defesa.
+- **12/11, rodada final feita (o orientador liberou o envio):**
+  - página auxiliar removida do `main.tex`;
+  - marca de rascunho da pergunta 40 removida;
+  - resposta 10 das "10 perguntas" alinhada com a 3.2 do TCC (implementação e revisão de código e testes, redação e revisão do texto).
+- **PDF final:** 67 páginas, sem avisos, em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. A folha de aprovação segue com a data em branco, por decisão do autor.
+- **Até 13/11, com o autor:** enviar à banca o PDF e o APK 1.2.0 (`Desktop/panela-apk/panela.apk`) e fazer o convite do repositório à mão.
+- **19/11, 21h:** defesa. O autor ensaia com o `PARA_O_CLAUDE_CONVERSA.md` numa conversa com o Claude.
+- **Depois da defesa:**
+  - apagar as contas de teste do servidor;
+  - apagar a pasta `Desktop/backup-git-TCC/`;
+  - renovar a chave da Anthropic, que vence por volta de 08/12.
 
 ## Pendências com o autor ou o orientador
 - **E-mail do orientador:** já está no rodapé (`fernandopuntel@gmail.com`, enviado por ele em 10/11; commit a0b6b6a).

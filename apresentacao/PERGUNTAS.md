@@ -392,7 +392,6 @@ rastreabilidade: a exclusão não deixa registro.
 *Evidência:* 3.4, Quadro 3 (RF11); 4.6 (RNF03).
 
 ### 40. Você usou IA para escrever o trabalho ou o código?
-`[RASCUNHO: conferir frase por frase e deixar só o que for verdade, do seu jeito.]`
 
 Usei, e prefiro dizer exatamente como. Usei o Claude Code, um assistente de
 programação com IA, para escrever e revisar código e testes, para escrever e

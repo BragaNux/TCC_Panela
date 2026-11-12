@@ -426,7 +426,7 @@ Cada pessoa tem um saldo, que é o que pagou menos a sua parte. Depois, uma heur
 
 **10. Como você usou a inteligência artificial no próprio trabalho?** (mais provável do professor Fernando)
 
-Usei o Claude Code como apoio na revisão do texto, em sugestões de melhoria e nos testes, e isso está declarado na subseção 3.2. As decisões e o conteúdo final são meus. Isso é diferente da IA do aplicativo, que é uma funcionalidade para o usuário.
+Usei o Claude Code como apoio na implementação e na revisão do código e dos testes, na redação e na revisão do texto, na conferência de formatação e de referências e em sugestões de melhoria, e isso está declarado na subseção 3.2. O problema, o escopo, as decisões sobre o produto e a avaliação com os participantes foram meus, e eu revisei tudo e respondo pelo conteúdo final. Isso é diferente da IA do aplicativo, que é uma funcionalidade para o usuário.
 
 ---
 
