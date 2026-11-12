@@ -56,7 +56,7 @@
   - marca de rascunho da pergunta 40 removida;
   - resposta 10 das "10 perguntas" alinhada com a 3.2 do TCC (implementação e revisão de código e testes, redação e revisão do texto).
 - **PDF final:** 67 páginas, sem avisos, em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. A folha de aprovação segue com a data em branco, por decisão do autor.
-- **Até 13/11, com o autor:** enviar à banca o PDF e o APK 1.2.0 (`Desktop/panela-apk/panela.apk`) e fazer o convite do repositório à mão.
+- **12/11: TCC enviado à banca** (PDF e APK 1.2.0), depois do ok do orientador. Falta só o convite do repositório para quem mandar o usuário do GitHub.
 - **19/11, 21h:** defesa. O autor ensaia com o `PARA_O_CLAUDE_CONVERSA.md` numa conversa com o Claude.
 - **Depois da defesa:**
   - apagar as contas de teste do servidor;
@@ -65,7 +65,7 @@
 
 ## Pendências com o autor ou o orientador
 - **E-mail do orientador:** já está no rodapé (`fernandopuntel@gmail.com`, enviado por ele em 10/11; commit a0b6b6a).
-- **10/11:** o orientador disse que está tudo certo. O autor fica de mandar o documento final e esperar o ok dele para enviar.
+- **Orientador:** deu o ok final; o TCC foi enviado à banca em 12/11.
 - **Revisões com o Fable (10 e 11/11):** os relatórios estão no scratchpad desta sessão, em `revisao-fable-tcc.md` e `revisao-fable-codigo.md`.
   - **Aplicado no TCC** (commit a03cc2e, 67 páginas): SUS "oito das dez", T5 com dois erros pelo cabeçalho, ressalvas do teste de exatidão da IA, commit do app 1.2.0 (`9f300d2`), nove sessões remotas, CNS 510 só no inciso VIII, chave Pix possivelmente real em duas contas, ressalva da sessão de P15, intervalo t e português.
   - **Aplicado nos docs** (commit d0ae8b0): README na raiz e cabeçalho do relatório de segurança.
