@@ -7,6 +7,7 @@ Mude sempre aqui e gere de novo; não edite os arquivos gerados à mão.
 - `docs.cjs`: a fala de cada slide (FALAS) e as 10 perguntas (PERGUNTAS).
 - `build.cjs`: embute fontes e imagens e grava `../slides.html`.
 - `nav-test.mjs`: testa a navegação no Chrome (passador, cliques, F5, último slide).
+- `kit.cjs`: monta `Kit_Defesa_Panela/` e `Kit_Defesa_Panela.zip` na Área de Trabalho (apresentação, PDFs, TCC e imagens).
 
 ```bash
 node apresentacao/fonte/build.cjs

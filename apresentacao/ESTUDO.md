@@ -168,8 +168,8 @@ Copie as respostas. As frases em negrito são as que você precisa decorar.
 
 **1. Que modelo você usou e por quê?**
 > O Claude Haiku 5.5, da Anthropic, chamado pela API pelo backend.
-> `[CONFIRME o seu motivo antes de decorar: por exemplo, ser o modelo menor e
-> mais rápido da família, suficiente para textos curtos e com custo menor.]`
+> **Porque as tarefas são curtas**, como explicar saldos em uma ou duas frases, e
+> o Haiku é o modelo mais barato e rápido da geração atual.
 > O modelo pode ser trocado por uma variável de ambiente, sem mudar o código.
 
 **2. Você treinou ou ajustou o modelo (fine-tuning)?**
