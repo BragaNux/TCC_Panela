@@ -1,38 +1,62 @@
-# Roteiro da defesa (slides novos de 13/11/2026)
+# Roteiro da defesa (slides novos, 13/11/2026)
 
 **Quinta, 19/11/2026, às 21:00**, Banca 2, sala Mini 2 AMF 3 (a banca começa às 19:00 e você é o último).
-Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15 minutos.
+
+São **20 slides**: 15 principais e **5 extras** (os de número com ponto: 06.1, 06.2, 08.1, 09.1, 10.1).
+- Com os extras completos: **14:25**.
+- Com os extras só na frase curta: **12:30**.
+- Demo: 1:35.
+
+## Os slides extra (06.1, 06.2, 08.1, 09.1, 10.1)
+Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, diz a frase curta e clica.
+- Deixe o **cronômetro do celular** à vista na mesa (ou num relógio) e comece a contar quando disser "boa noite".
+- Ao chegar em cada extra, olhe o cronômetro. Se ele marcar **até o limite** do slide, fale completo. Se passou, diga só a **frase curta** (uns 10 segundos) e clique.
+- Muito atrasado? Diga "esse eu deixo para as perguntas" e clique. Nenhum extra é necessário para a história fazer sentido.
+- Os extras também são as respostas prontas para as perguntas sobre banco, LGPD, cálculo, segurança da IA e percepção.
+
+| Extra | Limite para falar completo | Frase curta |
+| :-- | :-: | :-- |
+| 06.1 Modelo de dados | até 5:20 | O centro do banco é a panela: membros, despesas divididas em partes, e o planejamento com reservas, que permite comparar o planejado com o realizado. |
+| 06.2 Privacidade e LGPD | até 5:50 | Segui a LGPD pelo princípio da necessidade: só os membros veem a panela, e para a IA vão só nomes e valores, com permissão à parte. |
+| 08.1 Como o app calcula o acerto | até 8:45 | O saldo é o que cada um pagou menos a sua parte, e uma heurística gulosa junta o maior devedor com o maior credor: aqui, duas transferências. |
+| 09.1 Proteções da IA | até 10:05 | A IA tem três proteções: filtro antes da chamada, instrução para tratar o texto como dado e saída conferida; oito de oito tentativas de injeção foram barradas. |
+| 10.1 Percepção dos participantes | até 11:35 | Na percepção, nove de dez acharam claro quem pagou o quê, mas eu leio com cautela: são pessoas da minha rede. |
 
 ## Como a apresentação funciona
 - Abra `slides.html` no Chrome ou no Edge. **Não precisa de internet**: fontes e imagens estão dentro do arquivo.
 - Tela cheia: **F11**. O botão de "play" de alguns passadores manda F5, e isso também põe em tela cheia (não recarrega a página).
 - **Avançar**: passador, clique esquerdo do mouse, seta para a direita ou Page Down. **Voltar**: botão de voltar do passador, clique direito, seta para a esquerda.
 - **Tela preta**: tecla B ou o botão de tela preta do passador. Qualquer clique volta.
-- Não há nenhum atalho para decorar. **Cada clique é a próxima coisa.** Só na demo (slide 9) cada clique troca a tela do celular, seis vezes.
+- Não há nenhum atalho para decorar. **Cada clique é a próxima coisa.** Só na demo (slide 11) cada clique troca a tela do celular, seis vezes.
 - **O último slide não avança**: ele fica na tela durante as perguntas, com o resumo do trabalho.
 - Se o notebook travar, `slides.pdf` tem os mesmos slides e abre em qualquer computador (na demo, ele mostra só a primeira tela).
-- Demo em vídeo (opcional): se houver um arquivo `demo.mp4` na mesma pasta do `slides.html`, o slide 9 toca o vídeo no lugar dos seis passos.
+- Demo em vídeo (opcional): se houver um arquivo `demo.mp4` na mesma pasta do `slides.html`, o slide 11 toca o vídeo no lugar dos seis passos.
 
 ## Mapa (para olhar na véspera)
-| # | Slide | Tempo | Acumulado | Palavra-gatilho |
+| # | Slide | Tempo | Começa em | Palavra-gatilho |
 | --: | :-- | --: | --: | :-- |
-| 1 | Capa | 0:30 | 0:30 | Panela |
-| 2 | O problema | 0:50 | 1:20 | organizar o grupo |
-| 3 | Soluções correlatas | 0:50 | 2:10 | depois do gasto |
-| 4 | Pergunta e objetivos | 0:45 | 2:55 | percepção |
-| 5 | Método | 0:45 | 3:40 | construir e avaliar |
-| 6 | Requisitos | 0:35 | 4:15 | MoSCoW |
-| 7 | Arquitetura | 0:50 | 5:05 | a conta é do servidor |
-| 8 | A solução | 0:45 | 5:50 | antes, durante, depois |
-| 9 | Demonstração | 1:45 | 7:35 | 6 cliques |
-| 10 | Testes técnicos | 0:50 | 8:25 | conta certa |
-| 11 | Avaliação com usuários | 1:00 | 9:25 | 82,3 |
-| 12 | Achado principal | 1:00 | 10:25 | a tela confundia |
-| 13 | Limitações | 0:45 | 11:10 | não permite afirmar |
-| 14 | Trabalhos futuros | 0:35 | 11:45 | validar |
-| 15 | Conclusão (fica na tela nas perguntas) | 0:50 | 12:35 | planejar, dividir, acertar |
+| 1 | Capa | 0:30 | 0:00 | Panela |
+| 2 | O problema | 0:45 | 0:30 | organizar o grupo |
+| 3 | Soluções correlatas | 0:45 | 1:15 | depois do gasto |
+| 4 | Pergunta e objetivos | 0:45 | 2:00 | percepção |
+| 5 | Método | 0:45 | 2:45 | construir e avaliar |
+| 6 | Requisitos | 0:35 | 3:30 | MoSCoW |
+| 7 | Arquitetura | 0:45 | 4:05 | a conta é do servidor |
+| 8 | _extra_ 06.1 · Modelo de dados | 0:30 | 4:50 | a panela no centro |
+| 9 | _extra_ 06.2 · Privacidade e LGPD | 0:35 | 5:20 | só o necessário |
+| 10 | A solução | 0:45 | 5:55 | antes, durante, depois |
+| 11 | Demonstração | 1:35 | 6:40 | 6 cliques |
+| 12 | _extra_ 08.1 · Como o app calcula o acerto | 0:35 | 8:15 | pagou menos a parte |
+| 13 | Testes técnicos | 0:45 | 8:50 | conta certa |
+| 14 | _extra_ 09.1 · Proteções da IA | 0:35 | 9:35 | três proteções |
+| 15 | Avaliação com usuários | 0:55 | 10:10 | 82,3 |
+| 16 | _extra_ 10.1 · Percepção dos participantes | 0:30 | 11:05 | ler com cautela |
+| 17 | Achado principal | 0:55 | 11:35 | a tela confundia |
+| 18 | Limitações | 0:40 | 12:30 | não permite afirmar |
+| 19 | Trabalhos futuros | 0:30 | 13:10 | validar |
+| 20 | Conclusão (fica na tela nas perguntas) | 0:45 | 13:40 | planejar, dividir, acertar |
 
-**Pontos de controle:** saiu da demo perto de **8:30**; começou a conclusão perto de **11:40**. Se estiver atrasado, encurte os slides 13 e 14 (uma frase cada).
+**Pontos de controle** (com os extras completos): a demo começa perto de **6:40**; a conclusão começa perto de **13:40**.
 
 ## Se travar
 1. Olhe o slide e leia a frase grande (o título). Ela é o resumo da fala.
@@ -42,7 +66,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 ---
 
-## Slide 1. Capa (0:30, acumulado 0:30)
+## Slide 1. Capa (0:30, começa em 0:00)
 
 **Na tela:** Panela · título do TCC · seu nome, orientador, AMF
 
@@ -53,7 +77,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _E tudo começa com um problema que quase todo mundo já viveu._
 
-## Slide 2. O problema (0:50, acumulado 1:20)
+## Slide 2. O problema (0:45, começa em 0:30)
 
 **Na tela:** Dividir a conta é fácil. Organizar o grupo não é. · Alguém vira o organizador · A conta fica espalhada · Cobrar o amigo incomoda · Economia comportamental: dividindo igual, cada um gasta mais
 
@@ -67,7 +91,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Então eu fui ver o que os aplicativos que já existem oferecem._
 
-## Slide 3. Soluções correlatas (0:50, acumulado 2:10)
+## Slide 3. Soluções correlatas (0:45, começa em 1:15)
 
 **Na tela:** Os apps mais usados cuidam do depois. · Tabela: Splitwise, Tricount, Wanderlog, Panela · Antes / Durante / Depois
 
@@ -80,7 +104,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Daí veio a minha pergunta de pesquisa._
 
-## Slide 4. Pergunta e objetivos (0:45, acumulado 2:55)
+## Slide 4. Pergunta e objetivos (0:45, começa em 2:00)
 
 **Na tela:** A pergunta de pesquisa (inteira) · Objetivo geral · a) a e) em 5 cartões
 
@@ -92,7 +116,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Para isso, eu segui este método._
 
-## Slide 5. Método (0:45, acumulado 3:40)
+## Slide 5. Método (0:45, começa em 2:45)
 
 **Na tela:** Construir o app, avaliar e ajustar. · Aplicada · Quali-quantitativa · Exploratória e descritiva · Design Science Research · Trilha de 7 etapas
 
@@ -104,7 +128,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Na etapa de requisitos, eu defini o que o MVP precisava ter._
 
-## Slide 6. Requisitos (0:35, acumulado 4:15)
+## Slide 6. Requisitos (0:35, começa em 3:30)
 
 **Na tela:** O MVP, priorizado com MoSCoW. · Must 7 · Should 2 · Could 1 · Won't 2 · Não funcionais
 
@@ -117,7 +141,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _E a arquitetura que sustenta isso é esta._
 
-## Slide 7. Arquitetura (0:50, acumulado 5:05)
+## Slide 7. Arquitetura (0:45, começa em 4:05)
 
 **Na tela:** Cliente-servidor em três camadas. · App (Flutter) · API REST (ASP.NET Core) · PostgreSQL · Claude, Firebase, OpenStreetMap · A conta é do servidor. A IA só explica.
 
@@ -128,9 +152,38 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 - Tudo roda num **servidor da AMF**, em contêineres Docker.
 - E a decisão mais importante: **a conta é do servidor**. O cálculo é determinístico e testado; **a IA só explica e sugere**, ela nunca faz a conta.
 
-**Ponte para o próximo:** _Agora, como isso aparece para quem usa._
+**Ponte para o próximo:** _(Extra) Por trás disso, os dados ficam organizados assim._
 
-## Slide 8. A solução (0:45, acumulado 5:50)
+## Slide 8. EXTRA 06.1 · Modelo de dados (0:30, começa em 4:50)
+
+> **Completo se o cronômetro marcar até 5:20.** Senão, só a frase curta: _O centro do banco é a panela: membros, despesas divididas em partes, e o planejamento com reservas, que permite comparar o planejado com o realizado._
+
+**Na tela:** Os dados por trás de uma panela. · Usuário, Membro, Panela, Planejamento, Divisão, Despesa, Reserva · Despesa ligada a uma reserva = planejado × realizado
+
+**Fala:**
+
+- O banco é **relacional, no PostgreSQL**.
+- O centro é a **panela**: o usuário entra nela como **membro**, e cada **despesa** é dividida em **divisões**, que são a parte de cada pessoa.
+- O **planejamento** tem as **reservas**, e uma despesa pode ser ligada a uma reserva: é isso que permite comparar **planejado com realizado**.
+
+**Ponte para o próximo:** _(Extra) E, como são dados pessoais, eu segui a LGPD._
+
+## Slide 9. EXTRA 06.2 · Privacidade e LGPD (0:35, começa em 5:20)
+
+> **Completo se o cronômetro marcar até 5:50.** Senão, só a frase curta: _Segui a LGPD pelo princípio da necessidade: só os membros veem a panela, e para a IA vão só nomes e valores, com permissão à parte._
+
+**Na tela:** Dados pessoais: só o necessário. · Só membros veem a panela · Pix só para amigos · Para a IA, nomes e valores · Termos com aceite · Tela: Antes de usar a IA
+
+**Fala:**
+
+- Como o app lida com dinheiro e nomes, segui a **LGPD** pelo princípio da **necessidade**.
+- **Só os membros veem uma panela**, e a **chave Pix só aparece para amigos** ou para quem divide uma panela.
+- Para a IA vão **nomes e valores**; e-mail, senha e chave Pix **nunca vão**.
+- E, antes do primeiro uso da IA, aparece uma **permissão à parte**, porque é uma transferência internacional de dados.
+
+**Ponte para o próximo:** _Agora, como tudo isso aparece para quem usa._
+
+## Slide 10. A solução (0:45, começa em 5:55)
 
 **Na tela:** Uma jornada só: antes, durante e depois. · 4 telas: orçamento, despesa, saldo, resumo com IA
 
@@ -144,7 +197,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Vou mostrar isso funcionando._
 
-## Slide 9. Demonstração (1:45, acumulado 7:35)
+## Slide 11. Demonstração (1:35, começa em 6:40)
 
 **Na tela:** O Panela funcionando. · 6 passos à esquerda, o celular à direita · cada clique avança um passo
 
@@ -157,9 +210,23 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 - **[clique 4]** Com um toque eu vejo e **copio a chave Pix** de quem recebe.
 - **[clique 5]** E o **resumo com IA** explica, numa frase, quem paga quem. Os valores vêm do servidor.
 
+**Ponte para o próximo:** _(Extra) E como o app chegou naqueles 60 reais?_
+
+## Slide 12. EXTRA 08.1 · Como o app calcula o acerto (0:35, começa em 8:15)
+
+> **Completo se o cronômetro marcar até 8:45.** Senão, só a frase curta: _O saldo é o que cada um pagou menos a sua parte, e uma heurística gulosa junta o maior devedor com o maior credor: aqui, duas transferências._
+
+**Na tela:** Quem paga quem: o servidor calcula. · Passo 1 quem pagou · Passo 2 saldo = pagou − parte · Passo 3 heurística gulosa · 2 transferências (no máximo n − 1)
+
+**Fala:**
+
+- Primeiro, **quem pagou o quê**: 450 reais no total, **150 para cada um**.
+- O **saldo** é o que a pessoa pagou **menos a sua parte**: a Bruna tem 150 a receber, eu devo 60 e o Caio deve 90.
+- Uma **heurística gulosa** junta o maior devedor com o maior credor: **duas transferências**, e no máximo n menos um. Achar o mínimo exato é NP-difícil.
+
 **Ponte para o próximo:** _Mas um app de dinheiro precisa acertar a conta. Então eu testei._
 
-## Slide 10. Testes técnicos (0:50, acumulado 8:25)
+## Slide 13. Testes técnicos (0:45, começa em 8:50)
 
 **Na tela:** O sistema faz a conta certa? · 91/91 · 79/79 · 0 erros · 219/219 · Os testes acharam defeitos, e eu corrigi
 
@@ -171,9 +238,24 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 - **Exatidão da IA**: em 60 cenários, os **219 valores** citados nos resumos bateram com o sistema.
 - E o mais importante: **os testes acharam defeitos**, como um centavo na divisão e falhas de permissão, e **eu corrigi**.
 
+**Ponte para o próximo:** _(Extra) E, além de acertar os valores, a IA precisava de limites._
+
+## Slide 14. EXTRA 09.1 · Proteções da IA (0:35, começa em 9:35)
+
+> **Completo se o cronômetro marcar até 10:05.** Senão, só a frase curta: _A IA tem três proteções: filtro antes da chamada, instrução para tratar o texto como dado e saída conferida; oito de oito tentativas de injeção foram barradas._
+
+**Na tela:** IA com limites. · 1 Filtro antes da chamada · 2 Instrução de sistema · Claude Haiku · 3 Saída conferida · 8 de 8 injeções barradas · 428 sem permissão
+
+**Fala:**
+
+- Como a IA recebe texto digitado pelo usuário, ela tem **três proteções**.
+- Um **filtro antes da chamada** barra pedidos perigosos, sem bloquear coisas como bomba de chocolate.
+- A **instrução de sistema** manda tratar o texto do usuário como **dado, não como ordem**.
+- E a **saída é conferida**: se o modelo recusar, aparece um texto do próprio sistema. **Oito de oito** tentativas de injeção foram barradas, mas isso **reduz o risco, não elimina**.
+
 **Ponte para o próximo:** _Depois, faltava saber o que as pessoas achavam._
 
-## Slide 11. Avaliação com usuários (1:00, acumulado 9:25)
+## Slide 15. Avaliação com usuários (0:55, começa em 10:10)
 
 **Na tela:** 10 pessoas, 8 tarefas, um questionário SUS. · SUS 82,3 · mediana 87,5 · nota A · 8 de 10 acima de 68 · Barras T1 a T8, linha de 80% · 6 de 8 tarefas no critério
 
@@ -185,9 +267,24 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 - Duas ficaram abaixo: **planejar e consultar o saldo**, com sete de dez.
 - No **SUS**, a média foi **82,3**, acima da referência de 68, e a mediana foi 87,5.
 
+**Ponte para o próximo:** _(Extra) Além das tarefas, eu perguntei a percepção._
+
+## Slide 16. EXTRA 10.1 · Percepção dos participantes (0:30, começa em 11:05)
+
+> **Completo se o cronômetro marcar até 11:35.** Senão, só a frase curta: _Na percepção, nove de dez acharam claro quem pagou o quê, mas eu leio com cautela: são pessoas da minha rede._
+
+**Na tela:** O que os participantes disseram. · A 9 de 10 · B 10 de 10 · C 9 de 10 · D 8 de 10 · Ler com cautela
+
+**Fala:**
+
+- Perguntei a **percepção** em quatro afirmações.
+- **Nove de dez** acharam claro quem pagou o quê, e **todos** disseram que o app ajudaria a organizar **sem conversas paralelas**.
+- Oito de dez acharam que **cobrar pelo app** seria menos desconfortável.
+- Mas eu leio isso **com cautela**: são itens meus, respondidos por pessoas da minha rede, sem base de comparação.
+
 **Ponte para o próximo:** _E a tarefa do saldo trouxe o achado mais interessante do trabalho._
 
-## Slide 12. Achado principal (1:00, acumulado 10:25)
+## Slide 17. Achado principal (0:55, começa em 11:35)
 
 **Na tela:** O saldo estava certo. A tela é que confundia. · Antes: SUA PARTE R$ 150 · Depois: VOCÊ DEVE R$ 60 · 3 de 10 erraram o próprio saldo · Lição: transparência depende de como o resultado é mostrado
 
@@ -201,7 +298,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _E isso me leva às limitações._
 
-## Slide 13. Limitações (0:45, acumulado 11:10)
+## Slide 18. Limitações (0:40, começa em 12:30)
 
 **Na tela:** O que este estudo não permite afirmar. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos
 
@@ -214,7 +311,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Por isso, os próximos passos são estes._
 
-## Slide 14. Trabalhos futuros (0:35, acumulado 11:45)
+## Slide 19. Trabalhos futuros (0:30, começa em 13:10)
 
 **Na tela:** Próximos passos. · Validar · Produto · Ideias
 
@@ -226,7 +323,7 @@ Tempo planejado: **12:35** em 15 slides, com a demo de 1:45. Sobra folga até 15
 
 **Ponte para o próximo:** _Para fechar._
 
-## Slide 15. Conclusão (fica na tela nas perguntas) (0:50, acumulado 12:35)
+## Slide 20. Conclusão (fica na tela nas perguntas) (0:45, começa em 13:40)
 
 **Na tela:** Planejar antes. Dividir durante. Acertar depois. · 3 coisas que o Panela resolve · 82,3 · 6 de 8 · 219/219 · 0 erros · Achado: transparência depende de como o saldo é mostrado
 

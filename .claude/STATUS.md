@@ -34,9 +34,10 @@
 
 ## Apresentação (refeita do zero em 13/11)
 - **Por quê:** o professor da disciplina de TCC orientou pouco texto e gatilhos no slide, nomes técnicos (como o do método) na tela e o último slide como resumo do trabalho (sem "obrigado"), porque ele fica na tela durante as perguntas. Na sala, o notebook fica longe: só passador ou mouse, sem teclas.
-- **`slides.html`:** 15 slides, 12:35 planejados, um arquivo só (fontes e imagens embutidas, funciona offline).
+- **`slides.html`:** 20 slides (15 principais e 5 extras), um arquivo só (fontes e imagens embutidas, funciona offline). De 12:30 (extras só na frase curta) a 14:25 (extras completos).
   - Ordem: capa, problema, correlatos, pergunta e objetivos, método, requisitos (MoSCoW), arquitetura, solução, demo (6 cliques com as telas reais), testes técnicos, usuários, achado principal (T5 antes e depois), limitações, futuros, conclusão.
-  - Navegação: passador, clique esquerdo/direito, setas, Page Up/Down; F5 põe em tela cheia (não recarrega); B tela preta; o último slide não avança. Testada com `fonte/nav-test.mjs` (22 de 22).
+  - Extras, a pedido do autor (13/11), como reserva de tempo: 06.1 modelo de dados, 06.2 privacidade e LGPD, 08.1 cálculo do acerto, 09.1 proteções da IA, 10.1 percepção. A numeração com ponto é o sinal para o autor; o `ROTEIRO` traz, para cada um, a frase curta e o horário-limite do cronômetro para falar completo.
+  - Navegação: passador, clique esquerdo/direito, setas, Page Up/Down; F5 põe em tela cheia (não recarrega); B tela preta; o último slide não avança. Testada com `fonte/nav-test.mjs` (24 de 24).
   - Demo: se existir `demo.mp4` ao lado do `slides.html`, o slide 9 toca o vídeo no lugar dos prints (ver `DEMO.md`).
 - **Gerados de `apresentacao/fonte/`** (ver `fonte/LEIA.md`): `slides.html`, `slides.pdf` (reserva), `ROTEIRO.md` e `ROTEIRO.pdf` (fala por slide, para passar a limpo no caderno), `PARA_O_CLAUDE_CONVERSA.md` (treino no Claude).
 - **`ESTUDO.md`:** números, "como funciona" e perguntas longas (as Partes 2 a 5 do antigo `CADERNO.md`). `PERGUNTAS.md` e `REFERENCIAS_CHAVE.md` continuam valendo.
