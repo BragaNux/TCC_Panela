@@ -1,4 +1,4 @@
-# Status: 2026-11-09 (APK 1.2.0 com a aba Plano, apresentação refeita)
+# Status: 2026-11-13 (TCC enviado à banca; apresentação refeita do zero)
 
 ## Onde estamos
 - **Coleta fechada em 07/11, n = 10 final.** As contas de teste têm as senhas em `panela-app/secrets/senhas-contas-teste.txt` (fora do git) e são apagadas depois da defesa e da entrega final.
@@ -32,23 +32,15 @@
 - **Ainda não testado:** o resumo da IA pelo app com a chave nova (fazer no ensaio da demo).
 - **Docker e emulador:** a stack dev local e o emulador podem estar ligados (dá para parar). O emulador está com `wm size 1080x2400` e densidade 440: rodar `adb shell wm size reset` e `adb shell wm density reset`.
 
-## Apresentação (simplificada em 12/11, a pedido do autor, que trava ao apresentar)
-- **`slides.html`:** 15 slides principais. O planejado é 12:10, e o limite, 15:00.
-  - **A ordem:** capa, problema, objetivos, justificativa, trabalhos relacionados, metodologia, requisitos, arquitetura, a solução (antes, durante e depois), demonstração (com os 6 passos na tela), testes do sistema, avaliação com usuários (T5 antes e depois), limitações, trabalhos futuros e conclusão.
-  - **Tópicos são a fala:** cada slide tem 3 ou 4 tópicos curtos, que são a própria fala, com a ideia principal em negrito. Na fala completa, as linhas "+ " são complemento: ficam apagadas no apresentador e podem ser puladas.
-  - **Modelo de dados:** saiu da apresentação. Ficou só o apêndice simples (tecla E, nomes em português); o PNG técnico foi removido.
-  - **Apêndices:** 21, nas teclas B, R, D, X, M, G, I, J, C, E e P. V volta aos resultados.
-  - **10 perguntas da banca:** na tecla Q do apresentador, no roteiro impresso (L) e no `LEITURA.md`.
-- **De onde vem a fala:** do bloco `<script id="falas">` (FALAS e PERGUNTAS).
-  - O `LEITURA.md` e o `CADERNO.md` (Partes 1 e 6) foram gerados a partir dele em 12/11.
-  - Se mudar a fala, mude nos três.
-- **Fora do TCC, por isso não está na apresentação:** o autor pediu "notificações por WhatsApp" nos trabalhos futuros, mas o TCC não traz isso.
-- **Afirmação nova nas limitações:** "os preços da IA são estimativas". É um fato do sistema, mas não está escrito no TCC como limitação.
-- **`CADERNO.md`:** a Parte 1 tem, para cada slide, o "No slide" e a "Fala". As Partes 2 a 5 não mudaram; a Parte 6 (o mapa) é nova.
-- **Outros arquivos:**
-  - `ROTEIRO.md`: reescrito com o mapa de 14 slides e as teclas;
-  - `DEMO.md`: slide 10, com 2:00; o cronômetro geral começa em 6:30.
-- **`PERGUNTAS.md`:** a pergunta 40 ainda tem a marca `[RASCUNHO]`. Ela sai na rodada final.
+## Apresentação (refeita do zero em 13/11)
+- **Por quê:** o professor da disciplina de TCC orientou pouco texto e gatilhos no slide, nomes técnicos (como o do método) na tela e o último slide como resumo do trabalho (sem "obrigado"), porque ele fica na tela durante as perguntas. Na sala, o notebook fica longe: só passador ou mouse, sem teclas.
+- **`slides.html`:** 15 slides, 12:35 planejados, um arquivo só (fontes e imagens embutidas, funciona offline).
+  - Ordem: capa, problema, correlatos, pergunta e objetivos, método, requisitos (MoSCoW), arquitetura, solução, demo (6 cliques com as telas reais), testes técnicos, usuários, achado principal (T5 antes e depois), limitações, futuros, conclusão.
+  - Navegação: passador, clique esquerdo/direito, setas, Page Up/Down; F5 põe em tela cheia (não recarrega); B tela preta; o último slide não avança. Testada com `fonte/nav-test.mjs` (22 de 22).
+  - Demo: se existir `demo.mp4` ao lado do `slides.html`, o slide 9 toca o vídeo no lugar dos prints (ver `DEMO.md`).
+- **Gerados de `apresentacao/fonte/`** (ver `fonte/LEIA.md`): `slides.html`, `slides.pdf` (reserva), `ROTEIRO.md` e `ROTEIRO.pdf` (fala por slide, para passar a limpo no caderno), `PARA_O_CLAUDE_CONVERSA.md` (treino no Claude).
+- **`ESTUDO.md`:** números, "como funciona" e perguntas longas (as Partes 2 a 5 do antigo `CADERNO.md`). `PERGUNTAS.md` e `REFERENCIAS_CHAVE.md` continuam valendo.
+- **Apagados:** `LEITURA.md` e `CADERNO.md` (eram da apresentação antiga; estão no histórico do git).
 
 ## Próximos passos
 - **12/11, rodada final feita (o orientador liberou o envio):**

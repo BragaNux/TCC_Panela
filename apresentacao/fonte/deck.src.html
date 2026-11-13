@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panela - Defesa do TCC</title>
+<style>
+@font-face{font-family:"Archivo";src:url(FONT_ARCHIVO) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Space Grotesk";src:url(FONT_GROTESK) format("woff2");font-weight:300 700;font-display:block}
+:root{
+  --paper:#F4F1EA;--surface:#FFFEFB;--alt:#F0EDE3;--ink:#1B1D18;--ink2:#26281F;--ink3:#33362C;
+  --line:#E2DED3;--tonal:#ECE5D4;--body:#4B4E46;--muted:#85887D;--onink:#F4F1EA;--mutedink:#8E9186;
+  --green:#0E6B4D;--green2:#3F8F6D;--green3:#79B39A;--greenbg:#DFEEE4;--greenink:#5FC59A;
+  --red:#B0472A;--redbg:#F7E4DC;--ia:#5C4BB5;--iabg:#E9E5F8;--iaink:#A99CF0;
+  --gro:"Space Grotesk",system-ui,sans-serif;--arc:"Archivo",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0E0F0C;overflow:hidden}
+body{font-family:var(--arc);color:var(--ink);-webkit-font-smoothing:antialiased;cursor:default;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--paper);padding:76px 96px 0;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;overflow:hidden}
+.slide.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+.slide.dark{background:var(--ink);color:var(--onink)}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:var(--green);transition:width .35s ease;z-index:5}
+#black{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#black.on{display:block}
+
+/* tipografia */
+.k{display:flex;align-items:center;gap:14px;font:600 18px/1 var(--arc);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.k b{font:700 18px/1 var(--gro);color:var(--green);letter-spacing:.04em}
+.dark .k{color:var(--mutedink)} .dark .k b{color:var(--greenink)}
+.t{font:600 60px/1.06 var(--gro);letter-spacing:-.025em;margin-top:20px;max-width:1300px}
+.t em{font-style:normal;color:var(--green)}
+.dark .t em{color:var(--greenink)}
+.t .r{color:var(--red)}
+.sub{font:400 25px/1.4 var(--arc);color:var(--body);margin-top:18px;max-width:1100px}
+.dark .sub{color:var(--mutedink)}
+.ft{position:absolute;left:96px;right:96px;bottom:30px;display:flex;justify-content:space-between;font:500 15px/1 var(--arc);color:var(--muted);letter-spacing:.02em}
+.dark .ft{color:var(--mutedink)}
+.ft .n{font-family:var(--gro);font-weight:600}
+.src{font:400 15px/1.4 var(--arc);color:var(--muted)}
+
+/* componentes */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:30px 32px}
+.ib{width:60px;height:60px;border-radius:18px;background:var(--alt);display:grid;place-items:center;flex:none}
+.ib svg{width:28px;height:28px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:var(--alt);font:600 19px/1.1 var(--arc);color:var(--ink)}
+.phone{border-radius:34px;border:9px solid var(--ink);background:var(--ink);overflow:hidden;box-shadow:0 28px 60px -24px rgba(27,29,24,.45),0 2px 0 rgba(255,255,255,.04) inset}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.dark .phone{border-color:#30332A;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+
+/* 1 capa */
+.capa{display:grid;grid-template-columns:1fr 560px;gap:40px;padding-top:0}
+.capa .esq{display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}
+.capa .logo{width:112px;height:112px;margin-left:-14px}
+.capa h1{font:700 150px/.95 var(--gro);letter-spacing:-.045em;margin-top:6px}
+.capa .tit{font:400 30px/1.35 var(--arc);color:#D6D3CA;margin-top:26px;max-width:720px}
+.capa .meta{margin-top:56px;display:grid;gap:10px;font:400 21px/1.3 var(--arc);color:var(--mutedink)}
+.capa .meta b{font:600 26px/1.2 var(--arc);color:var(--onink)}
+.capa .dir{position:relative}
+.capa .dir .phone{position:absolute;width:300px;height:612px}
+.capa .p1{left:30px;top:168px;transform:rotate(-6deg)}
+.capa .p2{left:250px;top:110px;transform:rotate(4deg)}
+
+/* 2 problema */
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:64px}
+.tres .card{display:flex;flex-direction:column;gap:26px;min-height:300px;padding:36px 36px}
+.tres h3{font:600 36px/1.12 var(--gro);letter-spacing:-.015em}
+.tres p{font:400 23px/1.4 var(--arc);color:var(--body)}
+.faixa{margin-top:30px;display:flex;align-items:center;gap:26px;border-radius:26px;padding:34px 36px;background:var(--redbg);color:#5E2716}
+.faixa .ib{background:#F0CDBF;color:var(--red)}
+.faixa b{font:600 30px/1.25 var(--gro);color:#4A1E10;display:block}
+.faixa span{font:400 19px/1.4 var(--arc);color:#7E4532}
+
+/* 3 lacuna */
+.mx{margin-top:40px;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.mx table{width:100%;border-collapse:collapse}
+.mx th,.mx td{height:74px;font:500 21px/1.2 var(--arc);text-align:center;border-bottom:1px solid var(--line)}
+.mx tr:last-child td{border-bottom:none}
+.mx th{font:600 20px/1 var(--gro);color:var(--body);height:68px;background:var(--alt)}
+.mx td:first-child,.mx th:first-child{text-align:left;padding-left:30px;width:560px}
+.mx .fase{display:inline-block;width:112px;font:700 13px/1 var(--arc);letter-spacing:.14em;color:var(--muted)}
+.mx .pan{background:var(--greenbg)}
+.mx th.pan{background:var(--green);color:#fff}
+.sim,.nao,.ni,.txt{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px}
+.sim{background:var(--green);color:#fff}.nao{background:var(--alt);color:#A9A99E}.ni{color:#A9A99E;font:600 22px/1 var(--gro)}
+.sim svg,.nao svg{width:22px;height:22px;stroke-width:2.6}
+.txt{width:auto;padding:0 12px;font:600 15px/1 var(--arc);color:var(--body);background:var(--alt)}
+.leg{display:flex;justify-content:space-between;margin-top:16px}
+
+/* 4 pergunta */
+.perg{font:500 46px/1.22 var(--gro);letter-spacing:-.02em;margin-top:30px;max-width:1340px}
+.perg mark{background:none;color:var(--green);box-shadow:inset 0 -12px 0 var(--greenbg)}
+.obj{margin-top:56px;padding-top:40px;border-top:1px solid var(--line);display:grid;grid-template-columns:330px 1fr;gap:36px;align-items:start}
+.obj .lab{font:600 16px/1 var(--arc);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.obj .og{font:500 25px/1.38 var(--arc);color:var(--body);margin-top:14px}
+.objs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:-4px}
+.objs>div{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px 20px;display:flex;flex-direction:column;gap:16px;font:600 21px/1.2 var(--arc);min-height:230px}
+.objs .ib{width:52px;height:52px;border-radius:15px}
+.objs .ib svg{width:25px;height:25px}
+.objs .iaq .ib{background:var(--iabg);color:var(--ia)}
+.objs small{font:700 14px/1 var(--gro);color:var(--muted)}
+
+/* 5 metodo */
+.cls{display:grid;grid-template-columns:repeat(4,1fr) 1.25fr;gap:14px;margin-top:44px}
+.cls div{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 22px}
+.cls small{display:block;font:600 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cls b{display:block;font:600 25px/1.18 var(--gro);margin-top:12px;letter-spacing:-.01em}
+.cls .dsr{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.cls .dsr small{color:var(--mutedink)} .cls .dsr b{color:#fff}
+.cls .dsr span{display:block;font:400 15px/1.3 var(--arc);color:var(--mutedink);margin-top:8px}
+.trilha{position:relative;margin-top:130px;display:grid;grid-template-columns:repeat(7,1fr)}
+.trilha:before{content:"";position:absolute;left:7%;right:7%;top:34px;height:3px;background:var(--line)}
+.trilha div{position:relative;text-align:center;padding:0 8px}
+.trilha i{display:grid;place-items:center;margin:0 auto;width:70px;height:70px;border-radius:50%;background:var(--surface);border:3px solid var(--ink);font:700 26px/1 var(--gro);font-style:normal;position:relative}
+.trilha p{font:600 20px/1.25 var(--arc);margin-top:18px}
+.trilha small{display:block;font:400 16px/1.3 var(--arc);color:var(--muted);margin-top:6px}
+.trilha .av i{background:var(--green);border-color:var(--green);color:#fff}
+.trilha .ciclo{position:absolute;left:calc(100%*3.5/7);width:calc(100%*2/7);top:-40px;padding:0;height:36px;border:3px dashed var(--green3);border-bottom:none;border-radius:22px 22px 0 0}
+.ciclo span{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:var(--paper);padding:0 12px;font:600 15px/1 var(--arc);color:var(--green);white-space:nowrap;letter-spacing:.04em}
+
+/* 6 moscow */
+.msc{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:18px;margin-top:44px}
+.msc .col{border-radius:26px;padding:26px 26px 22px;background:var(--surface);border:1px solid var(--line)}
+.msc .hd{display:flex;align-items:baseline;justify-content:space-between}
+.msc .hd b{font:600 26px/1 var(--gro)}
+.msc .hd span{font:700 64px/1 var(--gro);letter-spacing:-.04em}
+.msc ul{list-style:none;margin-top:20px;display:grid;gap:9px}
+.msc li{font:500 19px/1.25 var(--arc);color:var(--body);padding:10px 14px;border-radius:12px;background:var(--alt)}
+.msc li em{font-style:normal;font:700 13px/1 var(--gro);color:var(--muted);margin-right:8px}
+.msc .must{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.msc .must li{background:var(--ink3);color:#E4E1D8}
+.msc .must li em{color:var(--mutedink)}
+.msc .must .ia{background:#3A3360;color:#E2DCFF}
+.msc .wont .hd span,.msc .wont .hd b{color:var(--muted)}
+.msc .wont li{background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
+.rnf{margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rnf .lab{font:600 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+
+/* 7 arquitetura */
+.arq{position:relative;margin-top:30px;height:520px}
+.box{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 24px;display:flex;gap:18px;align-items:center}
+.box b{display:block;font:600 27px/1.1 var(--gro)}
+.box span{display:block;font:400 18px/1.35 var(--arc);color:var(--body);margin-top:6px}
+.box.app{left:0;top:84px;width:330px}
+.box.api{left:520px;top:84px;width:380px;background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.box.api span{color:#C9C6BC}
+.box.api .ib{background:var(--ink3);color:var(--onink)}
+.box.db{left:1068px;top:84px;width:340px}
+.amf{position:absolute;left:490px;top:30px;width:946px;height:212px;border:2px dashed #CFCABD;border-radius:30px}
+.amf span{position:absolute;left:28px;top:-13px;background:var(--paper);padding:0 10px;font:600 15px/1 var(--arc);letter-spacing:.06em;color:var(--muted)}
+.lnk{position:absolute;height:3px;background:var(--ink)}
+.lnk span{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;font:600 16px/1 var(--arc);color:var(--body)}
+.ext{position:absolute;top:318px;left:520px;width:380px;display:grid;gap:10px}
+.ext:before{content:"";position:absolute;left:190px;top:-76px;height:76px;border-left:3px dashed #BDB8AA}
+.ext div{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px 16px;font:500 18px/1.2 var(--arc);color:var(--body)}
+.ext div b{font-weight:600;color:var(--ink)}
+.ext .ia{background:var(--iabg);border-color:#D6CFF3;color:#3E3480}
+.ext .ia b{color:var(--ia)}
+.ent{position:absolute;left:1068px;top:262px;width:340px;display:flex;flex-wrap:wrap;gap:8px}
+.ent small{width:100%;font:600 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ent span{font:500 16px/1 var(--arc);padding:9px 12px;border-radius:10px;background:var(--alt);color:var(--body)}
+.regra{position:absolute;left:0;top:318px;width:440px;border-radius:24px;background:var(--greenbg);padding:26px 28px}
+.regra small{font:600 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.regra b{display:block;font:600 34px/1.12 var(--gro);color:#0B3F2E;margin-top:12px;letter-spacing:-.015em}
+.regra span{display:block;font:400 18px/1.4 var(--arc);color:#2F5A49;margin-top:10px}
+
+/* 8 solucao */
+.jorn{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:34px;padding:0 20px}
+.jorn .col{display:flex;flex-direction:column;align-items:center}
+.jorn .lab{width:100%;text-align:center;margin-bottom:18px}
+.jorn .lab small{display:block;font:700 15px/1 var(--arc);letter-spacing:.18em;color:var(--muted)}
+.jorn .lab b{display:block;font:600 24px/1.15 var(--gro);margin-top:8px}
+.jorn .phone{width:244px;height:498px}
+.jorn .iac small{color:var(--ia)}
+.jorn .seta{position:absolute}
+
+/* 9 demo */
+.demo{display:grid;grid-template-columns:1fr 470px;gap:40px}
+.passos{list-style:none;margin-top:40px;display:grid;gap:8px;counter-reset:p}
+.passos li{display:grid;grid-template-columns:54px 1fr;gap:18px;align-items:center;padding:14px 18px;border-radius:20px;color:#6E7166;transition:all .3s}
+.passos li i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--ink2);font:700 20px/1 var(--gro);font-style:normal;color:#6E7166;transition:all .3s}
+.passos li b{display:block;font:600 26px/1.15 var(--gro);letter-spacing:-.01em}
+.passos li span{display:block;font:400 18px/1.3 var(--arc);margin-top:4px}
+.passos li.on{background:var(--ink2);color:var(--onink)}
+.passos li.on i{background:var(--green);color:#fff}
+.passos li.on span{color:#BEBBB1}
+.passos li.feito{color:#9A9D92}
+.passos li.feito i{color:var(--greenink)}
+.demo .tela{position:relative;margin-top:-6px}
+.demo .phone{position:relative;width:372px;height:760px;margin-left:60px}
+.demo .phone img,.demo .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .35s}
+.demo .phone img.on{opacity:1}
+.demo .phone video{display:none;object-fit:contain;background:#000;opacity:1}
+.slide.video .phone video{display:block}
+.slide.video .phone img{display:none}
+.demo .nota{margin-top:26px;font:400 16px/1.4 var(--arc);color:#6E7166}
+
+/* 10 testes */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:60px}
+.nums .card{padding:34px 30px;display:flex;flex-direction:column;min-height:380px}
+.nums small{font:600 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.nums b{font:700 88px/1 var(--gro);letter-spacing:-.04em;margin-top:34px;color:var(--ink)}
+.nums b u{text-decoration:none;color:#B9B6AB;font-weight:500}
+.nums p{font:600 22px/1.25 var(--arc);margin-top:16px}
+.nums span{font:400 18px/1.4 var(--arc);color:var(--body);margin-top:auto;padding-top:18px}
+.nums .iat{background:var(--iabg);border-color:#D9D2F5}
+.nums .iat small,.nums .iat b{color:var(--ia)}
+.nums .iat b u{color:#B4AAE6}
+.achou{margin-top:26px;display:flex;align-items:center;gap:22px;padding:22px 28px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.achou b{font:600 23px/1.2 var(--gro)}
+.achou .chip{background:var(--alt);font-size:17px}
+
+/* 11 usuarios */
+.usu{display:grid;grid-template-columns:520px 1fr;gap:26px;margin-top:44px}
+.sus{background:var(--ink);color:var(--onink);border-radius:28px;padding:32px 36px;display:flex;flex-direction:column}
+.sus small{font:600 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--mutedink)}
+.sus .v{font:700 148px/.9 var(--gro);letter-spacing:-.05em;margin-top:22px}
+.sus .esc{position:relative;height:12px;border-radius:6px;background:var(--ink3);margin-top:44px}
+.sus .esc i{position:absolute;left:0;top:0;bottom:0;width:82.3%;border-radius:6px;background:var(--greenink)}
+.sus .esc u{position:absolute;left:68%;top:-12px;bottom:-12px;border-left:3px solid var(--onink)}
+.sus .esc em{position:absolute;left:68%;top:26px;transform:translateX(-50%);font:600 15px/1.2 var(--arc);font-style:normal;color:#C9C6BC;white-space:nowrap}
+.sus .esc s{position:absolute;top:26px;font:500 14px/1 var(--arc);color:var(--mutedink);text-decoration:none}
+.sus .lin{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:30px;border-top:1px solid var(--ink3)}
+.sus .lin b{display:block;font:700 34px/1 var(--gro)}
+.sus .lin span{display:block;font:400 15px/1.3 var(--arc);color:var(--mutedink);margin-top:8px}
+.tar{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:28px 34px}
+.tar .hd{display:flex;justify-content:space-between;align-items:baseline}
+.tar .hd b{font:600 24px/1 var(--gro)}
+.tar .hd span{font:500 16px/1 var(--arc);color:var(--muted)}
+.bars{position:relative;margin-top:40px;display:grid;gap:11px}
+.bars .r{display:grid;grid-template-columns:250px 1fr 40px;gap:14px;align-items:center;font:500 18px/1 var(--arc);color:var(--body)}
+.bars .r em{font-style:normal;font:700 14px/1 var(--gro);color:var(--muted);margin-right:8px}
+.bars .tr{height:32px;border-radius:9px;background:var(--alt);position:relative}
+.bars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--green2)}
+.bars .r b{font:700 22px/1 var(--gro);color:var(--ink);text-align:right}
+.bars .r.ruim{color:var(--red)} .bars .r.ruim i{background:var(--red)} .bars .r.ruim b{color:var(--red)}
+.bars .crit{position:absolute;top:-10px;bottom:-10px;left:calc(264px + (100% - 318px)*.8);border-left:2.5px dashed var(--ink)}
+.bars .crit span{position:absolute;top:-22px;left:-4px;transform:translateX(-50%);font:700 14px/1 var(--arc);white-space:nowrap}
+.usu-ft{margin-top:22px;display:flex;gap:22px}
+
+/* 12 achado */
+.ach{display:grid;grid-template-columns:330px 330px 1fr;gap:34px;margin-top:38px;align-items:start}
+.crop .lab{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+.crop .lab i{width:12px;height:12px;border-radius:50%}
+.crop .phone{width:330px;height:560px;border-radius:30px}
+.crop.antes .lab{color:var(--red)} .crop.antes .lab i{background:var(--red)}
+.crop.depois .lab{color:var(--green)} .crop.depois .lab i{background:var(--green)}
+.crop .phone{position:relative}
+.crop .hl{position:absolute;border:4px solid var(--red);border-radius:16px}
+.crop.depois .hl{border-color:var(--greenink)}
+.ach .txt3{display:flex;flex-direction:column;gap:18px}
+.ach .big{font:700 96px/.9 var(--gro);letter-spacing:-.05em;color:var(--red)}
+.ach .big small{font:600 30px/1 var(--gro);letter-spacing:-.01em;color:var(--ink);margin-left:10px}
+.ach .q{font:500 22px/1.4 var(--arc);color:var(--body)}
+.ach .q b{color:var(--ink)}
+.ach .lic{background:var(--ink);color:var(--onink);border-radius:24px;padding:26px 28px;margin-top:6px}
+.ach .lic small{font:600 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--greenink)}
+.ach .lic b{display:block;font:600 30px/1.18 var(--gro);margin-top:12px;letter-spacing:-.015em}
+.ach .obs{font:400 16px/1.45 var(--arc);color:var(--muted)}
+
+/* 13 limitacoes */
+.lims{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
+.lims .card{display:flex;gap:22px;align-items:flex-start;padding:34px 32px;min-height:200px}
+.lims .ib{background:var(--redbg);color:var(--red)}
+.lims b{display:block;font:600 29px/1.15 var(--gro);letter-spacing:-.01em}
+.lims span{display:block;font:400 20px/1.4 var(--arc);color:var(--body);margin-top:8px}
+.tamb{margin-top:34px;font:400 18px/1.4 var(--arc);color:var(--muted)}
+.tamb b{color:var(--body);font-weight:600}
+
+/* 14 futuro */
+.fut{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
+.fut .card{padding:36px 36px;min-height:500px}
+.fut .hd{display:flex;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.fut .hd b{font:600 30px/1 var(--gro)}
+.fut ul{list-style:none;margin-top:24px;display:grid;gap:20px}
+.fut li{display:grid;grid-template-columns:26px 1fr;gap:12px;font:500 25px/1.32 var(--arc);color:var(--ink)}
+.fut li:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink);margin-top:10px}
+.fut li span{display:block;font:400 19px/1.35 var(--arc);color:var(--muted);margin-top:4px}
+.fut .c1 .ib{background:var(--greenbg);color:var(--green)}
+.fut .c3 .ib{background:var(--iabg);color:var(--ia)}
+
+/* 15 final */
+.fim{display:grid;grid-template-columns:1fr 360px;gap:60px;height:100%}
+.fim .esq{padding-top:4px}
+.fim .marca{display:flex;align-items:baseline;gap:18px}
+.fim .marca b{font:700 40px/1 var(--gro);letter-spacing:-.03em}
+.fim .marca span{font:500 18px/1 var(--arc);color:var(--mutedink)}
+.fim h2{font:600 58px/1.05 var(--gro);letter-spacing:-.03em;margin-top:22px}
+.fim h2 span{color:var(--mutedink)}
+.fim h2 em{font-style:normal;color:var(--greenink)}
+.res{list-style:none;margin-top:34px;display:grid;gap:14px}
+.res li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;font:500 25px/1.3 var(--arc);color:#E4E1D8}
+.res li i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#1E3A2E;color:var(--greenink)}
+.res li i svg{width:22px;height:22px;stroke-width:2.6}
+.res li.iar i{background:#2E2A4A;color:var(--iaink)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:38px}
+.kp div{border-radius:20px;background:var(--ink2);padding:20px 22px;border:1px solid #2E3128}
+.kp b{display:block;font:700 44px/1 var(--gro);letter-spacing:-.035em;color:#fff}
+.kp span{display:block;font:400 16px/1.3 var(--arc);color:var(--mutedink);margin-top:10px}
+.kp .ia b{color:var(--iaink)}
+.acha{margin-top:24px;display:flex;align-items:center;gap:16px;font:500 22px/1.35 var(--arc);color:#E4E1D8}
+.acha small{flex:none;font:700 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--greenink);padding:9px 12px;border-radius:10px;background:#1E3A2E}
+.fim .dir{position:relative}
+.fim .phone{position:absolute;top:-6px;left:0;width:360px;height:736px}
+.rod{position:absolute;left:96px;bottom:30px;font:400 16px/1 var(--arc);color:var(--mutedink)}
+.rod b{color:#C9C6BC;font-weight:600}
+
+/* impressao (PDF de reserva) */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,body{background:#fff;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important;width:1600px;height:auto}
+  .slide{position:relative;opacity:1!important;visibility:visible!important;width:1600px;height:900px;page-break-after:always;break-after:page;transition:none}
+  #bar,#black{display:none}
+  .demo .phone img{transition:none}
+  .demo .phone img[data-shot="0"]{opacity:1}
+  .demo .passos li:first-child{background:var(--ink2);color:var(--onink)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 CAPA -->
+<section class="slide dark" id="s-capa">
+  <div class="capa" style="height:100%">
+    <div class="esq">
+      <img class="logo" src="img/logo.png" alt="">
+      <h1>Panela</h1>
+      <p class="tit">Desenvolvimento de um aplicativo móvel para gestão e divisão de despesas compartilhadas</p>
+      <div class="meta">
+        <b>Brayan Martins de Oliveira</b>
+        <span>Orientador: Prof. Me. Fernando Emílio Puntel</span>
+        <span>Sistemas de Informação · Antonio Meneghetti Faculdade · 2026</span>
+      </div>
+    </div>
+    <div class="dir">
+      <div class="phone p1"><img src="img/planejamento.jpg" alt=""></div>
+      <div class="phone p2"><img src="img/panela-resumo.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 PROBLEMA -->
+<section class="slide" id="s-problema">
+  <div class="k"><b>01</b> O problema</div>
+  <h2 class="t">Dividir a conta é fácil. <em>Organizar o grupo</em> não é.</h2>
+  <div class="tres">
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <h3>Alguém vira o organizador</h3><p>Anota, calcula e cobra todo mundo.</p></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></div>
+      <h3>A conta fica espalhada</h3><p>WhatsApp, planilha, papel.</p></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+      <h3>Cobrar o amigo incomoda</h3><p>Tensão de confiança e responsabilidade (Lee; Bellini, 2025).</p></div>
+  </div>
+  <div class="faixa">
+    <div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></div>
+    <div><b>Economia comportamental: dividindo igual, cada um gasta mais.</b>
+    <span>Gneezy, Haruvy e Yafe (2004), experimento de campo em restaurante.</span></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">2</span></div>
+</section>
+
+<!-- 3 LACUNA -->
+<section class="slide" id="s-lacuna">
+  <div class="k"><b>02</b> Soluções correlatas</div>
+  <h2 class="t">Os apps mais usados cuidam do <em>depois</em>.</h2>
+  <div class="mx"><table>
+    <tr><th>Recurso</th><th>Splitwise</th><th>Tricount</th><th>Wanderlog</th><th class="pan">Panela</th></tr>
+    <tr><td><span class="fase">ANTES</span>Orçamento prévio</td><td><span class="nao">XX</span></td><td><span class="nao">XX</span></td><td><span class="sim">OK</span></td><td class="pan"><span class="sim">OK</span></td></tr>
+    <tr><td><span class="fase">ANTES</span>Reservas: previsto × realizado</td><td><span class="nao">XX</span></td><td><span class="nao">XX</span></td><td><span class="ni">?</span></td><td class="pan"><span class="sim">OK</span></td></tr>
+    <tr><td><span class="fase">DURANTE</span>Registro e divisão</td><td><span class="sim">OK</span></td><td><span class="sim">OK</span></td><td><span class="sim">OK</span></td><td class="pan"><span class="sim">OK</span></td></tr>
+    <tr><td><span class="fase">DEPOIS</span>Acerto com Pix</td><td><span class="nao">XX</span></td><td><span class="nao">XX</span></td><td><span class="ni">?</span></td><td class="pan"><span class="sim">OK</span></td></tr>
+    <tr><td><span class="fase">DEPOIS</span>Inteligência artificial</td><td><span class="txt">Plano pago</span></td><td><span class="nao">XX</span></td><td><span class="ni">?</span></td><td class="pan"><span class="sim">OK</span></td></tr>
+  </table></div>
+  <div class="leg"><span class="src">? não identificado nas fontes · Splid e Settle Up também analisados · Quadro 1 do TCC</span><span class="src">Uso direto e páginas oficiais, nov. 2026</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">3</span></div>
+</section>
+
+<!-- 4 PERGUNTA -->
+<section class="slide" id="s-pergunta">
+  <div class="k"><b>03</b> Pergunta de pesquisa</div>
+  <p class="perg">Como os usuários percebem o suporte integrado ao <mark>planejamento prévio</mark> e ao <mark>registro de despesas</mark> compartilhadas quanto à transparência, à organização e à coordenação financeira em grupos?</p>
+  <div class="obj">
+    <div><div class="lab">Objetivo geral</div><p class="og">Desenvolver e avaliar um app que apoie a organização e a transparência do grupo.</p></div>
+    <div class="objs">
+      <div><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></div><small>a)</small>Planejar antes do gasto</div>
+      <div><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></div><small>b)</small>Registrar e dividir</div>
+      <div><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><small>c)</small>Comunicar e dar transparência</div>
+      <div class="iaq"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></div><small>d)</small>Resumir com IA</div>
+      <div><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><small>e)</small>Avaliar com usuários</div>
+    </div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">4</span></div>
+</section>
+
+<!-- 5 METODO -->
+<section class="slide" id="s-metodo">
+  <div class="k"><b>04</b> Método</div>
+  <h2 class="t">Construir o app, <em>avaliar</em> e ajustar.</h2>
+  <div class="cls">
+    <div><small>Natureza</small><b>Aplicada</b></div>
+    <div><small>Abordagem</small><b>Quali-quantitativa</b></div>
+    <div><small>Objetivo</small><b>Exploratória e descritiva</b></div>
+    <div><small>Procedimento</small><b>Revisão, comparação e protótipo</b></div>
+    <div class="dsr"><small>Aproxima-se de</small><b>Design Science Research</b><span>Hevner et al. (2004)</span></div>
+  </div>
+  <div class="trilha">
+    <div class="ciclo"><span>avaliar → ajustar</span></div>
+    <div><i>1</i><p>Revisão e correlatos</p></div>
+    <div><i>2</i><p>Requisitos</p><small>MoSCoW</small></div>
+    <div><i>3</i><p>Modelagem</p><small>casos de uso, ER, fluxo</small></div>
+    <div><i>4</i><p>App em Flutter</p><small>incremental</small></div>
+    <div class="av"><i>5</i><p>Testes técnicos</p><small>funcional, unitário, carga, IA</small></div>
+    <div class="av"><i>6</i><p>Teste com usuários</p><small>8 tarefas + SUS</small></div>
+    <div><i>7</i><p>Análise</p><small>e melhorias</small></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">5</span></div>
+</section>
+
+<!-- 6 REQUISITOS -->
+<section class="slide" id="s-requisitos">
+  <div class="k"><b>05</b> Requisitos</div>
+  <h2 class="t">O MVP, priorizado com <em>MoSCoW</em>.</h2>
+  <div class="msc">
+    <div class="col must"><div class="hd"><b>Must have</b><span>7</span></div>
+      <ul><li><em>RF01</em>Conta e acesso</li><li><em>RF02</em>Grupos (panelas)</li><li><em>RF03</em>Planejamento com reservas</li><li><em>RF04</em>Despesas e divisão</li><li><em>RF05</em>Saldos e acerto mínimo</li><li><em>RF06</em>Resumo financeiro</li><li class="ia"><em>RF07</em>Resumo com IA</li></ul></div>
+    <div class="col"><div class="hd"><b>Should</b><span>2</span></div>
+      <ul><li><em>RF08</em>Relatório em PDF</li><li><em>RF09</em>Notificações e Pix do credor</li></ul></div>
+    <div class="col"><div class="hd"><b>Could</b><span>1</span></div>
+      <ul><li><em>RF10</em>Amizades</li></ul></div>
+    <div class="col wont"><div class="hd"><b>Won't</b><span>2</span></div>
+      <ul><li><em>RF11</em>Editar despesa</li><li><em>RF12</em>Pagar dentro do app</li></ul></div>
+  </div>
+  <div class="rnf"><span class="lab">Não funcionais</span><span class="chip">Segurança</span><span class="chip">Usabilidade</span><span class="chip">Privacidade (LGPD)</span><span class="chip">Rastreabilidade</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">6</span></div>
+</section>
+
+<!-- 7 ARQUITETURA -->
+<section class="slide" id="s-arquitetura">
+  <div class="k"><b>06</b> Arquitetura</div>
+  <h2 class="t">Cliente-servidor em <em>três camadas</em>.</h2>
+  <div class="arq">
+    <div class="amf"><span>SERVIDOR DA AMF · DOCKER + CADDY</span></div>
+    <div class="box app"><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div><div><b>App</b><span>Flutter · Dart</span></div></div>
+    <div class="lnk" style="left:330px;top:130px;width:190px"><span>HTTPS + JWT</span></div>
+    <div class="box api"><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></svg></div><div><b>API REST</b><span>ASP.NET Core · C# · EF Core</span></div></div>
+    <div class="lnk" style="left:900px;top:130px;width:168px"></div>
+    <div class="box db"><div class="ib"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></div><div><b>PostgreSQL</b><span>banco relacional</span></div></div>
+    <div class="ext">
+      <div class="ia"><b>Claude</b> (Anthropic) · IA</div>
+      <div><b>Firebase</b> · notificações</div>
+      <div><b>OpenStreetMap</b> · busca de local</div>
+    </div>
+    <div class="ent"><small>Principais tabelas</small><span>usuários</span><span>panelas</span><span>membros</span><span>despesas</span><span>divisões</span><span>planos</span><span>reservas</span></div>
+    <div class="regra"><small>Decisão central</small><b>A conta é do servidor.<br>A IA só explica.</b><span>Cálculo determinístico e testado; o modelo nunca soma valores.</span></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">7</span></div>
+</section>
+
+<!-- 8 SOLUCAO -->
+<section class="slide" id="s-solucao">
+  <div class="k"><b>07</b> A solução</div>
+  <h2 class="t">Uma jornada só: <em>antes, durante e depois.</em></h2>
+  <div class="jorn">
+    <div class="col"><div class="lab"><small>ANTES</small><b>Orçamento e reservas</b></div><div class="phone"><img src="img/planejamento.jpg" alt=""></div></div>
+    <div class="col"><div class="lab"><small>DURANTE</small><b>Lançar e dividir</b></div><div class="phone"><img src="img/nova-despesa.jpg" alt=""></div></div>
+    <div class="col"><div class="lab"><small>DEPOIS</small><b>Saldo e Pix</b></div><div class="phone"><img src="img/panela-resumo.jpg" alt=""></div></div>
+    <div class="col iac"><div class="lab"><small>COM IA</small><b>Resumo do grupo</b></div><div class="phone"><img src="img/resumo-ia.jpg" alt=""></div></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">8</span></div>
+</section>
+
+<!-- 9 DEMO -->
+<section class="slide dark" id="s-demo" data-steps="5">
+  <div class="demo">
+    <div>
+      <div class="k"><b>08</b> Demonstração</div>
+      <h2 class="t">O Panela <em>funcionando</em>.</h2>
+      <ol class="passos">
+        <li><i>1</i><div><b>Planejar o evento</b><span>orçamento de R$ 600 em 3 reservas</span></div></li>
+        <li><i>2</i><div><b>A IA sugere reservas</b><span>o servidor faz a conta</span></div></li>
+        <li><i>3</i><div><b>Lançar uma despesa</b><span>reserva sugerida pela descrição</span></div></li>
+        <li><i>4</i><div><b>Ver o saldo</b><span>"Você deve R$ 60,00" e para quem</span></div></li>
+        <li><i>5</i><div><b>Pagar com Pix</b><span>chave de quem recebe, um toque</span></div></li>
+        <li><i>6</i><div><b>Resumo com IA</b><span>quem paga quem, em uma frase</span></div></li>
+      </ol>
+      <p class="nota">Telas do app real · cenário fictício usado no teste com usuários</p>
+    </div>
+    <div class="tela">
+      <div class="phone">
+        <img data-shot="0" src="img/planejamento.jpg" alt="">
+        <img data-shot="1" src="img/sugestoes-ia.jpg" alt="">
+        <img data-shot="2" src="img/nova-despesa.jpg" alt="">
+        <img data-shot="3" src="img/panela-resumo.jpg" alt="">
+        <img data-shot="4" src="img/pix-pessoa.jpg" alt="">
+        <img data-shot="5" src="img/resumo-ia.jpg" alt="">
+        <video id="demoVideo" src="demo.mp4" muted playsinline preload="auto"></video>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">9</span></div>
+</section>
+
+<!-- 10 TESTES -->
+<section class="slide" id="s-testes">
+  <div class="k"><b>09</b> Testes técnicos</div>
+  <h2 class="t">O sistema faz a <em>conta certa</em>?</h2>
+  <div class="nums">
+    <div class="card"><small>Funcionais</small><b>91<u>/91</u></b><p>verificações aprovadas</p><span>20 casos de teste na API (Tabela 1)</span></div>
+    <div class="card"><small>Unitários</small><b>79<u>/79</u></b><p>testes aprovados</p><span>regras de negócio do backend</span></div>
+    <div class="card"><small>Carga</small><b>0 <u>erros</u></b><p>em 83.951 requisições</p><span>até 200 clientes simultâneos, cerca de 1.000 req/s</span></div>
+    <div class="card iat"><small>Exatidão da IA</small><b>219<u>/219</u></b><p>valores corretos</p><span>60 resumos em cenários sintéticos</span></div>
+  </div>
+  <div class="achou"><b>Os testes acharam defeitos, e eu corrigi:</b><span class="chip">centavo da divisão</span><span class="chip">permissões da API</span><span class="chip">IA omitindo uma pessoa</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">10</span></div>
+</section>
+
+<!-- 11 USUARIOS -->
+<section class="slide" id="s-usuarios">
+  <div class="k"><b>10</b> Avaliação com usuários</div>
+  <h2 class="t"><em>10 pessoas</em>, 8 tarefas, um questionário SUS.</h2>
+  <div class="usu">
+    <div class="sus">
+      <small>SUS · média do grupo</small>
+      <div class="v">82,3</div>
+      <div class="esc"><i></i><u></u><em>68 = referência</em><s style="left:0">0</s><s style="right:0">100</s></div>
+      <div class="lin"><div><b>87,5</b><span>mediana</span></div><div><b>A</b><span>nota (Sauro; Lewis)</span></div><div><b>8 de 10</b><span>acima de 68</span></div></div>
+    </div>
+    <div class="tar">
+      <div class="hd"><b>Concluíram sem ajuda (de 10)</b></div>
+      <div class="bars">
+        <div class="crit"><span>critério 80%</span></div>
+        <div class="r"><span><em>T1</em>Entrar no app</span><div class="tr"><i style="width:100%"></i></div><b>10</b></div>
+        <div class="r"><span><em>T2</em>Criar uma panela</span><div class="tr"><i style="width:90%"></i></div><b>9</b></div>
+        <div class="r ruim"><span><em>T3</em>Planejar antes</span><div class="tr"><i style="width:70%"></i></div><b>7</b></div>
+        <div class="r"><span><em>T4</em>Lançar despesa</span><div class="tr"><i style="width:90%"></i></div><b>9</b></div>
+        <div class="r ruim"><span><em>T5</em>Consultar o saldo</span><div class="tr"><i style="width:70%"></i></div><b>7</b></div>
+        <div class="r"><span><em>T6</em>Ler resumo da IA</span><div class="tr"><i style="width:100%"></i></div><b>10</b></div>
+        <div class="r"><span><em>T7</em>Pagar pelo Pix</span><div class="tr"><i style="width:90%"></i></div><b>9</b></div>
+        <div class="r"><span><em>T8</em>Cadastrar chave Pix</span><div class="tr"><i style="width:80%"></i></div><b>8</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="usu-ft"><span class="chip" style="background:var(--greenbg);color:#0B3F2E">6 de 8 tarefas no critério de 80%</span><span class="src" style="align-self:center">29/10 a 03/11/2026 · 1 sessão presencial e 9 remotas · tarefas conferidas nos registros do servidor</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">11</span></div>
+</section>
+
+<!-- 12 ACHADO -->
+<section class="slide" id="s-achado">
+  <div class="k"><b>11</b> Achado principal</div>
+  <h2 class="t">O saldo estava certo. <span class="r">A tela é que confundia.</span></h2>
+  <div class="ach">
+    <div class="crop antes"><div class="lab"><i></i>Versão do teste</div>
+      <div class="phone"><img src="img/panela-resumo-versao-teste.jpg" alt=""><div class="hl" style="left:108px;top:98px;width:104px;height:54px"></div></div></div>
+    <div class="crop depois"><div class="lab"><i></i>Depois do teste</div>
+      <div class="phone"><img src="img/panela-resumo.jpg" alt=""><div class="hl" style="left:118px;top:108px;width:100px;height:54px"></div></div></div>
+    <div class="txt3">
+      <div class="big">3<small>de 10 erraram o próprio saldo</small></div>
+      <p class="q"><b>2 leram "SUA PARTE"</b> (a parte no total) como o que deviam. Um deles disse que estava totalmente claro.</p>
+      <div class="lic"><small>Lição</small><b>Transparência depende de como o resultado é mostrado, não só do cálculo.</b></div>
+      <p class="obs">Também ajustado: rascunho do planejamento salvo e aviso de data (T3). Melhorias ainda não testadas com usuários.</p>
+    </div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">12</span></div>
+</section>
+
+<!-- 13 LIMITACOES -->
+<section class="slide" id="s-limitacoes">
+  <div class="k"><b>12</b> Limitações</div>
+  <h2 class="t">O que este estudo <em>não</em> permite afirmar.</h2>
+  <div class="lims">
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><b>Amostra pequena</b><span>n = 10, por conveniência, da minha rede</span></div></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><b>Uma sessão só</b><span>cenário fictício, sem grupo de comparação</span></div></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div><div><b>9 sessões remotas</b><span>sem observação e sem tempo por tarefa</span></div></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div><div><b>Só Android</b><span>iOS não foi testado</span></div></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><div><b>Melhorias sem novo teste</b><span>saldo no topo e rascunho do plano</span></div></div>
+    <div class="card"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><div><b>Conflitos não medidos</b><span>a redução segue como hipótese</span></div></div>
+  </div>
+  <p class="tamb"><b>Também registrado no texto:</b> itens de percepção próprios, sem validação · sem submissão ao CEP/Conep · enquadramento da LGPD sem análise jurídica</p>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">13</span></div>
+</section>
+
+<!-- 14 FUTURO -->
+<section class="slide" id="s-futuro">
+  <div class="k"><b>13</b> Trabalhos futuros</div>
+  <h2 class="t">Próximos passos.</h2>
+  <div class="fut">
+    <div class="card c1"><div class="hd"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><b>Validar</b></div>
+      <ul><li><div>Novo ciclo de teste<span>planejar e saldo, com sessões observadas</span></div></li><li><div>Grupos reais em um evento<span>para medir o efeito sobre conflitos</span></div></li></ul></div>
+    <div class="card c2"><div class="hd"><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div><b>Produto</b></div>
+      <ul><li><div>Editar despesas</div></li><li><div>Versão para iOS</div></li><li><div>Medir a leitura de cupons reais</div></li></ul></div>
+    <div class="card c3"><div class="hd"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></div><b>Ideias</b></div>
+      <ul><li><div>Lista de compras pela IA</div></li><li><div>Despesas por voz</div></li><li><div>Registrar pelo ChatGPT ou Claude<span>via MCP (Model Context Protocol)</span></div></li></ul></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n">14</span></div>
+</section>
+
+<!-- 15 FINAL (fica na tela durante as perguntas) -->
+<section class="slide dark" id="s-final" data-final>
+  <div class="fim">
+    <div class="esq">
+      <div class="marca"><b>Panela</b><span>gestão e divisão de despesas compartilhadas</span></div>
+      <h2>Planejar <em>antes</em>.<br>Dividir <em>durante</em>.<br>Acertar <em>depois</em>.</h2>
+      <ul class="res">
+        <li><i>OK</i>Planejamento com orçamento e reservas, antes do gasto</li>
+        <li><i>OK</i>Saldos e acerto calculados pelo servidor, pagos por Pix</li>
+        <li class="iar"><i>OK</i>IA que explica as contas, sem fazer a conta</li>
+      </ul>
+      <div class="kp">
+        <div><b>82,3</b><span>SUS (média), nota A</span></div>
+        <div><b>6 de 8</b><span>tarefas no critério</span></div>
+        <div class="ia"><b>219/219</b><span>valores certos da IA</span></div>
+        <div><b>0 erros</b><span>em 83.951 requisições</span></div>
+      </div>
+      <p class="acha"><small>Achado</small>Transparência depende de como o saldo é mostrado.</p>
+    </div>
+    <div class="dir"><div class="phone"><img src="img/panela-resumo.jpg" alt=""></div></div>
+  </div>
+  <div class="rod"><b>Brayan Martins de Oliveira</b> · Orientador: Prof. Me. Fernando Emílio Puntel · AMF 2026</div>
+</section>
+
+<div id="bar"></div>
+</div>
+<div id="black"></div>
+
+<script>
+(function(){
+  var ICON={OK:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',XX:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'};
+  document.querySelectorAll('.sim,.nao,.res i').forEach(function(e){var k=e.textContent.trim();if(ICON[k])e.innerHTML=ICON[k];});
+
+  var stage=document.getElementById('stage'),bar=document.getElementById('bar'),black=document.getElementById('black');
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0,step=0;
+  var video=document.getElementById('demoVideo'),demo=document.getElementById('s-demo'),temVideo=false;
+
+  function fit(){var s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+  addEventListener('resize',fit);fit();
+
+  function passos(s){return s===demo&&temVideo?0:(+s.dataset.steps||0);}
+  function show(n,st){
+    i=Math.max(0,Math.min(slides.length-1,n));var s=slides[i];step=Math.max(0,Math.min(passos(s),st||0));
+    slides.forEach(function(x,k){x.classList.toggle('on',k===i);});
+    if(s===demo){
+      demo.querySelectorAll('[data-shot]').forEach(function(e){e.classList.toggle('on',+e.dataset.shot===step);});
+      demo.querySelectorAll('.passos li').forEach(function(e,k){e.classList.toggle('on',!temVideo&&k===step);e.classList.toggle('feito',!temVideo&&k<step);});
+      if(temVideo){try{video.currentTime=0;video.play();}catch(e){}}
+    } else if(temVideo){try{video.pause();}catch(e){}}
+    bar.style.width=(100*i/(slides.length-1))+'%';
+    try{history.replaceState(null,'','#'+(i+1)+(step?'.'+step:''));}catch(e){}
+  }
+  function next(){var s=slides[i];if(step<passos(s))show(i,step+1);else if(i<slides.length-1)show(i+1,0);}
+  function prev(){if(step>0)show(i,step-1);else if(i>0)show(i-1,passos(slides[i-1]));}
+
+  video.addEventListener('loadeddata',function(){temVideo=true;demo.classList.add('video');if(slides[i]===demo)show(i,0);});
+  video.addEventListener('error',function(){temVideo=false;video.remove();});
+
+  function tela(){var d=document;if(!d.fullscreenElement){(d.documentElement.requestFullscreen||function(){}).call(d.documentElement);}else{d.exitFullscreen();}}
+
+  addEventListener('keydown',function(e){
+    var k=e.key;
+    if(['ArrowRight','ArrowDown','PageDown',' ','Enter','n','N'].indexOf(k)>=0){e.preventDefault();if(black.classList.contains('on')){black.classList.remove('on');return;}next();}
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace','p','P'].indexOf(k)>=0){e.preventDefault();if(black.classList.contains('on')){black.classList.remove('on');return;}prev();}
+    else if(k==='Home'){e.preventDefault();show(0,0);}
+    else if(k==='End'){e.preventDefault();show(slides.length-1,0);}
+    else if(k==='b'||k==='B'||k==='.'||k==='w'||k==='W'){e.preventDefault();black.classList.toggle('on');}
+    else if(k==='F5'){e.preventDefault();tela();}
+    else if(k==='f'||k==='F'){e.preventDefault();tela();}
+  });
+  addEventListener('click',function(e){if(e.button===0){if(black.classList.contains('on')){black.classList.remove('on');return;}next();}});
+  addEventListener('contextmenu',function(e){e.preventDefault();prev();});
+
+  var h=(location.hash||'').replace('#','').split('.');
+  show((parseInt(h[0],10)||1)-1,parseInt(h[1],10)||0);
+})();
+</script>
+</body>
+</html>
