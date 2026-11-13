@@ -42,6 +42,8 @@
 - **Gerados de `apresentacao/fonte/`** (ver `fonte/LEIA.md`): `slides.html`, `slides.pdf` (reserva), `ROTEIRO.md` e `ROTEIRO.pdf` (fala por slide, para passar a limpo no caderno), `PARA_O_CLAUDE_CONVERSA.md` (treino no Claude).
 - **`ESTUDO.md`:** números, "como funciona" e perguntas longas (as Partes 2 a 5 do antigo `CADERNO.md`). `PERGUNTAS.md` e `REFERENCIAS_CHAVE.md` continuam valendo.
 - **Apagados:** `LEITURA.md` e `CADERNO.md` (eram da apresentação antiga; estão no histórico do git).
+- **Kit para baixar (13/11):** `fonte/kit.cjs` monta `Desktop/Kit_Defesa_Panela/` e o `.zip` (slides, PDFs, roteiro, material de estudo de 23 páginas, TCC e imagens). Enviado ao autor. Gerar de novo depois de qualquer mudança nos slides.
+- **Em aberto:** o autor ainda não respondeu se quer a linha "Resposta à pergunta" (9 de 10 perceberam clareza; transparência depende de como o saldo é mostrado) no slide final, no lugar da linha "Achado". A recomendação foi manter o slide final estático, sem GIF.
 
 ## Próximos passos
 - **12/11, rodada final feita (o orientador liberou o envio):**
