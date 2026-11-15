@@ -123,8 +123,10 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 /* 6 moscow */
 .msc{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:18px;margin-top:44px}
 .msc .col{border-radius:26px;padding:26px 26px 22px;background:var(--surface);border:1px solid var(--line)}
-.msc .hd{display:flex;align-items:baseline;justify-content:space-between}
-.msc .hd b{font:600 26px/1 var(--gro)}
+.msc .hd{display:flex;align-items:flex-end;justify-content:space-between}
+.msc .hd b{display:block;font:600 26px/1 var(--gro)}
+.msc .hd small{display:block;font:500 17px/1 var(--arc);color:var(--muted);margin-top:8px}
+.msc .must .hd small{color:var(--mutedink)}
 .msc .hd span{font:700 64px/1 var(--gro);letter-spacing:-.04em}
 .msc ul{list-style:none;margin-top:20px;display:grid;gap:9px}
 .msc li{font:500 19px/1.25 var(--arc);color:var(--body);padding:10px 14px;border-radius:12px;background:var(--alt)}
@@ -525,13 +527,13 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="k"><b>05</b> Requisitos</div>
   <h2 class="t">O MVP, priorizado com <em>MoSCoW</em>.</h2>
   <div class="msc">
-    <div class="col must"><div class="hd"><b>Must have</b><span>7</span></div>
+    <div class="col must"><div class="hd"><div><b>Must have</b><small>precisa ter</small></div><span>7</span></div>
       <ul><li><em>RF01</em>Conta e acesso</li><li><em>RF02</em>Grupos (panelas)</li><li><em>RF03</em>Planejamento com reservas</li><li><em>RF04</em>Despesas e divisão</li><li><em>RF05</em>Saldos e acerto mínimo</li><li><em>RF06</em>Resumo financeiro</li><li class="ia"><em>RF07</em>Resumo com IA</li></ul></div>
-    <div class="col"><div class="hd"><b>Should</b><span>2</span></div>
+    <div class="col"><div class="hd"><div><b>Should have</b><small>deveria ter</small></div><span>2</span></div>
       <ul><li><em>RF08</em>Relatório em PDF</li><li><em>RF09</em>Notificações e Pix do credor</li></ul></div>
-    <div class="col"><div class="hd"><b>Could</b><span>1</span></div>
+    <div class="col"><div class="hd"><div><b>Could have</b><small>poderia ter</small></div><span>1</span></div>
       <ul><li><em>RF10</em>Amizades</li></ul></div>
-    <div class="col wont"><div class="hd"><b>Won't</b><span>2</span></div>
+    <div class="col wont"><div class="hd"><div><b>Won't have</b><small>não terá agora</small></div><span>2</span></div>
       <ul><li><em>RF11</em>Editar despesa</li><li><em>RF12</em>Pagar dentro do app</li></ul></div>
   </div>
   <div class="rnf"><span class="lab">Não funcionais</span><span class="chip">Segurança</span><span class="chip">Usabilidade</span><span class="chip">Privacidade (LGPD)</span><span class="chip">Rastreabilidade</span></div>
