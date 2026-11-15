@@ -394,13 +394,25 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .perc-ft span{font:400 17px/1.35 var(--arc);color:var(--muted)}
 .perc-ft b{color:var(--body);font-weight:600}
 
+/* cronometro (canto superior direito; aparece depois do primeiro clique, some no slide final) */
+#cron{position:absolute;right:30px;top:24px;z-index:6;display:none;align-items:center;gap:10px;padding:7px 14px 7px 12px;border-radius:999px;background:rgba(27,29,24,.06);color:#4B4E46;font:600 19px/1 var(--gro);letter-spacing:.01em;transition:background .3s,color .3s}
+#cron.on{display:flex}
+#cron i{width:9px;height:9px;border-radius:50%;background:#3F8F6D}
+#cron span{font:600 13px/1 var(--arc);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+#cron span:empty{display:none}
+#cron.esc{background:rgba(255,255,255,.08);color:#C9C6BC}
+#cron.am{background:#F3DC93;color:#5A4200} #cron.am i{background:#B7850B}
+#cron.vm{background:#B0472A;color:#fff} #cron.vm i{background:#fff}
+#cron.pisca{animation:pisca 1s steps(2,start) infinite}
+@keyframes pisca{50%{opacity:.25}}
+
 /* impressao (PDF de reserva) */
 @media print{
   @page{size:1600px 900px;margin:0}
   html,body{background:#fff;overflow:visible;height:auto}
   #stage{position:static;transform:none!important;width:1600px;height:auto}
   .slide{position:relative;opacity:1!important;visibility:visible!important;width:1600px;height:900px;page-break-after:always;break-after:page;transition:none}
-  #bar,#black{display:none}
+  #bar,#black,#cron{display:none!important}
   .demo .phone img{transition:none}
   .demo .phone img[data-shot="0"]{opacity:1}
   .demo .passos li:first-child{background:var(--ink2);color:var(--onink)}
@@ -823,10 +835,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="rod"><b>Brayan Martins de Oliveira</b> · Orientador: Prof. Me. Fernando Emílio Puntel · AMF 2026</div>
 </section>
 
+<div id="cron"><i></i><b>0:00</b><span></span></div>
 <div id="bar"></div>
 </div>
 <div id="black"></div>
 
+<script>window.PLANO=[{"fim":30},{"fim":75},{"fim":120},{"fim":165},{"fim":210},{"fim":245},{"fim":290},{"fim":320,"extra":1,"limite":320},{"fim":355,"extra":1,"limite":350},{"fim":400},{"fim":495},{"fim":530,"extra":1,"limite":525},{"fim":575},{"fim":610,"extra":1,"limite":605},{"fim":665},{"fim":695,"extra":1,"limite":695},{"fim":750},{"fim":790},{"fim":820},{"fim":865}];</script>
 <script>
 (function(){
   var ICON={OK:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',XX:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'};
@@ -851,9 +865,31 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
       if(temVideo){try{video.currentTime=0;video.play();}catch(e){}}
     } else if(temVideo){try{video.pause();}catch(e){}}
     bar.style.width=(100*i/(slides.length-1))+'%';
+    if(typeof C!=='undefined'){if(s.hasAttribute('data-final'))pausa();else retoma();tic();}
     try{history.replaceState(null,'','#'+(i+1)+(step?'.'+step:''));}catch(e){}
   }
-  function next(){var s=slides[i];if(step<passos(s))show(i,step+1);else if(i<slides.length-1)show(i+1,0);}
+  // ---- cronômetro ----
+  var PLANO=window.PLANO||[],cron=document.getElementById('cron'),cronT=cron.querySelector('b'),cronX=cron.querySelector('span');
+  var C={acc:0,t0:0,rodando:false,iniciado:false,ajuste:0};
+  try{var sv=JSON.parse(sessionStorage.getItem('panelaCron')||'null');if(sv&&typeof sv.acc==='number')C=sv;}catch(e){}
+  function salva(){try{sessionStorage.setItem('panelaCron',JSON.stringify(C));}catch(e){}}
+  function decorrido(){return Math.max(0,Math.floor((C.acc+(C.rodando?Date.now()-C.t0:0))/1000)+C.ajuste);}
+  function iniciar(){if(C.iniciado)return;C.iniciado=true;C.rodando=true;C.t0=Date.now();C.acc=0;salva();}
+  function pausa(){if(C.rodando){C.acc+=Date.now()-C.t0;C.rodando=false;salva();}}
+  function retoma(){if(C.iniciado&&!C.rodando){C.t0=Date.now();C.rodando=true;salva();}}
+  function zera(){C={acc:0,t0:0,rodando:false,iniciado:false,ajuste:0};salva();tic();}
+  function tic(){
+    var s=slides[i];
+    if(!C.iniciado||s.hasAttribute('data-final')){cron.className='';return;}
+    var e=decorrido(),p=PLANO[i]||{},atraso=e-(p.fim||0);
+    var est='';if(atraso>=30)est=' am';if(atraso>=60||e>=870)est=' vm';
+    cron.className='on'+est+(e>=900?' pisca':'')+(s.classList.contains('dark')&&!est?' esc':'');
+    cronT.textContent=Math.floor(e/60)+':'+String(e%60).padStart(2,'0');
+    cronX.textContent=p.extra?(e<=p.limite?'completo':'curta'):'';
+  }
+  setInterval(tic,500);
+  window.__cronAjuste=function(seg){C.ajuste+=seg;salva();tic();};
+  function next(){iniciar();var s=slides[i];if(step<passos(s))show(i,step+1);else if(i<slides.length-1)show(i+1,0);}
   function prev(){if(step>0)show(i,step-1);else if(i>0)show(i-1,passos(slides[i-1]));}
 
   video.addEventListener('loadeddata',function(){temVideo=true;demo.classList.add('video');if(slides[i]===demo)show(i,0);});
@@ -870,6 +906,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
     else if(k==='b'||k==='B'||k==='.'||k==='w'||k==='W'){e.preventDefault();black.classList.toggle('on');}
     else if(k==='F5'){e.preventDefault();tela();}
     else if(k==='f'||k==='F'){e.preventDefault();tela();}
+    else if(k==='z'||k==='Z'){e.preventDefault();zera();}
   });
   addEventListener('click',function(e){if(e.button===0){if(black.classList.contains('on')){black.classList.remove('on');return;}next();}});
   addEventListener('contextmenu',function(e){e.preventDefault();prev();});

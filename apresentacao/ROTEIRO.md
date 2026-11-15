@@ -9,8 +9,7 @@ São **20 slides**: 15 principais e **5 extras** (os de número com ponto: 06.1,
 
 ## Os slides extra (06.1, 06.2, 08.1, 09.1, 10.1)
 Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, diz a frase curta e clica.
-- Deixe o **cronômetro do celular** à vista na mesa (ou num relógio) e comece a contar quando disser "boa noite".
-- Ao chegar em cada extra, olhe o cronômetro. Se ele marcar **até o limite** do slide, fale completo. Se passou, diga só a **frase curta** (uns 10 segundos) e clique.
+- O **cronômetro no canto dos slides** decide por você: nos extras, ele mostra **COMPLETO** (fale tudo) ou **CURTA** (diga só a frase curta, uns 10 segundos, e clique). A troca acontece no horário-limite da tabela abaixo.
 - Muito atrasado? Diga "esse eu deixo para as perguntas" e clique. Nenhum extra é necessário para a história fazer sentido.
 - Os extras também são as respostas prontas para as perguntas sobre banco, LGPD, cálculo, segurança da IA e percepção.
 
@@ -24,6 +23,13 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 ## Como a apresentação funciona
 - Abra `slides.html` no Chrome ou no Edge. **Não precisa de internet**: fontes e imagens estão dentro do arquivo.
+- **Cronômetro no canto superior direito:** fica escondido na capa e começa a contar no primeiro clique (por isso, fale o "boa noite" da capa e só depois avance). Ele compara o tempo com o plano de cada slide:
+  - **cinza com bolinha verde:** no tempo;
+  - **amarelo:** 30 segundos ou mais atrasado em relação ao fim planejado do slide (encurte as próximas falas);
+  - **vermelho:** 1 minuto ou mais atrasado, ou passou de 14:30 (frases curtas e pule extras);
+  - **vermelho piscando:** passou de 15:00 (vá para a conclusão);
+  - nos extras, a palavra **COMPLETO** ou **CURTA**;
+  - ele some no slide final (a conclusão fica limpa durante as perguntas). Para ensaiar de novo, a tecla **Z** zera.
 - Tela cheia: **F11**. O botão de "play" de alguns passadores manda F5, e isso também põe em tela cheia (não recarrega a página).
 - **Avançar**: passador, clique esquerdo do mouse, seta para a direita ou Page Down. **Voltar**: botão de voltar do passador, clique direito, seta para a esquerda.
 - **Tela preta**: tecla B ou o botão de tela preta do passador. Qualquer clique volta.

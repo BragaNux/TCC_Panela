@@ -23,6 +23,13 @@ s = s.replace(/src="img\/([^"]+)"/g, (m, nome) => {
 });
 
 if (/\u2014/.test(s)) throw new Error("travessão no slides");
+// plano de tempos do cronômetro, da mesma fonte do roteiro
+const { FALAS } = require("./falas.cjs");
+const nSlides = (s.match(/<section class="slide/g) || []).length;
+if (nSlides !== FALAS.length) throw new Error("slides (" + nSlides + ") e falas (" + FALAS.length + ") não batem");
+const PLANO = FALAS.map((f) => (f.extra ? { fim: f.inicio + f.t, extra: 1, limite: f.limite } : { fim: f.inicio + f.t }));
+if (!s.includes("/*PLANO*/[]")) throw new Error("marcador do plano");
+s = s.replace("/*PLANO*/[]", JSON.stringify(PLANO));
 const out = R + "/apresentacao/slides.html";
 fs.writeFileSync(out, s);
 console.log("ok", out, Math.round(s.length / 1024) + " KB,", Object.keys(cache).length, "imagens");

@@ -4,8 +4,9 @@
 Mude sempre aqui e gere de novo; não edite os arquivos gerados à mão.
 
 - `deck.src.html`: os slides (HTML, CSS e a navegação por passador/mouse).
-- `docs.cjs`: a fala de cada slide (FALAS) e as 10 perguntas (PERGUNTAS).
-- `build.cjs`: embute fontes e imagens e grava `../slides.html`.
+- `falas.cjs`: a fala e o tempo de cada slide (FALAS), as frases curtas dos extras e as 10 perguntas. Fonte única do roteiro e do cronômetro.
+- `docs.cjs`: gera `ROTEIRO.md`, `PARA_O_CLAUDE_CONVERSA.md` e o roteiro impresso a partir de `falas.cjs`.
+- `build.cjs`: embute fontes, imagens e o plano de tempos do cronômetro e grava `../slides.html`.
 - `nav-test.mjs`: testa a navegação no Chrome (passador, cliques, F5, último slide).
 - `kit.cjs`: monta `Kit_Defesa_Panela/` e `Kit_Defesa_Panela.zip` na Área de Trabalho (apresentação, PDFs, TCC e imagens).
 

@@ -37,8 +37,9 @@
 - **`slides.html`:** 20 slides (15 principais e 5 extras), um arquivo só (fontes e imagens embutidas, funciona offline). De 12:30 (extras só na frase curta) a 14:25 (extras completos).
   - Ordem: capa, problema, correlatos, pergunta e objetivos, método, requisitos (MoSCoW), arquitetura, solução, demo (6 cliques com as telas reais), testes técnicos, usuários, achado principal (T5 antes e depois), limitações, futuros, conclusão.
   - Extras, a pedido do autor (13/11), como reserva de tempo: 06.1 modelo de dados, 06.2 privacidade e LGPD, 08.1 cálculo do acerto, 09.1 proteções da IA, 10.1 percepção. A numeração com ponto é o sinal para o autor; o `ROTEIRO` traz, para cada um, a frase curta e o horário-limite do cronômetro para falar completo.
-  - Navegação: passador, clique esquerdo/direito, setas, Page Up/Down; F5 põe em tela cheia (não recarrega); B tela preta; o último slide não avança. Testada com `fonte/nav-test.mjs` (24 de 24).
-  - Demo: se existir `demo.mp4` ao lado do `slides.html`, o slide 9 toca o vídeo no lugar dos prints (ver `DEMO.md`).
+  - Navegação: passador, clique esquerdo/direito, setas, Page Up/Down; F5 põe em tela cheia (não recarrega); B tela preta; o último slide não avança. Testada com `fonte/nav-test.mjs` (37 de 37, com o cronômetro).
+  - Demo (slide 11): se existir `demo.mp4` ao lado do `slides.html`, o slide toca o vídeo no lugar dos prints (ver `DEMO.md`).
+  - Cronômetro (15/11, a pedido do autor): canto superior direito, começa no primeiro clique, amarelo com 30 s de atraso sobre o fim planejado do slide, vermelho com 1 min (ou após 14:30), piscando após 15:00; nos extras mostra COMPLETO ou CURTA; some no slide final; Z zera. Tempos vêm de `fonte/falas.cjs`.
 - **Gerados de `apresentacao/fonte/`** (ver `fonte/LEIA.md`): `slides.html`, `slides.pdf` (reserva), `ROTEIRO.md` e `ROTEIRO.pdf` (fala por slide, para passar a limpo no caderno), `PARA_O_CLAUDE_CONVERSA.md` (treino no Claude).
 - **`ESTUDO.md`:** números, "como funciona" e perguntas longas (as Partes 2 a 5 do antigo `CADERNO.md`). `PERGUNTAS.md` e `REFERENCIAS_CHAVE.md` continuam valendo.
 - **Apagados:** `LEITURA.md` e `CADERNO.md` (eram da apresentação antiga; estão no histórico do git).

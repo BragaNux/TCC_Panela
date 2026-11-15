@@ -148,7 +148,8 @@ Apresentação: 20 slides (15 principais e 5 extras), de ${cur ? cur[1] : "12:30
 - **Avançar:** passador, clique esquerdo, seta para a direita ou Page Down. **Voltar:** clique direito ou seta para a esquerda.
 - Tela cheia: F11 (ou o botão de "play" do passador). Tela preta: B.
 - Cada clique é a próxima coisa. Na demo (slide 11), cada clique troca a tela do celular, seis vezes.
-- **Slides extra** (número com ponto: 06.1, 06.2, 08.1, 09.1, 10.1): olhe o cronômetro do celular. Até o horário do roteiro, fale completo; passou, diga a frase curta e clique.
+- **Slides extra** (número com ponto: 06.1, 06.2, 08.1, 09.1, 10.1): o cronômetro no canto mostra COMPLETO (fale tudo) ou CURTA (diga a frase curta e clique).
+- **Cronômetro no canto:** começa no primeiro clique; amarelo = 30 s atrasado, vermelho = 1 min atrasado, piscando = passou de 15 min. Some no slide final. Z zera (para ensaiar).
 - O último slide não avança: ele fica na tela durante as perguntas.
 
 ## Plano até a defesa
@@ -161,7 +162,7 @@ Apresentação: 20 slides (15 principais e 5 extras), de ${cur ? cur[1] : "12:30
 ## Antes de sair de casa no dia 19
 - Levar o \`slides.html\` e o \`slides_reserva.pdf\` no notebook **e** num pendrive.
 - Testar o passador no notebook (avançar e voltar).
-- Celular com o cronômetro, a bateria cheia e o app (se for oferecer à banca): sair da conta e entrar de novo.
+- Celular com a bateria cheia e o app (se for oferecer à banca): sair da conta e entrar de novo.
 `;
 pdf(page("Comece aqui", md(comece)), path.join(KIT, "00_COMECE_AQUI.pdf"));
 

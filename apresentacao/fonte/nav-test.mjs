@@ -18,9 +18,15 @@ const click = async (button = "left") => { await cmd("Input.dispatchMouseEvent",
 const hash = () => ev("location.hash");
 const ok = (cond, msg) => { console.log((cond ? "OK   " : "FALHA") + " " + msg); if (!cond) process.exitCode = 1; };
 
+const cronOn = async () => ev("document.getElementById('cron').classList.contains('on')");
+const cronCls = async () => ev("document.getElementById('cron').className");
+const cronTxt = async () => ev("document.querySelector('#cron span').textContent");
 await cmd("Page.enable"); await cmd("Page.navigate", { url: PAGINA }); await sleep(1500);
 ok((await hash()) === "#1", "abre no slide 1: " + (await hash()));
+ok(!(await cronOn()), "cronômetro escondido na capa antes do primeiro clique");
 await key("PageDown", "PageDown", 34); ok((await hash()) === "#2", "Page Down (passador) avança: " + (await hash()));
+ok(await cronOn(), "cronômetro aparece no primeiro clique");
+await sleep(1100); ok(/^0:0[1-9]$/.test(await ev("document.querySelector('#cron b').textContent")), "cronômetro conta: " + (await ev("document.querySelector('#cron b').textContent")));
 await key("PageUp", "PageUp", 33); ok((await hash()) === "#1", "Page Up (passador) volta: " + (await hash()));
 await click("left"); ok((await hash()) === "#2", "clique esquerdo avança: " + (await hash()));
 await click("right"); ok((await hash()) === "#1", "clique direito volta: " + (await hash()));
@@ -46,6 +52,20 @@ await click("left"); await key("PageDown", "PageDown", 34); ok((await hash()) ==
 await key("b", "KeyB", 66); ok(await ev("document.getElementById('black').classList.contains('on')"), "B deixa a tela preta");
 await click("left"); ok(!(await ev("document.getElementById('black').classList.contains('on')")) && (await hash()) === "#20", "clique tira a tela preta sem mudar de slide");
 await cmd("Page.reload"); await sleep(1200); ok((await hash()) === "#20", "recarregar mantém o slide: " + (await hash()));
+ok(!(await cronOn()), "cronômetro escondido no slide final");
+await key("ArrowLeft", "ArrowLeft", 37); ok(await cronOn(), "voltando do final, o cronômetro reaparece");
+await ev("__cronAjuste(900)"); await sleep(600); ok(/vm/.test(await cronCls()) && /pisca/.test(await cronCls()), "15 min: vermelho piscando (" + (await cronCls()) + ")");
+await ev("__cronAjuste(-900)");
+await key("Home", "Home", 36); for (let k = 0; k < 7; k++) await key("PageDown", "PageDown", 34);
+ok((await hash()) === "#8", "chega no primeiro extra (06.1): " + (await hash()));
+await sleep(600); ok((await cronTxt()) === "completo", "extra no tempo: completo (" + (await cronTxt()) + ")");
+await ev("__cronAjuste(400)"); await sleep(600); ok((await cronTxt()) === "curta", "extra atrasado: curta (" + (await cronTxt()) + ")");
+ok(/vm/.test(await cronCls()), "80 s atrasado: vermelho (" + (await cronCls()) + ")");
+await ev("__cronAjuste(-400)");
+await key("PageUp", "PageUp", 33); await ev("__cronAjuste(330)"); await sleep(600); ok(/ am/.test(await cronCls()), "40 s atrasado: amarelo (" + (await cronCls()) + ")");
+await ev("__cronAjuste(-330)"); await sleep(600); ok(!/am|vm/.test(await cronCls()), "no tempo: sem cor (" + (await cronCls()) + ")");
+await key("z", "KeyZ", 90); await sleep(300); ok(!(await cronOn()), "Z zera o cronômetro (para ensaio)");
+await key("End", "End", 35);
 ok((await ev("document.fonts.check('600 60px \"Space Grotesk\"') && document.fonts.check('400 20px Archivo')")), "fontes embutidas carregadas");
 ok((await ev("[...document.images].every(i=>i.complete&&i.naturalWidth>0)")), "todas as imagens carregadas");
 ws.close(); p.kill();
