@@ -23,6 +23,98 @@ funcionais. **Tabelas:** 1 testes funcionais · 2 carga · 3 exatidão da IA ·
 não medi; é uma limitação, e eu faria assim: ...". Agradecer a pergunta não é
 obrigatório; respirar antes de responder é.
 
+## Anunciadas pelo professor Rhauani na pré-apresentação (estudar antes de todas)
+
+Ele avisou em 16/11 que vai perguntar sobre estes dois pontos. As fontes foram
+conferidas no mesmo dia: Hevner et al. (2004), que está nas referências do TCC, e
+a Resolução Conjunta nº 1/2020 do Banco Central e do CMN (texto consolidado de
+dezembro de 2025). A apresentação tem um slide extra para cada um: o 04.1 e o
+13.1. Um jeito de começar a resposta: "Depois da nossa conversa eu estudei esse
+ponto, professor."
+
+### R1. Por que o trabalho só "se aproxima" da Design Science Research?
+Porque eu não quis reivindicar mais do que fiz. O trabalho tem a essência da
+Design Science Research: um artefato para um problema real, que foi avaliado.
+Mas, das sete diretrizes de Hevner, eu atendo quatro só em parte: a avaliação é
+exploratória, com dez pessoas, e o ciclo não se fechou, porque as melhorias não
+foram reavaliadas. E eu não adotei a DSR como método desde o início. Para
+Hevner, o que separa a DSR de só construir um sistema é uma contribuição clara
+de conhecimento, com avaliação rigorosa. Por isso escrevi "aproxima-se".
+*Âncoras:* tem a essência (artefato + avaliação) · falta avaliação rigorosa,
+ciclo fechado e método desde o início · 7 diretrizes: atendo 3 e 4 em parte.
+*Evidência:* 3.1 (classificação e a frase sobre a DSR); 5 ("o ciclo iterativo
+não se fechou dentro do trabalho"); 4.7 (limitações da avaliação).
+
+**As sete diretrizes de Hevner et al. (2004) e o meu trabalho:**
+
+| Diretriz | No Panela |
+| :-- | :-- |
+| 1. Artefato | Atende: o app e a API funcionando |
+| 2. Relevância do problema | Atende: organizar despesas em grupo |
+| 3. Avaliação | Em parte: testes técnicos fortes, mas avaliação com usuários exploratória (n = 10) |
+| 4. Contribuições | Em parte: o artefato e um achado exploratório, sem generalização |
+| 5. Rigor | Em parte: critérios definidos antes e conferência no servidor, mas amostra por conveniência |
+| 6. Projeto como processo de busca | Em parte: um ciclo de avaliação; as melhorias não foram reavaliadas |
+| 7. Comunicação | Atende: a monografia e a defesa |
+
+Hevner diz que cada diretriz deve ser atendida de alguma forma para a pesquisa
+em design science estar completa, e desaconselha o uso mecânico da lista.
+
+### R2. E o que faltaria para ser Design Science Research?
+Planejar o trabalho como DSR desde o início, fazer novos ciclos de avaliação com
+a versão melhorada, com amostra maior e sessões observadas, e deixar clara a
+contribuição de conhecimento. O meu primeiro trabalho futuro, o novo ciclo de
+teste, vai nessa direção.
+*Evidência:* 5 (trabalhos futuros, primeiro item).
+
+### R3. Qual a diferença entre Design Science Research e só desenvolver um sistema?
+Hevner chama de projeto de rotina aplicar conhecimento que já existe para
+construir um sistema. A Design Science Research trata um problema ainda não
+resolvido, ou resolve melhor um problema conhecido, e deixa uma contribuição
+clara para a base de conhecimento, com avaliação rigorosa.
+
+### R4. E o Open Finance? Você pensou em usar?
+Pensei, como caminho futuro. Hoje o Panela mostra a chave e o código Pix, e a
+pessoa paga no banco dela. Com o Open Finance, o app poderia iniciar o Pix e
+confirmar o pagamento sozinho, que é o que três participantes pediram. Não fiz
+porque só participam instituições autorizadas pelo Banco Central: o Panela teria
+que ser uma, ou trabalhar com uma iniciadora de pagamento. No TCC, isso é o
+pagamento dentro do app, que ficou como Won't Have por envolver intermediação
+financeira e dados de pagamento. Além disso, o app passaria a tratar dados
+bancários.
+*Âncoras:* hoje é chave e código Pix, pago no banco · Open Finance iniciaria e
+confirmaria o Pix (3 pediram) · só instituição autorizada pelo Banco Central,
+por isso fora do escopo (RF12).
+*Evidência:* 3.4 (RF12, Won't Have, e o parágrafo depois do Quadro 3); 4.5 (os
+três pedidos); 5 (trabalhos futuros). O TCC não usa o nome "Open Finance".
+
+### R5. O que é o Open Finance, em uma frase?
+É o compartilhamento padronizado de dados e serviços entre instituições
+autorizadas pelo Banco Central, sempre com o consentimento do cliente. Para o
+Panela interessam duas frentes: os dados, como o extrato, e a iniciação de
+pagamento, que é o Pix feito a partir de outro aplicativo.
+*Fonte:* Resolução Conjunta nº 1/2020, art. 1º e art. 2º, incisos I, VII e VIII.
+
+### R6. Um aplicativo pequeno consegue usar o Open Finance?
+Direto, não: os participantes são instituições autorizadas pelo Banco Central.
+O caminho é trabalhar com uma delas. A resolução admite parceria com empresa
+não autorizada para compartilhar dados, com consentimento do cliente, e o Pix é
+iniciado por uma instituição iniciadora de pagamento.
+*Fonte:* Resolução Conjunta nº 1/2020, art. 6º (participantes) e art. 36
+(parceria).
+
+### R7. E a IA com os dados do Open Finance?
+Daria para importar os gastos do extrato, e a IA sugerir a categoria e a
+divisão. Mas aí iriam dados bancários para o modelo: eu teria que rever a
+permissão da IA, enviar só o necessário e refazer os testes de exatidão e de
+proteção.
+*Evidência:* 5 (as ideias que ampliam os dados enviados ao modelo exigem rever a
+permissão e os testes).
+
+**Cuidado com as palavras:** dado bancário não é "dado pessoal sensível" na
+LGPD (essa categoria é outra: saúde, biometria, religião etc.). Diga "dados
+bancários" ou "dados financeiros".
+
 ## As que a revisão do orientador indica (preparar primeiro)
 
 ### 1. "n = 10 é pouco."

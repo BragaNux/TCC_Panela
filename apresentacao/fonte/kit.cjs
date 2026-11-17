@@ -1,6 +1,6 @@
 // Monta o kit da defesa para baixar: uma pasta e um .zip na Área de Trabalho, com a apresentação,
 // os PDFs para decorar e estudar, o TCC e as imagens do app.
-// Uso: node apresentacao/fonte/kit.cjs   (rode antes build.cjs e docs.cjs e gere os PDFs)
+// Uso: node apresentacao/fonte/kit.cjs   (rode antes build.cjs, docs.cjs e treino.cjs e gere os PDFs; ver LEIA.md)
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -102,6 +102,14 @@ const copia = (de, para) => { if (!fs.existsSync(de)) throw new Error("falta: " 
 copia(path.join(AP, "slides.html"), path.join(KIT, "1_Apresentar", "slides.html"));
 copia(path.join(AP, "slides.pdf"), path.join(KIT, "1_Apresentar", "slides_reserva.pdf"));
 copia(path.join(AP, "ROTEIRO.pdf"), path.join(KIT, "2_Decorar", "Roteiro_da_fala.pdf"));
+copia(path.join(AP, "COLA.pdf"), path.join(KIT, "2_Decorar", "Cola_de_mao.pdf"));
+// o treinador fica em 2_Decorar; o link para os slides passa a apontar para a pasta 1_Apresentar
+{
+  const t = fs.readFileSync(path.join(AP, "treino.html"), "utf8");
+  const de = '"slides":"slides.html"', para = '"slides":"../1_Apresentar/slides.html"';
+  if (!t.includes(de)) throw new Error("link dos slides no treino");
+  fs.writeFileSync(path.join(KIT, "2_Decorar", "treino.html"), t.replace(de, para));
+}
 copia(path.join(AP, "PARA_O_CLAUDE_CONVERSA.md"), path.join(KIT, "2_Decorar", "PARA_O_CLAUDE_CONVERSA.md"));
 copia(path.join(DESK, "TCC_Panela_Brayan_Martins_de_Oliveira.pdf"), path.join(KIT, "3_Estudar", "TCC_Panela_versao_final.pdf"));
 
@@ -125,42 +133,51 @@ let corpo = `<div class="capa"><h1>Material de estudo</h1><p>Defesa do TCC · Pa
 partes.forEach(([t, f]) => { corpo += `<div class="parte">${md(ler(f))}</div>`; });
 pdf(page("Material de estudo", corpo), path.join(KIT, "3_Estudar", "Material_de_estudo.pdf"));
 
-// comece aqui
-const roteiro = ler("ROTEIRO.md");
-const tot = roteiro.match(/Com os extras completos: \*\*([\d:]+)\*\*/), cur = roteiro.match(/Com os extras só na frase curta: \*\*([\d:]+)\*\*/);
+// comece aqui (os números, o plano e o método vêm de falas.cjs)
+const { FALAS, PERGUNTAS, COMO_DECORAR, PLANO_ESTUDO, TOTAL, TOTAL_CURTO, mmss } = require("./falas.cjs");
+const EXTRAS = FALAS.filter((f) => f.extra);
+const DEMO = FALAS.find((f) => f.demo);
+const AN = PERGUNTAS.filter((p) => p.anunciada);
 const comece = `# Kit da defesa · Panela
 
 **Quinta, 19/11/2026, às 21:00** · Banca 2, sala Mini 2 AMF 3 · você é o último (a banca começa às 19:00).
-Apresentação: 20 slides (15 principais e 5 extras), de ${cur ? cur[1] : "12:30"} a ${tot ? tot[1] : "14:25"}.
+Apresentação: ${FALAS.length} slides (${FALAS.length - EXTRAS.length} principais e ${EXTRAS.length} extras), de ${mmss(TOTAL_CURTO)} a ${mmss(TOTAL)}.
+
+## Comece por aqui
+1. Abra o \`treino.html\` (pasta 2_Decorar) e faça uma volta completa na aba **Falar**.
+2. Na aba **Perguntas**, treine primeiro as ${AN.length} que o professor Rhauani avisou que vai fazer: a Design Science Research e o Open Finance.
+3. Imprima a \`Cola_de_mao.pdf\`, frente e verso, e passe a limpo no caderno.
 
 ## O que tem em cada pasta
 | Pasta | Arquivo | Para quê |
 | :-- | :-- | :-- |
 | 1_Apresentar | \`slides.html\` | **A apresentação.** Abra no Chrome ou no Edge e aperte F11. Funciona sem internet: as fotos e as fontes já estão dentro do arquivo. |
 | 1_Apresentar | \`slides_reserva.pdf\` | Os mesmos slides em PDF, se o computador da sala não abrir o HTML. |
-| 2_Decorar | \`Roteiro_da_fala.pdf\` | **A fala de cada slide**, a frase de ponte para o próximo, as frases curtas dos extras e as 10 perguntas. É este que você passa a limpo no caderno. |
-| 2_Decorar | \`PARA_O_CLAUDE_CONVERSA.md\` | Mande este arquivo para o Claude no modo conversa e peça "vamos treinar". Ele te treina slide por slide, nos números e nas perguntas. |
+| 2_Decorar | \`treino.html\` | **O treinador.** Mostra o slide, você fala em voz alta, pede dica ou confere a fala e marca como foi. Tem também a ordem das pontes, os números e as perguntas. Funciona no computador e no celular, sem internet. |
+| 2_Decorar | \`Cola_de_mao.pdf\` | **Uma linha por slide**, com as batidas e a ponte, na frente; as perguntas anunciadas e os números no verso. Para levar na mão. |
+| 2_Decorar | \`Roteiro_da_fala.pdf\` | A fala completa de cada slide, as duas respostas anunciadas, as frases curtas dos extras e as outras perguntas. |
+| 2_Decorar | \`PARA_O_CLAUDE_CONVERSA.md\` | Mande este arquivo para o Claude no modo conversa e diga "vamos treinar". Ele começa pelas perguntas anunciadas. |
 | 3_Estudar | \`Material_de_estudo.pdf\` | Números, como o sistema funciona, o banco completo de perguntas, as referências e a preparação da demo. |
 | 3_Estudar | \`TCC_Panela_versao_final.pdf\` | O TCC entregue, para conferir qualquer detalhe. |
 | 4_Imagens_do_app | \`*.jpg\`, \`logo.png\` | As telas usadas nos slides. Só uma cópia: o \`slides.html\` não precisa delas. |
 
+## Como decorar
+${COMO_DECORAR.map((x, k) => (k + 1) + ". " + x).join("\n")}
+
+## Plano até a defesa
+${PLANO_ESTUDO.map((d) => "- **" + d.dia + ":**\n" + d.itens.map((i) => "  - " + i).join("\n")).join("\n")}
+
 ## No dia, com o passador
 - **Avançar:** passador, clique esquerdo, seta para a direita ou Page Down. **Voltar:** clique direito ou seta para a esquerda.
 - Tela cheia: F11 (ou o botão de "play" do passador). Tela preta: B.
-- Cada clique é a próxima coisa. Na demo (slide 11), cada clique troca a tela do celular, seis vezes.
-- **Slides extra** (número com ponto: 06.1, 06.2, 08.1, 09.1, 10.1): o cronômetro no canto mostra COMPLETO (fale tudo) ou CURTA (diga a frase curta e clique).
-- **Cronômetro no canto:** começa no primeiro clique; amarelo = 30 s atrasado, vermelho = 1 min atrasado, piscando = passou de 15 min. Some no slide final. Z zera (para ensaiar).
-- O último slide não avança: ele fica na tela durante as perguntas.
-
-## Plano até a defesa
-- **Sexta 13 e sábado 14:** slides 1 a 10, um por vez, em voz alta. Passar a fala a limpo no caderno.
-- **Domingo 15:** slides 11 a 20, as pontes e as frases curtas dos extras. Os números de cor.
-- **Segunda 16:** as 10 perguntas do roteiro, duas rodadas com o Claude.
-- **Terça 17:** dois ensaios completos com cronômetro (um com os extras completos, outro com as frases curtas).
-- **Quarta 18:** um ensaio leve e as perguntas que você errou. Dormir cedo.
+- Cada clique é a próxima coisa. Na demo (slide ${DEMO.n}), cada clique troca a tela do celular, seis vezes.
+- **Slides extra** (número com ponto: ${EXTRAS.map((f) => f.kick).join(", ")}): o cronômetro no canto mostra COMPLETO (fale tudo) ou CURTA (diga a frase curta e clique).
+- **Cronômetro no canto:** começa quando você sai da capa; amarelo = 30 s atrasado, vermelho = 1 min atrasado, piscando = passou de 15 min. Some no slide final e não volta mais.
+- O último slide não avança: ele fica na tela durante as perguntas. Um clique em voltar mostra o slide do Open Finance.
 
 ## Antes de sair de casa no dia 19
 - Levar o \`slides.html\` e o \`slides_reserva.pdf\` no notebook **e** num pendrive.
+- Levar a cola de mão impressa.
 - Testar o passador no notebook (avançar e voltar).
 - Celular com a bateria cheia e o app (se for oferecer à banca): sair da conta e entrar de novo.
 `;

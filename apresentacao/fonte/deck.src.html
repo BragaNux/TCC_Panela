@@ -205,6 +205,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .nums small{font:600 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .nums b{font:700 88px/1 var(--gro);letter-spacing:-.04em;margin-top:34px;color:var(--ink)}
 .nums b u{text-decoration:none;color:#B9B6AB;font-weight:500}
+.nums b{white-space:nowrap}
+.nums b.pq u{font-size:.58em;letter-spacing:-.02em;margin-left:6px}
 .nums p{font:600 22px/1.25 var(--arc);margin-top:16px}
 .nums span{font:400 18px/1.4 var(--arc);color:var(--body);margin-top:auto;padding-top:18px}
 .nums .iat{background:var(--iabg);border-color:#D9D2F5}
@@ -303,7 +305,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .kp span{display:block;font:400 16px/1.3 var(--arc);color:var(--mutedink);margin-top:10px}
 .kp .ia b{color:var(--iaink)}
 .acha{margin-top:24px;display:flex;align-items:center;gap:16px;font:500 22px/1.35 var(--arc);color:#E4E1D8}
-.acha small{flex:none;font:700 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--greenink);padding:9px 12px;border-radius:10px;background:#1E3A2E}
+.acha.ac2{margin-top:10px}
+.acha small{flex:none;min-width:124px;text-align:center;font:700 14px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--greenink);padding:9px 12px;border-radius:10px;background:#1E3A2E}
 .fim .dir{position:relative}
 .fim .phone{position:absolute;top:-6px;left:0;width:360px;height:736px}
 .rod{position:absolute;left:96px;bottom:30px;font:400 16px/1 var(--arc);color:var(--mutedink)}
@@ -395,6 +398,52 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .perc-ft{margin-top:20px;display:flex;gap:16px;flex-wrap:wrap}
 .perc-ft span{font:400 17px/1.35 var(--arc);color:var(--muted)}
 .perc-ft b{color:var(--body);font-weight:600}
+
+/* 04.1 por que so "aproxima-se" da DSR */
+.dsr2{display:grid;grid-template-columns:1fr 540px;gap:26px;margin-top:38px}
+.dsr2 .dir{padding:24px 32px 14px}
+.dsr2 .hd{display:flex;justify-content:space-between;align-items:center}
+.dsr2 small{display:block;font:600 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.dsr2 .lg{display:flex;align-items:center;gap:8px;font:500 16px/1 var(--arc);color:var(--body)}
+.dsr2 .lg i{width:16px;height:16px;border-radius:5px;background:var(--green);margin-left:12px}
+.dsr2 .lg i.p{border-radius:50%;border:2.5px solid #B7850B;background:linear-gradient(90deg,#B7850B 50%,transparent 50%)}
+.dsr2 .dir ul{list-style:none;margin-top:12px}
+.dsr2 .dir li{display:grid;grid-template-columns:36px 280px 1fr;gap:16px;align-items:center;height:58px;border-bottom:1px solid var(--line)}
+.dsr2 .dir li:last-child{border-bottom:none}
+.dsr2 .dir li b{font:600 25px/1 var(--gro);letter-spacing:-.01em}
+.dsr2 .dir li span{font:400 20px/1.2 var(--arc);color:var(--body)}
+.dsr2 .dir li i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px}
+.dsr2 .dir li.ok i{background:var(--green);color:#fff}
+.dsr2 .dir li.ok i svg{width:20px;height:20px;stroke-width:2.8}
+.dsr2 .dir li.pt i{width:30px;height:30px;margin-left:2px;border-radius:50%;border:3px solid #B7850B;background:linear-gradient(90deg,#B7850B 50%,transparent 50%)}
+.dsr2 .por{background:var(--ink);color:var(--onink);border-radius:28px;padding:30px 34px 26px;display:flex;flex-direction:column}
+.dsr2 .por small{color:var(--greenink)}
+.dsr2 .por>b{font:700 50px/1.04 var(--gro);letter-spacing:-.03em;margin-top:16px}
+.dsr2 .por ul{list-style:none;margin-top:24px;display:grid;gap:13px}
+.dsr2 .por li{font:500 21px/1.3 var(--arc);color:#E4E1D8;padding-left:24px;position:relative}
+.dsr2 .por li:before{content:"";position:absolute;left:0;top:9px;width:10px;height:10px;border-radius:50%;background:#D9A520}
+.dsr2 .por p{margin-top:auto;padding-top:18px;font:400 16px/1.4 var(--arc);color:var(--mutedink)}
+/* 13.1 Open Finance */
+.of{display:grid;gap:14px;margin-top:26px}
+.of .lane{display:grid;grid-template-columns:230px 1fr 46px 1fr 46px 1fr;align-items:center;padding:20px 26px;border-radius:24px;background:var(--surface);border:1px solid var(--line)}
+.of .lane>small{font:700 15px/1.35 var(--arc);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-right:18px}
+.of .lane>small u{display:block;text-decoration:none;font:500 15px/1.3 var(--arc);letter-spacing:0;text-transform:none;margin-top:6px}
+.of .st{background:var(--alt);border-radius:16px;padding:16px 20px;min-height:92px;display:flex;flex-direction:column;justify-content:center}
+.of .st b{font:600 23px/1.2 var(--gro);letter-spacing:-.01em}
+.of .st span{font:400 17px/1.3 var(--arc);color:var(--body);margin-top:4px}
+.of .seta{display:grid;place-items:center;color:#B9B5A8}
+.of .seta svg{width:26px;height:26px;stroke-width:2.4}
+.of .lane.nv{background:var(--greenbg);border-color:#C6E0D1}
+.of .lane.nv>small{color:var(--green)}
+.of .lane.nv>small u{color:#2F5A49}
+.of .lane.nv .st{background:#fff}
+.of .lane.nv .seta{color:var(--green3)}
+.ofn{margin-top:20px}
+.ofn>small{display:block;font:600 15px/1 var(--arc);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.ofn .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ofn .g div{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 24px}
+.ofn .g b{display:block;font:600 23px/1.2 var(--gro);letter-spacing:-.01em}
+.ofn .g span{display:block;font:400 17px/1.3 var(--arc);color:var(--muted);margin-top:8px}
 
 /* cronometro (canto superior direito; aparece depois do primeiro clique, some no slide final) */
 #cron{position:absolute;right:30px;top:24px;z-index:6;display:none;align-items:center;gap:10px;padding:7px 14px 7px 12px;border-radius:999px;background:rgba(27,29,24,.06);color:#4B4E46;font:600 19px/1 var(--gro);letter-spacing:.01em;transition:background .3s,color .3s}
@@ -518,6 +567,37 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
     <div class="av"><i>5</i><p>Testes técnicos</p><small>funcional, unitário, carga, IA</small></div>
     <div class="av"><i>6</i><p>Teste com usuários</p><small>8 tarefas + SUS</small></div>
     <div><i>7</i><p>Análise</p><small>e melhorias</small></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- 04.1 EXTRA: POR QUE SO "APROXIMA-SE" DA DSR (pergunta anunciada) -->
+<section class="slide" id="s-dsr" data-extra>
+  <div class="k x"><b>04.1</b> Design Science Research</div>
+  <h2 class="t">Por que só <em>aproxima-se</em> da DSR?</h2>
+  <div class="dsr2">
+    <div class="card dir">
+      <div class="hd"><small>As 7 diretrizes de Hevner et al. (2004)</small><span class="lg"><i></i>atende<i class="p"></i>em parte</span></div>
+      <ul>
+        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Artefato</b><span>app e API funcionando</span></li>
+        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Problema relevante</b><span>organizar despesas em grupo</span></li>
+        <li class="pt"><i></i><b>Avaliação</b><span>exploratória, com 10 pessoas</span></li>
+        <li class="pt"><i></i><b>Contribuição</b><span>achado exploratório</span></li>
+        <li class="pt"><i></i><b>Rigor</b><span>amostra por conveniência</span></li>
+        <li class="pt"><i></i><b>Busca iterativa</b><span>o ciclo não se fechou</span></li>
+        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Comunicação</b><span>monografia e defesa</span></li>
+      </ul>
+    </div>
+    <div class="por">
+      <small>Por isso</small>
+      <b>3 atendidas,<br>4 em parte.</b>
+      <ul>
+        <li>Avaliação exploratória, por conveniência</li>
+        <li>Ciclo não fechado: melhorias sem novo teste</li>
+        <li>A DSR não foi o método adotado desde o início</li>
+      </ul>
+      <p>Hevner: cada diretriz deve ser atendida de alguma forma para a pesquisa estar completa.</p>
+    </div>
   </div>
   <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
 </section>
@@ -686,9 +766,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="k"><b>09</b> Testes técnicos</div>
   <h2 class="t">O sistema faz a <em>conta certa</em>?</h2>
   <div class="nums">
-    <div class="card"><small>Funcionais</small><b>91<u>/91</u></b><p>verificações aprovadas</p><span>20 casos de teste na API (Tabela 1)</span></div>
+    <div class="card"><small>Funcionais</small><b>91<u>/91</u></b><p>verificações aprovadas</p><span>20 casos de teste na API, Tabela 1 do TCC</span></div>
     <div class="card"><small>Unitários</small><b>79<u>/79</u></b><p>testes aprovados</p><span>regras de negócio do backend</span></div>
-    <div class="card"><small>Carga</small><b>0 <u>erros</u></b><p>em 83.951 requisições</p><span>até 200 clientes simultâneos, cerca de 1.000 req/s</span></div>
+    <div class="card"><small>Carga</small><b class="pq">0<u>erros</u></b><p>em 83.951 requisições</p><span>até 200 clientes simultâneos, cerca de 1.000 req/s</span></div>
     <div class="card iat"><small>Exatidão da IA</small><b>219<u>/219</u></b><p>valores corretos</p><span>60 resumos em cenários sintéticos</span></div>
   </div>
   <div class="achou"><b>Os testes acharam defeitos, e eu corrigi:</b><span class="chip">centavo da divisão</span><span class="chip">permissões da API</span><span class="chip">IA omitindo uma pessoa</span></div>
@@ -806,9 +886,42 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
     <div class="card c1"><div class="hd"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><b>Validar</b></div>
       <ul><li><div>Novo ciclo de teste<span>planejar e saldo, com sessões observadas</span></div></li><li><div>Grupos reais em um evento<span>para medir o efeito sobre conflitos</span></div></li></ul></div>
     <div class="card c2"><div class="hd"><div class="ib"><svg class="i" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg></div><b>Produto</b></div>
-      <ul><li><div>Editar despesas</div></li><li><div>Versão para iOS</div></li><li><div>Medir a leitura de cupons reais</div></li></ul></div>
+      <ul><li><div>Editar despesas</div></li><li><div>Versão para iOS</div></li><li><div>Medir a leitura de cupons reais</div></li><li><div>Pagar pelo app<span>pedido de 3 participantes</span></div></li></ul></div>
     <div class="card c3"><div class="hd"><div class="ib"><svg class="i" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></div><b>Ideias</b></div>
       <ul><li><div>Lista de compras pela IA</div></li><li><div>Despesas por voz</div></li><li><div>Registrar pelo ChatGPT ou Claude<span>via MCP (Model Context Protocol)</span></div></li></ul></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- 13.1 EXTRA: OPEN FINANCE (pergunta anunciada) -->
+<section class="slide" id="s-openfinance" data-extra>
+  <div class="k x"><b>13.1</b> Pagar pelo app</div>
+  <h2 class="t">E o <em>Open Finance</em>?</h2>
+  <div class="of">
+    <div class="lane">
+      <small>Hoje no Panela</small>
+      <div class="st"><b>Mostra a chave e o código Pix</b></div>
+      <div class="seta"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="st"><b>A pessoa paga no app do banco</b></div>
+      <div class="seta"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="st"><b>Volta e marca “Já paguei”</b></div>
+    </div>
+    <div class="lane nv">
+      <small>Com Open Finance<u>trabalho futuro, pedido de 3 participantes</u></small>
+      <div class="st"><b>O Panela inicia o Pix</b></div>
+      <div class="seta"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="st"><b>Instituição iniciadora</b><span>autorizada pelo Banco Central</span></div>
+      <div class="seta"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="st"><b>Pago e confirmado sozinho</b></div>
+    </div>
+  </div>
+  <div class="ofn">
+    <small>Por que não agora</small>
+    <div class="g">
+      <div><b>Só participam instituições autorizadas pelo Banco Central</b><span>Resolução Conjunta nº 1/2020</span></div>
+      <div><b>Pagar pelo app ficou fora do escopo</b><span>RF12, Won't have: intermediação financeira</span></div>
+      <div><b>O app passaria a tratar dados bancários</b><span>mais cuidado com a LGPD</span></div>
+    </div>
   </div>
   <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
 </section>
@@ -830,7 +943,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
         <div class="ia"><b>219/219</b><span>valores certos da IA</span></div>
         <div><b>0 erros</b><span>em 83.951 requisições</span></div>
       </div>
-      <p class="acha"><small>Achado</small>Transparência depende de como o saldo é mostrado.</p>
+      <p class="acha"><small>Resposta</small>9 de 10 perceberam clareza no registro e nos saldos.</p>
+      <p class="acha ac2"><small>Achado</small>A transparência depende de como o saldo é mostrado.</p>
     </div>
     <div class="dir"><div class="phone"><img src="img/panela-resumo.jpg" alt=""></div></div>
   </div>
@@ -867,7 +981,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
       if(temVideo){try{video.currentTime=0;video.play();}catch(e){}}
     } else if(temVideo){try{video.pause();}catch(e){}}
     bar.style.width=(100*i/(slides.length-1))+'%';
-    if(typeof C!=='undefined'){if(s.hasAttribute('data-final'))pausa();else retoma();tic();}
+    if(typeof C!=='undefined'){if(s.hasAttribute('data-final')){pausa();C.fim=true;salva();}else if(!C.fim)retoma();tic();}
     try{history.replaceState(null,'','#'+(i+1)+(step?'.'+step:''));}catch(e){}
   }
   // ---- cronômetro ----
@@ -876,13 +990,13 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   try{var sv=JSON.parse(sessionStorage.getItem('panelaCron')||'null');if(sv&&typeof sv.acc==='number')C=sv;}catch(e){}
   function salva(){try{sessionStorage.setItem('panelaCron',JSON.stringify(C));}catch(e){}}
   function decorrido(){return Math.max(0,Math.floor((C.acc+(C.rodando?Date.now()-C.t0:0))/1000)+C.ajuste);}
-  function iniciar(){if(C.iniciado)return;C.iniciado=true;C.rodando=true;C.t0=Date.now();C.acc=0;salva();}
+  function iniciar(){if(i===0){C={acc:0,t0:Date.now(),rodando:true,iniciado:true,ajuste:0};salva();return;}if(C.iniciado)return;C.iniciado=true;C.rodando=true;C.t0=Date.now();C.acc=0;salva();}
   function pausa(){if(C.rodando){C.acc+=Date.now()-C.t0;C.rodando=false;salva();}}
   function retoma(){if(C.iniciado&&!C.rodando){C.t0=Date.now();C.rodando=true;salva();}}
   function zera(){C={acc:0,t0:0,rodando:false,iniciado:false,ajuste:0};salva();tic();}
   function tic(){
     var s=slides[i];
-    if(!C.iniciado||s.hasAttribute('data-final')){cron.className='';return;}
+    if(!C.iniciado||C.fim||i===0||s.hasAttribute('data-final')){cron.className='';return;}
     var e=decorrido(),p=PLANO[i]||{},atraso=e-(p.fim||0);
     var est='';if(atraso>=30)est=' am';if(atraso>=60||e>=870)est=' vm';
     cron.className='on'+est+(e>=900?' pisca':'')+(s.classList.contains('dark')&&!est?' esc':'');
@@ -891,6 +1005,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   }
   setInterval(tic,500);
   window.__cronAjuste=function(seg){C.ajuste+=seg;salva();tic();};
+  window.__cronSet=function(seg){C.acc=0;C.t0=Date.now();C.ajuste=seg;salva();tic();};
   function next(){iniciar();var s=slides[i];if(step<passos(s))show(i,step+1);else if(i<slides.length-1)show(i+1,0);}
   function prev(){if(step>0)show(i,step-1);else if(i>0)show(i-1,passos(slides[i-1]));}
 

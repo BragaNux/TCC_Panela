@@ -1,11 +1,11 @@
-# Demo (slide 11, cerca de 1:35)
+# Demo (slide 12, cerca de 1:20)
 
-Revisado em 13/11/2026, com os slides novos. A demo acontece **dentro dos slides**,
+Revisado em 17/11/2026, com os slides novos. A demo acontece **dentro dos slides**,
 porque na sala o notebook fica longe e você só terá o passador (ou o mouse):
 não dá para trocar de janela para um espelho do celular.
 
 ## Como funciona
-- O slide 11 mostra seis telas reais do app (APK 1.2.0), uma por clique, com os
+- O slide 12 mostra seis telas reais do app (APK 1.2.0), uma por clique, com os
   passos à esquerda: planejar, sugestão da IA, lançar despesa, ver o saldo,
   Pix e resumo da IA. A fala de cada clique está no `ROTEIRO.md`.
 - O cenário é o mesmo do teste com usuários (Aniversário da Bruna; a tela de
@@ -17,7 +17,7 @@ Se quiser mostrar o app em movimento:
 1. Grave a tela do celular (gravador de tela do Android) fazendo os mesmos seis
    passos, em até 1:30, sem som.
 2. Salve como `demo.mp4` **na mesma pasta** do `slides.html`.
-3. Abra os slides: o slide 11 passa a tocar o vídeo sozinho ao entrar, e um
+3. Abra os slides: o slide 12 passa a tocar o vídeo sozinho ao entrar, e um
    clique segue para o slide seguinte.
 4. Para voltar aos prints, apague ou renomeie o `demo.mp4`.
 
