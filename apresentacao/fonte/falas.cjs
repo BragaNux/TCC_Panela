@@ -59,18 +59,6 @@ const FALAS = [
       "Ela se aproxima da **Design Science Research**, de Hevner: eu construo um artefato, avalio, e a avaliação gera ajustes.",
       "Foram **sete etapas**: revisão e correlatos, requisitos, modelagem, o app em Flutter, testes técnicos, teste com usuários e análise.",
     ],
-    pc: "por que só aproxima-se?",
-    ponte: "(Extra) E por que eu digo só aproxima-se?" },
-  { titulo: "Por que só aproxima-se da DSR", kick: "04.1", extra: true, t: 30,
-    tela: ["Por que só aproxima-se da DSR?", "As 7 diretrizes de Hevner: 3 atendidas, 4 em parte", "Avaliação exploratória · ciclo não fechado · DSR não adotada desde o início"],
-    cola: ["Hevner: 7 diretrizes", "atendo 3: artefato, problema, comunicação", "4 em parte: avaliação exploratória, ciclo não fechou", "não adotei a DSR desde o início"],
-    fala: [
-      "Hevner define **sete diretrizes** para a Design Science Research.",
-      "Eu atendo **três**: o artefato, o problema relevante e a comunicação.",
-      "E **quatro só em parte**: a avaliação é **exploratória**, e o **ciclo não se fechou**, porque as melhorias não foram testadas de novo.",
-      "Como eu também **não adotei a DSR como método desde o início**, o termo honesto é aproxima-se.",
-    ],
-    curta: "Digo aproxima-se porque, das sete diretrizes de Hevner, atendo três e quatro só em parte: a avaliação é exploratória e o ciclo de melhorias não se fechou.",
     pc: "os requisitos do MVP",
     ponte: "Na etapa de requisitos, eu defini o que o MVP precisava ter." },
   { titulo: "Requisitos", t: 35,
@@ -234,18 +222,6 @@ const FALAS = [
       "No produto: **edição de despesas e iOS**. E ideias que surgiram do uso: **lista de compras pela IA, despesas por voz** e registro pelo ChatGPT ou pelo Claude, **via MCP**.",
       "E **pagar pelo próprio app**, que três participantes pediram.",
     ],
-    pc: "pagar pelo app: Open Finance",
-    ponte: "(Extra) E o caminho para pagar pelo app seria o Open Finance." },
-  { titulo: "Open Finance", kick: "13.1", extra: true, t: 35,
-    tela: ["E o Open Finance?", "Hoje: chave e código Pix, a pessoa paga no banco e marca Já paguei", "Com Open Finance: o app inicia o Pix e confirma sozinho", "Por que não agora: só instituições autorizadas pelo Banco Central · fora do escopo (RF12) · dados bancários"],
-    cola: ["hoje: chave e código Pix, paga no banco", "Open Finance: o app inicia o Pix e confirma sozinho", "só instituição autorizada pelo Banco Central", "fora do escopo (RF12, Won't)", "dados bancários: LGPD"],
-    fala: [
-      "Hoje o Panela mostra a chave e o código Pix, e a pessoa **paga no banco dela**.",
-      "Com o **Open Finance**, o app **iniciaria o Pix** e saberia sozinho que foi pago.",
-      "Não fiz agora porque pagar pelo app é intermediação financeira, e no Open Finance só participam **instituições autorizadas pelo Banco Central**. Por isso ficou **fora do escopo**, como requisito Won't.",
-      "E o app passaria a tratar **dados bancários**, o que pede mais cuidado com a LGPD.",
-    ],
-    curta: "Pagar pelo app seria pelo Open Finance, mas só participam instituições autorizadas pelo Banco Central; por isso ficou fora do escopo, e o Panela usa o Pix copia e cola.",
     pc: "para fechar",
     ponte: "Para fechar." },
   { titulo: "Conclusão (fica na tela nas perguntas)", t: 50, final: true,
@@ -259,26 +235,43 @@ const FALAS = [
       "**Muito obrigado.** Fico à disposição para as perguntas.",
     ],
     pc: "muito obrigado",
-    ponte: "(Não avance mais: este slide fica na tela durante as perguntas.)" },
+    ponte: "(Fim da fala. Este slide fica na tela nas perguntas. Para um slide de apoio: um clique mostra a lista, e o seguinte entra no primeiro.)" },
+  // ---- slides de apoio: ficam depois da conclusão e só aparecem se a banca perguntar ----
+  // perg aponta para o id da pergunta em PERGUNTAS; a resposta e as âncoras vêm de lá.
+  { apoio: true, perg: "dsr", titulo: "Design Science Research", curto: "DSR",
+    tela: ["Por que só aproxima-se da DSR?", "As 7 diretrizes de Hevner: 3 atendidas, 4 em parte", "Avaliação exploratória · ciclo não fechado · DSR não adotada desde o início"] },
+  { apoio: true, perg: "of", titulo: "Open Finance", curto: "Open Finance",
+    tela: ["E o Open Finance?", "Hoje: chave e código Pix, a pessoa paga no banco e marca Já paguei", "Com Open Finance: o app inicia o Pix e confirma sozinho", "Por que não agora: só instituições autorizadas pelo Banco Central · fora do escopo (RF12) · dados bancários"] },
+  { apoio: true, perg: "chat", titulo: "Por que não o ChatGPT", curto: "ChatGPT",
+    tela: ["Por que não pedir ao ChatGPT?", "Contexto · Conta · Ação · Grupo: num chat de IA e no Panela", "O Panela usa a IA, não compete com ela"] },
+  { apoio: true, perg: "ia", titulo: "IA no próprio trabalho", curto: "IA no trabalho",
+    tela: ["Como usei a IA no trabalho.", "Com apoio do Claude Code e o que foi meu", "Declarado na subseção 3.2"] },
+  { apoio: true, perg: "n10", titulo: "Dez participantes", curto: "Dez participantes",
+    tela: ["Dez participantes bastam?", "Para achar problemas de uso: sim · Para generalizar: não", "IC 95% do SUS: 69,4 a 95,1"] },
+  { apoio: true, perg: "estrito", titulo: "Critério estrito", curto: "Critério estrito",
+    tela: ["Por que 3 de 8 no critério estrito?", "T2 de 9 para 4 · T3 de 7 para 5 · T7 de 9 para 6 · T8 de 8 para 6", "T3 e T5 ficam abaixo nas duas leituras"] },
+  { apoio: true, perg: "cep", titulo: "Comitê de ética", curto: "Ética",
+    tela: ["E o comitê de ética?", "Não foi submetido ao sistema CEP/Conep: está como limitação", "Termo de consentimento · códigos · sem dado sensível · contas apagadas"] },
+  { apoio: true, perg: "antes", titulo: "Antes e durante o TCC", curto: "Antes do TCC",
+    tela: ["O que já existia e o que é do TCC.", "Antes: backend e protótipo em React Native", "Durante: app em Flutter, planejamento, IA ampliada, testes e avaliação"] },
 ];
 
-const GATILHO = ["Panela", "organizar o grupo", "depois do gasto", "percepção", "construir e avaliar", "3 atendidas, 4 em parte", "MoSCoW", "a conta é do servidor",
+const GATILHO = ["Panela", "organizar o grupo", "depois do gasto", "percepção", "construir e avaliar", "MoSCoW", "a conta é do servidor",
   "a panela no centro", "só o necessário", "antes, durante, depois", "6 cliques", "pagou menos a parte", "conta certa", "três proteções",
-  "82,3", "ler com cautela", "a tela confundia", "limites claros", "validar", "só instituição autorizada", "planejar, dividir, acertar"];
-if (GATILHO.length !== FALAS.length) throw new Error("gatilhos: " + GATILHO.length + " x " + FALAS.length);
+  "82,3", "ler com cautela", "a tela confundia", "limites claros", "validar", "planejar, dividir, acertar"];
 
 // Perguntas da banca. anunciada: o professor avisou na pré-apresentação (16/11) que vai perguntar.
 // chave: as âncoras da resposta (o que não pode faltar).
 const PERGUNTAS = [
-  { anunciada: true, tema: "dsr",
+  { id: "dsr", anunciada: true, tema: "dsr",
     q: "Por que o trabalho só se aproxima da Design Science Research? Por que não é DSR?",
     r: "Porque eu não quis reivindicar mais do que fiz. O trabalho tem a essência da Design Science Research: um artefato para um problema real, que foi avaliado. Mas, das sete diretrizes de Hevner, eu atendo quatro só em parte: a avaliação é exploratória, com dez pessoas, e o ciclo não se fechou, porque as melhorias não foram reavaliadas. E eu não adotei a DSR como método desde o início. Para Hevner, o que separa a DSR de só construir um sistema é uma contribuição clara de conhecimento, com avaliação rigorosa. Por isso escrevi aproxima-se.",
     chave: ["tem a essência: artefato + avaliação", "falta: avaliação rigorosa, ciclo fechado, método desde o início", "Hevner: 7 diretrizes, atendo 3 e 4 em parte"] },
-  { anunciada: true, tema: "of",
+  { id: "of", anunciada: true, tema: "of",
     q: "E o Open Finance? Você pensou em usar?",
     r: "Pensei, como caminho futuro. Hoje o Panela mostra a chave e o código Pix, e a pessoa paga no banco dela. Com o Open Finance, o app poderia iniciar o Pix e confirmar o pagamento sozinho, que é o que três participantes pediram. Não fiz porque só participam instituições autorizadas pelo Banco Central: o Panela teria que ser uma, ou trabalhar com uma iniciadora de pagamento. No TCC, isso é o pagamento dentro do app, que ficou como Won't Have por envolver intermediação financeira e dados de pagamento. Além disso, o app passaria a tratar dados bancários.",
     chave: ["hoje: chave e código Pix, paga no banco", "Open Finance: o app inicia e confirma o Pix (3 pediram)", "só instituição autorizada pelo Banco Central: fora do escopo (RF12); dados bancários: LGPD"] },
-  { q: "Por que não pedir para o ChatGPT dividir a conta?",
+  { id: "chat", q: "Por que não pedir para o ChatGPT dividir a conta?",
     r: "Porque a IA do Panela já recebe os saldos do grupo sem ninguém copiar e colar, quem calcula é o servidor e eu testei, a sugestão vira reserva e o acerto vira Pix, e todos do grupo veem a mesma coisa. O Panela usa a IA, não compete com ela.",
     chave: ["já recebe os saldos, sem copiar e colar", "quem calcula é o servidor, e eu testei", "vira reserva e Pix; todos veem a mesma coisa"] },
   { q: "A IA pode errar um valor? Como você garante que não erra?",
@@ -290,7 +283,7 @@ const PERGUNTAS = [
   { q: "Como você se protege de injeção de prompt?",
     r: "Em três camadas: um filtro barra pedido perigoso antes da chamada, a instrução de sistema manda tratar o texto do usuário como dado e não como ordem, e as respostas em JSON são conferidas pelo servidor. Oito de oito tentativas foram barradas, mas a proteção reduz o risco, não elimina.",
     chave: ["filtro antes da chamada", "instrução: dado, não ordem", "saída conferida; 8 de 8; reduz, não elimina"] },
-  { q: "Com dez participantes dá para confiar no resultado?",
+  { id: "n10", q: "Com dez participantes dá para confiar no resultado?",
     r: "Para generalizar, não, e eu digo isso nas limitações. Para achar problemas de usabilidade, a referência de Nielsen e Landauer indica que cinco pessoas já revelam a maior parte, e eu tive dez. O intervalo de confiança do SUS vai de 69,4 a 95,1, e a leitura é descritiva, só para esse grupo.",
     chave: ["para generalizar, não", "Nielsen e Landauer: 5 já revelam a maior parte", "IC do SUS: 69,4 a 95,1; leitura descritiva"] },
   { q: "Se o SUS foi alto, por que as pessoas erraram a T5?",
@@ -299,15 +292,21 @@ const PERGUNTAS = [
   { q: "Que dados vão para a IA e qual é a base legal?",
     r: "No resumo vão o nome da panela, os nomes e os saldos; e-mail, senha e chave Pix nunca vão. Os serviços necessários entram pela execução do contrato, e a IA, que é opcional, pede consentimento à parte, com a transferência internacional pelo artigo 33 da LGPD. Esse enquadramento é meu, sem análise jurídica.",
     chave: ["vão nomes e saldos; nunca e-mail, senha ou Pix", "contrato para o necessário; consentimento para a IA (art. 33)", "enquadramento meu, sem análise jurídica"] },
-  { q: "Por que a pesquisa não passou pelo comitê de ética?",
+  { id: "cep", q: "Por que a pesquisa não passou pelo comitê de ética?",
     r: "Não foi submetida ao sistema CEP/Conep, e eu registrei isso como limitação, sem afirmar dispensa. Tomei cuidados: termo de consentimento antes, participantes identificados só por código, nenhum dado sensível coletado e contas de teste que serão apagadas depois da defesa.",
     chave: ["não foi submetida; está como limitação", "termo de consentimento, códigos, sem dado sensível", "contas de teste apagadas depois da defesa"] },
   { q: "Como o app decide quem paga quem?",
     r: "Cada pessoa tem um saldo, que é o que pagou menos a sua parte. Depois, uma heurística gulosa junta o maior devedor com o maior credor até zerar, com no máximo n menos um Pix. Achar o mínimo exato é um problema NP-difícil, segundo Verhoeff, por isso a heurística. O centavo que sobra na divisão vai para quem pagou.",
     chave: ["saldo = pagou − parte", "gulosa: maior devedor com maior credor; no máximo n − 1", "mínimo exato é NP-difícil (Verhoeff); centavo para quem pagou"] },
-  { q: "Como você usou a inteligência artificial no próprio trabalho?",
+  { id: "ia", q: "Como você usou a inteligência artificial no próprio trabalho?",
     r: "Usei o Claude Code como apoio na implementação e na revisão do código e dos testes, na redação e na revisão do texto, na conferência de formatação e de referências e em sugestões de melhoria, e isso está declarado na subseção 3.2. O problema, o escopo, as decisões sobre o produto e a avaliação com os participantes foram meus, e eu revisei tudo e respondo pelo conteúdo final. Isso é diferente da IA do aplicativo, que é uma funcionalidade para o usuário.",
     chave: ["Claude Code como apoio: código, testes e texto", "declarado na subseção 3.2", "decisões e avaliação minhas; respondo pelo conteúdo"] },
+  { id: "estrito", q: "Por que o critério estrito dá só 3 de 8?",
+    r: "Porque os critérios que defini antes não cobravam com o mesmo rigor tudo o que o enunciado pedia. No estrito, todo valor conta. Na T2 e na T8, a queda é digitação: o nome exato da panela e a chave exata. Na T7, é o formato remoto: com o app no celular e o formulário no computador, não dava para colar o código. Já a T3 e a T5 ficam abaixo nas duas leituras: essas são problema real de tela. Apresentei as duas leituras para não esconder nada.",
+    chave: ["o critério prévio não cobrava tudo; no estrito, todo valor conta", "T2 e T8: digitação; T7: formato remoto", "T3 e T5 ficam abaixo nas duas leituras: problema real de tela"] },
+  { id: "antes", q: "O que já existia antes do TCC?",
+    r: "Antes, existiam o backend em ASP.NET Core, com login, grupos, despesas, saldos, amizades, PDF e uma primeira integração com IA para o resumo, e um protótipo do app em React Native. Durante o TCC, eu fiz o app novo em Flutter, o planejamento com orçamento e reservas, as outras funções de IA, que são sugestões, cupom, categoria e as proteções, o push, a busca de local, os termos, o login com Google, as correções de segurança, todos os testes e a avaliação com usuários.",
+    chave: ["antes: o backend e um protótipo em React Native", "no TCC: app em Flutter, planejamento e IA ampliada", "e mais: segurança, todos os testes e a avaliação"] },
 ];
 
 // Aprofundamentos das duas perguntas anunciadas (se o professor continuar no assunto).
@@ -367,13 +366,13 @@ const COMO_DECORAR = [
 const PLANO_ESTUDO = [
   { dia: "Terça 17", itens: [
     "As duas respostas anunciadas (Design Science Research e Open Finance): ler e falar cada uma três vezes em voz alta.",
-    "Uma volta completa na aba Falar do treino: os 22 slides, com os dois extras novos (04.1 e 13.1).",
+    "Uma volta completa na aba Falar do treino: os 20 slides da fala e, depois, os 8 de apoio.",
     "Passar a cola de mão a limpo no caderno, uma linha por slide.",
   ] },
   { dia: "Quarta 18", itens: [
     "De manhã: treino só dos slides marcados como Travei ou Quase, e a aba Números até acertar todos.",
     "Dois simulados completos, em pé, com o passador e o cronômetro: um seguindo COMPLETO e outro só com as frases CURTAS.",
-    "Aba Perguntas: as duas anunciadas e os aprofundamentos; depois as outras dez. Dormir cedo.",
+    "Aba Perguntas: as duas anunciadas e os aprofundamentos; depois as outras. Dormir cedo.",
   ] },
   { dia: "Quinta 19 (defesa às 21:00)", itens: [
     "De manhã: um simulado leve. À tarde: só os títulos e as pontes, pela cola. Nada de conteúdo novo.",
@@ -385,10 +384,26 @@ const PLANO_ESTUDO = [
 const CURTA = 10; // segundos da versão curta de um extra
 const MARGEM = 30; // folga antes de trocar para a versão curta
 const mmss = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const porId = (id) => { const p = PERGUNTAS.find((x) => x.id === id); if (!p) throw new Error("apoio sem pergunta: " + id); return p; };
 let acc = 0;
-FALAS.forEach((f, k) => { f.n = k + 1; f.inicio = acc; acc += f.t; f.acum = acc; if (f.extra) f.limite = f.inicio + MARGEM; });
+FALAS.forEach((f, k) => {
+  f.n = k + 1;
+  if (f.apoio) { // não entra no tempo da fala; a resposta e as âncoras vêm da pergunta
+    const p = porId(f.perg);
+    f.t = 0; f.pergunta = p.q; f.fala = [p.r]; f.cola = p.chave; f.pc = "voltar para a conclusão";
+    f.ponte = "(Depois de responder, volte para a conclusão: clique em voltar, ou avance até passar do último apoio.)";
+  }
+  f.inicio = acc; acc += f.t; f.acum = acc; if (f.extra) f.limite = f.inicio + MARGEM;
+});
 const TOTAL = acc;
 const TOTAL_CURTO = FALAS.reduce((a, f) => a + (f.extra ? CURTA : f.t), 0);
+const PRINC = FALAS.filter((f) => !f.apoio);   // os slides da fala (principais e extras)
+const APOIOS = FALAS.filter((f) => f.apoio);   // os de apoio, depois da conclusão
+if (GATILHO.length !== PRINC.length) throw new Error("gatilhos: " + GATILHO.length + " x " + PRINC.length);
+PRINC.forEach((f, k) => { f.gat = GATILHO[k]; });
+if (!PRINC[PRINC.length - 1].final || FALAS.indexOf(APOIOS[0]) !== PRINC.length) throw new Error("a conclusão tem de ser o último slide da fala, e os apoios vêm todos depois dela");
+// cliques a partir da conclusão: o primeiro mostra a lista, o segundo entra no A1, e assim por diante
+APOIOS.forEach((f, k) => { f.ordem = k + 1; f.kick = "A" + (k + 1); f.cliques = k + 2; const p = porId(f.perg); p.apoioKick = f.kick; p.apoioN = f.n; p.apoioCliques = f.cliques; });
 for (const f of FALAS) { if (!f.cola || !f.pc) throw new Error("slide sem cola ou ponte curta: " + f.titulo); if (f.extra && !f.curta) throw new Error("extra sem frase curta: " + f.titulo); }
 
-module.exports = { FALAS, GATILHO, PERGUNTAS, SEGUIMENTOS, NUMEROS, COMO_DECORAR, PLANO_ESTUDO, CURTA, MARGEM, TOTAL, TOTAL_CURTO, mmss };
+module.exports = { FALAS, PRINC, APOIOS, GATILHO, PERGUNTAS, SEGUIMENTOS, NUMEROS, COMO_DECORAR, PLANO_ESTUDO, CURTA, MARGEM, TOTAL, TOTAL_CURTO, mmss };

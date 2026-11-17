@@ -9,36 +9,43 @@ const fs = require("fs");
 const R = require("path").resolve(__dirname, "..") + "/";
 const D = __dirname + "/";
 
-const { FALAS, GATILHO, PERGUNTAS, SEGUIMENTOS, NUMEROS, COMO_DECORAR, PLANO_ESTUDO, TOTAL, TOTAL_CURTO, mmss } = require("./falas.cjs");
+const { FALAS, PRINC, APOIOS, PERGUNTAS, SEGUIMENTOS, NUMEROS, COMO_DECORAR, PLANO_ESTUDO, TOTAL, TOTAL_CURTO, mmss } = require("./falas.cjs");
 const DEMO = FALAS.find((f) => f.demo);
 const EXTRAS = FALAS.filter((f) => f.extra);
-const PRINCIPAIS = FALAS.length - EXTRAS.length;
+const PRINCIPAIS = PRINC.length - EXTRAS.length;
 const ANUNCIADAS = PERGUNTAS.filter((p) => p.anunciada);
 const OUTRAS = PERGUNTAS.filter((p) => !p.anunciada);
 const seg = (tema) => SEGUIMENTOS.filter((x) => x.tema === tema);
 const KICKS = EXTRAS.map((f) => f.kick).join(", ");
 const nome = (f) => (f.kick ? f.kick + " · " : "") + f.titulo;
 const iniDe = (titulo) => mmss(FALAS.find((f) => f.titulo === titulo).inicio);
-const NOVOS = "04.1 (por que só aproxima-se da Design Science Research) e 13.1 (Open Finance)";
+const LISTA_APOIO = APOIOS.map((f) => f.kick + " " + f.curto).join(", ");
+// tabela dos apoios: quantos cliques a partir da conclusão
+const tabApoio = () => {
+  let t = "| Apoio | Cliques a partir da conclusão | Responde a |\n| :-- | :-: | :-- |\n";
+  APOIOS.forEach((f) => { t += "| " + f.kick + " " + f.titulo + " | " + f.cliques + " | " + f.pergunta + " |\n"; });
+  return t;
+};
 
 // ---------- ROTEIRO.md ----------
 let L = `# Roteiro da defesa (slides de 17/11/2026)
 
 **Quinta, 19/11/2026, às 21:00**, Banca 2, sala Mini 2 AMF 3 (a banca começa às 19:00 e você é o último).
 
-São **${FALAS.length} slides**: ${PRINCIPAIS} principais e **${EXTRAS.length} extras** (os de número com ponto: ${KICKS}).
+São **${PRINC.length} slides de fala**: ${PRINCIPAIS} principais e **${EXTRAS.length} extras** (os de número com ponto: ${KICKS}). Depois da conclusão vêm **${APOIOS.length} slides de apoio** (${LISTA_APOIO}), que você só mostra se a banca perguntar.
 - Com os extras completos: **${mmss(TOTAL)}**.
 - Com os extras só na frase curta: **${mmss(TOTAL_CURTO)}**.
 - Demo: ${mmss(DEMO.t)}.
 
 ## O que mudou em 17/11, depois da pré-apresentação
-- **Dois extras novos**, para as perguntas que o professor Rhauani avisou que vai fazer: ${NOVOS}.
-- Trabalhos futuros ganhou o item "Pagar pelo app", que puxa o slide do Open Finance.
-- A conclusão ganhou a linha "Resposta" (9 de 10 perceberam clareza no registro e nos saldos).
-- **O resto dos slides e das falas está igual ao que você já ensaiou.** Os tempos planejados foram reajustados pela contagem de palavras de cada fala.
+- **Design Science Research e Open Finance saíram da fala** e viraram slides de apoio, depois da conclusão (A1 e A2): você não apresenta; se o professor perguntar, você vai até eles e responde com o slide na tela.
+- **Mais ${APOIOS.length - 2} apoios** para outras perguntas prováveis: ${APOIOS.slice(2).map((f) => f.kick + " " + f.curto).join(", ")}.
+- O **celular do slide final troca de tela sozinho** a cada 4,5 segundos, mostrando o app enquanto a banca pergunta.
+- Trabalhos futuros tem o item "Pagar pelo app"; a conclusão tem a linha "Resposta" (9 de 10 perceberam clareza no registro e nos saldos); o título das limitações agora é "O estudo tem limites claros".
+- **O resto da fala está igual ao que você já ensaiou.**
 
 ## As ${ANUNCIADAS.length} perguntas que o professor Rhauani avisou que vai fazer
-Estude estas primeiro. Se quiser, comece a resposta com: "Depois da nossa conversa eu estudei esse ponto, professor."
+Estude estas primeiro. Cada uma tem um slide de apoio depois da conclusão: **A1 (2 cliques a partir da conclusão) e A2 (3 cliques)**. Se quiser, comece a resposta com: "Depois da nossa conversa eu estudei esse ponto, professor."
 
 `;
 ANUNCIADAS.forEach((p, k) => {
@@ -62,7 +69,15 @@ L += `
 Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, diz a frase curta e clica.
 - O **cronômetro no canto dos slides** decide por você: nos extras, ele mostra **COMPLETO** (fale tudo) ou **CURTA** (diga só a frase curta, uns 10 segundos, e clique). A troca acontece no horário-limite da tabela abaixo.
 - Muito atrasado? Diga "esse eu deixo para as perguntas" e clique. Nenhum extra é necessário para a história fazer sentido.
-- Os extras também são as respostas prontas para as perguntas sobre o método, o banco, a LGPD, o cálculo, a segurança da IA, a percepção e o Open Finance.
+- Os extras também são as respostas prontas para as perguntas sobre o banco, a LGPD, o cálculo, a segurança da IA e a percepção.
+
+## Os slides de apoio (${LISTA_APOIO})
+Ficam **depois da conclusão** e não fazem parte da fala. Use se a pergunta vier:
+- Da conclusão, **um clique mostra a lista de apoio** (a banca vê os 8 temas); cada clique seguinte entra no próximo apoio, na ordem.
+- **Para voltar à conclusão:** clique em voltar até ela, ou continue avançando: depois do último apoio, o próximo clique volta para a conclusão.
+- Não precisa decorar o slide: ele é a sua resposta na tela. Leia o título, fale a resposta com as âncoras e aponte os números.
+
+` + tabApoio() + `
 
 | Extra | Limite para falar completo | Frase curta |
 | :-- | :-: | :-- |
@@ -82,7 +97,7 @@ L += `
 - **Avançar**: passador, clique esquerdo do mouse, seta para a direita ou Page Down. **Voltar**: botão de voltar do passador, clique direito, seta para a esquerda.
 - **Tela preta**: tecla B ou o botão de tela preta do passador. Qualquer clique volta.
 - Não há nenhum atalho para decorar. **Cada clique é a próxima coisa.** Só na demo (slide ${DEMO.n}) cada clique troca a tela do celular, seis vezes.
-- **O último slide não avança**: ele fica na tela durante as perguntas, com o resumo do trabalho. **Um clique em voltar mostra o slide do Open Finance**, se a pergunta vier.
+- **O slide final fica na tela durante as perguntas**, com o resumo do trabalho e o celular trocando de tela. Um clique a partir dele mostra a lista de apoio; depois do último apoio, o clique volta para a conclusão.
 - Se o notebook travar, \`slides.pdf\` tem os mesmos slides e abre em qualquer computador (na demo, ele mostra só a primeira tela).
 - Demo em vídeo (opcional): se houver um arquivo \`demo.mp4\` na mesma pasta do \`slides.html\`, o slide ${DEMO.n} toca o vídeo no lugar dos seis passos.
 
@@ -90,7 +105,8 @@ L += `
 | # | Slide | Tempo | Começa em | Palavra-gatilho |
 | --: | :-- | --: | --: | :-- |
 `;
-FALAS.forEach((f, k) => { L += `| ${f.n} | ${f.extra ? "_extra_ " : ""}${nome(f)} | ${mmss(f.t)} | ${mmss(f.inicio)} | ${GATILHO[k]} |\n`; });
+PRINC.forEach((f) => { L += `| ${f.n} | ${f.extra ? "_extra_ " : ""}${nome(f)} | ${mmss(f.t)} | ${mmss(f.inicio)} | ${f.gat} |\n`; });
+L += `\nDepois da conclusão (fora do tempo): a lista de apoio e ${LISTA_APOIO}.\n`;
 L += `
 **Pontos de controle** (com os extras completos): a demo começa perto de **${mmss(DEMO.inicio)}**; a conclusão começa perto de **${iniDe("Conclusão (fica na tela nas perguntas)")}**.
 
@@ -103,7 +119,7 @@ L += `
 ---
 
 `;
-FALAS.forEach((f) => {
+PRINC.forEach((f) => {
   L += `## Slide ${f.n}. ${f.extra ? "EXTRA " : ""}${nome(f)} (${mmss(f.t)}, começa em ${mmss(f.inicio)})\n\n`;
   if (f.extra) L += `> **Completo se o cronômetro marcar até ${mmss(f.limite)}.** Senão, só a frase curta: _${f.curta}_\n\n`;
   L += `**Na tela:** ${f.tela.join(" · ")}\n\n`;
@@ -128,13 +144,13 @@ let C = `# Treino da defesa do TCC: instruções para o Claude
 Olá, Claude. Sou o Brayan, aluno de Sistemas de Informação na Antonio Meneghetti Faculdade (AMF). Vou defender meu TCC na **quinta, 19/11/2026, às 21:00**, para uma banca de três professores (um deles é da área de IA). Estou nervoso e não sou bom em decorar. Quero que você me ajude a **aprender a fala com as minhas palavras**, não a decorar texto.
 
 ## Como eu quero que você me treine
-1. **Primeiro, as ${ANUNCIADAS.length} perguntas anunciadas.** Um professor da banca avisou que vai perguntar sobre a Design Science Research e sobre o Open Finance. Comece por elas: faça a pergunta, espere a minha resposta, confira se eu disse as âncoras e depois faça um dos aprofundamentos.
+1. **Primeiro, as ${ANUNCIADAS.length} perguntas anunciadas.** Um professor da banca avisou que vai perguntar sobre a Design Science Research e sobre o Open Finance. Elas têm slides de apoio, que eu só mostro se a pergunta vier. Comece por elas: faça a pergunta, espere a minha resposta, confira se eu disse as âncoras e depois faça um dos aprofundamentos.
 2. **Um slide por vez.** Me mostre só o título e as palavras-gatilho do slide e me peça para falar (vou digitar ou mandar áudio). Depois compare com as batidas e com a fala de referência: diga o que eu acertei, a batida que faltou e o número que eu errei. Não exija as mesmas palavras, exija as mesmas batidas e os números certos.
 3. **Slides extra.** Os slides de número com ponto (${KICKS}) têm duas versões: a completa e uma frase curta, para quando eu estiver atrasado. Treine as duas: às vezes diga "atrasado" e me peça só a frase curta.
 4. **Ordem e pontes.** Quando eu acertar três slides seguidos, me peça a sequência: você diz o número do slide e eu digo o título e a frase de ponte para o próximo.
 5. **Números.** Faça rodadas rápidas: você pergunta ("SUS?", "quantas tarefas no critério?", "valores da IA?") e eu respondo.
 6. **Outras perguntas da banca.** Faça uma das ${OUTRAS.length} perguntas prováveis, espere a minha resposta e me dê uma nota de 0 a 10, mais uma versão melhor em até três frases. Às vezes faça uma pergunta de acompanhamento, como um professor faria.
-7. **Simulado final.** Quando eu pedir "simulado", eu apresento os ${FALAS.length} slides em sequência e você só me interrompe no fim, com os três pontos mais importantes para melhorar.
+7. **Simulado final.** Quando eu pedir "simulado", eu apresento os ${PRINC.length} slides da fala em sequência e você só me interrompe no fim, com os três pontos mais importantes para melhorar.
 8. Seja direto e encorajador. Frases curtas. Português do Brasil. Nada de inventar dados que não estão aqui: se eu perguntar algo que não está neste documento, diga que não sabe.
 
 ## O trabalho em uma frase
@@ -149,19 +165,19 @@ ANUNCIADAS.forEach((p, k) => {
 C += `
 Contexto para você: o TCC diz que o trabalho "aproxima-se" da Design Science Research de Hevner et al. (2004) e que "o ciclo iterativo não se fechou", porque as melhorias feitas depois do teste não foram reavaliadas. O TCC não cita o Open Finance pelo nome: trata do assunto como "pagamento dentro do aplicativo" (requisito RF12, Won't Have), fora do escopo por envolver intermediação financeira e dados de pagamento. Pela Resolução Conjunta nº 1/2020 do Banco Central e do CMN, só participam do Open Finance instituições autorizadas pelo Banco Central.
 
-## A apresentação: ${FALAS.length} slides, de ${mmss(TOTAL_CURTO)} a ${mmss(TOTAL)}
-Eu uso só o passador (cada clique é a próxima coisa). O último slide é a conclusão e **fica na tela durante as perguntas**.
+## A apresentação: ${PRINC.length} slides de fala, de ${mmss(TOTAL_CURTO)} a ${mmss(TOTAL)}
+Eu uso só o passador (cada clique é a próxima coisa). O último slide da fala é a conclusão e **fica na tela durante as perguntas**. Depois dela há ${APOIOS.length} slides de apoio, fora da fala, para responder perguntas: ${LISTA_APOIO}.
 
 | # | Slide | Tempo | Palavras-gatilho na tela |
 | --: | :-- | --: | :-- |
 `;
-FALAS.forEach((f) => { C += `| ${f.n} | ${f.extra ? "(extra) " : ""}${nome(f)} | ${mmss(f.t)} | ${f.tela.join(" · ")} |\n`; });
+PRINC.forEach((f) => { C += `| ${f.n} | ${f.extra ? "(extra) " : ""}${nome(f)} | ${mmss(f.t)} | ${f.tela.join(" · ")} |\n`; });
 C += `
 ## Fala de referência, slide por slide
 As **batidas** são o que não pode faltar, na ordem. O que está em **negrito** na fala é a ideia principal de cada frase.
 
 `;
-FALAS.forEach((f) => {
+PRINC.forEach((f) => {
   C += `### Slide ${f.n}. ${f.extra ? "(extra) " : ""}${nome(f)} (${mmss(f.t)})\n\nBatidas: ${f.cola.join(" · ")}\n\n`;
   f.fala.forEach((l) => { C += `- ${l}\n`; });
   if (f.extra) C += `\nFrase curta (se eu estiver atrasado): _${f.curta}_\n`;
@@ -210,7 +226,7 @@ h3.pg{break-before:page}
 ol.dec{margin:0 0 3mm;padding-left:5mm} ol.dec li{margin:.8mm 0}
 </style></head><body>
 <h1>Roteiro da defesa · Panela</h1>
-<div class="meta">19/11/2026, 21:00 · Mini 2 AMF 3 · ${FALAS.length} slides: ${mmss(TOTAL)} com os extras completos, ${mmss(TOTAL_CURTO)} com as frases curtas · cronômetro no canto do slide (COMPLETO / CURTA nos extras) · cada clique é a próxima coisa · o último slide fica na tela nas perguntas</div>
+<div class="meta">19/11/2026, 21:00 · Mini 2 AMF 3 · ${PRINC.length} slides de fala: ${mmss(TOTAL)} com os extras completos, ${mmss(TOTAL_CURTO)} com as frases curtas · cronômetro no canto do slide (COMPLETO / CURTA nos extras) · cada clique é a próxima coisa · o último slide fica na tela nas perguntas</div>
 <h3>As ${ANUNCIADAS.length} perguntas que o professor Rhauani avisou que vai fazer</h3>
 `;
 ANUNCIADAS.forEach((p, k) => {
@@ -221,14 +237,16 @@ ANUNCIADAS.forEach((p, k) => {
 H += `<h3>Como decorar</h3><ol class="dec">`;
 COMO_DECORAR.forEach((x) => { H += `<li>${md(x)}</li>`; });
 H += `</ol><h3 class="pg">A fala, slide por slide</h3>`;
-FALAS.forEach((f) => {
+PRINC.forEach((f) => {
   H += `<div class="s${f.extra ? " x" : ""}"><h2><span style="color:#1B1D18;font-size:12pt;font-weight:700">${f.extra ? '<span class="tag">EXTRA</span>' : ""}${f.n}. ${esc(nome(f))}</span> <span>${mmss(f.t)} · começa em ${mmss(f.inicio)}</span></h2>`;
   if (f.extra) H += `<div class="lim"><b>Completo se o cronômetro marcar até ${mmss(f.limite)}.</b> Senão: <i>${esc(f.curta)}</i></div>`;
   H += `<div class="tela">Na tela: ${esc(f.tela.join(" · "))}</div><div class="bat"><b>Batidas:</b> ${esc(f.cola.join(" · "))}</div><ul>`;
   f.fala.forEach((l) => { H += `<li>${md(l)}</li>`; });
   H += `</ul><div class="ponte">→ ${md(f.ponte)}</div></div>`;
 });
-H += `<h3 class="pg">As outras ${OUTRAS.length} perguntas mais prováveis</h3>`;
+H += `<h3>Slides de apoio (depois da conclusão, fora da fala)</h3><div class="bat">Da conclusão: 1 clique mostra a lista; cada clique seguinte entra no próximo apoio; depois do último, volta à conclusão.</div><ul>`;
+APOIOS.forEach((f) => { H += `<li><b>${f.kick} ${esc(f.titulo)}</b> (${f.cliques} cliques): ${esc(f.pergunta)}</li>`; });
+H += `</ul><h3 class="pg">As outras ${OUTRAS.length} perguntas mais prováveis</h3>`;
 OUTRAS.forEach((p, k) => { H += `<div class="q"><b>${k + 1 + ANUNCIADAS.length}. ${esc(p.q)}</b>${esc(p.r)}</div>`; });
 H += `</body></html>`;
 
@@ -260,20 +278,20 @@ table.nm td:last-child{font-weight:600}
 ol.t{margin:0 0 2.5mm;padding-left:4.5mm} ol.t li{margin:.5mm 0}
 </style></head><body>
 <h1>Cola de mão · Panela</h1>
-<div class="meta">19/11, 21:00 · ${FALAS.length} slides · ${mmss(TOTAL)} com os extras completos, ${mmss(TOTAL_CURTO)} com as frases curtas · decore a escada: título, batidas, ponte</div>
+<div class="meta">19/11, 21:00 · ${PRINC.length} slides de fala · ${mmss(TOTAL)} com os extras completos, ${mmss(TOTAL_CURTO)} com as frases curtas · decore a escada: título, batidas, ponte</div>
 <table><tr><th></th><th>Slide</th><th>Batidas da fala, na ordem</th><th>Ponte para o próximo</th></tr>
 `;
-FALAS.forEach((f) => {
+PRINC.forEach((f) => {
   K += `<tr class="${f.extra ? "x" : ""}"><td class="n">${f.n}</td><td class="s">${f.extra ? "<em>" + f.kick + "</em>" : ""}${esc(curto(f))}<small>${mmss(f.t)} · começa em ${mmss(f.inicio)}</small></td><td>${esc(f.cola.join(" · "))}</td><td class="p">${f.final ? "" : "→ "}${esc(f.pc)}</td></tr>\n`;
 });
 K += `</table>
-<div class="leg">Linha verde = slide extra: o cronômetro do slide mostra COMPLETO (fale tudo) ou CURTA (uma frase e clique). O último slide não avança; um clique em voltar mostra o Open Finance.</div>
+<div class="leg">Linha verde = slide extra: o cronômetro do slide mostra COMPLETO (fale tudo) ou CURTA (uma frase e clique). A conclusão fica na tela nas perguntas.<br><b>Apoio, cliques a partir da conclusão:</b> ${APOIOS.map((f) => f.kick + " " + esc(f.curto) + " = " + f.cliques).join(" · ")} (1 clique = a lista; depois do último, volta à conclusão).</div>
 <div class="v"><h1>Verso · perguntas e números</h1><div class="meta">As duas primeiras foram anunciadas pelo professor Rhauani na pré-apresentação.</div>
 <div class="cols"><div>
 <h2>Perguntas anunciadas</h2>
 `;
 ANUNCIADAS.forEach((p) => {
-  K += `<div class="an"><b class="q">${esc(p.q)}</b><ol>${p.chave.map((c) => "<li>" + esc(c) + "</li>").join("")}</ol><div class="sg">`;
+  K += `<div class="an"><b class="q">${esc(p.q)}${p.apoioKick ? " <span style=\"font-weight:400;color:#5C4BB5\">(apoio " + p.apoioKick + ", " + p.apoioCliques + " cliques)</span>" : ""}</b><ol>${p.chave.map((c) => "<li>" + esc(c) + "</li>").join("")}</ol><div class="sg">`;
   seg(p.tema).forEach((x) => { K += `<p><b>${esc(x.q)}</b> ${esc(x.chave.join(" · "))}</p>`; });
   K += `</div></div>`;
 });
@@ -293,4 +311,4 @@ fs.writeFileSync(R + "ROTEIRO.md", L);
 fs.writeFileSync(R + "PARA_O_CLAUDE_CONVERSA.md", C);
 fs.writeFileSync(D + "roteiro-print.html", H);
 fs.writeFileSync(D + "cola-print.html", K);
-console.log("ok:", FALAS.length, "slides,", mmss(TOTAL), "completo,", mmss(TOTAL_CURTO), "curto; extras:", EXTRAS.map((f) => f.kick + " até " + mmss(f.limite)).join(", "));
+console.log("ok:", PRINC.length, "slides de fala +", APOIOS.length, "de apoio,", mmss(TOTAL), "completo,", mmss(TOTAL_CURTO), "curto; extras:", EXTRAS.map((f) => f.kick + " até " + mmss(f.limite)).join(", "));

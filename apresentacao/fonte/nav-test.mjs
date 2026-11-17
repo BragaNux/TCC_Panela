@@ -2,7 +2,8 @@
 // Os números (total de slides, extras, tempos) vêm do próprio slides.html e de falas.cjs, não ficam fixos aqui.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-const { FALAS } = createRequire(import.meta.url)("./falas.cjs");
+const { FALAS, PRINC, APOIOS } = createRequire(import.meta.url)("./falas.cjs");
+const FINN = PRINC.length; // número do slide final (a conclusão)
 const CH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PAGINA = new URL("../slides.html", import.meta.url).href;
 const p = spawn(CH, ["--headless=new", "--disable-gpu", "--remote-debugging-port=9333", "--window-size=1600,900", "--user-data-dir=" + process.env.TEMP + "/navtest", "about:blank"]);
@@ -50,13 +51,15 @@ ok((await ev("window.__marca")) === 1, "F5 não recarrega a página");
 const TOTAL = await ev("document.querySelectorAll('.slide').length");
 const PLANO = await ev("window.PLANO");
 const EXTRAS = FALAS.filter((f) => f.extra);
-ok(TOTAL === FALAS.length, TOTAL + " slides, igual às falas (" + FALAS.length + ")");
+ok(TOTAL === FALAS.length + 1, TOTAL + " slides: " + FALAS.length + " com fala + a lista de apoio");
+ok((await ev("document.querySelectorAll('.slide[data-apoio]').length")) === APOIOS.length, APOIOS.length + " slides de apoio");
+ok((await ev("[...document.querySelectorAll('.slide[data-apoio] .k b')].map(e=>e.textContent).join()")) === APOIOS.map((f) => f.kick).join(), "apoios numerados " + APOIOS.map((f) => f.kick).join(", "));
 ok(PLANO.length === TOTAL, "plano de tempos tem uma entrada por slide");
 ok((await ev("document.querySelectorAll('.slide[data-extra]').length")) === EXTRAS.length, EXTRAS.length + " slides extra");
 ok((await ev("[...document.querySelectorAll('.slide')].map((s,k)=>s.hasAttribute('data-extra')?k+1:0).filter(Boolean).join()")) === EXTRAS.map((f) => f.n).join(), "os extras estão nas posições das falas: " + EXTRAS.map((f) => f.n + "=" + f.kick).join(" "));
 ok((await ev("[...document.querySelectorAll('.slide[data-extra] .k b')].map(e=>e.textContent).join()")) === EXTRAS.map((f) => f.kick).join(), "numeração com ponto dos extras: " + EXTRAS.map((f) => f.kick).join(", "));
 ok((await ev("[...document.querySelectorAll('.ft .n')].every((e)=>e.textContent!=='')")), "páginas numeradas");
-ok((await ev("document.querySelector('.slide:last-of-type').hasAttribute('data-final') || document.querySelectorAll('.slide')[document.querySelectorAll('.slide').length-1].hasAttribute('data-final')")), "o último slide é o final");
+ok((await ev("document.querySelectorAll('.slide')[" + (FINN - 1) + "].hasAttribute('data-final')")), "o slide " + FINN + " é a conclusão, e os apoios vêm depois dela");
 
 // --- cronômetro: cores e COMPLETO/CURTA no primeiro extra ---
 const E1 = EXTRAS[0];
@@ -88,16 +91,25 @@ await click("left"); ok((await hash()) === "#" + (DEMO + 1), "clique depois do p
 await click("right"); ok((await hash()) === "#" + DEMO + ".5", "voltar cai no último passo da demo: " + (await hash()));
 
 // --- slide final: fica na tela nas perguntas ---
-await key("End", "End", 35); ok((await hash()) === "#" + TOTAL, "End vai ao último slide");
+await key("End", "End", 35); ok((await hash()) === "#" + FINN, "End vai à conclusão: " + (await hash()));
 ok(!(await cronOn()), "cronômetro escondido no slide final");
-await click("left"); await key("PageDown", "PageDown", 34); ok((await hash()) === "#" + TOTAL, "último slide não avança (fica nas perguntas)");
+const telaCel = () => ev("[...document.querySelectorAll('#s-final .phone img.car')].findIndex(e=>e.classList.contains('on'))");
+const t0cel = await telaCel(); await sleep(5200);
+ok((await ev("document.querySelectorAll('#s-final .phone img.car').length")) >= 4 && (await telaCel()) !== t0cel, "o celular do slide final troca de tela sozinho (" + t0cel + " para " + (await telaCel()) + ")");
 await key("b", "KeyB", 66); ok(await ev("document.getElementById('black').classList.contains('on')"), "B deixa a tela preta");
-await click("left"); ok(!(await ev("document.getElementById('black').classList.contains('on')")) && (await hash()) === "#" + TOTAL, "clique tira a tela preta sem mudar de slide");
-await cmd("Page.reload"); await sleep(1200); ok((await hash()) === "#" + TOTAL, "recarregar mantém o slide: " + (await hash()));
-await key("PageUp", "PageUp", 33);
-ok((await ev("document.querySelector('.slide.on').id")) === "s-openfinance", "um clique em voltar, a partir do final, mostra o Open Finance");
+await click("left"); ok(!(await ev("document.getElementById('black').classList.contains('on')")) && (await hash()) === "#" + FINN, "clique tira a tela preta sem mudar de slide");
+await cmd("Page.reload"); await sleep(1200); ok((await hash()) === "#" + FINN, "recarregar mantém o slide: " + (await hash()));
+
+// --- apoio: da conclusão, a lista e os apoios em ordem; depois do último, volta à conclusão ---
+await click("left"); ok((await ev("document.querySelector('.slide.on').id")) === "s-lista", "um clique a partir da conclusão mostra a lista de apoio");
 await sleep(600); ok(!(await cronOn()), "depois do final, o cronômetro não reaparece (perguntas)");
-await key("PageDown", "PageDown", 34); ok((await hash()) === "#" + TOTAL, "avançar volta para o slide final");
+for (const f of APOIOS) {
+  await click("left");
+  ok((await ev("document.querySelector('.slide.on').id")) === "s-ap-" + f.perg, f.kick + " em " + f.cliques + " cliques a partir da conclusão: " + (await ev("document.querySelector('.slide.on').id")));
+}
+await click("left"); ok((await hash()) === "#" + FINN, "depois do último apoio, o clique volta à conclusão: " + (await hash()));
+await click("left"); await click("left"); await click("right"); await click("right");
+ok((await hash()) === "#" + FINN, "voltando de um apoio, chega de novo à conclusão: " + (await hash()));
 
 // --- novo ensaio: da capa, o cronômetro recomeça; Z também zera ---
 await key("Home", "Home", 36); await key("PageDown", "PageDown", 34); await sleep(600);

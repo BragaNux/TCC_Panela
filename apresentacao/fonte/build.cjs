@@ -25,9 +25,18 @@ s = s.replace(/src="img\/([^"]+)"/g, (m, nome) => {
 if (/\u2014/.test(s)) throw new Error("travessão no slides");
 // plano de tempos do cronômetro, da mesma fonte do roteiro
 const { FALAS } = require("./falas.cjs");
-const nSlides = (s.match(/<section class="slide/g) || []).length;
-if (nSlides !== FALAS.length) throw new Error("slides (" + nSlides + ") e falas (" + FALAS.length + ") não batem");
-const PLANO = FALAS.map((f) => (f.extra ? { fim: f.inicio + f.t, extra: 1, limite: f.limite } : { fim: f.inicio + f.t }));
+// Cada <section> corresponde a uma entrada de FALAS, na mesma ordem; a lista de apoio (data-indice) não tem fala.
+const tags = s.match(/<section class="slide[^>]*>/g) || [];
+let k = 0;
+const PLANO = tags.map((tag) => {
+  if (/data-indice/.test(tag)) return {};
+  const f = FALAS[k++];
+  if (!f) throw new Error("há mais slides do que falas");
+  if (!!f.apoio !== /data-apoio/.test(tag) || !!f.extra !== /data-extra/.test(tag) || !!f.final !== /data-final/.test(tag)) throw new Error("slide " + k + " (" + f.titulo + ") não bate com o tipo da fala: " + tag);
+  if (f.apoio && !tag.includes('id="s-ap-' + f.perg + '"')) throw new Error("apoio fora de ordem: esperava s-ap-" + f.perg + " em " + tag);
+  return f.extra ? { fim: f.inicio + f.t, extra: 1, limite: f.limite } : { fim: f.inicio + f.t };
+});
+if (k !== FALAS.length) throw new Error("slides (" + k + ") e falas (" + FALAS.length + ") não batem");
 if (!s.includes("/*PLANO*/[]")) throw new Error("marcador do plano");
 s = s.replace("/*PLANO*/[]", JSON.stringify(PLANO));
 const out = R + "/apresentacao/slides.html";

@@ -17,17 +17,19 @@
 
 ## Apresentação
 - **Por que é assim:** o professor da disciplina orientou pouco texto e gatilhos no slide, nomes técnicos na tela e o último slide como resumo (sem "obrigado"), porque ele fica na tela nas perguntas. Na sala, o notebook fica longe: só passador ou mouse.
-- **`slides.html`:** 22 slides (15 principais e 7 extras), um arquivo só, funciona offline. De 11:45 (extras só na frase curta) a 14:25 (extras completos).
-  - Extras (número com ponto): 04.1 por que só aproxima-se da DSR, 06.1 modelo de dados, 06.2 privacidade e LGPD, 08.1 cálculo do acerto, 09.1 proteções da IA, 10.1 percepção, 13.1 Open Finance. O 04.1 e o 13.1 são de 17/11, para as perguntas anunciadas.
-  - Também de 17/11: "Pagar pelo app" em trabalhos futuros; linha "Resposta" (9 de 10 perceberam clareza) no slide final; tempos planejados reajustados pela contagem de palavras; conserto do "0 erros" que quebrava de linha no slide dos testes.
-  - Cronômetro no canto: começa ao sair da capa (e recomeça do zero a cada vez), amarelo com 30 s de atraso sobre o fim planejado do slide, vermelho com 1 min ou após 14:30, piscando após 15:00; nos extras mostra COMPLETO ou CURTA; some no slide final e não volta (voltar um clique, a partir do final, mostra o Open Finance sem relógio); Z zera.
-  - Demo: slide 12, seis cliques com telas reais; toca `demo.mp4` se existir ao lado do arquivo (`DEMO.md`).
+- **`slides.html`:** 20 slides de fala (15 principais e 5 extras), de 11:25 (extras só na frase curta) a 13:20 (extras completos), e depois da conclusão a lista de apoio e 8 slides de apoio. Um arquivo só, funciona offline.
+  - Extras (número com ponto): 06.1 modelo de dados, 06.2 privacidade e LGPD, 08.1 cálculo do acerto, 09.1 proteções da IA, 10.1 percepção.
+  - **Apoio (17/11, a pedido do autor):** DSR e Open Finance saíram da fala, porque ele quer que o professor pergunte, e viraram A1 e A2 depois da conclusão; A3 ChatGPT, A4 IA no trabalho, A5 dez participantes, A6 critério estrito, A7 ética, A8 antes e durante o TCC. Da conclusão, 1 clique mostra a lista e cada clique seguinte entra no próximo apoio; depois do A8 volta à conclusão. Os apoios ficam fora do tempo da fala; a resposta de cada um vem de PERGUNTAS (campo `perg`).
+  - O celular do slide final troca de tela sozinho a cada 4,5 s (seis telas do app), a pedido do autor.
+  - Também de 17/11: "Pagar pelo app" em trabalhos futuros; linha "Resposta" (9 de 10 perceberam clareza) no slide final; título das limitações "O estudo tem limites claros"; conserto do "0 erros".
+  - Cronômetro no canto: começa ao sair da capa (e recomeça do zero a cada vez), amarelo com 30 s de atraso sobre o fim planejado do slide, vermelho com 1 min ou após 14:30, piscando após 15:00; nos extras mostra COMPLETO ou CURTA; some no slide final e não volta nos apoios; Z zera.
+  - Demo: slide 11, seis cliques com telas reais; toca `demo.mp4` se existir ao lado do arquivo (`DEMO.md`).
 - **Para decorar (17/11):**
   - `treino.html`: treinador. Mostra o slide, o autor fala, pede dica (as batidas) ou confere a fala e marca Travei, Quase ou Falei bem. Abas Ordem (pontes), Números, Perguntas (anunciadas primeiro) e Plano. O progresso fica no navegador.
   - `COLA.pdf`: cola de mão. Frente com uma linha por slide (batidas e ponte); verso com as perguntas anunciadas e os números.
   - `ROTEIRO.md` e `ROTEIRO.pdf`: fala completa, com as duas respostas anunciadas no começo.
   - `PARA_O_CLAUDE_CONVERSA.md`: treino por voz no Claude, começando pelas anunciadas.
-- **Tudo é gerado de `apresentacao/fonte/`** (ver `fonte/LEIA.md`). Um comando gera, testa e monta o kit: `node apresentacao/fonte/tudo.cjs`. A fonte única de falas, tempos, perguntas, números e plano é `fonte/falas.cjs`. Testes: 46 dos slides e 42 do treinador, todos passando em 17/11.
+- **Tudo é gerado de `apresentacao/fonte/`** (ver `fonte/LEIA.md`). Um comando gera, testa e monta o kit: `node apresentacao/fonte/tudo.cjs`. A fonte única de falas, tempos, perguntas, números e plano é `fonte/falas.cjs`. Testes dos slides (com apoios e carrossel) e do treinador passando em 17/11.
 - **Kit:** `Desktop/Kit_Defesa_Panela/` e o `.zip` (7 MB), refeitos em 17/11 com o treinador e a cola.
 - **`ESTUDO.md`, `PERGUNTAS.md` e `REFERENCIAS_CHAVE.md`** continuam valendo como material de estudo.
 - **Regra mantida:** nada entra no slide que contradiga o TCC. O que não está no texto (Open Finance) entra como elaboração do RF12 e é dito assim.

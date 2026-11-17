@@ -12,14 +12,15 @@ if (!mCss) throw new Error("CSS dos slides não encontrado");
 let css = mCss[1];
 const corte = css.indexOf("/* impressao (PDF de reserva) */");
 if (corte > 0) css = css.slice(0, corte); // as regras de impressão dos slides não servem aqui
-let secs = deck.match(/<section class="slide[\s\S]*?<\/section>/g) || [];
+// a lista de apoio (data-indice) não tem fala e fica de fora do treino
+let secs = (deck.match(/<section class="slide[\s\S]*?<\/section>/g) || []).filter((x) => !/^<section[^>]*data-indice/.test(x));
 if (secs.length !== FALAS.length) throw new Error("slides (" + secs.length + ") e falas (" + FALAS.length + ") não batem: rode build.cjs antes");
 secs = secs.map((x) => x.replace(/<video[\s\S]*?<\/video>/g, ""));
 
 const DADOS = {
   slides: "slides.html",
   total: mmss(TOTAL), curto: mmss(TOTAL_CURTO),
-  falas: FALAS.map((f) => ({ n: f.n, titulo: f.titulo.replace(" (fica na tela nas perguntas)", ""), kick: f.kick || "", extra: !!f.extra, demo: !!f.demo, t: f.t, cola: f.cola, fala: f.fala, curta: f.curta || "", ponte: f.ponte, pc: f.pc })),
+  falas: FALAS.map((f) => ({ n: f.n, titulo: f.titulo.replace(" (fica na tela nas perguntas)", ""), kick: f.kick || "", extra: !!f.extra, apoio: !!f.apoio, pergunta: f.pergunta || "", demo: !!f.demo, t: f.t, cola: f.cola, fala: f.fala, curta: f.curta || "", ponte: f.ponte, pc: f.pc })),
   perguntas: [
     ...PERGUNTAS.filter((p) => p.anunciada).map((p) => ({ q: p.q, r: p.r, chave: p.chave, grupo: "anunciada" })),
     ...SEGUIMENTOS.map((p) => ({ q: p.q, r: p.r, chave: p.chave, grupo: "aprofundamento" })),
@@ -63,7 +64,7 @@ ${secs.join("\n")}
         </div></div>
         <div class="tr-demo" id="trDemo"><button type="button" data-ac="p-" aria-label="Passo anterior da demo">‹</button><span id="trPasso">passo 1 de 6</span><button type="button" data-ac="p+" aria-label="Próximo passo da demo">›</button></div>
         <div class="tr-dots" id="trDots"></div>
-        <p class="tr-leg">Verde: falei bem · amarelo: quase · vermelho: travei · borda tracejada: slide extra</p>
+        <p class="tr-leg">Verde: falei bem · amarelo: quase · vermelho: travei · tracejado verde: slide extra · tracejado roxo: slide de apoio (depois da conclusão)</p>
       </div>
       <div>
         <div class="tr-card" id="trPainel"></div>

@@ -64,11 +64,12 @@
     $("#trDemo").classList.toggle("on", !!f.demo);
     $("#trDots").innerHTML = T.falas.map(function (x) {
       var q = S.falar[x.n] || 0;
-      return '<button type="button" data-ir="' + x.n + '" class="' + (x.extra ? "x " : "") + (q ? "g" + q + " " : "") + (x.n === f.n ? "at" : "") + '" title="' + esc(x.titulo) + '" aria-label="Slide ' + x.n + ": " + esc(x.titulo) + '">' + x.n + "</button>";
+      return '<button type="button" data-ir="' + x.n + '" class="' + (x.extra ? "x " : "") + (x.apoio ? "ap " : "") + (q ? "g" + q + " " : "") + (x.n === f.n ? "at" : "") + '" title="' + esc(x.titulo) + '" aria-label="Slide ' + x.n + ": " + esc(x.titulo) + '">' + x.n + "</button>";
     }).join("");
     h += '<div class="tr-meta"><span>Slide ' + f.n + " de " + T.falas.length + "</span><span>plano " + mmss(f.t) + (g ? " · última vez: " + NOTA[g] : "") + "</span></div>";
-    h += '<div class="tr-tit">' + (f.extra ? '<span class="tr-tag">extra ' + esc(f.kick) + "</span>" : "") + esc(f.titulo) + "</div>";
-    if (fase === 0) h += '<p class="tr-inst">Olhe só o slide e <b>fale em voz alta</b>' + (f.demo ? ", passando pelos 6 passos" : "") + ". Só depois confira." + (f.extra ? " Treine também a frase curta." : "") + "</p>";
+    h += '<div class="tr-tit">' + (f.extra ? '<span class="tr-tag">extra ' + esc(f.kick) + "</span>" : "") + (f.apoio ? '<span class="tr-tag an">apoio ' + esc(f.kick) + "</span>" : "") + esc(f.titulo) + "</div>";
+    if (fase === 0 && f.apoio) h += '<p class="tr-inst">Slide de apoio, depois da conclusão. A banca pergunta: <b>' + esc(f.pergunta) + "</b> Responda em voz alta com o slide na tela. Só depois confira.</p>";
+    else if (fase === 0) h += '<p class="tr-inst">Olhe só o slide e <b>fale em voz alta</b>' + (f.demo ? ", passando pelos 6 passos" : "") + ". Só depois confira." + (f.extra ? " Treine também a frase curta." : "") + "</p>";
     if (fase >= 1) h += '<div class="tr-hint">' + f.cola.map(function (c, k) { return "<span><i>" + (k + 1) + "</i>" + esc(c) + "</span>"; }).join("") + "</div>";
     if (fase >= 2) {
       h += '<div class="tr-ref"><ul>' + f.fala.map(function (l) { return "<li>" + md(l) + "</li>"; }).join("") + "</ul>";

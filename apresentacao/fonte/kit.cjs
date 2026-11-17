@@ -134,18 +134,18 @@ partes.forEach(([t, f]) => { corpo += `<div class="parte">${md(ler(f))}</div>`; 
 pdf(page("Material de estudo", corpo), path.join(KIT, "3_Estudar", "Material_de_estudo.pdf"));
 
 // comece aqui (os números, o plano e o método vêm de falas.cjs)
-const { FALAS, PERGUNTAS, COMO_DECORAR, PLANO_ESTUDO, TOTAL, TOTAL_CURTO, mmss } = require("./falas.cjs");
+const { FALAS, PRINC, APOIOS, PERGUNTAS, COMO_DECORAR, PLANO_ESTUDO, TOTAL, TOTAL_CURTO, mmss } = require("./falas.cjs");
 const EXTRAS = FALAS.filter((f) => f.extra);
 const DEMO = FALAS.find((f) => f.demo);
 const AN = PERGUNTAS.filter((p) => p.anunciada);
 const comece = `# Kit da defesa · Panela
 
 **Quinta, 19/11/2026, às 21:00** · Banca 2, sala Mini 2 AMF 3 · você é o último (a banca começa às 19:00).
-Apresentação: ${FALAS.length} slides (${FALAS.length - EXTRAS.length} principais e ${EXTRAS.length} extras), de ${mmss(TOTAL_CURTO)} a ${mmss(TOTAL)}.
+Apresentação: ${PRINC.length} slides de fala (${PRINC.length - EXTRAS.length} principais e ${EXTRAS.length} extras), de ${mmss(TOTAL_CURTO)} a ${mmss(TOTAL)}. Depois da conclusão, ${APOIOS.length} slides de apoio para as perguntas.
 
 ## Comece por aqui
 1. Abra o \`treino.html\` (pasta 2_Decorar) e faça uma volta completa na aba **Falar**.
-2. Na aba **Perguntas**, treine primeiro as ${AN.length} que o professor Rhauani avisou que vai fazer: a Design Science Research e o Open Finance.
+2. Na aba **Perguntas**, treine primeiro as ${AN.length} que o professor Rhauani avisou que vai fazer: a Design Science Research e o Open Finance. Elas não estão na fala: são os slides de apoio A1 e A2, depois da conclusão.
 3. Imprima a \`Cola_de_mao.pdf\`, frente e verso, e passe a limpo no caderno.
 
 ## O que tem em cada pasta
@@ -173,7 +173,8 @@ ${PLANO_ESTUDO.map((d) => "- **" + d.dia + ":**\n" + d.itens.map((i) => "  - " +
 - Cada clique é a próxima coisa. Na demo (slide ${DEMO.n}), cada clique troca a tela do celular, seis vezes.
 - **Slides extra** (número com ponto: ${EXTRAS.map((f) => f.kick).join(", ")}): o cronômetro no canto mostra COMPLETO (fale tudo) ou CURTA (diga a frase curta e clique).
 - **Cronômetro no canto:** começa quando você sai da capa; amarelo = 30 s atrasado, vermelho = 1 min atrasado, piscando = passou de 15 min. Some no slide final e não volta mais.
-- O último slide não avança: ele fica na tela durante as perguntas. Um clique em voltar mostra o slide do Open Finance.
+- A conclusão fica na tela durante as perguntas, com o celular trocando de tela sozinho.
+- **Slides de apoio, depois da conclusão:** um clique mostra a lista; cada clique seguinte entra no próximo (${APOIOS.map((f) => f.kick + " " + f.curto + " = " + f.cliques + " cliques").join(", ")}). Depois do último, o clique volta à conclusão; voltar também funciona.
 
 ## Antes de sair de casa no dia 19
 - Levar o \`slides.html\` e o \`slides_reserva.pdf\` no notebook **e** num pendrive.

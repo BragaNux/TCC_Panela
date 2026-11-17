@@ -2,19 +2,20 @@
 
 **Quinta, 19/11/2026, às 21:00**, Banca 2, sala Mini 2 AMF 3 (a banca começa às 19:00 e você é o último).
 
-São **22 slides**: 15 principais e **7 extras** (os de número com ponto: 04.1, 06.1, 06.2, 08.1, 09.1, 10.1, 13.1).
-- Com os extras completos: **14:25**.
-- Com os extras só na frase curta: **11:45**.
+São **20 slides de fala**: 15 principais e **5 extras** (os de número com ponto: 06.1, 06.2, 08.1, 09.1, 10.1). Depois da conclusão vêm **8 slides de apoio** (A1 DSR, A2 Open Finance, A3 ChatGPT, A4 IA no trabalho, A5 Dez participantes, A6 Critério estrito, A7 Ética, A8 Antes do TCC), que você só mostra se a banca perguntar.
+- Com os extras completos: **13:20**.
+- Com os extras só na frase curta: **11:25**.
 - Demo: 1:20.
 
 ## O que mudou em 17/11, depois da pré-apresentação
-- **Dois extras novos**, para as perguntas que o professor Rhauani avisou que vai fazer: 04.1 (por que só aproxima-se da Design Science Research) e 13.1 (Open Finance).
-- Trabalhos futuros ganhou o item "Pagar pelo app", que puxa o slide do Open Finance.
-- A conclusão ganhou a linha "Resposta" (9 de 10 perceberam clareza no registro e nos saldos).
-- **O resto dos slides e das falas está igual ao que você já ensaiou.** Os tempos planejados foram reajustados pela contagem de palavras de cada fala.
+- **Design Science Research e Open Finance saíram da fala** e viraram slides de apoio, depois da conclusão (A1 e A2): você não apresenta; se o professor perguntar, você vai até eles e responde com o slide na tela.
+- **Mais 6 apoios** para outras perguntas prováveis: A3 ChatGPT, A4 IA no trabalho, A5 Dez participantes, A6 Critério estrito, A7 Ética, A8 Antes do TCC.
+- O **celular do slide final troca de tela sozinho** a cada 4,5 segundos, mostrando o app enquanto a banca pergunta.
+- Trabalhos futuros tem o item "Pagar pelo app"; a conclusão tem a linha "Resposta" (9 de 10 perceberam clareza no registro e nos saldos); o título das limitações agora é "O estudo tem limites claros".
+- **O resto da fala está igual ao que você já ensaiou.**
 
 ## As 2 perguntas que o professor Rhauani avisou que vai fazer
-Estude estas primeiro. Se quiser, comece a resposta com: "Depois da nossa conversa eu estudei esse ponto, professor."
+Estude estas primeiro. Cada uma tem um slide de apoio depois da conclusão: **A1 (2 cliques a partir da conclusão) e A2 (3 cliques)**. Se quiser, comece a resposta com: "Depois da nossa conversa eu estudei esse ponto, professor."
 
 ### 1. Por que o trabalho só se aproxima da Design Science Research? Por que não é DSR?
 
@@ -54,32 +55,48 @@ Ferramentas: `treino.html` (treinador: mostra o slide, você fala, depois confer
 ### Plano até a defesa
 - **Terça 17:**
   - As duas respostas anunciadas (Design Science Research e Open Finance): ler e falar cada uma três vezes em voz alta.
-  - Uma volta completa na aba Falar do treino: os 22 slides, com os dois extras novos (04.1 e 13.1).
+  - Uma volta completa na aba Falar do treino: os 20 slides da fala e, depois, os 8 de apoio.
   - Passar a cola de mão a limpo no caderno, uma linha por slide.
 - **Quarta 18:**
   - De manhã: treino só dos slides marcados como Travei ou Quase, e a aba Números até acertar todos.
   - Dois simulados completos, em pé, com o passador e o cronômetro: um seguindo COMPLETO e outro só com as frases CURTAS.
-  - Aba Perguntas: as duas anunciadas e os aprofundamentos; depois as outras dez. Dormir cedo.
+  - Aba Perguntas: as duas anunciadas e os aprofundamentos; depois as outras. Dormir cedo.
 - **Quinta 19 (defesa às 21:00):**
   - De manhã: um simulado leve. À tarde: só os títulos e as pontes, pela cola. Nada de conteúdo novo.
   - Chegar cedo, abrir o slides.html, testar o passador e a tela cheia.
   - Antes de começar: respirar fundo três vezes e falar devagar a primeira frase.
 
-## Os slides extra (04.1, 06.1, 06.2, 08.1, 09.1, 10.1, 13.1)
+## Os slides extra (06.1, 06.2, 08.1, 09.1, 10.1)
 Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, diz a frase curta e clica.
 - O **cronômetro no canto dos slides** decide por você: nos extras, ele mostra **COMPLETO** (fale tudo) ou **CURTA** (diga só a frase curta, uns 10 segundos, e clique). A troca acontece no horário-limite da tabela abaixo.
 - Muito atrasado? Diga "esse eu deixo para as perguntas" e clique. Nenhum extra é necessário para a história fazer sentido.
-- Os extras também são as respostas prontas para as perguntas sobre o método, o banco, a LGPD, o cálculo, a segurança da IA, a percepção e o Open Finance.
+- Os extras também são as respostas prontas para as perguntas sobre o banco, a LGPD, o cálculo, a segurança da IA e a percepção.
+
+## Os slides de apoio (A1 DSR, A2 Open Finance, A3 ChatGPT, A4 IA no trabalho, A5 Dez participantes, A6 Critério estrito, A7 Ética, A8 Antes do TCC)
+Ficam **depois da conclusão** e não fazem parte da fala. Use se a pergunta vier:
+- Da conclusão, **um clique mostra a lista de apoio** (a banca vê os 8 temas); cada clique seguinte entra no próximo apoio, na ordem.
+- **Para voltar à conclusão:** clique em voltar até ela, ou continue avançando: depois do último apoio, o próximo clique volta para a conclusão.
+- Não precisa decorar o slide: ele é a sua resposta na tela. Leia o título, fale a resposta com as âncoras e aponte os números.
+
+| Apoio | Cliques a partir da conclusão | Responde a |
+| :-- | :-: | :-- |
+| A1 Design Science Research | 2 | Por que o trabalho só se aproxima da Design Science Research? Por que não é DSR? |
+| A2 Open Finance | 3 | E o Open Finance? Você pensou em usar? |
+| A3 Por que não o ChatGPT | 4 | Por que não pedir para o ChatGPT dividir a conta? |
+| A4 IA no próprio trabalho | 5 | Como você usou a inteligência artificial no próprio trabalho? |
+| A5 Dez participantes | 6 | Com dez participantes dá para confiar no resultado? |
+| A6 Critério estrito | 7 | Por que o critério estrito dá só 3 de 8? |
+| A7 Comitê de ética | 8 | Por que a pesquisa não passou pelo comitê de ética? |
+| A8 Antes e durante o TCC | 9 | O que já existia antes do TCC? |
+
 
 | Extra | Limite para falar completo | Frase curta |
 | :-- | :-: | :-- |
-| 04.1 Por que só aproxima-se da DSR | até 3:35 | Digo aproxima-se porque, das sete diretrizes de Hevner, atendo três e quatro só em parte: a avaliação é exploratória e o ciclo de melhorias não se fechou. |
-| 06.1 Modelo de dados | até 5:25 | O centro do banco é a panela: membros, despesas divididas em partes, e o planejamento com reservas, que permite comparar o planejado com o realizado. |
-| 06.2 Privacidade e LGPD | até 5:55 | Segui a LGPD pelo princípio da necessidade: só os membros veem a panela, e para a IA vão só nomes e valores, com permissão à parte. |
-| 08.1 Como o app calcula o acerto | até 8:25 | O saldo é o que cada um pagou menos a sua parte, e uma heurística gulosa junta o maior devedor com o maior credor: aqui, duas transferências. |
-| 09.1 Proteções da IA | até 9:40 | A IA tem três proteções: filtro antes da chamada, instrução para tratar o texto como dado e saída conferida; oito de oito tentativas de injeção foram barradas. |
-| 10.1 Percepção dos participantes | até 11:00 | Na percepção, nove de dez acharam claro quem pagou o quê, mas eu leio com cautela: são pessoas da minha rede. |
-| 13.1 Open Finance | até 13:30 | Pagar pelo app seria pelo Open Finance, mas só participam instituições autorizadas pelo Banco Central; por isso ficou fora do escopo, e o Panela usa o Pix copia e cola. |
+| 06.1 Modelo de dados | até 4:55 | O centro do banco é a panela: membros, despesas divididas em partes, e o planejamento com reservas, que permite comparar o planejado com o realizado. |
+| 06.2 Privacidade e LGPD | até 5:25 | Segui a LGPD pelo princípio da necessidade: só os membros veem a panela, e para a IA vão só nomes e valores, com permissão à parte. |
+| 08.1 Como o app calcula o acerto | até 7:55 | O saldo é o que cada um pagou menos a sua parte, e uma heurística gulosa junta o maior devedor com o maior credor: aqui, duas transferências. |
+| 09.1 Proteções da IA | até 9:10 | A IA tem três proteções: filtro antes da chamada, instrução para tratar o texto como dado e saída conferida; oito de oito tentativas de injeção foram barradas. |
+| 10.1 Percepção dos participantes | até 10:30 | Na percepção, nove de dez acharam claro quem pagou o quê, mas eu leio com cautela: são pessoas da minha rede. |
 
 ## Como a apresentação funciona
 - Abra `slides.html` no Chrome ou no Edge. **Não precisa de internet**: fontes e imagens estão dentro do arquivo.
@@ -93,10 +110,10 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 - Tela cheia: **F11**. O botão de "play" de alguns passadores manda F5, e isso também põe em tela cheia (não recarrega a página).
 - **Avançar**: passador, clique esquerdo do mouse, seta para a direita ou Page Down. **Voltar**: botão de voltar do passador, clique direito, seta para a esquerda.
 - **Tela preta**: tecla B ou o botão de tela preta do passador. Qualquer clique volta.
-- Não há nenhum atalho para decorar. **Cada clique é a próxima coisa.** Só na demo (slide 12) cada clique troca a tela do celular, seis vezes.
-- **O último slide não avança**: ele fica na tela durante as perguntas, com o resumo do trabalho. **Um clique em voltar mostra o slide do Open Finance**, se a pergunta vier.
+- Não há nenhum atalho para decorar. **Cada clique é a próxima coisa.** Só na demo (slide 11) cada clique troca a tela do celular, seis vezes.
+- **O slide final fica na tela durante as perguntas**, com o resumo do trabalho e o celular trocando de tela. Um clique a partir dele mostra a lista de apoio; depois do último apoio, o clique volta para a conclusão.
 - Se o notebook travar, `slides.pdf` tem os mesmos slides e abre em qualquer computador (na demo, ele mostra só a primeira tela).
-- Demo em vídeo (opcional): se houver um arquivo `demo.mp4` na mesma pasta do `slides.html`, o slide 12 toca o vídeo no lugar dos seis passos.
+- Demo em vídeo (opcional): se houver um arquivo `demo.mp4` na mesma pasta do `slides.html`, o slide 11 toca o vídeo no lugar dos seis passos.
 
 ## Mapa (para olhar na véspera)
 | # | Slide | Tempo | Começa em | Palavra-gatilho |
@@ -106,25 +123,25 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 | 3 | Soluções correlatas | 0:45 | 1:10 | depois do gasto |
 | 4 | Pergunta e objetivos | 0:40 | 1:55 | percepção |
 | 5 | Método | 0:30 | 2:35 | construir e avaliar |
-| 6 | _extra_ 04.1 · Por que só aproxima-se da DSR | 0:30 | 3:05 | 3 atendidas, 4 em parte |
-| 7 | Requisitos | 0:35 | 3:35 | MoSCoW |
-| 8 | Arquitetura | 0:45 | 4:10 | a conta é do servidor |
-| 9 | _extra_ 06.1 · Modelo de dados | 0:30 | 4:55 | a panela no centro |
-| 10 | _extra_ 06.2 · Privacidade e LGPD | 0:35 | 5:25 | só o necessário |
-| 11 | A solução | 0:35 | 6:00 | antes, durante, depois |
-| 12 | Demonstração | 1:20 | 6:35 | 6 cliques |
-| 13 | _extra_ 08.1 · Como o app calcula o acerto | 0:35 | 7:55 | pagou menos a parte |
-| 14 | Testes técnicos | 0:40 | 8:30 | conta certa |
-| 15 | _extra_ 09.1 · Proteções da IA | 0:35 | 9:10 | três proteções |
-| 16 | Avaliação com usuários | 0:45 | 9:45 | 82,3 |
-| 17 | _extra_ 10.1 · Percepção dos participantes | 0:30 | 10:30 | ler com cautela |
-| 18 | Achado principal | 0:55 | 11:00 | a tela confundia |
-| 19 | Limitações | 0:30 | 11:55 | limites claros |
-| 20 | Trabalhos futuros | 0:35 | 12:25 | validar |
-| 21 | _extra_ 13.1 · Open Finance | 0:35 | 13:00 | só instituição autorizada |
-| 22 | Conclusão (fica na tela nas perguntas) | 0:50 | 13:35 | planejar, dividir, acertar |
+| 6 | Requisitos | 0:35 | 3:05 | MoSCoW |
+| 7 | Arquitetura | 0:45 | 3:40 | a conta é do servidor |
+| 8 | _extra_ 06.1 · Modelo de dados | 0:30 | 4:25 | a panela no centro |
+| 9 | _extra_ 06.2 · Privacidade e LGPD | 0:35 | 4:55 | só o necessário |
+| 10 | A solução | 0:35 | 5:30 | antes, durante, depois |
+| 11 | Demonstração | 1:20 | 6:05 | 6 cliques |
+| 12 | _extra_ 08.1 · Como o app calcula o acerto | 0:35 | 7:25 | pagou menos a parte |
+| 13 | Testes técnicos | 0:40 | 8:00 | conta certa |
+| 14 | _extra_ 09.1 · Proteções da IA | 0:35 | 8:40 | três proteções |
+| 15 | Avaliação com usuários | 0:45 | 9:15 | 82,3 |
+| 16 | _extra_ 10.1 · Percepção dos participantes | 0:30 | 10:00 | ler com cautela |
+| 17 | Achado principal | 0:55 | 10:30 | a tela confundia |
+| 18 | Limitações | 0:30 | 11:25 | limites claros |
+| 19 | Trabalhos futuros | 0:35 | 11:55 | validar |
+| 20 | Conclusão (fica na tela nas perguntas) | 0:50 | 12:30 | planejar, dividir, acertar |
 
-**Pontos de controle** (com os extras completos): a demo começa perto de **6:35**; a conclusão começa perto de **13:35**.
+Depois da conclusão (fora do tempo): a lista de apoio e A1 DSR, A2 Open Finance, A3 ChatGPT, A4 IA no trabalho, A5 Dez participantes, A6 Critério estrito, A7 Ética, A8 Antes do TCC.
+
+**Pontos de controle** (com os extras completos): a demo começa perto de **6:05**; a conclusão começa perto de **12:30**.
 
 ## Se travar
 1. Olhe o slide e leia a frase grande (o título). Ela é o resumo da fala.
@@ -204,26 +221,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 - Ela se aproxima da **Design Science Research**, de Hevner: eu construo um artefato, avalio, e a avaliação gera ajustes.
 - Foram **sete etapas**: revisão e correlatos, requisitos, modelagem, o app em Flutter, testes técnicos, teste com usuários e análise.
 
-**Ponte para o próximo:** _(Extra) E por que eu digo só aproxima-se?_
-
-## Slide 6. EXTRA 04.1 · Por que só aproxima-se da DSR (0:30, começa em 3:05)
-
-> **Completo se o cronômetro marcar até 3:35.** Senão, só a frase curta: _Digo aproxima-se porque, das sete diretrizes de Hevner, atendo três e quatro só em parte: a avaliação é exploratória e o ciclo de melhorias não se fechou._
-
-**Na tela:** Por que só aproxima-se da DSR? · As 7 diretrizes de Hevner: 3 atendidas, 4 em parte · Avaliação exploratória · ciclo não fechado · DSR não adotada desde o início
-
-**Batidas:** Hevner: 7 diretrizes · atendo 3: artefato, problema, comunicação · 4 em parte: avaliação exploratória, ciclo não fechou · não adotei a DSR desde o início
-
-**Fala:**
-
-- Hevner define **sete diretrizes** para a Design Science Research.
-- Eu atendo **três**: o artefato, o problema relevante e a comunicação.
-- E **quatro só em parte**: a avaliação é **exploratória**, e o **ciclo não se fechou**, porque as melhorias não foram testadas de novo.
-- Como eu também **não adotei a DSR como método desde o início**, o termo honesto é aproxima-se.
-
 **Ponte para o próximo:** _Na etapa de requisitos, eu defini o que o MVP precisava ter._
 
-## Slide 7. Requisitos (0:35, começa em 3:35)
+## Slide 6. Requisitos (0:35, começa em 3:05)
 
 **Na tela:** O MVP, priorizado com MoSCoW. · Must 7 · Should 2 · Could 1 · Won't 2 · Não funcionais
 
@@ -238,7 +238,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _E a arquitetura que sustenta isso é esta._
 
-## Slide 8. Arquitetura (0:45, começa em 4:10)
+## Slide 7. Arquitetura (0:45, começa em 3:40)
 
 **Na tela:** Cliente-servidor em três camadas. · App (Flutter) · API REST (ASP.NET Core) · PostgreSQL · Claude, Firebase, OpenStreetMap · A conta é do servidor. A IA só explica.
 
@@ -253,9 +253,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _(Extra) Por trás disso, os dados ficam organizados assim._
 
-## Slide 9. EXTRA 06.1 · Modelo de dados (0:30, começa em 4:55)
+## Slide 8. EXTRA 06.1 · Modelo de dados (0:30, começa em 4:25)
 
-> **Completo se o cronômetro marcar até 5:25.** Senão, só a frase curta: _O centro do banco é a panela: membros, despesas divididas em partes, e o planejamento com reservas, que permite comparar o planejado com o realizado._
+> **Completo se o cronômetro marcar até 4:55.** Senão, só a frase curta: _O centro do banco é a panela: membros, despesas divididas em partes, e o planejamento com reservas, que permite comparar o planejado com o realizado._
 
 **Na tela:** Os dados por trás de uma panela. · Usuário, Membro, Panela, Planejamento, Divisão, Despesa, Reserva · Despesa ligada a uma reserva = planejado × realizado
 
@@ -269,9 +269,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _(Extra) E, como são dados pessoais, eu segui a LGPD._
 
-## Slide 10. EXTRA 06.2 · Privacidade e LGPD (0:35, começa em 5:25)
+## Slide 9. EXTRA 06.2 · Privacidade e LGPD (0:35, começa em 4:55)
 
-> **Completo se o cronômetro marcar até 5:55.** Senão, só a frase curta: _Segui a LGPD pelo princípio da necessidade: só os membros veem a panela, e para a IA vão só nomes e valores, com permissão à parte._
+> **Completo se o cronômetro marcar até 5:25.** Senão, só a frase curta: _Segui a LGPD pelo princípio da necessidade: só os membros veem a panela, e para a IA vão só nomes e valores, com permissão à parte._
 
 **Na tela:** Dados pessoais: só o necessário. · Só membros veem a panela · Pix só para amigos · Para a IA, nomes e valores · Termos com aceite · Tela: Antes de usar a IA
 
@@ -286,7 +286,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _Agora, como tudo isso aparece para quem usa._
 
-## Slide 11. A solução (0:35, começa em 6:00)
+## Slide 10. A solução (0:35, começa em 5:30)
 
 **Na tela:** Uma jornada só: antes, durante e depois. · 4 telas: orçamento, despesa, saldo, resumo com IA
 
@@ -302,7 +302,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _Vou mostrar isso funcionando._
 
-## Slide 12. Demonstração (1:20, começa em 6:35)
+## Slide 11. Demonstração (1:20, começa em 6:05)
 
 **Na tela:** O Panela funcionando. · 6 passos à esquerda, o celular à direita · cada clique avança um passo
 
@@ -319,9 +319,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _(Extra) E como o app chegou naqueles 60 reais?_
 
-## Slide 13. EXTRA 08.1 · Como o app calcula o acerto (0:35, começa em 7:55)
+## Slide 12. EXTRA 08.1 · Como o app calcula o acerto (0:35, começa em 7:25)
 
-> **Completo se o cronômetro marcar até 8:25.** Senão, só a frase curta: _O saldo é o que cada um pagou menos a sua parte, e uma heurística gulosa junta o maior devedor com o maior credor: aqui, duas transferências._
+> **Completo se o cronômetro marcar até 7:55.** Senão, só a frase curta: _O saldo é o que cada um pagou menos a sua parte, e uma heurística gulosa junta o maior devedor com o maior credor: aqui, duas transferências._
 
 **Na tela:** Quem paga quem: o servidor calcula. · Passo 1 quem pagou · Passo 2 saldo = pagou − parte · Passo 3 heurística gulosa · 2 transferências (no máximo n − 1)
 
@@ -335,7 +335,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _Mas um app de dinheiro precisa acertar a conta. Então eu testei._
 
-## Slide 14. Testes técnicos (0:40, começa em 8:30)
+## Slide 13. Testes técnicos (0:40, começa em 8:00)
 
 **Na tela:** O sistema faz a conta certa? · 91/91 · 79/79 · 0 erros · 219/219 · Os testes acharam defeitos, e eu corrigi
 
@@ -351,9 +351,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _(Extra) E, além de acertar os valores, a IA precisava de limites._
 
-## Slide 15. EXTRA 09.1 · Proteções da IA (0:35, começa em 9:10)
+## Slide 14. EXTRA 09.1 · Proteções da IA (0:35, começa em 8:40)
 
-> **Completo se o cronômetro marcar até 9:40.** Senão, só a frase curta: _A IA tem três proteções: filtro antes da chamada, instrução para tratar o texto como dado e saída conferida; oito de oito tentativas de injeção foram barradas._
+> **Completo se o cronômetro marcar até 9:10.** Senão, só a frase curta: _A IA tem três proteções: filtro antes da chamada, instrução para tratar o texto como dado e saída conferida; oito de oito tentativas de injeção foram barradas._
 
 **Na tela:** IA com limites. · 1 Filtro antes da chamada · 2 Instrução de sistema · Claude Haiku · 3 Saída conferida · 8 de 8 injeções barradas · 428 sem permissão
 
@@ -368,7 +368,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _Depois, faltava saber o que as pessoas achavam._
 
-## Slide 16. Avaliação com usuários (0:45, começa em 9:45)
+## Slide 15. Avaliação com usuários (0:45, começa em 9:15)
 
 **Na tela:** 10 pessoas, 8 tarefas, um questionário SUS. · SUS 82,3 · mediana 87,5 · nota A · 8 de 10 acima de 68 · Barras T1 a T8, linha de 80% · 6 de 8 tarefas no critério
 
@@ -384,9 +384,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _(Extra) Além das tarefas, eu perguntei a percepção._
 
-## Slide 17. EXTRA 10.1 · Percepção dos participantes (0:30, começa em 10:30)
+## Slide 16. EXTRA 10.1 · Percepção dos participantes (0:30, começa em 10:00)
 
-> **Completo se o cronômetro marcar até 11:00.** Senão, só a frase curta: _Na percepção, nove de dez acharam claro quem pagou o quê, mas eu leio com cautela: são pessoas da minha rede._
+> **Completo se o cronômetro marcar até 10:30.** Senão, só a frase curta: _Na percepção, nove de dez acharam claro quem pagou o quê, mas eu leio com cautela: são pessoas da minha rede._
 
 **Na tela:** O que os participantes disseram. · A 9 de 10 · B 10 de 10 · C 9 de 10 · D 8 de 10 · Ler com cautela
 
@@ -401,7 +401,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _E a tarefa do saldo trouxe o achado mais interessante do trabalho._
 
-## Slide 18. Achado principal (0:55, começa em 11:00)
+## Slide 17. Achado principal (0:55, começa em 10:30)
 
 **Na tela:** O saldo estava certo. A tela é que confundia. · Antes: SUA PARTE R$ 150 · Depois: VOCÊ DEVE R$ 60 · 3 de 10 erraram o próprio saldo · Lição: transparência depende de como o resultado é mostrado
 
@@ -417,7 +417,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _E isso me leva às limitações._
 
-## Slide 19. Limitações (0:30, começa em 11:55)
+## Slide 18. Limitações (0:30, começa em 11:25)
 
 **Na tela:** O estudo tem limites claros. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos
 
@@ -432,7 +432,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 **Ponte para o próximo:** _Por isso, os próximos passos são estes._
 
-## Slide 20. Trabalhos futuros (0:35, começa em 12:25)
+## Slide 19. Trabalhos futuros (0:35, começa em 11:55)
 
 **Na tela:** Próximos passos. · Validar · Produto (com pagar pelo app) · Ideias
 
@@ -445,26 +445,9 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 - No produto: **edição de despesas e iOS**. E ideias que surgiram do uso: **lista de compras pela IA, despesas por voz** e registro pelo ChatGPT ou pelo Claude, **via MCP**.
 - E **pagar pelo próprio app**, que três participantes pediram.
 
-**Ponte para o próximo:** _(Extra) E o caminho para pagar pelo app seria o Open Finance._
-
-## Slide 21. EXTRA 13.1 · Open Finance (0:35, começa em 13:00)
-
-> **Completo se o cronômetro marcar até 13:30.** Senão, só a frase curta: _Pagar pelo app seria pelo Open Finance, mas só participam instituições autorizadas pelo Banco Central; por isso ficou fora do escopo, e o Panela usa o Pix copia e cola._
-
-**Na tela:** E o Open Finance? · Hoje: chave e código Pix, a pessoa paga no banco e marca Já paguei · Com Open Finance: o app inicia o Pix e confirma sozinho · Por que não agora: só instituições autorizadas pelo Banco Central · fora do escopo (RF12) · dados bancários
-
-**Batidas:** hoje: chave e código Pix, paga no banco · Open Finance: o app inicia o Pix e confirma sozinho · só instituição autorizada pelo Banco Central · fora do escopo (RF12, Won't) · dados bancários: LGPD
-
-**Fala:**
-
-- Hoje o Panela mostra a chave e o código Pix, e a pessoa **paga no banco dela**.
-- Com o **Open Finance**, o app **iniciaria o Pix** e saberia sozinho que foi pago.
-- Não fiz agora porque pagar pelo app é intermediação financeira, e no Open Finance só participam **instituições autorizadas pelo Banco Central**. Por isso ficou **fora do escopo**, como requisito Won't.
-- E o app passaria a tratar **dados bancários**, o que pede mais cuidado com a LGPD.
-
 **Ponte para o próximo:** _Para fechar._
 
-## Slide 22. Conclusão (fica na tela nas perguntas) (0:50, começa em 13:35)
+## Slide 20. Conclusão (fica na tela nas perguntas) (0:50, começa em 12:30)
 
 **Na tela:** Planejar antes. Dividir durante. Acertar depois. · 3 coisas que o Panela resolve · 82,3 · 6 de 8 · 219/219 · 0 erros · Resposta: 9 de 10 perceberam clareza · Achado: transparência depende de como o saldo é mostrado
 
@@ -478,11 +461,11 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 - E o achado principal: **a transparência depende de como o saldo é mostrado**.
 - **Muito obrigado.** Fico à disposição para as perguntas.
 
-**Ponte para o próximo:** _(Não avance mais: este slide fica na tela durante as perguntas.)_
+**Ponte para o próximo:** _(Fim da fala. Este slide fica na tela nas perguntas. Para um slide de apoio: um clique mostra a lista, e o seguinte entra no primeiro.)_
 
 ---
 
-## As outras 10 perguntas mais prováveis (respostas curtas)
+## As outras 12 perguntas mais prováveis (respostas curtas)
 O slide final fica na tela enquanto você responde. Resposta boa tem três partes: **o que eu fiz, o número e a limitação**.
 Se não souber: "isso eu não cheguei a avaliar no trabalho; eu iria por tal caminho". Honestidade não tira ponto.
 
@@ -525,5 +508,13 @@ Cada pessoa tem um saldo, que é o que pagou menos a sua parte. Depois, uma heur
 **12. Como você usou a inteligência artificial no próprio trabalho?**
 
 Usei o Claude Code como apoio na implementação e na revisão do código e dos testes, na redação e na revisão do texto, na conferência de formatação e de referências e em sugestões de melhoria, e isso está declarado na subseção 3.2. O problema, o escopo, as decisões sobre o produto e a avaliação com os participantes foram meus, e eu revisei tudo e respondo pelo conteúdo final. Isso é diferente da IA do aplicativo, que é uma funcionalidade para o usuário.
+
+**13. Por que o critério estrito dá só 3 de 8?**
+
+Porque os critérios que defini antes não cobravam com o mesmo rigor tudo o que o enunciado pedia. No estrito, todo valor conta. Na T2 e na T8, a queda é digitação: o nome exato da panela e a chave exata. Na T7, é o formato remoto: com o app no celular e o formulário no computador, não dava para colar o código. Já a T3 e a T5 ficam abaixo nas duas leituras: essas são problema real de tela. Apresentei as duas leituras para não esconder nada.
+
+**14. O que já existia antes do TCC?**
+
+Antes, existiam o backend em ASP.NET Core, com login, grupos, despesas, saldos, amizades, PDF e uma primeira integração com IA para o resumo, e um protótipo do app em React Native. Durante o TCC, eu fiz o app novo em Flutter, o planejamento com orçamento e reservas, as outras funções de IA, que são sugestões, cupom, categoria e as proteções, o push, a busca de local, os termos, o login com Google, as correções de segurança, todos os testes e a avaliação com usuários.
 
 Mais perguntas, com evidência no texto: `PERGUNTAS.md`. Números e "como funciona": `ESTUDO.md`.

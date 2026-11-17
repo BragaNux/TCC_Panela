@@ -445,6 +445,55 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .ofn .g b{display:block;font:600 23px/1.2 var(--gro);letter-spacing:-.01em}
 .ofn .g span{display:block;font:400 17px/1.3 var(--arc);color:var(--muted);margin-top:8px}
 
+/* lista de apoio e apoios A3 a A8 */
+.lista{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.lista div{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 22px;min-height:178px;display:flex;flex-direction:column;gap:10px}
+.lista small{align-self:flex-start;font:700 15px/1 var(--gro);padding:6px 10px;border-radius:9px;background:var(--greenbg);color:var(--green)}
+.lista b{font:600 24px/1.15 var(--gro);letter-spacing:-.01em}
+.lista span{font:400 17px/1.35 var(--arc);color:var(--body)}
+.lista .an{border-color:#D6CFF3;background:var(--iabg)}
+.lista .an small{background:#fff;color:var(--ia)}
+.lst-ft{margin-top:22px;font:400 17px/1.4 var(--arc);color:var(--muted)}
+.cmp{margin-top:36px;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.cmp table{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{text-align:left;padding:20px 28px;border-bottom:1px solid var(--line);font:400 21px/1.3 var(--arc);color:var(--body);vertical-align:middle}
+.cmp tr:last-child td{border-bottom:none}
+.cmp th{font:600 18px/1 var(--gro);color:var(--body);background:var(--alt);padding:18px 28px}
+.cmp th.pan{background:var(--green);color:#fff}
+.cmp td:first-child{width:190px;font:600 24px/1 var(--gro);color:var(--ink)}
+.cmp td.pan{background:var(--greenbg);color:#0B3F2E;font-weight:500}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+.duo2 .card{padding:30px 32px}
+.duo2 h4{display:flex;align-items:center;gap:14px;font:600 28px/1.15 var(--gro);letter-spacing:-.01em}
+.duo2 ul{list-style:none;margin-top:22px;display:grid;gap:14px}
+.duo2 li{font:400 21px/1.35 var(--arc);color:var(--body);padding-left:24px;position:relative}
+.duo2 li:before{content:"";position:absolute;left:0;top:10px;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.duo2 li b{color:var(--ink);font-weight:600}
+.duo2 .esc{background:var(--ink);border-color:var(--ink);color:var(--onink)}
+.duo2 .esc h4{color:#fff} .duo2 .esc li{color:#D6D3CA} .duo2 .esc li b{color:#fff} .duo2 .esc li:before{background:var(--greenink)}
+.duo2 .bom li:before{background:var(--green)}
+.duo2 .ruim li:before{background:var(--red)}
+.duo2 .tag2{font:700 14px/1 var(--arc);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:9px}
+.duo2 .bom .tag2{background:var(--greenbg);color:var(--green)}
+.duo2 .ruim .tag2{background:var(--redbg);color:var(--red)}
+.duo2 .esc .tag2{background:#1E3A2E;color:var(--greenink)}
+.ap-ft{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+.ap-ft span{font:500 17px/1.3 var(--arc);color:var(--body);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.ap-ft span b{color:var(--ink)}
+.sens{margin-top:34px;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.sens table{width:100%;border-collapse:collapse}
+.sens th,.sens td{text-align:left;padding:15px 26px;border-bottom:1px solid var(--line);font:400 20px/1.3 var(--arc);color:var(--body)}
+.sens th{font:600 17px/1 var(--gro);background:var(--alt)}
+.sens td.c{text-align:center;font:700 26px/1 var(--gro);color:var(--ink);width:150px}
+.sens td.c.cai{color:var(--red)}
+.sens th.c{text-align:center}
+.sens td:first-child{width:130px;font:600 22px/1 var(--gro);color:var(--ink)}
+.sens tr.tot td{background:var(--ink);color:var(--onink);border-bottom:none}
+.sens tr.tot td.c{color:#fff}
+/* celular do slide final trocando de tela */
+.fim .phone img.car{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.fim .phone img.car.on{opacity:1}
+
 /* cronometro (canto superior direito; aparece depois do primeiro clique, some no slide final) */
 #cron{position:absolute;right:30px;top:24px;z-index:6;display:none;align-items:center;gap:10px;padding:7px 14px 7px 12px;border-radius:999px;background:rgba(27,29,24,.06);color:#4B4E46;font:600 19px/1 var(--gro);letter-spacing:.01em;transition:background .3s,color .3s}
 #cron.on{display:flex}
@@ -466,6 +515,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   #bar,#black,#cron{display:none!important}
   .demo .phone img{transition:none}
   .demo .phone img[data-shot="0"]{opacity:1}
+  .fim .phone img.car{transition:none}
   .demo .passos li:first-child{background:var(--ink2);color:var(--onink)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -571,36 +621,6 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
 </section>
 
-<!-- 04.1 EXTRA: POR QUE SO "APROXIMA-SE" DA DSR (pergunta anunciada) -->
-<section class="slide" id="s-dsr" data-extra>
-  <div class="k x"><b>04.1</b> Design Science Research</div>
-  <h2 class="t">Por que só <em>aproxima-se</em> da DSR?</h2>
-  <div class="dsr2">
-    <div class="card dir">
-      <div class="hd"><small>As 7 diretrizes de Hevner et al. (2004)</small><span class="lg"><i></i>atende<i class="p"></i>em parte</span></div>
-      <ul>
-        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Artefato</b><span>app e API funcionando</span></li>
-        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Problema relevante</b><span>organizar despesas em grupo</span></li>
-        <li class="pt"><i></i><b>Avaliação</b><span>exploratória, com 10 pessoas</span></li>
-        <li class="pt"><i></i><b>Contribuição</b><span>achado exploratório</span></li>
-        <li class="pt"><i></i><b>Rigor</b><span>amostra por conveniência</span></li>
-        <li class="pt"><i></i><b>Busca iterativa</b><span>o ciclo não se fechou</span></li>
-        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Comunicação</b><span>monografia e defesa</span></li>
-      </ul>
-    </div>
-    <div class="por">
-      <small>Por isso</small>
-      <b>3 atendidas,<br>4 em parte.</b>
-      <ul>
-        <li>Avaliação exploratória, por conveniência</li>
-        <li>Ciclo não fechado: melhorias sem novo teste</li>
-        <li>A DSR não foi o método adotado desde o início</li>
-      </ul>
-      <p>Hevner: cada diretriz deve ser atendida de alguma forma para a pesquisa estar completa.</p>
-    </div>
-  </div>
-  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
-</section>
 
 <!-- 6 REQUISITOS -->
 <section class="slide" id="s-requisitos">
@@ -893,9 +913,84 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
 </section>
 
-<!-- 13.1 EXTRA: OPEN FINANCE (pergunta anunciada) -->
-<section class="slide" id="s-openfinance" data-extra>
-  <div class="k x"><b>13.1</b> Pagar pelo app</div>
+
+<!-- 15 FINAL (fica na tela durante as perguntas) -->
+<section class="slide dark" id="s-final" data-final>
+  <div class="fim">
+    <div class="esq">
+      <div class="marca"><b>Panela</b><span>gestão e divisão de despesas compartilhadas</span></div>
+      <h2>Planejar <em>antes</em>.<br>Dividir <em>durante</em>.<br>Acertar <em>depois</em>.</h2>
+      <ul class="res">
+        <li><i>OK</i>Planejamento com orçamento e reservas, antes do gasto</li>
+        <li><i>OK</i>Saldos e acerto calculados pelo servidor, pagos por Pix</li>
+        <li class="iar"><i>OK</i>IA que explica as contas, sem fazer a conta</li>
+      </ul>
+      <div class="kp">
+        <div><b>82,3</b><span>SUS (média), nota A</span></div>
+        <div><b>6 de 8</b><span>tarefas no critério</span></div>
+        <div class="ia"><b>219/219</b><span>valores certos da IA</span></div>
+        <div><b>0 erros</b><span>em 83.951 requisições</span></div>
+      </div>
+      <p class="acha"><small>Resposta</small>9 de 10 perceberam clareza no registro e nos saldos.</p>
+      <p class="acha ac2"><small>Achado</small>A transparência depende de como o saldo é mostrado.</p>
+    </div>
+    <div class="dir"><div class="phone"><img class="car on" src="img/panela-resumo.jpg" alt=""><img class="car" src="img/planejamento.jpg" alt=""><img class="car" src="img/nova-despesa.jpg" alt=""><img class="car" src="img/pix-pessoa.jpg" alt=""><img class="car" src="img/resumo-ia.jpg" alt=""><img class="car" src="img/sugestoes-ia.jpg" alt=""></div></div>
+  </div>
+  <div class="rod"><b>Brayan Martins de Oliveira</b> · Orientador: Prof. Me. Fernando Emílio Puntel · AMF 2026</div>
+</section>
+
+<!-- LISTA DE APOIO (um clique depois da conclusão) -->
+<section class="slide" id="s-lista" data-indice>
+  <div class="k"><b>Apoio</b> Para as perguntas</div>
+  <h2 class="t">Slides de <em>apoio</em>.</h2>
+  <div class="lista">
+    <div class="an"><small>A1</small><b>Design Science Research</b><span>Por que só aproxima-se?</span></div>
+    <div class="an"><small>A2</small><b>Open Finance</b><span>Pagar pelo próprio app</span></div>
+    <div><small>A3</small><b>ChatGPT</b><span>Por que não pedir a um chat de IA?</span></div>
+    <div><small>A4</small><b>IA no trabalho</b><span>O que foi com apoio e o que foi meu</span></div>
+    <div><small>A5</small><b>Dez participantes</b><span>Dá para confiar?</span></div>
+    <div><small>A6</small><b>Critério estrito</b><span>Por que 3 de 8?</span></div>
+    <div><small>A7</small><b>Ética</b><span>E o comitê de ética?</span></div>
+    <div><small>A8</small><b>Antes do TCC</b><span>O que já existia</span></div>
+  </div>
+  <p class="lst-ft">Um clique leva a cada um, na ordem.</p>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A1 APOIO: POR QUE SO "APROXIMA-SE" DA DSR (pergunta anunciada) -->
+<section class="slide" id="s-ap-dsr" data-apoio>
+  <div class="k x"><b>A1</b> Apoio · Design Science Research</div>
+  <h2 class="t">Por que só <em>aproxima-se</em> da DSR?</h2>
+  <div class="dsr2">
+    <div class="card dir">
+      <div class="hd"><small>As 7 diretrizes de Hevner et al. (2004)</small><span class="lg"><i></i>atende<i class="p"></i>em parte</span></div>
+      <ul>
+        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Artefato</b><span>app e API funcionando</span></li>
+        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Problema relevante</b><span>organizar despesas em grupo</span></li>
+        <li class="pt"><i></i><b>Avaliação</b><span>exploratória, com 10 pessoas</span></li>
+        <li class="pt"><i></i><b>Contribuição</b><span>achado exploratório</span></li>
+        <li class="pt"><i></i><b>Rigor</b><span>amostra por conveniência</span></li>
+        <li class="pt"><i></i><b>Busca iterativa</b><span>o ciclo não se fechou</span></li>
+        <li class="ok"><i><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></i><b>Comunicação</b><span>monografia e defesa</span></li>
+      </ul>
+    </div>
+    <div class="por">
+      <small>Por isso</small>
+      <b>3 atendidas,<br>4 em parte.</b>
+      <ul>
+        <li>Avaliação exploratória, por conveniência</li>
+        <li>Ciclo não fechado: melhorias sem novo teste</li>
+        <li>A DSR não foi o método adotado desde o início</li>
+      </ul>
+      <p>Hevner: cada diretriz deve ser atendida de alguma forma para a pesquisa estar completa.</p>
+    </div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A2 APOIO: OPEN FINANCE (pergunta anunciada) -->
+<section class="slide" id="s-ap-of" data-apoio>
+  <div class="k x"><b>A2</b> Apoio · Pagar pelo app</div>
   <h2 class="t">E o <em>Open Finance</em>?</h2>
   <div class="of">
     <div class="lane">
@@ -926,29 +1021,110 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
 </section>
 
-<!-- 15 FINAL (fica na tela durante as perguntas) -->
-<section class="slide dark" id="s-final" data-final>
-  <div class="fim">
-    <div class="esq">
-      <div class="marca"><b>Panela</b><span>gestão e divisão de despesas compartilhadas</span></div>
-      <h2>Planejar <em>antes</em>.<br>Dividir <em>durante</em>.<br>Acertar <em>depois</em>.</h2>
-      <ul class="res">
-        <li><i>OK</i>Planejamento com orçamento e reservas, antes do gasto</li>
-        <li><i>OK</i>Saldos e acerto calculados pelo servidor, pagos por Pix</li>
-        <li class="iar"><i>OK</i>IA que explica as contas, sem fazer a conta</li>
-      </ul>
-      <div class="kp">
-        <div><b>82,3</b><span>SUS (média), nota A</span></div>
-        <div><b>6 de 8</b><span>tarefas no critério</span></div>
-        <div class="ia"><b>219/219</b><span>valores certos da IA</span></div>
-        <div><b>0 erros</b><span>em 83.951 requisições</span></div>
-      </div>
-      <p class="acha"><small>Resposta</small>9 de 10 perceberam clareza no registro e nos saldos.</p>
-      <p class="acha ac2"><small>Achado</small>A transparência depende de como o saldo é mostrado.</p>
-    </div>
-    <div class="dir"><div class="phone"><img src="img/panela-resumo.jpg" alt=""></div></div>
+<!-- A3 APOIO: POR QUE NAO O CHATGPT -->
+<section class="slide" id="s-ap-chat" data-apoio>
+  <div class="k x"><b>A3</b> Apoio · Inteligência artificial</div>
+  <h2 class="t">Por que não pedir ao <em>ChatGPT</em>?</h2>
+  <div class="cmp"><table>
+    <tr><th></th><th>Num chat de IA</th><th class="pan">No Panela</th></tr>
+    <tr><td>Contexto</td><td>Alguém copia e cola os gastos</td><td class="pan">A IA já recebe os saldos do grupo</td></tr>
+    <tr><td>Conta</td><td>O modelo faz a conta</td><td class="pan">O servidor calcula: 219 de 219 valores certos</td></tr>
+    <tr><td>Ação</td><td>A resposta fica no texto</td><td class="pan">A sugestão vira reserva; o acerto vira Pix</td></tr>
+    <tr><td>Grupo</td><td>A conversa é de uma pessoa só</td><td class="pan">Todos veem o mesmo estado</td></tr>
+  </table></div>
+  <div class="ap-ft"><span><b>O Panela usa a IA, não compete com ela.</b></span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A4 APOIO: IA NO PROPRIO TRABALHO -->
+<section class="slide" id="s-ap-ia" data-apoio>
+  <div class="k x"><b>A4</b> Apoio · IA no trabalho</div>
+  <h2 class="t">Como usei a IA <em>no trabalho</em>.</h2>
+  <div class="duo2">
+    <div class="card"><h4>Com apoio do Claude Code</h4><ul>
+      <li>Implementação e revisão de <b>código e testes</b></li>
+      <li>Redação e revisão de <b>trechos do texto</b></li>
+      <li>Conferência de <b>formatação e referências</b></li>
+      <li>Sugestões de melhoria</li></ul></div>
+    <div class="card esc"><h4>Meu</h4><ul>
+      <li><b>O problema e o escopo</b></li>
+      <li>As <b>decisões sobre o produto</b></li>
+      <li>A <b>avaliação com os participantes</b></li>
+      <li>A revisão de tudo: <b>respondo pelo conteúdo final</b></li></ul></div>
   </div>
-  <div class="rod"><b>Brayan Martins de Oliveira</b> · Orientador: Prof. Me. Fernando Emílio Puntel · AMF 2026</div>
+  <div class="ap-ft"><span><b>Declarado na subseção 3.2</b></span><span>Configurações na pasta .claude do repositório</span><span>Diferente da IA do aplicativo</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A5 APOIO: DEZ PARTICIPANTES -->
+<section class="slide" id="s-ap-n10" data-apoio>
+  <div class="k x"><b>A5</b> Apoio · Avaliação</div>
+  <h2 class="t">Dez participantes <em>bastam</em>?</h2>
+  <div class="duo2">
+    <div class="card bom"><h4><span class="tag2">Sim</span>Para achar problemas de uso</h4><ul>
+      <li><b>Nielsen e Landauer (1993):</b> cerca de 5 usuários revelam a maior parte dos problemas</li>
+      <li>Previ 5 e cheguei a <b>10</b></li>
+      <li>O teste achou <b>2 problemas reais</b> de tela: T3 e T5</li></ul></div>
+    <div class="card ruim"><h4><span class="tag2">Não</span>Para generalizar</h4><ul>
+      <li>Amostra por <b>conveniência</b>, da minha rede</li>
+      <li>IC 95% do SUS: <b>69,4 a 95,1</b></li>
+      <li>Leitura <b>descritiva</b>, só para esse grupo</li></ul></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A6 APOIO: CRITERIO ESTRITO -->
+<section class="slide" id="s-ap-estrito" data-apoio>
+  <div class="k x"><b>A6</b> Apoio · Avaliação</div>
+  <h2 class="t">Por que <em>3 de 8</em> no critério estrito?</h2>
+  <div class="sens"><table>
+    <tr><th>Tarefa</th><th class="c">Prévio</th><th class="c">Estrito</th><th>O estrito exige a mais</th></tr>
+    <tr><td>T2</td><td class="c">9/10</td><td class="c cai">4/10</td><td>O nome exato da panela</td></tr>
+    <tr><td>T3</td><td class="c">7/10</td><td class="c cai">5/10</td><td>Também a data do evento</td></tr>
+    <tr><td>T7</td><td class="c">9/10</td><td class="c cai">6/10</td><td>O código colado no formulário (remoto: app no celular, formulário no computador)</td></tr>
+    <tr><td>T8</td><td class="c">8/10</td><td class="c cai">6/10</td><td>Exatamente a chave pedida</td></tr>
+    <tr class="tot"><td>No critério</td><td class="c">6 de 8</td><td class="c">3 de 8</td><td>T3 e T5 ficam abaixo nas duas leituras: problema real de tela</td></tr>
+  </table></div>
+  <div class="ap-ft"><span>T1, T4, T5 e T6: sem alteração</span><span>Tabela 5 do TCC</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A7 APOIO: ETICA -->
+<section class="slide" id="s-ap-cep" data-apoio>
+  <div class="k x"><b>A7</b> Apoio · Ética</div>
+  <h2 class="t">E o <em>comitê de ética</em>?</h2>
+  <div class="duo2">
+    <div class="card ruim"><h4><span class="tag2">Limitação</span>Não foi ao CEP/Conep</h4><ul>
+      <li>Pela <b>Resolução CNS nº 510/2016</b>, TCC deve apresentar o protocolo</li>
+      <li>Está registrado como <b>limitação</b>, sem afirmar dispensa</li>
+      <li>Num próximo ciclo: protocolo ao CEP <b>antes da coleta</b></li></ul></div>
+    <div class="card bom"><h4><span class="tag2">Cuidados</span>O que eu fiz</h4><ul>
+      <li><b>Termo de consentimento</b> antes de começar</li>
+      <li>Participantes identificados <b>só por código</b></li>
+      <li><b>Nenhum dado sensível</b>; cenário fictício</li>
+      <li>Contas de teste <b>apagadas depois da defesa</b></li></ul></div>
+  </div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
+</section>
+
+<!-- A8 APOIO: ANTES E DURANTE O TCC -->
+<section class="slide" id="s-ap-antes" data-apoio>
+  <div class="k x"><b>A8</b> Apoio · Escopo</div>
+  <h2 class="t">O que já existia e o que é <em>do TCC</em>.</h2>
+  <div class="duo2">
+    <div class="card"><h4><span class="tag2" style="background:var(--alt);color:var(--body)">Antes</span>Já existia</h4><ul>
+      <li><b>Backend em ASP.NET Core:</b> login, grupos, despesas, saldos, amizades e PDF</li>
+      <li>Uma primeira integração com IA para o <b>resumo</b></li>
+      <li>Um <b>protótipo</b> do app em React Native</li></ul></div>
+    <div class="card esc"><h4><span class="tag2">Durante</span>Feito no TCC</h4><ul>
+      <li>O <b>app novo em Flutter</b></li>
+      <li>O <b>planejamento</b> com orçamento e reservas</li>
+      <li>A <b>IA ampliada:</b> sugestões, cupom, categoria e proteções</li>
+      <li>Push, busca de local, termos, login com Google</li>
+      <li><b>Segurança, todos os testes e a avaliação</b></li></ul></div>
+  </div>
+  <div class="ap-ft"><span>Subseção 3.2 do TCC</span><span>Repositório no GitHub</span></div>
+  <div class="ft"><span>Panela · Defesa do TCC</span><span class="n"></span></div>
 </section>
 
 <div id="cron"><i></i><b>0:00</b><span></span></div>
@@ -966,6 +1142,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   var slides=[].slice.call(document.querySelectorAll('.slide'));
   slides.forEach(function(x,k){var n=x.querySelector('.ft .n');if(n)n.textContent=k+1;});
   var i=0,step=0;
+  var FIN=Math.max(0,slides.findIndex(function(x){return x.hasAttribute('data-final');}));
   var video=document.getElementById('demoVideo'),demo=document.getElementById('s-demo'),temVideo=false;
 
   function fit(){var s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
@@ -980,7 +1157,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
       demo.querySelectorAll('.passos li').forEach(function(e,k){e.classList.toggle('on',!temVideo&&k===step);e.classList.toggle('feito',!temVideo&&k<step);});
       if(temVideo){try{video.currentTime=0;video.play();}catch(e){}}
     } else if(temVideo){try{video.pause();}catch(e){}}
-    bar.style.width=(100*i/(slides.length-1))+'%';
+    bar.style.width=Math.min(100,100*i/Math.max(1,FIN))+'%';
     if(typeof C!=='undefined'){if(s.hasAttribute('data-final')){pausa();C.fim=true;salva();}else if(!C.fim)retoma();tic();}
     try{history.replaceState(null,'','#'+(i+1)+(step?'.'+step:''));}catch(e){}
   }
@@ -1004,9 +1181,11 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
     cronX.textContent=p.extra?(e<=p.limite?'completo':'curta'):'';
   }
   setInterval(tic,500);
+  var car=[].slice.call(document.querySelectorAll('.fim .phone img.car')),carI=0;
+  if(car.length>1)setInterval(function(){if(!slides[FIN].classList.contains('on'))return;car[carI].classList.remove('on');carI=(carI+1)%car.length;car[carI].classList.add('on');},4500);
   window.__cronAjuste=function(seg){C.ajuste+=seg;salva();tic();};
   window.__cronSet=function(seg){C.acc=0;C.t0=Date.now();C.ajuste=seg;salva();tic();};
-  function next(){iniciar();var s=slides[i];if(step<passos(s))show(i,step+1);else if(i<slides.length-1)show(i+1,0);}
+  function next(){iniciar();var s=slides[i];if(step<passos(s))show(i,step+1);else if(i<slides.length-1)show(i+1,0);else show(FIN,0);}
   function prev(){if(step>0)show(i,step-1);else if(i>0)show(i-1,passos(slides[i-1]));}
 
   video.addEventListener('loadeddata',function(){temVideo=true;demo.classList.add('video');if(slides[i]===demo)show(i,0);});
@@ -1019,7 +1198,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
     if(['ArrowRight','ArrowDown','PageDown',' ','Enter','n','N'].indexOf(k)>=0){e.preventDefault();if(black.classList.contains('on')){black.classList.remove('on');return;}next();}
     else if(['ArrowLeft','ArrowUp','PageUp','Backspace','p','P'].indexOf(k)>=0){e.preventDefault();if(black.classList.contains('on')){black.classList.remove('on');return;}prev();}
     else if(k==='Home'){e.preventDefault();show(0,0);}
-    else if(k==='End'){e.preventDefault();show(slides.length-1,0);}
+    else if(k==='End'){e.preventDefault();show(FIN,0);}
     else if(k==='b'||k==='B'||k==='.'||k==='w'||k==='W'){e.preventDefault();black.classList.toggle('on');}
     else if(k==='F5'){e.preventDefault();tela();}
     else if(k==='f'||k==='F'){e.preventDefault();tela();}

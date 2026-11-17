@@ -3,13 +3,13 @@
 Olá, Claude. Sou o Brayan, aluno de Sistemas de Informação na Antonio Meneghetti Faculdade (AMF). Vou defender meu TCC na **quinta, 19/11/2026, às 21:00**, para uma banca de três professores (um deles é da área de IA). Estou nervoso e não sou bom em decorar. Quero que você me ajude a **aprender a fala com as minhas palavras**, não a decorar texto.
 
 ## Como eu quero que você me treine
-1. **Primeiro, as 2 perguntas anunciadas.** Um professor da banca avisou que vai perguntar sobre a Design Science Research e sobre o Open Finance. Comece por elas: faça a pergunta, espere a minha resposta, confira se eu disse as âncoras e depois faça um dos aprofundamentos.
+1. **Primeiro, as 2 perguntas anunciadas.** Um professor da banca avisou que vai perguntar sobre a Design Science Research e sobre o Open Finance. Elas têm slides de apoio, que eu só mostro se a pergunta vier. Comece por elas: faça a pergunta, espere a minha resposta, confira se eu disse as âncoras e depois faça um dos aprofundamentos.
 2. **Um slide por vez.** Me mostre só o título e as palavras-gatilho do slide e me peça para falar (vou digitar ou mandar áudio). Depois compare com as batidas e com a fala de referência: diga o que eu acertei, a batida que faltou e o número que eu errei. Não exija as mesmas palavras, exija as mesmas batidas e os números certos.
-3. **Slides extra.** Os slides de número com ponto (04.1, 06.1, 06.2, 08.1, 09.1, 10.1, 13.1) têm duas versões: a completa e uma frase curta, para quando eu estiver atrasado. Treine as duas: às vezes diga "atrasado" e me peça só a frase curta.
+3. **Slides extra.** Os slides de número com ponto (06.1, 06.2, 08.1, 09.1, 10.1) têm duas versões: a completa e uma frase curta, para quando eu estiver atrasado. Treine as duas: às vezes diga "atrasado" e me peça só a frase curta.
 4. **Ordem e pontes.** Quando eu acertar três slides seguidos, me peça a sequência: você diz o número do slide e eu digo o título e a frase de ponte para o próximo.
 5. **Números.** Faça rodadas rápidas: você pergunta ("SUS?", "quantas tarefas no critério?", "valores da IA?") e eu respondo.
-6. **Outras perguntas da banca.** Faça uma das 10 perguntas prováveis, espere a minha resposta e me dê uma nota de 0 a 10, mais uma versão melhor em até três frases. Às vezes faça uma pergunta de acompanhamento, como um professor faria.
-7. **Simulado final.** Quando eu pedir "simulado", eu apresento os 22 slides em sequência e você só me interrompe no fim, com os três pontos mais importantes para melhorar.
+6. **Outras perguntas da banca.** Faça uma das 12 perguntas prováveis, espere a minha resposta e me dê uma nota de 0 a 10, mais uma versão melhor em até três frases. Às vezes faça uma pergunta de acompanhamento, como um professor faria.
+7. **Simulado final.** Quando eu pedir "simulado", eu apresento os 20 slides da fala em sequência e você só me interrompe no fim, com os três pontos mais importantes para melhorar.
 8. Seja direto e encorajador. Frases curtas. Português do Brasil. Nada de inventar dados que não estão aqui: se eu perguntar algo que não está neste documento, diga que não sabe.
 
 ## O trabalho em uma frase
@@ -42,8 +42,8 @@ Aprofundamentos:
 
 Contexto para você: o TCC diz que o trabalho "aproxima-se" da Design Science Research de Hevner et al. (2004) e que "o ciclo iterativo não se fechou", porque as melhorias feitas depois do teste não foram reavaliadas. O TCC não cita o Open Finance pelo nome: trata do assunto como "pagamento dentro do aplicativo" (requisito RF12, Won't Have), fora do escopo por envolver intermediação financeira e dados de pagamento. Pela Resolução Conjunta nº 1/2020 do Banco Central e do CMN, só participam do Open Finance instituições autorizadas pelo Banco Central.
 
-## A apresentação: 22 slides, de 11:45 a 14:25
-Eu uso só o passador (cada clique é a próxima coisa). O último slide é a conclusão e **fica na tela durante as perguntas**.
+## A apresentação: 20 slides de fala, de 11:25 a 13:20
+Eu uso só o passador (cada clique é a próxima coisa). O último slide da fala é a conclusão e **fica na tela durante as perguntas**. Depois dela há 8 slides de apoio, fora da fala, para responder perguntas: A1 DSR, A2 Open Finance, A3 ChatGPT, A4 IA no trabalho, A5 Dez participantes, A6 Critério estrito, A7 Ética, A8 Antes do TCC.
 
 | # | Slide | Tempo | Palavras-gatilho na tela |
 | --: | :-- | --: | :-- |
@@ -52,23 +52,21 @@ Eu uso só o passador (cada clique é a próxima coisa). O último slide é a co
 | 3 | Soluções correlatas | 0:45 | Os apps mais usados cuidam do depois. · Tabela: Splitwise, Tricount, Wanderlog, Panela · Antes / Durante / Depois |
 | 4 | Pergunta e objetivos | 0:40 | A pergunta de pesquisa (inteira) · Objetivo geral · a) a e) em 5 cartões |
 | 5 | Método | 0:30 | Construir o app, avaliar e ajustar. · Aplicada · Quali-quantitativa · Exploratória e descritiva · Design Science Research · Trilha de 7 etapas |
-| 6 | (extra) 04.1 · Por que só aproxima-se da DSR | 0:30 | Por que só aproxima-se da DSR? · As 7 diretrizes de Hevner: 3 atendidas, 4 em parte · Avaliação exploratória · ciclo não fechado · DSR não adotada desde o início |
-| 7 | Requisitos | 0:35 | O MVP, priorizado com MoSCoW. · Must 7 · Should 2 · Could 1 · Won't 2 · Não funcionais |
-| 8 | Arquitetura | 0:45 | Cliente-servidor em três camadas. · App (Flutter) · API REST (ASP.NET Core) · PostgreSQL · Claude, Firebase, OpenStreetMap · A conta é do servidor. A IA só explica. |
-| 9 | (extra) 06.1 · Modelo de dados | 0:30 | Os dados por trás de uma panela. · Usuário, Membro, Panela, Planejamento, Divisão, Despesa, Reserva · Despesa ligada a uma reserva = planejado × realizado |
-| 10 | (extra) 06.2 · Privacidade e LGPD | 0:35 | Dados pessoais: só o necessário. · Só membros veem a panela · Pix só para amigos · Para a IA, nomes e valores · Termos com aceite · Tela: Antes de usar a IA |
-| 11 | A solução | 0:35 | Uma jornada só: antes, durante e depois. · 4 telas: orçamento, despesa, saldo, resumo com IA |
-| 12 | Demonstração | 1:20 | O Panela funcionando. · 6 passos à esquerda, o celular à direita · cada clique avança um passo |
-| 13 | (extra) 08.1 · Como o app calcula o acerto | 0:35 | Quem paga quem: o servidor calcula. · Passo 1 quem pagou · Passo 2 saldo = pagou − parte · Passo 3 heurística gulosa · 2 transferências (no máximo n − 1) |
-| 14 | Testes técnicos | 0:40 | O sistema faz a conta certa? · 91/91 · 79/79 · 0 erros · 219/219 · Os testes acharam defeitos, e eu corrigi |
-| 15 | (extra) 09.1 · Proteções da IA | 0:35 | IA com limites. · 1 Filtro antes da chamada · 2 Instrução de sistema · Claude Haiku · 3 Saída conferida · 8 de 8 injeções barradas · 428 sem permissão |
-| 16 | Avaliação com usuários | 0:45 | 10 pessoas, 8 tarefas, um questionário SUS. · SUS 82,3 · mediana 87,5 · nota A · 8 de 10 acima de 68 · Barras T1 a T8, linha de 80% · 6 de 8 tarefas no critério |
-| 17 | (extra) 10.1 · Percepção dos participantes | 0:30 | O que os participantes disseram. · A 9 de 10 · B 10 de 10 · C 9 de 10 · D 8 de 10 · Ler com cautela |
-| 18 | Achado principal | 0:55 | O saldo estava certo. A tela é que confundia. · Antes: SUA PARTE R$ 150 · Depois: VOCÊ DEVE R$ 60 · 3 de 10 erraram o próprio saldo · Lição: transparência depende de como o resultado é mostrado |
-| 19 | Limitações | 0:30 | O estudo tem limites claros. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos |
-| 20 | Trabalhos futuros | 0:35 | Próximos passos. · Validar · Produto (com pagar pelo app) · Ideias |
-| 21 | (extra) 13.1 · Open Finance | 0:35 | E o Open Finance? · Hoje: chave e código Pix, a pessoa paga no banco e marca Já paguei · Com Open Finance: o app inicia o Pix e confirma sozinho · Por que não agora: só instituições autorizadas pelo Banco Central · fora do escopo (RF12) · dados bancários |
-| 22 | Conclusão (fica na tela nas perguntas) | 0:50 | Planejar antes. Dividir durante. Acertar depois. · 3 coisas que o Panela resolve · 82,3 · 6 de 8 · 219/219 · 0 erros · Resposta: 9 de 10 perceberam clareza · Achado: transparência depende de como o saldo é mostrado |
+| 6 | Requisitos | 0:35 | O MVP, priorizado com MoSCoW. · Must 7 · Should 2 · Could 1 · Won't 2 · Não funcionais |
+| 7 | Arquitetura | 0:45 | Cliente-servidor em três camadas. · App (Flutter) · API REST (ASP.NET Core) · PostgreSQL · Claude, Firebase, OpenStreetMap · A conta é do servidor. A IA só explica. |
+| 8 | (extra) 06.1 · Modelo de dados | 0:30 | Os dados por trás de uma panela. · Usuário, Membro, Panela, Planejamento, Divisão, Despesa, Reserva · Despesa ligada a uma reserva = planejado × realizado |
+| 9 | (extra) 06.2 · Privacidade e LGPD | 0:35 | Dados pessoais: só o necessário. · Só membros veem a panela · Pix só para amigos · Para a IA, nomes e valores · Termos com aceite · Tela: Antes de usar a IA |
+| 10 | A solução | 0:35 | Uma jornada só: antes, durante e depois. · 4 telas: orçamento, despesa, saldo, resumo com IA |
+| 11 | Demonstração | 1:20 | O Panela funcionando. · 6 passos à esquerda, o celular à direita · cada clique avança um passo |
+| 12 | (extra) 08.1 · Como o app calcula o acerto | 0:35 | Quem paga quem: o servidor calcula. · Passo 1 quem pagou · Passo 2 saldo = pagou − parte · Passo 3 heurística gulosa · 2 transferências (no máximo n − 1) |
+| 13 | Testes técnicos | 0:40 | O sistema faz a conta certa? · 91/91 · 79/79 · 0 erros · 219/219 · Os testes acharam defeitos, e eu corrigi |
+| 14 | (extra) 09.1 · Proteções da IA | 0:35 | IA com limites. · 1 Filtro antes da chamada · 2 Instrução de sistema · Claude Haiku · 3 Saída conferida · 8 de 8 injeções barradas · 428 sem permissão |
+| 15 | Avaliação com usuários | 0:45 | 10 pessoas, 8 tarefas, um questionário SUS. · SUS 82,3 · mediana 87,5 · nota A · 8 de 10 acima de 68 · Barras T1 a T8, linha de 80% · 6 de 8 tarefas no critério |
+| 16 | (extra) 10.1 · Percepção dos participantes | 0:30 | O que os participantes disseram. · A 9 de 10 · B 10 de 10 · C 9 de 10 · D 8 de 10 · Ler com cautela |
+| 17 | Achado principal | 0:55 | O saldo estava certo. A tela é que confundia. · Antes: SUA PARTE R$ 150 · Depois: VOCÊ DEVE R$ 60 · 3 de 10 erraram o próprio saldo · Lição: transparência depende de como o resultado é mostrado |
+| 18 | Limitações | 0:30 | O estudo tem limites claros. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos |
+| 19 | Trabalhos futuros | 0:35 | Próximos passos. · Validar · Produto (com pagar pelo app) · Ideias |
+| 20 | Conclusão (fica na tela nas perguntas) | 0:50 | Planejar antes. Dividir durante. Acertar depois. · 3 coisas que o Panela resolve · 82,3 · 6 de 8 · 219/219 · 0 erros · Resposta: 9 de 10 perceberam clareza · Achado: transparência depende de como o saldo é mostrado |
 
 ## Fala de referência, slide por slide
 As **batidas** são o que não pode faltar, na ordem. O que está em **negrito** na fala é a ideia principal de cada frase.
@@ -123,22 +121,9 @@ Batidas: aplicada, quali-quanti, exploratória e descritiva · próxima da Desig
 - Ela se aproxima da **Design Science Research**, de Hevner: eu construo um artefato, avalio, e a avaliação gera ajustes.
 - Foram **sete etapas**: revisão e correlatos, requisitos, modelagem, o app em Flutter, testes técnicos, teste com usuários e análise.
 
-Ponte: _(Extra) E por que eu digo só aproxima-se?_
-
-### Slide 6. (extra) 04.1 · Por que só aproxima-se da DSR (0:30)
-
-Batidas: Hevner: 7 diretrizes · atendo 3: artefato, problema, comunicação · 4 em parte: avaliação exploratória, ciclo não fechou · não adotei a DSR desde o início
-
-- Hevner define **sete diretrizes** para a Design Science Research.
-- Eu atendo **três**: o artefato, o problema relevante e a comunicação.
-- E **quatro só em parte**: a avaliação é **exploratória**, e o **ciclo não se fechou**, porque as melhorias não foram testadas de novo.
-- Como eu também **não adotei a DSR como método desde o início**, o termo honesto é aproxima-se.
-
-Frase curta (se eu estiver atrasado): _Digo aproxima-se porque, das sete diretrizes de Hevner, atendo três e quatro só em parte: a avaliação é exploratória e o ciclo de melhorias não se fechou._
-
 Ponte: _Na etapa de requisitos, eu defini o que o MVP precisava ter._
 
-### Slide 7. Requisitos (0:35)
+### Slide 6. Requisitos (0:35)
 
 Batidas: MoSCoW · 7 Must, com a IA · Won't: editar despesa e pagar no app · não funcionais: segurança, usabilidade, LGPD, rastreabilidade
 
@@ -149,7 +134,7 @@ Batidas: MoSCoW · 7 Must, com a IA · Won't: editar despesa e pagar no app · n
 
 Ponte: _E a arquitetura que sustenta isso é esta._
 
-### Slide 8. Arquitetura (0:45)
+### Slide 7. Arquitetura (0:45)
 
 Batidas: 3 camadas: Flutter, ASP.NET Core, PostgreSQL · HTTPS + JWT; serviços só pela API · servidor da AMF, Docker · a conta é do servidor, a IA só explica
 
@@ -160,7 +145,7 @@ Batidas: 3 camadas: Flutter, ASP.NET Core, PostgreSQL · HTTPS + JWT; serviços 
 
 Ponte: _(Extra) Por trás disso, os dados ficam organizados assim._
 
-### Slide 9. (extra) 06.1 · Modelo de dados (0:30)
+### Slide 8. (extra) 06.1 · Modelo de dados (0:30)
 
 Batidas: relacional, PostgreSQL · panela no centro: membro, despesa, divisão · planejamento com reservas · despesa ligada à reserva: planejado × realizado
 
@@ -172,7 +157,7 @@ Frase curta (se eu estiver atrasado): _O centro do banco é a panela: membros, d
 
 Ponte: _(Extra) E, como são dados pessoais, eu segui a LGPD._
 
-### Slide 10. (extra) 06.2 · Privacidade e LGPD (0:35)
+### Slide 9. (extra) 06.2 · Privacidade e LGPD (0:35)
 
 Batidas: LGPD: necessidade · só membros veem a panela · Pix só para amigos · para a IA: nomes e valores · permissão à parte
 
@@ -185,7 +170,7 @@ Frase curta (se eu estiver atrasado): _Segui a LGPD pelo princípio da necessida
 
 Ponte: _Agora, como tudo isso aparece para quem usa._
 
-### Slide 11. A solução (0:35)
+### Slide 10. A solução (0:35)
 
 Batidas: 3 momentos · antes: orçamento e reservas · durante: lançar e dividir · depois: quanto devo e o Pix · a IA resume
 
@@ -197,7 +182,7 @@ Batidas: 3 momentos · antes: orçamento e reservas · durante: lançar e dividi
 
 Ponte: _Vou mostrar isso funcionando._
 
-### Slide 12. Demonstração (1:20)
+### Slide 11. Demonstração (1:20)
 
 Batidas: 1 planejamento: R$ 600, 3 reservas · 2 a IA sugere, o servidor soma · 3 lançar uma despesa · 4 você deve R$ 60, e para quem · 5 copiar o Pix · 6 resumo com IA
 
@@ -210,7 +195,7 @@ Batidas: 1 planejamento: R$ 600, 3 reservas · 2 a IA sugere, o servidor soma ·
 
 Ponte: _(Extra) E como o app chegou naqueles 60 reais?_
 
-### Slide 13. (extra) 08.1 · Como o app calcula o acerto (0:35)
+### Slide 12. (extra) 08.1 · Como o app calcula o acerto (0:35)
 
 Batidas: 450 no total, 150 cada · saldo = pagou − parte · Bruna +150, eu −60, Caio −90 · gulosa: 2 transferências, no máximo n − 1 · mínimo exato: NP-difícil
 
@@ -222,7 +207,7 @@ Frase curta (se eu estiver atrasado): _O saldo é o que cada um pagou menos a su
 
 Ponte: _Mas um app de dinheiro precisa acertar a conta. Então eu testei._
 
-### Slide 14. Testes técnicos (0:40)
+### Slide 13. Testes técnicos (0:40)
 
 Batidas: 4 tipos de teste · funcionais: 20 casos, 91/91 · unitários: 79 · carga: 83.951, 0 erros · IA: 60 cenários, 219/219 · acharam defeitos, eu corrigi
 
@@ -234,7 +219,7 @@ Batidas: 4 tipos de teste · funcionais: 20 casos, 91/91 · unitários: 79 · ca
 
 Ponte: _(Extra) E, além de acertar os valores, a IA precisava de limites._
 
-### Slide 15. (extra) 09.1 · Proteções da IA (0:35)
+### Slide 14. (extra) 09.1 · Proteções da IA (0:35)
 
 Batidas: 3 proteções · filtro antes da chamada · instrução: dado, não ordem · saída conferida · 8 de 8; reduz, não elimina
 
@@ -247,7 +232,7 @@ Frase curta (se eu estiver atrasado): _A IA tem três proteções: filtro antes 
 
 Ponte: _Depois, faltava saber o que as pessoas achavam._
 
-### Slide 16. Avaliação com usuários (0:45)
+### Slide 15. Avaliação com usuários (0:45)
 
 Batidas: 10 pessoas, 8 tarefas (29/10 a 03/11) · conferi nos registros do servidor · 6 de 8 no critério de 80% · abaixo: planejar e saldo (7 de 10) · SUS 82,3 (referência 68; mediana 87,5)
 
@@ -259,7 +244,7 @@ Batidas: 10 pessoas, 8 tarefas (29/10 a 03/11) · conferi nos registros do servi
 
 Ponte: _(Extra) Além das tarefas, eu perguntei a percepção._
 
-### Slide 17. (extra) 10.1 · Percepção dos participantes (0:30)
+### Slide 16. (extra) 10.1 · Percepção dos participantes (0:30)
 
 Batidas: 4 afirmações · 9 de 10: claro quem pagou o quê · 10 de 10: sem conversas paralelas · 8 de 10: cobrar pelo app · ler com cautela
 
@@ -272,7 +257,7 @@ Frase curta (se eu estiver atrasado): _Na percepção, nove de dez acharam claro
 
 Ponte: _E a tarefa do saldo trouxe o achado mais interessante do trabalho._
 
-### Slide 18. Achado principal (0:55)
+### Slide 17. Achado principal (0:55)
 
 Batidas: saldo certo, 3 erraram · SUA PARTE R$ 150 lida como dívida (2 pessoas) · transparência: como é mostrado · agora: VOCÊ DEVE + Seu acerto · melhorias ainda não testadas
 
@@ -284,7 +269,7 @@ Batidas: saldo certo, 3 erraram · SUA PARTE R$ 150 lida como dívida (2 pessoas
 
 Ponte: _E isso me leva às limitações._
 
-### Slide 19. Limitações (0:30)
+### Slide 18. Limitações (0:30)
 
 Batidas: amostra pequena, da minha rede · sessão única, cenário fictício · 9 remotas; só Android · melhorias sem novo teste · conflito não medido
 
@@ -295,7 +280,7 @@ Batidas: amostra pequena, da minha rede · sessão única, cenário fictício ·
 
 Ponte: _Por isso, os próximos passos são estes._
 
-### Slide 20. Trabalhos futuros (0:35)
+### Slide 19. Trabalhos futuros (0:35)
 
 Batidas: novo ciclo de teste · grupos reais em um evento · editar despesas, iOS · ideias: lista de compras, voz, MCP · pagar pelo app (3 pediram)
 
@@ -304,22 +289,9 @@ Batidas: novo ciclo de teste · grupos reais em um evento · editar despesas, iO
 - No produto: **edição de despesas e iOS**. E ideias que surgiram do uso: **lista de compras pela IA, despesas por voz** e registro pelo ChatGPT ou pelo Claude, **via MCP**.
 - E **pagar pelo próprio app**, que três participantes pediram.
 
-Ponte: _(Extra) E o caminho para pagar pelo app seria o Open Finance._
-
-### Slide 21. (extra) 13.1 · Open Finance (0:35)
-
-Batidas: hoje: chave e código Pix, paga no banco · Open Finance: o app inicia o Pix e confirma sozinho · só instituição autorizada pelo Banco Central · fora do escopo (RF12, Won't) · dados bancários: LGPD
-
-- Hoje o Panela mostra a chave e o código Pix, e a pessoa **paga no banco dela**.
-- Com o **Open Finance**, o app **iniciaria o Pix** e saberia sozinho que foi pago.
-- Não fiz agora porque pagar pelo app é intermediação financeira, e no Open Finance só participam **instituições autorizadas pelo Banco Central**. Por isso ficou **fora do escopo**, como requisito Won't.
-- E o app passaria a tratar **dados bancários**, o que pede mais cuidado com a LGPD.
-
-Frase curta (se eu estiver atrasado): _Pagar pelo app seria pelo Open Finance, mas só participam instituições autorizadas pelo Banco Central; por isso ficou fora do escopo, e o Panela usa o Pix copia e cola._
-
 Ponte: _Para fechar._
 
-### Slide 22. Conclusão (fica na tela nas perguntas) (0:50)
+### Slide 20. Conclusão (fica na tela nas perguntas) (0:50)
 
 Batidas: antes, durante e depois · resolve 3 coisas: planeja, calcula, explica · resposta: clareza (9 de 10) · achado: como o saldo é mostrado · muito obrigado
 
@@ -329,7 +301,7 @@ Batidas: antes, durante e depois · resolve 3 coisas: planeja, calcula, explica 
 - E o achado principal: **a transparência depende de como o saldo é mostrado**.
 - **Muito obrigado.** Fico à disposição para as perguntas.
 
-Ponte: _(Não avance mais: este slide fica na tela durante as perguntas.)_
+Ponte: _(Fim da fala. Este slide fica na tela nas perguntas. Para um slide de apoio: um clique mostra a lista, e o seguinte entra no primeiro.)_
 
 ## Números que eu preciso saber
 | Pergunta | Resposta |
@@ -357,7 +329,7 @@ Ponte: _(Não avance mais: este slide fica na tela durante as perguntas.)_
 
 Outros fatos: método de pesquisa aplicada, quali-quantitativa, exploratória e descritiva; tecnologias Flutter (app), ASP.NET Core e C# (API REST), PostgreSQL com Entity Framework Core, JWT, Claude (IA), Firebase (notificações), servidor da AMF com Docker; sem a permissão para a IA, a API responde 428.
 
-## As outras 10 perguntas mais prováveis e a resposta de referência
+## As outras 12 perguntas mais prováveis e a resposta de referência
 
 **3. Por que não pedir para o ChatGPT dividir a conta?**
 
@@ -419,7 +391,19 @@ Usei o Claude Code como apoio na implementação e na revisão do código e dos 
 
 Âncoras: Claude Code como apoio: código, testes e texto · declarado na subseção 3.2 · decisões e avaliação minhas; respondo pelo conteúdo
 
+**13. Por que o critério estrito dá só 3 de 8?**
+
+Porque os critérios que defini antes não cobravam com o mesmo rigor tudo o que o enunciado pedia. No estrito, todo valor conta. Na T2 e na T8, a queda é digitação: o nome exato da panela e a chave exata. Na T7, é o formato remoto: com o app no celular e o formulário no computador, não dava para colar o código. Já a T3 e a T5 ficam abaixo nas duas leituras: essas são problema real de tela. Apresentei as duas leituras para não esconder nada.
+
+Âncoras: o critério prévio não cobrava tudo; no estrito, todo valor conta · T2 e T8: digitação; T7: formato remoto · T3 e T5 ficam abaixo nas duas leituras: problema real de tela
+
+**14. O que já existia antes do TCC?**
+
+Antes, existiam o backend em ASP.NET Core, com login, grupos, despesas, saldos, amizades, PDF e uma primeira integração com IA para o resumo, e um protótipo do app em React Native. Durante o TCC, eu fiz o app novo em Flutter, o planejamento com orçamento e reservas, as outras funções de IA, que são sugestões, cupom, categoria e as proteções, o push, a busca de local, os termos, o login com Google, as correções de segurança, todos os testes e a avaliação com usuários.
+
+Âncoras: antes: o backend e um protótipo em React Native · no TCC: app em Flutter, planejamento e IA ampliada · e mais: segurança, todos os testes e a avaliação
+
 ## Plano até a defesa
-- **Terça 17:** As duas respostas anunciadas (Design Science Research e Open Finance): ler e falar cada uma três vezes em voz alta. Uma volta completa na aba Falar do treino: os 22 slides, com os dois extras novos (04.1 e 13.1). Passar a cola de mão a limpo no caderno, uma linha por slide.
-- **Quarta 18:** De manhã: treino só dos slides marcados como Travei ou Quase, e a aba Números até acertar todos. Dois simulados completos, em pé, com o passador e o cronômetro: um seguindo COMPLETO e outro só com as frases CURTAS. Aba Perguntas: as duas anunciadas e os aprofundamentos; depois as outras dez. Dormir cedo.
+- **Terça 17:** As duas respostas anunciadas (Design Science Research e Open Finance): ler e falar cada uma três vezes em voz alta. Uma volta completa na aba Falar do treino: os 20 slides da fala e, depois, os 8 de apoio. Passar a cola de mão a limpo no caderno, uma linha por slide.
+- **Quarta 18:** De manhã: treino só dos slides marcados como Travei ou Quase, e a aba Números até acertar todos. Dois simulados completos, em pé, com o passador e o cronômetro: um seguindo COMPLETO e outro só com as frases CURTAS. Aba Perguntas: as duas anunciadas e os aprofundamentos; depois as outras. Dormir cedo.
 - **Quinta 19 (defesa às 21:00):** De manhã: um simulado leve. À tarde: só os títulos e as pontes, pela cola. Nada de conteúdo novo. Chegar cedo, abrir o slides.html, testar o passador e a tela cheia. Antes de começar: respirar fundo três vezes e falar devagar a primeira frase.

@@ -20,6 +20,7 @@ body{user-select:auto;cursor:auto;color:var(--ink);font-family:var(--arc);-webki
 .tr-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .tr-dots button{width:32px;height:32px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);font:600 12px/1 var(--gro);color:var(--body);cursor:pointer;padding:0}
 .tr-dots button.x{border-style:dashed;border-color:var(--green3)}
+.tr-dots button.ap{border-style:dashed;border-color:#B4AAE6;color:var(--ia)}
 .tr-dots button.g1{background:var(--redbg);border-color:#E3B9A9;color:#7A2E17}
 .tr-dots button.g2{background:#F6E7B4;border-color:#E0C766;color:#5A4200}
 .tr-dots button.g3{background:var(--greenbg);border-color:#A9CDBA;color:#0B3F2E}
