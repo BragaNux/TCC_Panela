@@ -65,7 +65,7 @@ Eu uso só o passador (cada clique é a próxima coisa). O último slide é a co
 | 16 | Avaliação com usuários | 0:45 | 10 pessoas, 8 tarefas, um questionário SUS. · SUS 82,3 · mediana 87,5 · nota A · 8 de 10 acima de 68 · Barras T1 a T8, linha de 80% · 6 de 8 tarefas no critério |
 | 17 | (extra) 10.1 · Percepção dos participantes | 0:30 | O que os participantes disseram. · A 9 de 10 · B 10 de 10 · C 9 de 10 · D 8 de 10 · Ler com cautela |
 | 18 | Achado principal | 0:55 | O saldo estava certo. A tela é que confundia. · Antes: SUA PARTE R$ 150 · Depois: VOCÊ DEVE R$ 60 · 3 de 10 erraram o próprio saldo · Lição: transparência depende de como o resultado é mostrado |
-| 19 | Limitações | 0:30 | O que este estudo não permite afirmar. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos |
+| 19 | Limitações | 0:30 | O estudo tem limites claros. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos |
 | 20 | Trabalhos futuros | 0:35 | Próximos passos. · Validar · Produto (com pagar pelo app) · Ideias |
 | 21 | (extra) 13.1 · Open Finance | 0:35 | E o Open Finance? · Hoje: chave e código Pix, a pessoa paga no banco e marca Já paguei · Com Open Finance: o app inicia o Pix e confirma sozinho · Por que não agora: só instituições autorizadas pelo Banco Central · fora do escopo (RF12) · dados bancários |
 | 22 | Conclusão (fica na tela nas perguntas) | 0:50 | Planejar antes. Dividir durante. Acertar depois. · 3 coisas que o Panela resolve · 82,3 · 6 de 8 · 219/219 · 0 erros · Resposta: 9 de 10 perceberam clareza · Achado: transparência depende de como o saldo é mostrado |

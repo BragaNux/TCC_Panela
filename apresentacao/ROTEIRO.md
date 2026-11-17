@@ -119,7 +119,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 | 16 | Avaliação com usuários | 0:45 | 9:45 | 82,3 |
 | 17 | _extra_ 10.1 · Percepção dos participantes | 0:30 | 10:30 | ler com cautela |
 | 18 | Achado principal | 0:55 | 11:00 | a tela confundia |
-| 19 | Limitações | 0:30 | 11:55 | não permite afirmar |
+| 19 | Limitações | 0:30 | 11:55 | limites claros |
 | 20 | Trabalhos futuros | 0:35 | 12:25 | validar |
 | 21 | _extra_ 13.1 · Open Finance | 0:35 | 13:00 | só instituição autorizada |
 | 22 | Conclusão (fica na tela nas perguntas) | 0:50 | 13:35 | planejar, dividir, acertar |
@@ -419,7 +419,7 @@ Eles servem de **reserva de tempo**: com folga, você fala completo; atrasado, d
 
 ## Slide 19. Limitações (0:30, começa em 11:55)
 
-**Na tela:** O que este estudo não permite afirmar. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos
+**Na tela:** O estudo tem limites claros. · Amostra pequena · Uma sessão só · 9 sessões remotas · Só Android · Melhorias sem novo teste · Conflitos não medidos
 
 **Batidas:** amostra pequena, da minha rede · sessão única, cenário fictício · 9 remotas; só Android · melhorias sem novo teste · conflito não medido
 

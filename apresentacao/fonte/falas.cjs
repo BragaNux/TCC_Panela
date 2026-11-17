@@ -215,7 +215,7 @@ const FALAS = [
     pc: "isso leva às limitações",
     ponte: "E isso me leva às limitações." },
   { titulo: "Limitações", t: 30,
-    tela: ["O que este estudo não permite afirmar.", "Amostra pequena · Uma sessão só · 9 sessões remotas", "Só Android · Melhorias sem novo teste · Conflitos não medidos"],
+    tela: ["O estudo tem limites claros.", "Amostra pequena · Uma sessão só · 9 sessões remotas", "Só Android · Melhorias sem novo teste · Conflitos não medidos"],
     cola: ["amostra pequena, da minha rede", "sessão única, cenário fictício", "9 remotas; só Android", "melhorias sem novo teste", "conflito não medido"],
     fala: [
       "O estudo tem **limites claros**.",
@@ -264,7 +264,7 @@ const FALAS = [
 
 const GATILHO = ["Panela", "organizar o grupo", "depois do gasto", "percepção", "construir e avaliar", "3 atendidas, 4 em parte", "MoSCoW", "a conta é do servidor",
   "a panela no centro", "só o necessário", "antes, durante, depois", "6 cliques", "pagou menos a parte", "conta certa", "três proteções",
-  "82,3", "ler com cautela", "a tela confundia", "não permite afirmar", "validar", "só instituição autorizada", "planejar, dividir, acertar"];
+  "82,3", "ler com cautela", "a tela confundia", "limites claros", "validar", "só instituição autorizada", "planejar, dividir, acertar"];
 if (GATILHO.length !== FALAS.length) throw new Error("gatilhos: " + GATILHO.length + " x " + FALAS.length);
 
 // Perguntas da banca. anunciada: o professor avisou na pré-apresentação (16/11) que vai perguntar.
