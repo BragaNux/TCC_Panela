@@ -1,7 +1,7 @@
 // Gera tudo de uma vez, na ordem certa, e roda os testes:
-//   slides.html, ROTEIRO.md, PARA_O_CLAUDE_CONVERSA.md, treino.html, os três PDFs e o kit da Área de Trabalho.
+//   slides.html, ROTEIRO.md, PARA_O_CLAUDE_CONVERSA.md, treino.html, os três PDFs e o kit em entregas/.
 // Uso: node apresentacao/fonte/tudo.cjs            (tudo)
-//      node apresentacao/fonte/tudo.cjs --sem-kit  (não mexe na Área de Trabalho)
+//      node apresentacao/fonte/tudo.cjs --sem-kit  (não monta o kit)
 const path = require("path");
 const fs = require("fs");
 const { execFileSync } = require("child_process");

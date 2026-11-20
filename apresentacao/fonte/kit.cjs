@@ -1,4 +1,4 @@
-// Monta o kit da defesa para baixar: uma pasta e um .zip na Área de Trabalho, com a apresentação,
+// Monta o kit da defesa para baixar: uma pasta e um .zip em TCC_Panela/entregas/ (fora do git), com a apresentação,
 // os PDFs para decorar e estudar, o TCC e as imagens do app.
 // Uso: node apresentacao/fonte/kit.cjs   (rode antes build.cjs, docs.cjs e treino.cjs e gere os PDFs; ver LEIA.md)
 const fs = require("fs");
@@ -7,9 +7,9 @@ const { execFileSync } = require("child_process");
 
 const AP = path.resolve(__dirname, "..");            // apresentacao/
 const REPO = path.resolve(AP, "..");
-const DESK = path.resolve(REPO, "..");               // Área de Trabalho
-const KIT = path.join(DESK, "Kit_Defesa_Panela");
-const ZIP = path.join(DESK, "Kit_Defesa_Panela.zip");
+const ENT = path.join(REPO, "entregas");             // fora do git (.gitignore)
+const KIT = path.join(ENT, "Kit_Defesa_Panela");
+const ZIP = path.join(ENT, "Kit_Defesa_Panela.zip");
 const CH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const TMP = path.join(__dirname, "_kit_tmp");
 
@@ -111,7 +111,7 @@ copia(path.join(AP, "COLA.pdf"), path.join(KIT, "2_Decorar", "Cola_de_mao.pdf"))
   fs.writeFileSync(path.join(KIT, "2_Decorar", "treino.html"), t.replace(de, para));
 }
 copia(path.join(AP, "PARA_O_CLAUDE_CONVERSA.md"), path.join(KIT, "2_Decorar", "PARA_O_CLAUDE_CONVERSA.md"));
-copia(path.join(DESK, "TCC_Panela_Brayan_Martins_de_Oliveira.pdf"), path.join(KIT, "3_Estudar", "TCC_Panela_versao_final.pdf"));
+copia(path.join(ENT, "TCC_Panela_Brayan_Martins_de_Oliveira.pdf"), path.join(KIT, "3_Estudar", "TCC_Panela_versao_final.pdf"));
 
 // imagens usadas nos slides (cópia; o slides.html já as traz dentro)
 const src = fs.readFileSync(path.join(__dirname, "deck.src.html"), "utf8");

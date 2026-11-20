@@ -23,3 +23,6 @@
 panela-app/secrets/*
 !panela-app/secrets/.gitkeep
 avaliacao/teste-usabilidade/remoto/conferencia.md
+
+# Arquivos finais fora do git (PDF entregue, APK, telas, respostas do formulário, kit da defesa)
+entregas/

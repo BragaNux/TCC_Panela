@@ -4,8 +4,8 @@
 Mude sempre aqui e gere de novo; não edite os arquivos gerados à mão.
 
 ```bash
-node apresentacao/fonte/tudo.cjs            # gera tudo, roda os testes e monta o kit na Área de Trabalho
-node apresentacao/fonte/tudo.cjs --sem-kit  # o mesmo, sem mexer na Área de Trabalho
+node apresentacao/fonte/tudo.cjs            # gera tudo, roda os testes e monta o kit em entregas/
+node apresentacao/fonte/tudo.cjs --sem-kit  # o mesmo, sem montar o kit
 ```
 
 ## Arquivos
@@ -16,7 +16,7 @@ node apresentacao/fonte/tudo.cjs --sem-kit  # o mesmo, sem mexer na Área de Tra
 - `treino.cjs`, `treino.css`, `treino.client.js`: o treinador de memória, `../treino.html`. Reaproveita os slides já montados.
 - `nav-test.mjs`: testa os slides no Chrome (passador, cliques, F5, demo, cronômetro, último slide).
 - `treino-test.mjs`: testa o treinador (abas, dica, conferir, notas, filtros, celular). Com um diretório como argumento, grava capturas de tela.
-- `kit.cjs`: monta `Kit_Defesa_Panela/` e `Kit_Defesa_Panela.zip` na Área de Trabalho.
+- `kit.cjs`: monta `Kit_Defesa_Panela/` e `Kit_Defesa_Panela.zip` em `TCC_Panela/entregas/` (fora do git).
 - `tudo.cjs`: roda tudo acima na ordem certa.
 
 ## Slides extra

@@ -1,7 +1,7 @@
 # Status: 2026-11-20 (TCC aprovado com 9,6; limpeza pós-defesa feita)
 
 ## Onde estamos
-- **TCC entregue.** Enviado à banca em 12/11 (PDF de 67 páginas e APK 1.2.0), depois do ok do orientador. O PDF está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. Não mexer mais no `main.tex`. A folha de aprovação fica com a data em branco, por decisão do autor.
+- **TCC entregue.** Enviado à banca em 12/11 (PDF de 67 páginas e APK 1.2.0), depois do ok do orientador. O PDF está em `entregas/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. Não mexer mais no `main.tex`. A folha de aprovação fica com a data em branco, por decisão do autor.
 - **Defesa feita em 19/11/2026, às 21:00: aprovado com nota 9,6.** A banca pediu ajustes no texto, quase todos para enxugar (o trabalho ficou completo demais e dá para resumir). O orientador vai mandar a lista; aí ajustar o `main.tex` (edições em `
 ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", abaixo.
 - **Números que não mudam (n = 10):** SUS 82,3 (A), mediana 87,5, IC 95% de 69,4 a 95,1; 6 de 8 tarefas pelo critério prévio e 3 de 8 pelo estrito; 3 de 10 erraram a T5; 91 de 91 verificações funcionais; 79 testes unitários; 83.951 requisições sem erro; 219 de 219 valores da IA. CEP não submetido, registrado como limitação (nunca afirmar dispensa).
@@ -31,13 +31,13 @@ ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", aba
   - `ROTEIRO.md` e `ROTEIRO.pdf`: fala completa, com as duas respostas anunciadas no começo.
   - `PARA_O_CLAUDE_CONVERSA.md`: treino por voz no Claude, começando pelas anunciadas.
 - **Tudo é gerado de `apresentacao/fonte/`** (ver `fonte/LEIA.md`). Um comando gera, testa e monta o kit: `node apresentacao/fonte/tudo.cjs`. A fonte única de falas, tempos, perguntas, números e plano é `fonte/falas.cjs`. Testes dos slides (com apoios e carrossel) e do treinador passando em 17/11.
-- **Kit:** `Desktop/Kit_Defesa_Panela/` e o `.zip` (7 MB), refeitos em 17/11 com o treinador e a cola.
+- **Kit:** `entregas/Kit_Defesa_Panela/` e o `.zip` (7,6 MB), com o treinador e a cola.
 - **`ESTUDO.md`, `PERGUNTAS.md` e `REFERENCIAS_CHAVE.md`** continuam valendo como material de estudo.
 - **Regra mantida:** nada entra no slide que contradiga o TCC. O que não está no texto (Open Finance) entra como elaboração do RF12 e é dito assim.
 
 ## App e servidor
 - **Servidor:** deploy de 11/11 (commit `f254cbf`). Imagem anterior na VM: `panela-api-backup:antes-20261111`.
-- **APK 1.2.0** em `Desktop/panela-apk/panela.apk`. Se um aparelho abrir com erro 401 depois de instalar por cima, é login antigo: sair e entrar de novo.
+- **APK 1.2.0** em `entregas/apk/panela-1.2.0.apk` (os antigos foram apagados em 20/11). Se um aparelho abrir com erro 401 depois de instalar por cima, é login antigo: sair e entrar de novo.
 - **Chave da Anthropic:** trocada em 08/11, vale até cerca de 08/12. O resumo da IA pelo app com a chave nova ainda não foi testado pelo autor.
 - **Testes:** 321 do app e 79 do backend.
 - **Computador do autor (15/11):** o Steam estava com a aceleração por GPU desligada e o disco C com 13% livre (149 GB de jogos no C, 385 GB livres no D). Foi só diagnóstico; nada foi alterado.
@@ -60,3 +60,6 @@ ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", aba
 - `apresentacao/` pode ficar visível para a banca. A senha `teste123` das contas de demonstração fica até as contas serem apagadas.
 - Só a chave da Anthropic foi trocada (08/11). Não insistir em trocar as outras.
 - Slide final estático, sem GIF (recomendação aceita na prática; o autor não pediu animação).
+
+## Arquivos fora do git (20/11)
+A área de trabalho foi limpa: tudo do Panela fica dentro de `TCC_Panela/`. A pasta `entregas/` está no `.gitignore` e guarda o PDF entregue, o APK 1.2.0, as telas de `telas-novas/` (13 delas não estão em outro lugar), as respostas brutas do formulário da avaliação (`dados-avaliacao/`, com texto livre dos participantes: não publicar) e o kit da defesa. O `vpn.txt` foi para `panela-app/secrets/`. Apagados: o rascunho `main.pdf` de outubro e os APKs 1.0.0 e 1.1.0.
