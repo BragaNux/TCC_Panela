@@ -2,7 +2,8 @@
 
 ## Onde estamos
 - **TCC entregue.** Enviado à banca em 12/11 (PDF de 67 páginas e APK 1.2.0), depois do ok do orientador. O PDF está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. Não mexer mais no `main.tex`. A folha de aprovação fica com a data em branco, por decisão do autor.
-- **Defesa feita em 19/11/2026, às 21:00: aprovado com nota 9,6.** O que resta são as tarefas de "Depois da defesa", abaixo.
+- **Defesa feita em 19/11/2026, às 21:00: aprovado com nota 9,6.** A banca pediu ajustes no texto, quase todos para enxugar (o trabalho ficou completo demais e dá para resumir). O orientador vai mandar a lista; aí ajustar o `main.tex` (edições em `
+ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", abaixo.
 - **Números que não mudam (n = 10):** SUS 82,3 (A), mediana 87,5, IC 95% de 69,4 a 95,1; 6 de 8 tarefas pelo critério prévio e 3 de 8 pelo estrito; 3 de 10 erraram a T5; 91 de 91 verificações funcionais; 79 testes unitários; 83.951 requisições sem erro; 219 de 219 valores da IA. CEP não submetido, registrado como limitação (nunca afirmar dispensa).
 - **A banca ainda não usou o app.** Consultas de leitura ao banco de produção em 13, 14 e 15/11: nenhuma conta nova e nada gravado depois do uso do autor em 11/11 às 19h40. A consulta exige a VPN da AMF, que desvia toda a internet do computador do autor: ligar só para consultar e desligar em seguida.
 
