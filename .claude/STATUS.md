@@ -1,4 +1,4 @@
-# Status: 2026-11-19 (TCC defendido e aprovado com nota 9,6)
+# Status: 2026-11-20 (TCC aprovado com 9,6; limpeza pós-defesa feita)
 
 ## Onde estamos
 - **TCC entregue.** Enviado à banca em 12/11 (PDF de 67 páginas e APK 1.2.0), depois do ok do orientador. O PDF está em `Desktop/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. Não mexer mais no `main.tex`. A folha de aprovação fica com a data em branco, por decisão do autor.
@@ -45,8 +45,16 @@ ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", aba
 ## Próximos passos
 - **Autor, até a defesa:** seguir o plano do `treino.html` (aba Plano) ou do `ROTEIRO.md`; imprimir a `COLA.pdf`; convidar para o repositório quem mandar o usuário do GitHub.
 - **Perguntar ao autor:** quanto tempo levou a pré-apresentação e se o professor comentou mais alguma coisa. Com isso dá para recalibrar os tempos.
-- **Push:** os commits locais desde `e89c058` esperam a autorização do autor.
-- **Depois da defesa:** apagar as contas de teste do servidor; apagar `Desktop/backup-git-TCC/` (tem nomes; não compartilhar); renovar a chave da Anthropic por volta de 08/12.
+- **Feito em 20/11, com o OK do autor:**
+  - push de tudo até `bc5f547`;
+  - `Desktop/backup-git-TCC/` apagada (era o histórico de antes da limpeza dos nomes);
+  - no servidor: backup em `~/panela/backups/panela_db_20261120_antes_limpeza.sql.gz` e, numa transação com travas, apagadas as 73 contas `@panela.test` e as 51 panelas sem nenhum membro real (inclusive a "Teste de push", criada por conta de teste). Ficaram 11 contas reais (as do autor, do professor Rhauani, de conhecidos e uma criada em 19/11, provavelmente pelo QR code) e 15 panelas. API ok depois.
+- **Ainda pendente:**
+  - ajustes de texto pedidos pela banca (enxugar), quando o orientador mandar a lista;
+  - renovar a chave da Anthropic por volta de 08/12 (`panela-app/deploy/vm/trocar-chave-ia.mjs`);
+  - domínio na Hostinger vence em 30/11 (o autor renova);
+  - o APK no Drive segue aberto para "qualquer pessoa com o link" (QR code do slide final); fechar se o autor pedir;
+  - `panela-app/secrets/senhas-contas-teste.txt` ficou sem uso (as contas não existem mais).
 
 ## Decisões do autor que continuam valendo
 - `apresentacao/` pode ficar visível para a banca. A senha `teste123` das contas de demonstração fica até as contas serem apagadas.
