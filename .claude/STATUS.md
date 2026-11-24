@@ -68,4 +68,5 @@ A área de trabalho foi limpa: tudo do Panela fica dentro de `TCC_Panela/`. A pa
 - Pendências originais em `entregas/pendencias-banca/`; plano e situação item por item em `TCC_Final/REVISAO_BANCA.md`.
 - **Texto:** todos os 21 itens aplicados, em azul (`\revbancatrue`; na entrega, trocar por `\revbancafalse`). 67 para 59 páginas, compila limpo. PDF para o autor revisar: `entregas/TCC_Panela_revisao_banca_EM_AZUL.pdf`. Commit `ef2dff1`.
 - **Código:** edição de despesas (CRUD completo), API e app 1.3.0, commit `d352bbf`; 93 testes da API e 345 do app passando. APK em `entregas/apk/panela-1.3.0.apk`.
-- **Falta:** o autor revisar o azul; deploy do servidor (precisa do OK e da VPN); push dos commits locais; conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado).
+- **Deploy feito em 24/11** (com o OK do autor): imagem anterior guardada como `panela-api-backup:antes-20261124` e banco em `~/panela/backups/panela_db_20261124_antes_deploy.sql.gz`; API respondendo, sem erros. Push feito até `509527f`.
+- **Falta:** o autor revisar o azul (depois, `evbancafalse` e PDF final); conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado); o APK no Drive (QR code) ainda é o 1.2.0.
