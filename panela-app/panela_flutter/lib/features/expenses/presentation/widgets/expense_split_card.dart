@@ -61,7 +61,11 @@ class ExpenseSplitCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          _SplitToggle(value: viewModel.splitWithGroup, onChanged: viewModel.setSplitWithGroup),
+          _SplitToggle(
+            value: viewModel.splitWithGroup,
+            onChanged: viewModel.setSplitWithGroup,
+            payerLabel: viewModel.payerIsYou ? null : viewModel.payerFirstName,
+          ),
           RevealSize(
             visible: viewModel.splitWithGroup,
             child: Column(
@@ -108,10 +112,14 @@ class ExpenseSplitCard extends StatelessWidget {
 /// "Dividir com a panela": ligado por padrão. Desligado, o texto explica o
 /// que acontece (a despesa conta no total, ninguém fica devendo).
 class _SplitToggle extends StatelessWidget {
-  const _SplitToggle({required this.value, required this.onChanged});
+  const _SplitToggle({required this.value, required this.onChanged, this.payerLabel});
 
   final bool value;
   final ValueChanged<bool> onChanged;
+
+  /// Nome de quem pagou quando não é você (edição de despesa de outra
+  /// pessoa); `null` = você.
+  final String? payerLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +149,9 @@ class _SplitToggle extends StatelessWidget {
                       child: Text(
                         value
                             ? 'Cada um fica com a sua parte.'
-                            : 'Só você paga. Entra no total da panela, mas ninguém fica devendo.',
+                            : payerLabel == null
+                                ? 'Só você paga. Entra no total da panela, mas ninguém fica devendo.'
+                                : 'Só $payerLabel paga. Entra no total da panela, mas ninguém fica devendo.',
                         key: ValueKey(value),
                         style: AppTypography.listRowSub.on(colors.textMuted),
                       ),

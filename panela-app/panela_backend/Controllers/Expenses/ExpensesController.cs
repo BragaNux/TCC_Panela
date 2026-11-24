@@ -58,6 +58,50 @@ public class ExpensesController : ControllerBase
         }));
     }
 
+    // Detalhe de uma despesa com a divisão completa, pra tela de edição.
+    // Splits no mesmo formato que o POST/PUT recebem (SplitDto): reenviar a
+    // lista sem mudar nada reproduz a mesma divisão. ShareValue é sempre a
+    // cota em reais (o banco não guarda o percentual digitado, só o modo).
+    [HttpGet("{id}")]
+    public async Task<ActionResult> Obter([FromRoute] Guid id)
+    {
+        var e = await _expenses.ObterAsync(id);
+        if (e == null) return NotFound(new { message = "Despesa não encontrada" });
+        if (!await _groups.EhMembroAtivoAsync(e.GroupId, UserId)) return NaoMembro();
+        return Ok(new
+        {
+            e.Id, e.GroupId, e.Descricao, e.Amount, e.Date, e.PayerId, e.PagadorNome,
+            e.ItemPlanejadoId, e.Categoria,
+            EhAcerto = ExpenseService.EhAcerto(e.Descricao),
+            Splits = e.Splits
+                .OrderBy(s => s.Member?.JoinedAt)
+                .Select(s => new SplitDto(s.Member!.UserId, s.Mode.ToString(), s.ShareValue))
+                .ToList()
+        });
+    }
+
+    // Edição: qualquer membro ativo da panela pode editar qualquer despesa
+    // dela, não só quem pagou (mesma regra do DELETE). Quem pagou e a panela
+    // não mudam; acerto ("Acerto Pix") não se edita, se apaga e refaz.
+    [HttpPut("{id}")]
+    public async Task<ActionResult> Atualizar([FromRoute] Guid id, [FromBody] AtualizarDespesaDto dto)
+    {
+        var grupoId = await _expenses.GrupoDaDespesaAsync(id);
+        if (grupoId == null) return NotFound(new { message = "Despesa não encontrada" });
+        if (!await _groups.EhMembroAtivoAsync(grupoId.Value, UserId)) return NaoMembro();
+        if (dto.Valor <= 0) return BadRequest(new { message = "Valor deve ser positivo" });
+        try
+        {
+            var e = await _expenses.AtualizarAsync(id, UserId, dto.Descricao, dto.Valor, dto.Data, dto.Splits, dto.ItemPlanejadoId, dto.Categoria);
+            if (e == null) return NotFound(new { message = "Despesa não encontrada" });
+            return Ok(new { e.Id, e.Descricao, e.Amount, e.Date, e.GroupId, e.PayerId, e.PagadorNome, e.ItemPlanejadoId, e.Categoria });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpDelete("{id}")]
     public async Task<ActionResult> Remover([FromRoute] Guid id)
     {

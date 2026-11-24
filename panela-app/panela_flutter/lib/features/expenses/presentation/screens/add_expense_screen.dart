@@ -10,6 +10,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/bottom_bar_safe_area.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/date_parts_field.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/disabled_reason.dart';
@@ -33,18 +35,44 @@ import '../../../onboarding/guide/guide.dart';
 /// "Nova despesa" (1c) — aberta a partir do botão de mesmo nome em
 /// `GroupDetailScreen`. Fecha (`Navigator.pop(true)`) quando salva com
 /// sucesso, pra `GroupDetailScreen` recarregar despesas/resumo ao voltar.
+///
+/// Com [expenseId] vira "Editar despesa" (aberta pelo "Editar" do detalhe
+/// da despesa): mesma tela, campos preenchidos pelo `GET`, "Salvar
+/// alterações" faz o `PUT` e fecha com `pop(true)` sem a animação de
+/// despesa nova (quem abriu mostra o aviso de sucesso).
 class AddExpenseScreen extends StatelessWidget {
-  const AddExpenseScreen({super.key, required this.groupId, required this.groupName});
+  const AddExpenseScreen({
+    super.key,
+    required this.groupId,
+    required this.groupName,
+    this.expenseId,
+    this.createViewModel,
+  });
 
   final String groupId;
   final String groupName;
 
+  /// Despesa a editar; `null` = Nova despesa.
+  final String? expenseId;
+
+  /// Só para testes: monta o viewmodel com repositórios falsos.
+  @visibleForTesting
+  final AddExpenseViewModel Function()? createViewModel;
+
   @override
   Widget build(BuildContext context) {
-    final user = context.read<AuthViewModel>().user!;
-
     return ChangeNotifierProvider(
-      create: (_) => AddExpenseViewModel(groupId: groupId, currentUserId: user.id, currentUserName: user.nome),
+      create: (_) {
+        final factory = createViewModel;
+        if (factory != null) return factory();
+        final user = context.read<AuthViewModel>().user!;
+        return AddExpenseViewModel(
+          groupId: groupId,
+          currentUserId: user.id,
+          currentUserName: user.nome,
+          expenseId: expenseId,
+        );
+      },
       child: _AddExpenseBody(groupName: groupName),
     );
   }
@@ -63,8 +91,29 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
   final _totalController = TextEditingController();
   final _descricaoController = TextEditingController();
 
+  late final AddExpenseViewModel _viewModel;
+
+  /// Na edição, os campos de texto recebem a despesa uma vez, quando o `GET`
+  /// chega (os controllers são da tela, não do viewmodel).
+  bool _prefilled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = context.read<AddExpenseViewModel>();
+    _viewModel.addListener(_prefillOnLoad);
+    _prefillOnLoad();
+  }
+
+  void _prefillOnLoad() {
+    if (_prefilled || !_viewModel.isEditing || _viewModel.status != LoadStatus.loaded) return;
+    _prefilled = true;
+    _syncFieldsFrom(_viewModel);
+  }
+
   @override
   void dispose() {
+    _viewModel.removeListener(_prefillOnLoad);
     _totalController.dispose();
     _descricaoController.dispose();
     super.dispose();
@@ -161,6 +210,10 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
   Future<void> _submit(AddExpenseViewModel viewModel) async {
     final ok = await viewModel.submit();
     if (!ok || !mounted) return;
+    if (viewModel.isEditing) {
+      Navigator.of(context).pop(true);
+      return;
+    }
     await showExpenseSavedCelebration(
       context,
       amount: viewModel.totalValue,
@@ -183,7 +236,13 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
       canPop: !viewModel.hasUnsavedInput,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final discard = await confirmDiscardDraft(context, title: 'Descartar a despesa?');
+        final discard = await (viewModel.isEditing
+            ? confirmDiscardDraft(
+                context,
+                title: 'Sair sem salvar?',
+                message: 'As alterações nesta despesa vão ser perdidas.',
+              )
+            : confirmDiscardDraft(context, title: 'Descartar a despesa?'));
         if (discard && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
@@ -192,8 +251,12 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
         body: InkHeaderLayout(
           header: ExpenseHeader(
             groupName: widget.groupName,
-            payerName: viewModel.currentUserName,
-            payerId: viewModel.currentUserId,
+            title: viewModel.isEditing ? 'Editar despesa' : 'Nova despesa',
+            payerName: viewModel.payerName,
+            payerId: viewModel.payerId,
+            payerIsYou: viewModel.payerIsYou,
+            autofocusTotal: !viewModel.isEditing,
+            showScanReceipt: !viewModel.isEditing,
             totalController: _totalController,
             onTotalChanged: (text) => viewModel.setTotalValue(parseMoneyInput(text)),
             onClose: () => Navigator.of(context).maybePop(),
@@ -203,12 +266,15 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
           ),
           body: _buildBody(context, viewModel),
         ),
-        bottomNavigationBar: _Footer(
-          enabled: viewModel.canSubmit,
-          disabledReason: viewModel.status == LoadStatus.loaded ? viewModel.disabledReason : null,
-          loading: viewModel.submitting,
-          onPressed: () => _submit(viewModel),
-        ),
+        bottomNavigationBar: viewModel.editBlocked
+            ? null
+            : _Footer(
+                label: viewModel.isEditing ? 'Salvar alterações' : 'Salvar despesa',
+                enabled: viewModel.canSubmit,
+                disabledReason: viewModel.status == LoadStatus.loaded ? viewModel.disabledReason : null,
+                loading: viewModel.submitting,
+                onPressed: () => _submit(viewModel),
+              ),
       ),
     );
   }
@@ -221,6 +287,18 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
     }
 
     if (viewModel.status == LoadStatus.error) {
+      // Acerto aberto pela edição: não há o que tentar de novo.
+      if (viewModel.editBlocked) {
+        return Center(
+          child: EmptyState(
+            icon: LucideIcons.lock,
+            message: viewModel.errorMessage ?? AddExpenseViewModel.acertoBlockedMessage,
+            actionLabel: 'Voltar',
+            actionIcon: LucideIcons.arrowLeft,
+            onAction: () => Navigator.of(context).maybePop(),
+          ),
+        );
+      }
       return Center(
         child: EmptyState(
           icon: LucideIcons.receipt,
@@ -270,6 +348,21 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
             },
           ),
         ),
+        if (viewModel.isEditing) ...[
+          const SizedBox(height: 14),
+          AppCard(
+            child: DatePartsField(
+              label: 'Data da despesa',
+              value: viewModel.dateParts,
+              onChanged: viewModel.setDateParts,
+              // Data incompleta já aparece no motivo acima do botão; aqui
+              // só o erro de uma data completa (no futuro).
+              errorText: viewModel.dateParts.date == null ? null : viewModel.dateError,
+              firstDate: DateTime(2000),
+              lastDate: DateTime.now(),
+            ),
+          ),
+        ],
         // Sempre visível: sem reservas, vira o convite de criar a primeira.
         ...[
           const SizedBox(height: 14),
@@ -294,7 +387,14 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
           ),
         ],
         const SizedBox(height: 14),
-        GuideTarget(id: 'expense.split', child: ExpenseSplitCard(viewModel: viewModel)),
+        if (viewModel.splitReviewMessage != null) ...[
+          _SplitReviewNotice(message: viewModel.splitReviewMessage!),
+          const SizedBox(height: 10),
+        ],
+        GuideTarget(
+          id: 'expense.split',
+          child: ExpenseSplitCard(viewModel: viewModel),
+        ),
         if (viewModel.submitError != null) ...[
           const SizedBox(height: 14),
           Text(viewModel.submitError!, style: AppTypography.listRowSub.on(colors.pagar)),
@@ -304,9 +404,43 @@ class _AddExpenseBodyState extends State<_AddExpenseBody> {
   }
 }
 
-class _Footer extends StatelessWidget {
-  const _Footer({required this.enabled, this.disabledReason, required this.loading, required this.onPressed});
+/// Edição de uma despesa em que alguém da divisão saiu da panela: avisa que
+/// a cota dessa pessoa ficou de fora e a divisão precisa ser revista. Neutro
+/// (não é erro nem dinheiro a receber).
+class _SplitReviewNotice extends StatelessWidget {
+  const _SplitReviewNotice({required this.message});
 
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: colors.surfaceAlt, borderRadius: BorderRadius.circular(AppRadius.chip + 2)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(LucideIcons.info, size: 16, color: colors.textBody),
+          const SizedBox(width: 8),
+          Expanded(child: Text(message, style: AppTypography.listRowSub.on(colors.textBody))),
+        ],
+      ),
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({
+    required this.label,
+    required this.enabled,
+    this.disabledReason,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  /// "Salvar despesa" ou, na edição, "Salvar alterações".
+  final String label;
   final bool enabled;
   final String? disabledReason;
   final bool loading;
@@ -331,12 +465,7 @@ class _Footer extends StatelessWidget {
               DisabledReason(reason: disabledReason),
               GuideTarget(
                 id: 'expense.save',
-                child: AppButton(
-                  label: 'Salvar despesa',
-                  height: 52,
-                  loading: loading,
-                  onPressed: enabled ? onPressed : null,
-                ),
+                child: AppButton(label: label, height: 52, loading: loading, onPressed: enabled ? onPressed : null),
               ),
             ],
           ),

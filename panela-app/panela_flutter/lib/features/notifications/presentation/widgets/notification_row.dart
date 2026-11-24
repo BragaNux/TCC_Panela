@@ -10,7 +10,8 @@ import '../../data/notification_models.dart';
 import 'notification_format.dart';
 
 /// Ícone 38 radius 12 com fundo por tipo (frame 1i): convite `iaBg`+`users`,
-/// despesa `pagarBg`+`receipt`, pagamento `receberBg`+`arrow-down-left`,
+/// despesa `pagarBg`+`receipt`, despesa editada `surfaceAlt`+`pencil`
+/// (neutro: a edição pode aumentar ou diminuir sua parte), pagamento `receberBg`+`arrow-down-left`,
 /// encerrada `receberBg`+`party-popper`, amizade `surfaceAlt`+
 /// `user-round-check`, entrou `receberBg`+`user-plus`, desconhecido
 /// `surfaceAlt`+`bell`. Alerta de orçamento: 80% neutro (`gauge`), estourado
@@ -28,6 +29,8 @@ class _KindStyle {
         return _KindStyle(LucideIcons.users, colors.iaBg, colors.ia);
       case NotificationKind.newExpense:
         return _KindStyle(LucideIcons.receipt, colors.pagarBg, colors.pagar);
+      case NotificationKind.expenseUpdated:
+        return _KindStyle(LucideIcons.pencil, colors.surfaceAlt, colors.textBody);
       case NotificationKind.payment:
         return _KindStyle(LucideIcons.arrowDownLeft, colors.receberBg, colors.receber);
       case NotificationKind.groupFinalized:

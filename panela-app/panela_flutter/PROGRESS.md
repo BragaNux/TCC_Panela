@@ -997,6 +997,10 @@ voltar — todos os valores batendo com o que a API devolveu (ver
 
 ## Onde paramos
 
+**Mais recente (24/11, versão 1.3.0)**: editar despesa (pedido da banca),
+ver a seção "Editar despesa" no fim deste arquivo. APK e commit ficaram com
+o autor.
+
 **Concluído**: etapas 1, 2 e 3 da "ordem sugerida" do
 `design_handoff_panela_redesign/README.md`:
 
@@ -2572,3 +2576,46 @@ Resumo. A panela passou a ter 4 abas (Resumo, Despesas, Plano, Pessoas).
 Também na 1.1.1: o ícone do calendário saía do campo de data com dois campos
 lado a lado (cerca de 152 px). As larguras agora são fixas e somadas; sem
 espaço, o ícone some (`test/date_parts_field_test.dart`).
+
+## Editar despesa (2026-11-24, versão 1.3.0)
+
+Pedido da banca: CRUD completo de despesas. A edição reusa a Nova despesa
+(1c) em modo edição; nada de tela nova. Backend: `GET` e `PUT
+/api/expenses/{id}` (contrato em `ExpenseDtos.cs`, `AtualizarDespesaDto`).
+
+- `ExpenseRepository.fetchExpense` / `updateExpense` + modelo
+  `ExpenseDetail` (com `ehAcerto` e `splits` no formato do POST; `mode` aceita
+  texto ou o número do enum). O PUT substitui tudo: `itemPlanejadoId` e
+  `categoria` vão sempre no corpo (nulo desvincula/limpa); `data` vai nula se
+  o dia não mudou (o backend mantém a atual), senão o dia novo com a hora da
+  original, em UTC.
+- `AddExpenseViewModel(expenseId:)`: carrega a despesa junto com membros e
+  plano e reconstrói a divisão a partir dos splits (sempre em reais): uma
+  cota só de quem pagou com o total = "Dividir com a panela" desligado;
+  `Equal` com a panela inteira e cotas iguais (1 centavo de tolerância) =
+  Igual; `Percentage` = Porcentagem com `cota / total * 100` (0% para quem
+  ficou fora); `FixedAmount`, ou `Equal` com só parte da panela = Valor fixo
+  com a cota exata. **Armadilha**: participante que saiu da panela vem no
+  GET, mas reenviar dá 400 "Participante não é membro ativo"; ele fica fora
+  do formulário e a tela mostra um aviso para revisar a divisão (no Igual o
+  total já se reparte entre quem ficou, e salvar fica liberado).
+- O pagador não muda: `payerId`/`payerName` vêm da despesa (header "Pago por
+  Bruno Teste"; "Só Bruno paga" no interruptor). Na edição: título "Editar
+  despesa", campo "Data da despesa" (`DatePartsField`, sem data futura), sem
+  "Ler cupom", sem autofocus no valor, botão "Salvar alterações" só com
+  alguma mudança ("Nenhuma alteração para salvar"). "Sair sem salvar?" usa o
+  mesmo `confirmDiscardDraft`. Acerto (`ehAcerto`) não abre o formulário:
+  mostra "Acertos não podem ser editados. Apague e registre de novo." com
+  "Voltar".
+- Ponto de entrada: aba Despesas > tocar na despesa > folha de detalhe,
+  "Editar" ao lado de "Excluir". Não aparece em panela encerrada nem em
+  acerto Pix (`GroupDetailViewModel.canEditExpense`). Salvou: fecha, recarrega
+  a panela em silêncio (`onExpenseEdited`, limpa o resumo de IA) e mostra
+  "Despesa atualizada. Saldos recalculados.".
+- Notificação `expense_updated`: `NotificationKind.expenseUpdated` (ícone
+  `pencil` neutro, sem leitura de dinheiro, `valor` pode vir nulo) e abre a
+  panela na aba Despesas, como `new_expense`.
+- Testes: `test/edit_expense_test.dart` (24). Validado no Chrome contra o
+  backend local: porcentagem 50/30/20 reabriu certa, salvar 60/30/10 mudou o
+  saldo de R$ 80 para R$ 60, acerto sem "Editar", despesa de outra pessoa com
+  o pagador dela, e o 400 de panela encerrada aparece na tela.

@@ -9,7 +9,7 @@ import 'screens/notifications_screen.dart';
 /// em Novidades (antes os dois só abriam a panela, na aba Resumo, e as de
 /// amizade não abriam nada):
 ///
-/// - despesa nova e acerto Pix: a panela, na aba **Despesas**;
+/// - despesa nova, despesa editada e acerto Pix: a panela, na aba **Despesas**;
 /// - alguém entrou: a panela, na aba **Pessoas**;
 /// - alerta de orçamento: o **Planejamento** da panela;
 /// - panela encerrada: a panela (o cartão de encerrada fica no topo do Resumo);
@@ -50,7 +50,7 @@ class NotificationRouter {
     }
 
     final tab = switch (type) {
-      'new_expense' => GroupDetailScreen.expensesTab,
+      'new_expense' || 'expense_updated' => GroupDetailScreen.expensesTab,
       'member_joined' => GroupDetailScreen.peopleTab,
       _ => GroupDetailScreen.summaryTab,
     };

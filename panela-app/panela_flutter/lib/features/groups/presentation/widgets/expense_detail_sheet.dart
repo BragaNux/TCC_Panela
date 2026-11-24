@@ -7,21 +7,24 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../expenses/presentation/screens/add_expense_screen.dart';
 import '../../data/group_models.dart';
 import '../viewmodels/group_detail_viewmodel.dart';
 import 'expense_format.dart';
 
 /// Detalhe de uma despesa lançada (HE01 da avaliação heurística): tocar no
 /// cartão da aba Despesas abre esta folha com descrição, valor, quem pagou,
-/// data, nº de participantes e envelope — e "Excluir despesa" (com
-/// confirmação) enquanto a panela estiver aberta. Não há "Editar": o backend
-/// não tem endpoint de edição; corrigir = excluir e lançar de novo.
+/// data, nº de participantes e envelope, e as ações "Editar" e "Excluir"
+/// (com confirmação) enquanto a panela estiver aberta. "Editar" (pedido da
+/// banca) fecha a folha e abre a Nova despesa em modo edição; não aparece
+/// em acerto Pix (o backend recusa: apague e registre de novo).
 Future<void> showExpenseDetailSheet(
   BuildContext context, {
   required GroupDetailViewModel viewModel,
   required GroupExpense expense,
 }) {
   final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -33,16 +36,48 @@ Future<void> showExpenseDetailSheet(
       viewModel: viewModel,
       expense: expense,
       onDeleted: (message) => AppSnackBar.showOn(messenger, message, tone: SnackTone.success),
+      onEdit: () => _openEdit(navigator, messenger, viewModel, expense),
     ),
   );
 }
 
+/// Abre "Editar despesa" por cima da panela; salvou, recarrega lista, saldos
+/// e resumo (o mesmo refresh do excluir) e avisa.
+Future<void> _openEdit(
+  NavigatorState navigator,
+  ScaffoldMessengerState messenger,
+  GroupDetailViewModel viewModel,
+  GroupExpense expense,
+) async {
+  final saved = await navigator.push<bool>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => AddExpenseScreen(
+        groupId: viewModel.groupId,
+        groupName: viewModel.group?.nome ?? '',
+        expenseId: expense.id,
+      ),
+    ),
+  );
+  if (saved != true) return;
+  await viewModel.onExpenseEdited();
+  AppSnackBar.showOn(messenger, 'Despesa atualizada. Saldos recalculados.', tone: SnackTone.success);
+}
+
 class _ExpenseDetailSheet extends StatelessWidget {
-  const _ExpenseDetailSheet({required this.viewModel, required this.expense, required this.onDeleted});
+  const _ExpenseDetailSheet({
+    required this.viewModel,
+    required this.expense,
+    required this.onDeleted,
+    required this.onEdit,
+  });
 
   final GroupDetailViewModel viewModel;
   final GroupExpense expense;
   final ValueChanged<String> onDeleted;
+
+  /// Chamado depois de fechar a folha.
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +85,7 @@ class _ExpenseDetailSheet extends StatelessWidget {
     final isYou = expense.payerId == viewModel.currentUserId;
     final envelope = expense.itemPlanejadoId == null ? null : (viewModel.planItemName(expense.itemPlanejadoId) ?? 'reserva');
     final n = expense.participantesCount;
+    final canEdit = viewModel.canEditExpense(expense);
 
     return SafeArea(
       top: false,
@@ -109,21 +145,49 @@ class _ExpenseDetailSheet extends StatelessWidget {
               ),
             if (envelope != null) _DetailLine(icon: LucideIcons.clipboardList, label: 'Reserva', value: envelope),
             const SizedBox(height: 20),
-            if (viewModel.canDeleteExpenses)
+            if (viewModel.canDeleteExpenses) ...[
               ListenableBuilder(
                 listenable: viewModel,
-                builder: (context, _) => AppButton(
-                  label: 'Excluir despesa',
-                  icon: LucideIcons.trash2,
-                  variant: AppButtonVariant.danger,
-                  height: 48,
-                  loading: viewModel.deletingExpenseId == expense.id,
-                  onPressed: () => _confirmAndDelete(context),
+                builder: (context, _) {
+                  final deleting = viewModel.deletingExpenseId == expense.id;
+                  final delete = AppButton(
+                    label: canEdit ? 'Excluir' : 'Excluir despesa',
+                    icon: LucideIcons.trash2,
+                    variant: AppButtonVariant.danger,
+                    height: 48,
+                    loading: deleting,
+                    onPressed: () => _confirmAndDelete(context),
+                  );
+                  if (!canEdit) return delete;
+                  // Lado a lado: editar (secundário neutro) e excluir.
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: 'Editar',
+                          icon: LucideIcons.pencil,
+                          variant: AppButtonVariant.outline,
+                          height: 48,
+                          onPressed: deleting ? null : () => _edit(context),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: delete),
+                    ],
+                  );
+                },
+              ),
+              if (!canEdit) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'Acertos não podem ser editados. Apague e registre de novo.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.body.copyWith(fontSize: 12.5).on(colors.textMuted),
                 ),
-              )
-            else
+              ],
+            ] else
               Text(
-                'Panela encerrada: as despesas não podem mais ser excluídas.',
+                'Panela encerrada: as despesas não podem mais ser editadas nem excluídas.',
                 textAlign: TextAlign.center,
                 style: AppTypography.body.copyWith(fontSize: 12.5).on(colors.textMuted),
               ),
@@ -131,6 +195,11 @@ class _ExpenseDetailSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _edit(BuildContext context) {
+    Navigator.of(context).pop();
+    onEdit();
   }
 
   Future<void> _confirmAndDelete(BuildContext context) async {

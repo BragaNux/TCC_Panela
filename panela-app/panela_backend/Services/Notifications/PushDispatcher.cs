@@ -131,6 +131,7 @@ public class PushDispatcher : BackgroundService
         var title = type switch
         {
             "new_expense" => "Nova despesa",
+            "expense_updated" => "Despesa editada",
             "group_invite" => "Convite para uma panela",
             "member_joined" => "Alguém entrou na panela",
             "group_finalized" => "Panela encerrada",
@@ -154,6 +155,14 @@ public class PushDispatcher : BackgroundService
         {
             title = $"Nova despesa em {despesa.Groups["grupo"].Value}";
             body = $"{despesa.Groups["desc"].Value}, paga por {despesa.Groups["quem"].Value}.";
+        }
+        // Despesa editada: "Despesa editada em 'X': Pizza, por Bruna", mesmo
+        // esquema da despesa nova.
+        var editada = Regex.Match(message, @"^Despesa editada em '(?<grupo>.*)': (?<desc>.*), por (?<quem>.+)$");
+        if (type == "expense_updated" && editada.Success)
+        {
+            title = $"Despesa editada em {editada.Groups["grupo"].Value}";
+            body = $"{editada.Groups["desc"].Value}, editada por {editada.Groups["quem"].Value}.";
         }
         // Convite, gente nova e amizade: o título diz o assunto e a panela, o
         // texto diz quem e o que fazer (antes o texto repetia a frase gravada
@@ -186,6 +195,11 @@ public class PushDispatcher : BackgroundService
         {
             if (!body.EndsWith('.')) body += ".";
             body += $" Sua parte: {Formato.Reais(v)}.";
+        }
+        if (type == "expense_updated" && valor is decimal v2 && v2 != 0)
+        {
+            if (!body.EndsWith('.')) body += ".";
+            body += $" Sua parte agora: {Formato.Reais(v2)}.";
         }
         return (title, body);
     }

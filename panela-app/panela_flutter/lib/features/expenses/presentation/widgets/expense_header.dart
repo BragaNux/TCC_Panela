@@ -29,7 +29,23 @@ class ExpenseHeader extends StatelessWidget {
     required this.onTotalChanged,
     required this.onClose,
     this.onScanReceipt,
+    this.title = 'Nova despesa',
+    this.payerIsYou = true,
+    this.autofocusTotal = true,
+    this.showScanReceipt = true,
   });
+
+  /// "Nova despesa" ou "Editar despesa".
+  final String title;
+
+  /// Na edição a despesa pode ser de outra pessoa: "Pago por Bruna Lima".
+  final bool payerIsYou;
+
+  /// Na edição o valor já vem preenchido: não abre o teclado sozinho.
+  final bool autofocusTotal;
+
+  /// "Ler cupom" só na Nova despesa (na edição os campos já vêm da despesa).
+  final bool showScanReceipt;
 
   /// "Ler cupom" (foto do cupom preenche a despesa com IA). `null` deixa o
   /// botão desabilitado (ex.: enquanto uma leitura está em andamento).
@@ -37,11 +53,11 @@ class ExpenseHeader extends StatelessWidget {
 
   final String groupName;
 
-  /// Nome de quem está lançando (o pagador) — só para as iniciais do avatar
-  /// da linha "Pago por você".
+  /// Nome de quem pagou: iniciais do avatar e, se não for você, o nome na
+  /// linha "Pago por".
   final String payerName;
 
-  /// Pra mostrar a foto de quem paga (você).
+  /// Pra mostrar a foto de quem paga.
   final String? payerId;
   final TextEditingController totalController;
   final ValueChanged<String> onTotalChanged;
@@ -68,7 +84,7 @@ class ExpenseHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Nova despesa', style: AppTypography.listRowName.on(colors.textOnInk)),
+                    Text(title, style: AppTypography.listRowName.on(colors.textOnInk)),
                     const SizedBox(height: 2),
                     Text(
                       'em $groupName',
@@ -130,7 +146,7 @@ class ExpenseHeader extends StatelessWidget {
                           },
                           child: TextField(
                             controller: totalController,
-                            autofocus: true,
+                            autofocus: autofocusTotal,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             inputFormatters: const [MoneyInputFormatter()],
                             onChanged: onTotalChanged,
@@ -176,7 +192,7 @@ class ExpenseHeader extends StatelessWidget {
                     children: [
                       TextSpan(text: 'Pago por ', style: AppTypography.listRowSub.on(colors.mutedOnInk)),
                       TextSpan(
-                        text: 'você',
+                        text: payerIsYou ? 'você' : payerName,
                         style: AppTypography.listRowSub.copyWith(fontWeight: FontWeight.w600).on(colors.textOnInk),
                       ),
                     ],
@@ -185,8 +201,12 @@ class ExpenseHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 8),
-              GuideTarget(id: 'expense.receipt', child: _ScanReceiptButton(onTap: onScanReceipt)),
+              if (showScanReceipt) ...[
+                const SizedBox(width: 8),
+                GuideTarget(id: 'expense.receipt', child: _ScanReceiptButton(onTap: onScanReceipt)),
+              ] else
+                // Mesma altura do botão, para a faixa não encolher na edição.
+                const SizedBox(height: 40),
             ],
           ),
         ],

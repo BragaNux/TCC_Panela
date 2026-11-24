@@ -1,8 +1,9 @@
 import '../../../core/network/api_client.dart';
 import 'expense_models.dart';
 
-/// Chama `POST /api/expenses` (autenticado via [ApiClient]) — usado pela
-/// tela "Nova despesa" (1c).
+/// Chama `POST /api/expenses`, `GET` e `PUT /api/expenses/{id}`
+/// (autenticado via [ApiClient]), usado pela tela "Nova despesa" (1c), que
+/// também abre em modo edição.
 class ExpenseRepository {
   ExpenseRepository({ApiClient? client}) : _client = client ?? ApiClient();
 
@@ -44,6 +45,41 @@ class ExpenseRepository {
     });
     // `Ok(new { e.Id, ... })` — o id permite desfazer um acerto (DELETE).
     return response is Map<String, dynamic> ? response['id'] as String? : null;
+  }
+
+  /// `GET /api/expenses/{id}`: a despesa com a divisão, para editar. Lança
+  /// [ApiException] com a mensagem do backend (403 fora da panela, 404 se
+  /// não existe).
+  Future<ExpenseDetail> fetchExpense(String expenseId) async {
+    final response = await _client.get('/api/expenses/$expenseId');
+    if (response is! Map<String, dynamic>) {
+      throw const ApiException('Não foi possível carregar a despesa.');
+    }
+    return ExpenseDetail.fromJson(response);
+  }
+
+  /// `PUT /api/expenses/{id}`: substitui descrição, valor, divisão, reserva e
+  /// categoria (o pagador e a panela não mudam). Reserva e categoria vão
+  /// sempre no corpo, mesmo nulas: nulo no PUT desvincula/limpa. [data] nula
+  /// mantém a data atual. Erro de negócio (panela encerrada, acerto, divisão
+  /// que não fecha) vem como [ApiException] com o `{ message }` do backend.
+  Future<void> updateExpense({
+    required String expenseId,
+    required String descricao,
+    required double valor,
+    DateTime? data,
+    required List<ExpenseSplitInput> splits,
+    String? itemPlanejadoId,
+    String? categoria,
+  }) async {
+    await _client.put('/api/expenses/$expenseId', {
+      'descricao': descricao,
+      'valor': valor,
+      'data': data?.toUtc().toIso8601String(),
+      'splits': splits.map((s) => s.toJson()).toList(),
+      'itemPlanejadoId': itemPlanejadoId,
+      'categoria': categoria,
+    });
   }
 
   /// `POST /api/ai/group/{id}/categorize`: categoria e reserva pela

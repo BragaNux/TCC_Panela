@@ -8,6 +8,12 @@ enum NotificationKind {
   /// `new_expense` — alguém lançou uma despesa numa panela sua.
   newExpense,
 
+  /// `expense_updated`: alguém editou uma despesa numa panela sua (a
+  /// mensagem já vem pronta do backend). Abre a panela como [newExpense],
+  /// mas sem leitura de dinheiro: o `valor` de uma edição não é "sua parte
+  /// aumentou" (e vem nulo quando a pessoa saiu da divisão).
+  expenseUpdated,
+
   /// Acerto Pix registrado pelo Início (1a) — é um `new_expense` cuja
   /// descrição começa com "Acerto Pix" (não existe tipo próprio no backend).
   payment,
@@ -72,6 +78,8 @@ class AppNotification {
         return NotificationKind.groupInvite;
       case 'new_expense':
         return isPixSettlementMessage(message) ? NotificationKind.payment : NotificationKind.newExpense;
+      case 'expense_updated':
+        return NotificationKind.expenseUpdated;
       case 'group_finalized':
         return NotificationKind.groupFinalized;
       case 'budget_alert':

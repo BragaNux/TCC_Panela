@@ -122,7 +122,7 @@ class GroupDetailViewModel extends ChangeNotifier {
 
   /// `DELETE /api/expenses/{id}` e recarrega a panela em silêncio (saldos,
   /// acerto e totais recalculados pelo backend). Devolve `null` se deu certo
-  /// ou a mensagem de erro pra mostrar. Não existe endpoint de edição.
+  /// ou a mensagem de erro pra mostrar.
   Future<String?> deleteExpense(GroupExpense expense) async {
     if (deletingExpenseId != null) return null;
     deletingExpenseId = expense.id;
@@ -142,6 +142,23 @@ class GroupDetailViewModel extends ChangeNotifier {
       if (!_disposed) notifyListeners();
     }
     return error;
+  }
+
+  // ---- Editar despesa (pedido da banca) ----------------------------------------
+
+  /// "Editar" só aparece com a panela aberta e fora dos acertos Pix (o
+  /// backend recusa os dois casos; acerto se apaga e registra de novo).
+  bool canEditExpense(GroupExpense expense) => !isFinalized && !isSettlement(expense);
+
+  /// Acerto Pix: pagamento entre pessoas gravado como despesa (mesma regra
+  /// do backend, pela descrição).
+  static bool isSettlement(GroupExpense expense) => expense.descricao.trimLeft().startsWith('Acerto Pix');
+
+  /// Depois de salvar a edição: o resumo de IA descrevia as contas antigas e
+  /// lista, saldos e acerto são recarregados em silêncio (como no excluir).
+  Future<void> onExpenseEdited() {
+    aiSummary = null;
+    return load(silent: true);
   }
 
   /// O planejamento não pode derrubar a tela inteira (é um complemento da
@@ -362,10 +379,10 @@ class GroupDetailViewModel extends ChangeNotifier {
 
   /// Despesa de verdade: acerto Pix é pagamento entre pessoas e não conta
   /// (mesma regra do backend pra deixar encerrar).
-  bool get hasRealExpenses => expenses.any((e) => !e.descricao.trimLeft().startsWith('Acerto Pix'));
+  bool get hasRealExpenses => expenses.any((e) => !isSettlement(e));
 
   /// Gasto de verdade (sem acertos Pix), como no relatório em PDF.
-  double get gastoTotal => sumExpenses(expenses.where((e) => !e.descricao.trimLeft().startsWith('Acerto Pix')));
+  double get gastoTotal => sumExpenses(expenses.where((e) => !isSettlement(e)));
 
   bool finalizing = false;
 

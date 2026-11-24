@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/load_status.dart';
 import '../../../../core/utils/spend_categories.dart';
+import '../../../../core/widgets/date_parts_field.dart';
 import '../../../groups/data/group_models.dart';
 import '../../../groups/data/group_repository.dart';
 import '../../../planning/data/plan_models.dart';
@@ -43,6 +44,11 @@ class RestanteInfo {
 /// do grupo, calcula a cota de cada um nos 3 modos de divisão e monta o
 /// payload de `POST /api/expenses` na hora de salvar.
 ///
+/// Com [expenseId] a mesma tela vira "Editar despesa": busca a despesa
+/// (`GET /api/expenses/{id}`), preenche os campos e a divisão a partir dos
+/// `splits` (ver [_applySplits]) e salva com `PUT /api/expenses/{id}`. O
+/// pagador continua o da despesa original (pode não ser você).
+///
 /// Armadilha importante (ver `ExpenseService.CriarAsync` no backend):
 /// `shareValue` de cada split é usado **cru em reais** em todos os
 /// cálculos de saldo, mesmo no modo Porcentagem — o backend não faz essa
@@ -58,6 +64,7 @@ class AddExpenseViewModel extends ChangeNotifier {
     PlanRepository? planRepository,
     ReceiptRepository? receiptRepository,
     DateTime Function()? clock,
+    this.expenseId,
   })  : _expenseRepository = expenseRepository ?? ExpenseRepository(),
         _groupRepository = groupRepository ?? GroupRepository(),
         _planRepository = planRepository ?? PlanRepository(),
@@ -69,6 +76,9 @@ class AddExpenseViewModel extends ChangeNotifier {
   final String groupId;
   final String currentUserId;
   final String currentUserName;
+
+  /// Despesa sendo editada; `null` = Nova despesa.
+  final String? expenseId;
   final ExpenseRepository _expenseRepository;
   final GroupRepository _groupRepository;
   final PlanRepository _planRepository;
@@ -112,19 +122,213 @@ class AddExpenseViewModel extends ChangeNotifier {
       final results = await Future.wait([
         _groupRepository.fetchMembers(groupId),
         _loadPlanItemsSafely(),
+        if (isEditing) _expenseRepository.fetchExpense(expenseId!),
       ]);
       final all = results[0] as List<GroupMember>;
       members = all.where((m) => m.isActive).toList();
       planItems = results[1] as List<PlanItem>;
-      if (selectedItemId != null && planItems.every((i) => i.id != selectedItemId)) {
+      if (isEditing) {
+        final detail = results[2] as ExpenseDetail;
+        editing = detail;
+        if (detail.ehAcerto) {
+          // Mesma regra do backend (400 no PUT): acerto não se edita.
+          editBlocked = true;
+          errorMessage = acertoBlockedMessage;
+          status = LoadStatus.error;
+          notifyListeners();
+          return;
+        }
+        _prefill(detail, all);
+      } else if (selectedItemId != null && planItems.every((i) => i.id != selectedItemId)) {
         selectedItemId = null;
       }
       status = LoadStatus.loaded;
     } catch (e) {
-      errorMessage = e is ApiException ? e.message : 'Não foi possível carregar os membros da panela.';
+      errorMessage = e is ApiException
+          ? e.message
+          : isEditing
+              ? 'Não foi possível carregar a despesa.'
+              : 'Não foi possível carregar os membros da panela.';
       status = LoadStatus.error;
     }
     notifyListeners();
+  }
+
+  // ---- Editar despesa --------------------------------------------------------
+
+  bool get isEditing => expenseId != null;
+
+  /// A despesa como veio do `GET` (só em modo edição).
+  ExpenseDetail? editing;
+
+  /// Abriu um acerto Pix pela edição: a tela mostra [errorMessage] e não
+  /// deixa salvar (o backend recusaria).
+  bool editBlocked = false;
+
+  static const acertoBlockedMessage = 'Acertos não podem ser editados. Apague e registre de novo.';
+
+  /// Quem pagou: você na Nova despesa; na edição, quem pagou a original (o
+  /// pagador não muda).
+  String get payerId => editing?.payerId ?? currentUserId;
+  String get payerName => editing?.pagadorNome ?? currentUserName;
+  bool get payerIsYou => payerId == currentUserId;
+
+  /// Primeiro nome de quem pagou ("Bruna"), para os textos do "só quem
+  /// pagou" quando a despesa editada não é sua.
+  String get payerFirstName {
+    final name = payerName.trim();
+    if (name.isEmpty) return 'quem pagou';
+    return name.split(RegExp(r'\s+')).first;
+  }
+
+  /// Data da despesa na edição, digitada em partes (a Nova despesa não tem
+  /// esse campo: usa "agora" ou a data do cupom).
+  DateParts dateParts = const DateParts.empty();
+
+  void setDateParts(DateParts value) {
+    dateParts = value;
+    notifyListeners();
+  }
+
+  /// Erro do campo de data na edição; `null` = ok.
+  String? get dateError {
+    if (!isEditing || editing == null) return null;
+    final d = dateParts.date;
+    if (d == null) return 'Informe uma data válida';
+    final now = _clock();
+    if (d.isAfter(DateTime(now.year, now.month, now.day))) return 'A data não pode ser no futuro';
+    return null;
+  }
+
+  /// Data enviada no `PUT`: `null` se o dia não mudou (o backend mantém a
+  /// atual, sem risco de mexer no fuso); senão o dia novo com a hora da
+  /// original, para a ordem dentro do dia continuar a mesma.
+  DateTime? get editedDate {
+    final original = editing?.date;
+    final d = dateParts.date;
+    if (original == null || d == null) return null;
+    if (d.year == original.year && d.month == original.month && d.day == original.day) return null;
+    return DateTime(d.year, d.month, d.day, original.hour, original.minute, original.second).toUtc();
+  }
+
+  bool _prefilled = false;
+  String? _baseline;
+
+  void _prefill(ExpenseDetail detail, List<GroupMember> allMembers) {
+    if (_prefilled) return;
+    totalValue = (detail.amount * 100).round() / 100;
+    descricao = detail.descricao;
+    // A escolha já foi feita: nada de reserva/categoria automática por cima.
+    _itemTouched = true;
+    itemAutoPick = null;
+    selectedItemId = detail.itemPlanejadoId;
+    final categoria = detail.categoria?.trim().toLowerCase();
+    chosenCategory = categoria == null || categoria.isEmpty ? null : categoria;
+    dateParts = DateParts.of(detail.date);
+    _applySplits(detail, allMembers);
+    _prefilled = true;
+    _baseline = _signature();
+  }
+
+  /// Reconstrói o "Como dividir" a partir dos `splits` (sempre em reais):
+  ///
+  /// - uma cota só, de quem pagou, com o valor todo: "Dividir com a panela"
+  ///   desligado;
+  /// - `Equal` com todo mundo da panela e as cotas iguais (com tolerância de
+  ///   1 centavo do resto): modo Igual;
+  /// - `Percentage`: modo Porcentagem, com `cota / total * 100` de cada um e
+  ///   0% para quem ficou fora;
+  /// - `FixedAmount`, ou `Equal` só com parte da panela: modo Valor fixo, com
+  ///   a cota exata de cada um e R$ 0,00 para quem ficou fora.
+  ///
+  /// Quem está na divisão mas saiu da panela fica de fora (o backend recusa
+  /// reenviar a cota dele, 400 "Participante não é membro ativo da panela")
+  /// e vai para [removedParticipants]: a tela avisa que a divisão precisa
+  /// ser revista. Se era Igual e sobrou a panela inteira, o Igual já
+  /// redistribui sozinho; nos outros modos a divisão fica sem fechar até a
+  /// pessoa ajustar.
+  void _applySplits(ExpenseDetail detail, List<GroupMember> allMembers) {
+    final activeIds = {for (final m in members) m.userId};
+    final positive = detail.splits.where((s) => s.shareValue > 0.004).toList();
+    final splits = positive.where((s) => activeIds.contains(s.userId)).toList();
+    removedParticipants = [
+      for (final s in positive)
+        if (!activeIds.contains(s.userId))
+          allMembers.where((m) => m.userId == s.userId).map((m) => m.nome).firstOrNull ?? 'Alguém',
+    ];
+
+    splitWithGroup = true;
+    mode = SplitMode.igual;
+    if (splits.isEmpty) return;
+
+    final total = totalValue;
+    final first = splits.first;
+    final coversTotal = (first.shareValue - total).abs() <= 0.01;
+    if (splits.length == 1 &&
+        first.userId == payerId &&
+        coversTotal &&
+        (members.length > 1 || first.mode != 'Equal')) {
+      splitWithGroup = false;
+      return;
+    }
+
+    final byUser = {for (final s in splits) s.userId: s.shareValue};
+    if (first.mode == 'Equal') {
+      final sameSet = byUser.length == members.length && members.every((m) => byUser.containsKey(m.userId));
+      // Com alguém removido as cotas antigas não batem mais com o Igual
+      // novo, e tudo bem: o Igual reparte o total entre quem ficou.
+      final equalShares = sameSet &&
+          (removedParticipants.isNotEmpty ||
+              members.every((m) => (equalShareFor(m.userId) - byUser[m.userId]!).abs() <= 0.011));
+      if (equalShares) return;
+    }
+
+    if (first.mode == 'Percentage' && total > 0.009) {
+      mode = SplitMode.porcentagem;
+      for (final m in members) {
+        _percentShares[m.userId] = (byUser[m.userId] ?? 0) / total * 100;
+        _percentTouched.add(m.userId);
+      }
+      return;
+    }
+
+    mode = SplitMode.valorFixo;
+    for (final m in members) {
+      _fixedShares[m.userId] = byUser[m.userId] ?? 0;
+      _fixedTouched.add(m.userId);
+    }
+  }
+
+  /// O que vai no `PUT`, sem o rótulo do modo: trocar Igual por Valor fixo
+  /// com as mesmas cotas não é alteração.
+  String _signature() => [
+        (totalValue * 100).round(),
+        descricao.trim(),
+        activeCategory ?? '',
+        selectedItemId ?? '',
+        '${dateParts.day}/${dateParts.month}/${dateParts.year}',
+        for (final s in _buildSplits()) '${s.userId}:${(s.shareValue * 100).round()}',
+      ].join('|');
+
+  /// Na edição: algo diferente do que veio do `GET`.
+  bool get hasChanges => _prefilled && _signature() != _baseline;
+
+  /// Quem estava na divisão da despesa e saiu da panela (nomes).
+  List<String> removedParticipants = const [];
+
+  /// Salvar já corrige a divisão guardada (sem quem saiu), mesmo sem outra
+  /// mudança no formulário.
+  bool get _canSaveEdit => hasChanges || removedParticipants.isNotEmpty;
+
+  /// Aviso da tela quando [removedParticipants] não está vazio.
+  String? get splitReviewMessage {
+    final names = removedParticipants;
+    if (names.isEmpty) return null;
+    final who = names.length == 1
+        ? names.first
+        : '${names.sublist(0, names.length - 1).join(', ')} e ${names.last}';
+    final verb = names.length == 1 ? 'saiu da panela e estava' : 'saíram da panela e estavam';
+    return '$who $verb nesta divisão. Revise como dividir antes de salvar.';
   }
 
   Future<List<PlanItem>> _loadPlanItemsSafely() async {
@@ -365,10 +569,15 @@ class AddExpenseViewModel extends ChangeNotifier {
 
   /// Algo já foi preenchido (valor ou descrição) — fechar a tela pede
   /// confirmação antes de descartar (M6 do piloto).
-  bool get hasUnsavedInput => totalValue > 0.009 || descricao.trim().isNotEmpty;
+  bool get hasUnsavedInput => isEditing ? hasChanges : totalValue > 0.009 || descricao.trim().isNotEmpty;
 
   bool get canSubmit =>
-      descricao.trim().isNotEmpty && totalValue > 0.009 && members.isNotEmpty && closes && !submitting;
+      descricao.trim().isNotEmpty &&
+      totalValue > 0.009 &&
+      members.isNotEmpty &&
+      closes &&
+      !submitting &&
+      (!isEditing || (!editBlocked && dateError == null && _canSaveEdit));
 
   /// Por que "Salvar despesa" está desabilitado (HE11) — mostrado acima do
   /// botão. `null` = pode salvar (ou já está salvando).
@@ -378,6 +587,11 @@ class AddExpenseViewModel extends ChangeNotifier {
     if (descricao.trim().isEmpty) return 'Escreva uma descrição';
     if (members.isEmpty) return 'Ninguém na panela para dividir';
     if (!closes) return 'A divisão ainda não fecha';
+    if (isEditing) {
+      final dateIssue = dateError;
+      if (dateIssue != null) return dateIssue;
+      if (!_canSaveEdit) return 'Nenhuma alteração para salvar';
+    }
     return null;
   }
 
@@ -393,7 +607,7 @@ class AddExpenseViewModel extends ChangeNotifier {
       return const RestanteInfo(label: '', tone: RestanteTone.neutral);
     }
     if (!splitWithGroup) {
-      return const RestanteInfo(label: 'Só você', tone: RestanteTone.neutral);
+      return RestanteInfo(label: payerIsYou ? 'Só você' : 'Só $payerFirstName', tone: RestanteTone.neutral);
     }
     if (closes) {
       return const RestanteInfo(label: 'Dividido certinho', tone: RestanteTone.receber);
@@ -417,7 +631,7 @@ class AddExpenseViewModel extends ChangeNotifier {
     if (n == 0) return [];
     final totalCents = (totalValue * 100).round();
     if (!splitWithGroup) {
-      return [ExpenseSplitInput(userId: currentUserId, mode: 'FixedAmount', shareValue: totalCents / 100)];
+      return [ExpenseSplitInput(userId: payerId, mode: 'FixedAmount', shareValue: totalCents / 100)];
     }
 
     late final List<int> rawCents;
@@ -466,6 +680,20 @@ class AddExpenseViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      if (isEditing) {
+        await _expenseRepository.updateExpense(
+          expenseId: expenseId!,
+          descricao: descricao.trim(),
+          valor: totalValue,
+          data: editedDate,
+          splits: _buildSplits(),
+          itemPlanejadoId: selectedItemId,
+          categoria: activeCategory,
+        );
+        // Salvo: sair agora não é "sair sem salvar".
+        _baseline = _signature();
+        return true;
+      }
       await _expenseRepository.createExpense(
         groupId: groupId,
         descricao: descricao.trim(),
@@ -481,7 +709,7 @@ class AddExpenseViewModel extends ChangeNotifier {
       submitError = e.message;
       return false;
     } catch (_) {
-      submitError = 'Não foi possível salvar a despesa.';
+      submitError = isEditing ? 'Não foi possível salvar as alterações.' : 'Não foi possível salvar a despesa.';
       return false;
     } finally {
       submitting = false;
