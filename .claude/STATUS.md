@@ -63,3 +63,9 @@ ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", aba
 
 ## Arquivos fora do git (20/11)
 A área de trabalho foi limpa: tudo do Panela fica dentro de `TCC_Panela/`. A pasta `entregas/` está no `.gitignore` e guarda o PDF entregue, o APK 1.2.0, as telas de `telas-novas/` (13 delas não estão em outro lugar), as respostas brutas do formulário da avaliação (`dados-avaliacao/`, com texto livre dos participantes: não publicar) e o kit da defesa. O `vpn.txt` foi para `panela-app/secrets/`. Apagados: o rascunho `main.pdf` de outubro e os APKs 1.0.0 e 1.1.0.
+
+## Revisão pedida pela banca (24/11)
+- Pendências originais em `entregas/pendencias-banca/`; plano e situação item por item em `TCC_Final/REVISAO_BANCA.md`.
+- **Texto:** todos os 21 itens aplicados, em azul (`\revbancatrue`; na entrega, trocar por `\revbancafalse`). 67 para 59 páginas, compila limpo. PDF para o autor revisar: `entregas/TCC_Panela_revisao_banca_EM_AZUL.pdf`. Commit `ef2dff1`.
+- **Código:** edição de despesas (CRUD completo), API e app 1.3.0, commit `d352bbf`; 93 testes da API e 345 do app passando. APK em `entregas/apk/panela-1.3.0.apk`.
+- **Falta:** o autor revisar o azul; deploy do servidor (precisa do OK e da VPN); push dos commits locais; conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado).
