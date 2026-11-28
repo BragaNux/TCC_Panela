@@ -2,8 +2,7 @@
 
 ## Onde estamos
 - **TCC entregue.** Enviado à banca em 12/11 (PDF de 67 páginas e APK 1.2.0), depois do ok do orientador. O PDF está em `entregas/TCC_Panela_Brayan_Martins_de_Oliveira.pdf`. Não mexer mais no `main.tex`. A folha de aprovação fica com a data em branco, por decisão do autor.
-- **Defesa feita em 19/11/2026, às 21:00: aprovado com nota 9,6.** A banca pediu ajustes no texto, quase todos para enxugar (o trabalho ficou completo demais e dá para resumir). O orientador vai mandar a lista; aí ajustar o `main.tex` (edições em `
-ovo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", abaixo.
+- **Defesa feita em 19/11/2026, às 21:00: aprovado com nota 9,6.** A banca pediu ajustes no texto, quase todos para enxugar (o trabalho ficou completo demais e dá para resumir). O orientador vai mandar a lista; aí ajustar o `main.tex` (edições em `\novo`, sem travessão). Além disso, restam as tarefas de "Depois da defesa", abaixo.
 - **Números que não mudam (n = 10):** SUS 82,3 (A), mediana 87,5, IC 95% de 69,4 a 95,1; 6 de 8 tarefas pelo critério prévio e 3 de 8 pelo estrito; 3 de 10 erraram a T5; 91 de 91 verificações funcionais; 79 testes unitários; 83.951 requisições sem erro; 219 de 219 valores da IA. CEP não submetido, registrado como limitação (nunca afirmar dispensa).
 - **A banca ainda não usou o app.** Consultas de leitura ao banco de produção em 13, 14 e 15/11: nenhuma conta nova e nada gravado depois do uso do autor em 11/11 às 19h40. A consulta exige a VPN da AMF, que desvia toda a internet do computador do autor: ligar só para consultar e desligar em seguida.
 
@@ -69,4 +68,5 @@ A área de trabalho foi limpa: tudo do Panela fica dentro de `TCC_Panela/`. A pa
 - **Texto:** todos os 21 itens aplicados, em azul (`\revbancatrue`; na entrega, trocar por `\revbancafalse`). 67 para 59 páginas, compila limpo. PDF para o autor revisar: `entregas/TCC_Panela_revisao_banca_EM_AZUL.pdf`. Commit `ef2dff1`.
 - **Código:** edição de despesas (CRUD completo), API e app 1.3.0, commit `d352bbf`; 93 testes da API e 345 do app passando. APK em `entregas/apk/panela-1.3.0.apk`.
 - **Deploy feito em 24/11** (com o OK do autor): imagem anterior guardada como `panela-api-backup:antes-20261124` e banco em `~/panela/backups/panela_db_20261124_antes_deploy.sql.gz`; API respondendo, sem erros. Push feito até `509527f`.
-- **Falta:** o autor revisar o azul (depois, `evbancafalse` e PDF final); conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado); o APK no Drive (QR code) ainda é o 1.2.0.
+- **Versão final (28/11):** o autor revisou o azul e aprovou; `\revbancafalse` ligado, PDF de 59 páginas sem nenhuma cor de revisão, commit `854cd73`. Cópia em `entregas/TCC_Panela_Brayan_Martins_de_Oliveira_versao_final.pdf` (o PDF de 12/11 e o em azul continuam lá).
+- **Falta:** push dos commits da versão final (pedir OK); conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado); o APK no Drive (QR code) ainda é o 1.2.0.
