@@ -37,7 +37,7 @@
 % NA ENTREGA: trocar \revbancatrue por \revbancafalse (tudo volta ao preto).
 % O \revisaofalse acima continua desligado e não deve ser religado.
 \newif\ifrevbanca
-\revbancatrue
+\revbancafalse
 \newcommand{\rev}[1]{\ifrevbanca\textcolor{blue}{#1}\else #1\fi}
 \newenvironment{revbloco}{\ifrevbanca\color{blue}\fi}{}
 % Cor do título, que passa por \MakeUppercase e por isso não usa \rev.

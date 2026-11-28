@@ -48,8 +48,8 @@ Regras da revisão:
 
 Cada uma só entra no texto com uma afirmação que ela de fato sustenta (ver o resumo de cada uma neste arquivo, se for preciso, ou ler a fonte).
 
-## Situação (24/11/2026)
-- Aplicados no `main.tex` (em azul, com `\rev{}` e `revbloco`; desligar com `\revbancafalse` na entrega): itens 1 a 14 e 16 a 21.
-- **Pendente: item 15** (edição de despesas). O texto ainda diz que a edição ficou fora: RF11 *Won't Have* no Quadro de requisitos funcionais e no parágrafo logo abaixo do Quadro de requisitos não funcionais; "sem edição de despesas" no Quadro de situação do MVP; última frase do RNF03; "a edição de despesas não foi implementada" nas limitações das Considerações; "a edição de despesas" no início das melhorias técnicas (trabalhos futuros).
+## Situação (28/11/2026): concluída
+- Os 21 itens foram aplicados no `main.tex`, inclusive o item 15 (edição de despesas, versão 1.3.0).
+- O autor revisou o texto em azul e aprovou em 28/11; o azul foi desligado (`\revbancafalse`). Os comandos `\rev{}` e `revbloco` continuam no arquivo, mas sem efeito.
 - Hevner (2004) saiu do texto e do `referencias.bib`. Nominatim deixou de ser citado (o parágrafo foi cortado) e não aparece mais nas referências.
-- PDF: 67 páginas antes, 59 depois.
+- PDF final: 59 páginas (eram 67), sem cor de revisão em nenhuma página. Cópia em `entregas/TCC_Panela_Brayan_Martins_de_Oliveira_versao_final.pdf` (fora do git).
