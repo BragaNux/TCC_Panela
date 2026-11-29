@@ -24,7 +24,6 @@ servidor.
 | `panela-app/design_handoff_panela_redesign/` | Tokens de design e telas de referência do aplicativo |
 | `avaliacao/` | Registros e resultados das avaliações citadas na monografia |
 | `TCC_Final/` | Monografia em LaTeX (`main.tex`) e imagens |
-| `apresentacao/` | Slides e roteiro da defesa |
 
 A integração com o modelo de linguagem fica em
 `panela-app/panela_backend/Services/Ai/` (`AiService.cs` monta os pedidos e
