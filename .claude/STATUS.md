@@ -69,4 +69,5 @@ A área de trabalho foi limpa: tudo do Panela fica dentro de `TCC_Panela/`. A pa
 - **Código:** edição de despesas (CRUD completo), API e app 1.3.0, commit `d352bbf`; 93 testes da API e 345 do app passando. APK em `entregas/apk/panela-1.3.0.apk`.
 - **Deploy feito em 24/11** (com o OK do autor): imagem anterior guardada como `panela-api-backup:antes-20261124` e banco em `~/panela/backups/panela_db_20261124_antes_deploy.sql.gz`; API respondendo, sem erros. Push feito até `509527f`.
 - **Versão final (28/11):** o autor revisou o azul e aprovou; `\revbancafalse` ligado, PDF de 59 páginas sem nenhuma cor de revisão, commit `854cd73`. Cópia em `entregas/TCC_Panela_Brayan_Martins_de_Oliveira_versao_final.pdf` (o PDF de 12/11 e o em azul continuam lá).
-- **Falta:** push dos commits da versão final (pedir OK); conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado); o APK no Drive (QR code) ainda é o 1.2.0.
+- **Push feito em 28/11** até `78b7e21`.
+- **Falta:** conferir se as fotos de perfil são servidas sem token (apontado na revisão de segurança, não verificado); o APK no Drive (QR code) ainda é o 1.2.0.
