@@ -68,8 +68,9 @@
 \titleformat{\section}
   {\normalfont\bfseries\MakeUppercase}
   {\thesection}{0.25em}{}
+% Seção secundária em maiúsculas e sem negrito; terciária em negrito (modelo de 2026, NBR 6024).
 \titleformat{\subsection}
-  {\normalfont\bfseries}
+  {\normalfont\MakeUppercase}
   {\thesubsection}{0.25em}{}
 \titleformat{\subsubsection}
   {\normalfont\bfseries}
@@ -124,7 +125,10 @@
 
 % ====== Dados do trabalho ======
 \newcommand{\instituicao}{ANTONIO MENEGHETTI FACULDADE}
-\newcommand{\curso}{CURSO DE SISTEMAS DE INFORMAÇÃO}
+% Capa, folhas iniciais e títulos ajustados ao Modelo de TCC Artigo 2026 da AMF
+% (30/11/2026). O autor decidiu seguir o modelo também em "Artigo apresentado",
+% que a banca tinha pedido para trocar na revisão de 24/11.
+\newcommand{\curso}{BACHARELADO EM SISTEMAS DE INFORMAÇÃO}
 \newcommand{\autor}{Brayan Martins de Oliveira}
 % Título revisto a pedido da banca (24/11/2026): o nome do aplicativo entra no título.
 \newcommand{\titulo}{Panela}
@@ -132,16 +136,16 @@
 \newcommand{\tituloestrangeiro}{Panela: development and evaluation of a mobile application for shared expense management and splitting}
 \newcommand{\grau}{Bacharel em Sistemas de Informação}
 \newcommand{\orientador}{Prof. Me. Fernando Emílio Puntel}
-\newcommand{\cidade}{RESTINGA SÊCA}
+\newcommand{\cidade}{RESTINGA SÊCA, RECANTO MAESTRO}
 \newcommand{\ano}{2026}
 \newcommand{\curriculoautor}{\novo{Acadêmico do Curso de Sistemas de Informação da Antonio Meneghetti Faculdade (AMF). E-mail: \mbox{brayamartins9@gmail.com}.}}
 \newcommand{\curriculoorientador}{\novo{Professor orientador Fernando Emílio Puntel. Professor do Curso de Sistemas de Informação da Antonio Meneghetti Faculdade (AMF). Mestre em \novo{Ciência} da Computação pela Universidade Federal de Santa Maria (UFSM) e doutorando em Computação na Universidade Federal de Pelotas (UFPel). E-mail: \mbox{fernandopuntel@gmail.com}.}}
 \newcommand{\datadefesa}{}
 % Banca: títulos conferidos no Lattes pelo autor em 07/11/2026 (os dois são mestres).
 \newcommand{\membrodois}{\novo{Prof. Me. Daniel Visentini de Barcelos}}
-\newcommand{\instituicaomembrodois}{\novo{Antonio Meneghetti Faculdade}}
+\newcommand{\instituicaomembrodois}{Faculdade Antonio Meneghetti}
 \newcommand{\membrotres}{\novo{Prof. Me. Rhauani Weber Aita Fazul}}
-\newcommand{\instituicaomembrotres}{\novo{Antonio Meneghetti Faculdade}}
+\newcommand{\instituicaomembrotres}{Faculdade Antonio Meneghetti}
 
 % ====== Resultados do teste de usabilidade (SUS do grupo) ======
 % Fonte: avaliacao/teste-usabilidade/resultados.md, gerado por apurar.mjs em
@@ -194,6 +198,14 @@
   \else: \subtitulo\fi
 }
 
+% Título das folhas iniciais como no modelo de 2026: título em maiúsculas e
+% negrito, e o subtítulo sem negrito na linha de baixo.
+\newcommand{\imprimirtitulofolha}{%
+  {\bfseries\MakeUppercase{\titulo}\if\relax\detokenize\expandafter{\subtitulo}\relax\else:\fi}\par
+  \if\relax\detokenize\expandafter{\subtitulo}\relax\else
+  {\normalfont\subtitulo\par}\fi
+}
+
 \newcommand{\imprimirautor}{%
   \autor%
   \if\relax\detokenize\expandafter{\curriculoautor}\relax
@@ -223,7 +235,7 @@
   {\bfseries\MakeUppercase{\autor}\par}
 
   \vfill
-  {\bfseries\revcor\MakeUppercase{\imprimirtitulo}\par}
+  \imprimirtitulofolha
   \vfill
 
   {\bfseries\MakeUppercase{\cidade}\par}
@@ -237,77 +249,80 @@
   {\bfseries\MakeUppercase{\autor}\par}
 
   \vspace{8\baselineskip}
-  {\bfseries\revcor\MakeUppercase{\imprimirtitulo}\par}
+  \imprimirtitulofolha
 
   \vspace{4\baselineskip}
   \begin{adjustwidth}{7cm}{0cm}
     \singlespacing
-    \noindent \rev{Trabalho de Conclusão de Curso apresentado} como requisito parcial para obtenção do título de
-    \grau, Curso de Graduação em Sistemas de Informação, \novo{Antonio
-    Meneghetti Faculdade} \novo{-} AMF.
+    \noindent Artigo apresentado como requisito parcial para obtenção do grau de
+    \grau, pela Antonio Meneghetti Faculdade - AMF.
 
     \vspace{\baselineskip}
-    \noindent \novo{Orientador: \orientador.}
+    \noindent Orientador: \orientador.
   \end{adjustwidth}
 
   \vfill
   {\bfseries\MakeUppercase{\cidade}\par}
-  {\bfseries\ano\par}
+  \ano\par
 \end{titlepage}
 
 % ====== FOLHA DE APROVAÇÃO ======
 \begin{titlepage}
   \thispagestyle{empty}
   \centering
-  {\bfseries\MakeUppercase{\autor}\par}
+  {\MakeUppercase{\autor}\par}
 
-  % Espaços reduzidos de 3 para 2 linhas em 24/11/2026: com o título novo, a
-  % folha passava de uma página.
-  \vspace{2\baselineskip}
-  {\bfseries\revcor\MakeUppercase{\imprimirtitulo}\par}
-
+  % Layout do modelo de 2026: título, texto, comissão e assinaturas na coluna
+  % recuada; a data fica alinhada à direita.
   \vspace{2\baselineskip}
   \begin{adjustwidth}{7cm}{0cm}
     \singlespacing
-    \noindent \rev{Trabalho de Conclusão de Curso apresentado} como requisito parcial para obtenção do título de
-    \grau, Curso de Graduação em Sistemas de Informação, \novo{Antonio
-    Meneghetti Faculdade} \novo{-} AMF.
+    {\raggedright\imprimirtitulofolha}
+
+    \vspace{2\baselineskip}
+    \noindent Artigo apresentado como requisito parcial para obtenção do título de
+    \grau, Curso de Graduação em Sistemas de Informação, Faculdade Antonio
+    Meneghetti - AMF.
 
     \vspace{\baselineskip}
-    \noindent \novo{Orientador: \orientador.}
+    \noindent Orientador: \orientador.
   \end{adjustwidth}
 
   \vspace{2\baselineskip}
-  \raggedright
-  % Sem data definida, sai o espaço em branco do Modelo do Artigo da AMF
+  % Sem data definida, sai o espaço em branco do modelo
   % ("Local (cidade), ____ de ________ de ____.").
+  \begin{flushright}
   \if\relax\detokenize\expandafter{\datadefesa}\relax
-  \noindent \novo{Restinga Sêca, \rule{1.2cm}{0.4pt} de \rule{4cm}{0.4pt} de \rule{1.6cm}{0.4pt}.}%
+  Restinga Sêca, \rule{1.2cm}{0.4pt} de \rule{4cm}{0.4pt} de \rule{1.6cm}{0.4pt}.%
   \else
-  \noindent \novo{Restinga Sêca}, \datadefesa.%
+  Restinga Sêca, \datadefesa.%
   \fi
+  \end{flushright}
 
-  \vspace{2\baselineskip}
-  \centering
-  {\bfseries COMISSÃO EXAMINADORA\par}
+  \vspace{\baselineskip}
+  \begin{adjustwidth}{7cm}{0cm}
+    \singlespacing
+    {\raggedright\bfseries COMISSÃO EXAMINADORA\par}
+    \centering
 
-  \vspace{2\baselineskip}
-  \rule{9cm}{0.4pt}\par
-  \orientador\par
-  \novo{Orientador do Trabalho de Conclusão de Curso}\par
-  \novo{Antonio Meneghetti Faculdade}
+    \vspace{3\baselineskip}
+    \rule{\linewidth}{0.4pt}\par
+    \orientador\par
+    Orientador do Trabalho de Conclusão de Curso\par
+    Faculdade Antonio Meneghetti\par
 
-  \vspace{2\baselineskip}
-  \rule{9cm}{0.4pt}\par
-  \membrodois\par
-  Membro da Banca Examinadora\par
-  \instituicaomembrodois
+    \vspace{3\baselineskip}
+    \rule{\linewidth}{0.4pt}\par
+    \membrodois\par
+    Membro da Banca Examinadora\par
+    \instituicaomembrodois\par
 
-  \vspace{2\baselineskip}
-  \rule{9cm}{0.4pt}\par
-  \membrotres\par
-  Membro da Banca Examinadora\par
-  \instituicaomembrotres
+    \vspace{3\baselineskip}
+    \rule{\linewidth}{0.4pt}\par
+    \membrotres\par
+    Membro da Banca Examinadora\par
+    \instituicaomembrotres\par
+  \end{adjustwidth}
 \end{titlepage}
 
 % ====== ABERTURA DO ARTIGO ======
@@ -333,16 +348,17 @@
 \end{flushright}
 
 \vspace{\baselineskip}
+% Resumo e abstract em espaçamento simples, com as palavras-chave logo abaixo (modelo de 2026).
+\begingroup\singlespacing
 \noindent\textbf{RESUMO:} \rev{Dividir despesas em grupo exige, além do cálculo, combinar antes quanto gastar e quem cuida de cada gasto, e cobrar sem constranger. As soluções de maior adoção, como Splitwise e Tricount, concentram-se no acerto de valores depois dos gastos e oferecem pouco apoio ao planejamento prévio. Este trabalho investiga em que medida um aplicativo móvel que integra o planejamento prévio ao registro e à divisão de despesas é utilizável e percebido como claro por quem compartilha gastos em grupo. A pesquisa é aplicada, exploratória e descritiva, e teve como procedimento o desenvolvimento do Panela, protótipo com aplicativo em Flutter e API em ASP.NET Core, que reúne planejamento com orçamento e reservas por tipo de gasto, registro e divisão de despesas, acerto via Pix e resumo do grupo por inteligência artificial (IA), acompanhado de testes funcionais e de avaliação de usabilidade. Os testes funcionais da API atenderam 91 de 91 verificações, e todos os valores citados pelo resumo por IA conferiram com os saldos do sistema em 60 cenários sintéticos. Na avaliação com dez participantes da rede do autor, seis das oito tarefas atingiram o critério de conclusão sem ajuda definido previamente, mas apenas três sob um critério estrito, e a Escala de Usabilidade do Sistema obteve média \susMedia{} e mediana \susMediana. O planejamento e a consulta do saldo ficaram abaixo do critério. Os participantes perceberam com clareza o registro e os saldos, mas a percepção sobre o planejamento não foi medida, e os resultados não se generalizam.}
 
-\vspace{\baselineskip}
 \noindent\textbf{Palavras-chave:} \novo{divisão de despesas; planejamento financeiro em grupo; aplicativo móvel; inteligência artificial; sistemas colaborativos.}
 
 \vspace{\baselineskip}
 \noindent\textbf{ABSTRACT:} \rev{Splitting expenses in a group requires, beyond calculation, agreeing in advance on how much to spend and who handles each expense, and asking for money without embarrassment. The most widely adopted solutions, such as Splitwise and Tricount, focus on settling amounts after expenses occur and offer little support for advance planning. This study investigates to what extent a mobile application that integrates advance planning with expense recording and splitting is usable and perceived as clear by people who share expenses in groups. The research is applied, exploratory and descriptive, and its procedure was the development of Panela, a prototype with a Flutter application and an ASP.NET Core API, which combines planning with a budget and reserves by type of expense, expense recording and splitting, settlement via Pix and an artificial intelligence (AI) summary of the group, followed by functional tests and a usability evaluation. The functional tests of the API met 91 of 91 checks, and every amount cited by the AI summary matched the balances calculated by the system in 60 synthetic scenarios. In the evaluation with ten participants from the author's network, six of the eight tasks met the predefined criterion of completion without help, but only three under a strict criterion, and the System Usability Scale reached a mean of 82.3 and a median of 87.5. Planning and checking one's balance fell below the criterion. Participants perceived records and balances as clear, but their perception of planning was not measured, and the results do not generalize.}
 
-\vspace{\baselineskip}
 \noindent\textbf{Keywords:} \novo{expense splitting; group financial planning; mobile application; artificial intelligence; collaborative systems.}
+\par\endgroup
 
 % ======================================================
 \section{Introdução}
